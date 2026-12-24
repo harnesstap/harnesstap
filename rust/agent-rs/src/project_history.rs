@@ -1,20 +1,17 @@
 //! `GET /v1/project/history`, `POST /v1/project/revert` and `POST /v1/revert`
-//! (`src/agent/parity-handlers/project-history.ts`): the history of a project, and
-//! what the two revert routes refuse. As in the original, the history needs no
-//! token.
+//! (`src/agent/parity-handlers/project-history.ts`): the history of a project, and going back to
+//! one of its snapshots or of the home's.
 //!
-//! Held (`None`, nothing written): a project path that is not absolute and normalized, a
-//! project to move from its path to its git origin (`migratePathProjectToOrigin`), a snapshot whose
-//! files are not objects, an id holding U+FFFD, every revert that would run, a revert while
-//! `profile-apply.lock` exists (a switch may be running, and the original then answers 409),
-//! and a library that cannot be read.
-//!
-//! The switch registry lives in the original sidecar's memory (#846): without that lock, the
-//! reverts answer as if no switch were in progress, a wave 4 cutover gate.
+//! A revert stays inside its root (ADR-024) and takes the apply lock, so no switch runs meanwhile.
 
+use db_rs::paths::posix_resolve;
 use emit_rs::js::trim;
-use fs_layer_rs::snapshot_revert::{ResolvedRevert, resolve_revert_plan};
-use harness_rs::project_identity::{find_project_for_root, resolve_project_identity};
+use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
+use fs_layer_rs::safe_removal::SkipReason;
+use fs_layer_rs::snapshot_revert::{
+    ResolvedRevert, RevertOptions, RevertPlan, RevertResult, execute_revert, resolve_revert_plan,
+    revert_leaves_root,
+};
 use js_json_rs::JsonValue;
 use models_rs::project::{Project, get_project};
 use models_rs::snapshot::{get_snapshot, list_snapshots};
@@ -23,79 +20,89 @@ use serde_json::{Value, json};
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
-use crate::{Ctx, Request, Response, Target};
+use crate::profile_expected::project_for_root;
+use crate::{Ctx, Request, Response, Target, switch};
 
 fn refused(status: u16, error: &str, message: &str) -> Response {
     Response::json(status, &json!({ "error": error, "message": message }))
 }
 
-/// `findProjectForRoot`. `None` holds.
-fn find_project(mctx: &models_rs::Ctx, path: &str) -> Option<Option<Project>> {
-    if !crate::is_normalized(path) || path.contains('\u{fffd}') {
-        return None;
-    }
-    find_project_for_root(mctx, &resolve_project_identity("/", path))?.ok()
+fn failed(error: &str, message: impl std::fmt::Display) -> Response {
+    refused(500, error, &message.to_string())
 }
 
-/// `flattenPlatformFiles(..).length`. `None` holds.
-fn file_count(state: &Value) -> Option<usize> {
-    state
-        .get("platform_files")?
-        .as_object()?
-        .values()
-        .map(|files| files.as_object().map(serde_json::Map::len))
+/// The project of a folder. A relative one would depend on where the sidecar was started.
+fn find_project(mctx: &models_rs::Ctx, path: &str) -> Result<Option<Project>, Response> {
+    if !path.starts_with('/') {
+        return Err(refused(
+            400,
+            "invalid_project_path",
+            "projectPath must be an absolute path",
+        ));
+    }
+    project_for_root(mctx, &posix_resolve("/", path)).map_err(|e| failed("library_unreadable", e))
+}
+
+/// `flattenPlatformFiles(..).length`; a state that holds no such files counts none.
+fn file_count(state: &Value) -> usize {
+    let platforms = state["platform_files"].as_object();
+    platforms
+        .into_iter()
+        .flat_map(|platforms| platforms.values())
+        .filter_map(|files| files.as_object().map(serde_json::Map::len))
         .sum()
 }
 
 /// `handleHistoryGet`.
-pub(crate) fn handle_history(target: &Target, ctx: &Ctx) -> Option<Response> {
+pub(crate) fn handle_history(target: &Target, ctx: &Ctx) -> Response {
     let path = target.param("projectPath").unwrap_or_default();
-    let path = trim(&path);
+    history(trim(&path), ctx).unwrap_or_else(|refusal| refusal)
+}
+
+fn history(path: &str, ctx: &Ctx) -> Result<Response, Response> {
     if path.is_empty() {
-        return Some(refused(
+        return Err(refused(
             400,
             "project_path_required",
             "projectPath is required",
         ));
     }
-    let db = open_library(ctx.env).ok()?;
+    let unreadable = |e: String| failed("library_unreadable", e);
+    let db = open_library(ctx.env).map_err(|e| unreadable(e.to_string()))?;
     let mctx = model(&db, ctx.env);
     let Some(project) = find_project(&mctx, path)? else {
-        return Some(Response::json(
+        return Ok(Response::json(
             200,
             &json!({ "snapshots": [], "project_linked": false }),
         ));
     };
-    let snapshots = list_snapshots(&mctx, &project.id)
-        .ok()?
+    let snapshots: Vec<Value> = list_snapshots(&mctx, &project.id)
+        .map_err(|e| unreadable(e.to_string()))?
         .iter()
         .map(|s| {
-            Some(json!({
+            json!({
                 "id": s.id,
                 "created_at": s.created_at,
                 "label": s.label,
-                "file_count": file_count(&s.state)?,
-            }))
+                "file_count": file_count(&s.state),
+            })
         })
-        .collect::<Option<Vec<_>>>()?;
-    Some(Response::json(
+        .collect();
+    Ok(Response::json(
         200,
         &json!({ "snapshots": snapshots, "project_linked": true }),
     ))
 }
 
-/// The checks both reverts start with: the body, or the refusal. `None` holds.
-fn revert_body(request: &Request, ctx: &Ctx) -> Option<Result<JsonValue, Response>> {
+/// The checks both reverts start with: the body, or the refusal.
+fn revert_body(request: &Request, ctx: &Ctx) -> Result<JsonValue, Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(Err(denied));
+        return Err(denied);
     }
-    if crate::apply_lock_held(ctx) {
-        return None;
+    if switch::in_progress(ctx) {
+        return Err(switch::busy());
     }
-    Some(
-        request_json(request)
-            .ok_or_else(|| Response::json(400, &json!({ "error": "invalid_json" }))),
-    )
+    request_json(request).ok_or_else(|| Response::json(400, &json!({ "error": "invalid_json" })))
 }
 
 /// The trimmed string under `key`, or `""`.
@@ -109,174 +116,230 @@ fn field<'a>(body: &'a JsonValue, key: &str) -> &'a str {
     }
 }
 
-/// `handleRevertPost`, up to the revert.
-pub(crate) fn handle_project_revert(request: &Request, ctx: &Ctx) -> Option<Response> {
-    let body = match revert_body(request, ctx)? {
-        Ok(body) => body,
-        Err(response) => return Some(response),
+/// `resolveRevertPlan`. A stored state that cannot be read, or whose paths lead out of the
+/// folder, is refused: nothing of it is put back.
+fn plan(mctx: &models_rs::Ctx, id: &str) -> Result<Option<RevertPlan>, Response> {
+    let refusal = |why: &str| refused(422, "revert_refused", &format!("Cannot revert {id}: {why}"));
+    match resolve_revert_plan(mctx, id) {
+        Err(_) => Err(refusal("its stored state cannot be read.")),
+        Ok(ResolvedRevert::Error(_)) => Ok(None),
+        Ok(ResolvedRevert::Plan(plan)) if !plan.root_path.starts_with('/') => {
+            Err(refusal("its folder is not an absolute path."))
+        }
+        Ok(ResolvedRevert::Plan(plan)) if revert_leaves_root(&plan) => {
+            Err(refusal("a path in it leads out of its folder."))
+        }
+        Ok(ResolvedRevert::Plan(plan)) => Ok(Some(*plan)),
+    }
+}
+
+/// `executeRevert`: files that are not HarnessTap's or were changed are left as they are. What it
+/// cannot do is found by the dry run, before the first write.
+fn run(ctx: &Ctx, mctx: &models_rs::Ctx, plan: &RevertPlan) -> Result<RevertResult, Response> {
+    let _lock = ProfileApplyLock::acquire(ctx.env).map_err(|e| match e {
+        LockRefused::Busy(_) => switch::busy(),
+        LockRefused::Io(e) => failed("revert_failed", e),
+    })?;
+    let go = |dry_run| {
+        let options = RevertOptions {
+            dry_run,
+            force_remove: false,
+            apply_id: None,
+        };
+        execute_revert(mctx, plan, &options).map_err(|e| {
+            let what = e
+                .strip_prefix("Held: ")
+                .map(|e| format!("This cannot be done: {e}"));
+            failed("revert_failed", what.unwrap_or(e))
+        })
     };
+    go(true)?;
+    go(false)
+}
+
+/// `handleRevertPost`.
+pub(crate) fn handle_project_revert(request: &Request, ctx: &Ctx) -> Response {
+    project_revert(request, ctx).unwrap_or_else(|refusal| refusal)
+}
+
+fn project_revert(request: &Request, ctx: &Ctx) -> Result<Response, Response> {
+    let body = revert_body(request, ctx)?;
     let (id, path) = (field(&body, "snapshotId"), field(&body, "projectPath"));
     if id.is_empty() || path.is_empty() {
-        return Some(refused(
+        return Err(refused(
             400,
             "invalid_body",
             "snapshotId and projectPath are required",
         ));
     }
-    if id.contains('\u{fffd}') {
-        return None;
-    }
-    let db = open_library(ctx.env).ok()?;
+    let unreadable = |e: String| failed("library_unreadable", e);
+    let db = open_library(ctx.env).map_err(|e| unreadable(e.to_string()))?;
     let mctx = model(&db, ctx.env);
-    let Some(snapshot) = get_snapshot(&mctx, id).ok()? else {
+    let not_found = || {
         let message = format!("Snapshot not found: {id}");
-        return Some(refused(404, "snapshot_not_found", &message));
+        refused(404, "snapshot_not_found", &message)
     };
-    if get_project(&mctx, &snapshot.project_id).ok()?.is_none() {
-        return Some(refused(
+    let snapshot = get_snapshot(&mctx, id)
+        .map_err(|e| unreadable(e.to_string()))?
+        .ok_or_else(not_found)?;
+    if get_project(&mctx, &snapshot.project_id)
+        .map_err(|e| unreadable(e.to_string()))?
+        .is_none()
+    {
+        return Err(refused(
             404,
             "snapshot_project_not_found",
             "Snapshot project not found.",
         ));
     }
-    match find_project(&mctx, path)? {
-        // The revert itself is the original's.
-        Some(project) if project.id == snapshot.project_id => None,
-        _ => Some(refused(
+    if find_project(&mctx, path)?.is_none_or(|project| project.id != snapshot.project_id) {
+        return Err(refused(
             409,
             "snapshot_project_mismatch",
             "Snapshot does not belong to this project.",
-        )),
+        ));
     }
+    let plan = plan(&mctx, &snapshot.id)?.ok_or_else(not_found)?;
+    let result = run(ctx, &mctx, &plan)?;
+    let skipped: Vec<Value> = result.skipped.iter().map(|s| s.to_value()).collect();
+    Ok(Response::json(
+        200,
+        &json!({
+            "restored_file_count": result.restored.len(),
+            "removed_file_count": result.removed.len(),
+            "skipped": skipped,
+            "snapshot": {
+                "id": snapshot.id,
+                "created_at": snapshot.created_at,
+                "label": snapshot.label,
+            },
+        }),
+    ))
 }
 
-/// `handleSnapshotRevertPost`, up to the revert.
-pub(crate) fn handle_revert(request: &Request, ctx: &Ctx) -> Option<Response> {
-    let body = match revert_body(request, ctx)? {
-        Ok(body) => body,
-        Err(response) => return Some(response),
-    };
+/// `handleSnapshotRevertPost`.
+pub(crate) fn handle_revert(request: &Request, ctx: &Ctx) -> Response {
+    revert(request, ctx).unwrap_or_else(|refusal| refusal)
+}
+
+fn revert(request: &Request, ctx: &Ctx) -> Result<Response, Response> {
+    let body = revert_body(request, ctx)?;
     let id = field(&body, "snapshotId");
     if id.is_empty() {
-        return Some(refused(400, "invalid_body", "snapshotId is required"));
+        return Err(refused(400, "invalid_body", "snapshotId is required"));
     }
-    if id.contains('\u{fffd}') {
-        return None;
-    }
-    let db = open_library(ctx.env).ok()?;
-    match resolve_revert_plan(&model(&db, ctx.env), id).ok()? {
-        // The revert itself is the original's.
-        ResolvedRevert::Plan(_) => None,
-        ResolvedRevert::Error(_) => {
-            let message = format!("Snapshot not found: {id}");
-            Some(refused(404, "snapshot_not_found", &message))
-        }
-    }
+    let db = open_library(ctx.env).map_err(|e| failed("library_unreadable", e))?;
+    let mctx = model(&db, ctx.env);
+    let plan = plan(&mctx, id)?.ok_or_else(|| {
+        let message = format!("Snapshot not found: {id}");
+        refused(404, "snapshot_not_found", &message)
+    })?;
+    let result = run(ctx, &mctx, &plan)?;
+    let skipped = result
+        .skipped
+        .iter()
+        .filter(|s| s.reason != SkipReason::Missing)
+        .count();
+    Ok(Response::json(
+        200,
+        &json!({
+            "kind": plan.kind.as_str(),
+            "restored_file_count": result.restored.len(),
+            "removed_file_count": result.removed.len(),
+            "skipped_file_count": skipped,
+            "snapshot": {
+                "id": plan.id,
+                "created_at": plan.created_at,
+                "label": plan.label,
+            },
+        }),
+    ))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::test_support::Home;
+    use harness_rs::project_identity::path_project_id;
 
     #[test]
     fn counts_files_across_platforms() {
         let state = json!({ "platform_files": { "a": { "x": "1", "y": "2" }, "b": {}, "c": { "x": "3" } } });
-        assert_eq!(file_count(&state), Some(3));
-        assert_eq!(
-            file_count(&json!({ "platform_files": { "a": "text" } })),
-            None
-        );
-        assert_eq!(file_count(&json!({})), None);
+        assert_eq!(file_count(&state), 3);
+        assert_eq!(file_count(&json!({ "platform_files": { "a": "text" } })), 0);
+        assert_eq!(file_count(&json!({})), 0);
     }
 
-    #[test]
-    fn holds_touch_nothing() {
-        let home = Home::new("project-history");
+    /// A home whose library knows `.harnesstap/project`, with the snapshot `snapshot-1`.
+    fn with_snapshot(name: &str, state: Value) -> (Home, String) {
+        let home = Home::new(name);
         let project = home.dot().join("project");
         std::fs::create_dir(&project).unwrap();
         let dir = project.to_string_lossy().into_owned();
-        for path in ["project", "~/project", &format!("{dir}/..")] {
-            let target = format!("/v1/project/history?projectPath={path}");
-            assert_eq!(home.call("GET", &target, ""), None, "{path}");
-        }
-        for path in ["/v1/revert", "/v1/project/revert"] {
-            let body = r#"{"snapshotId":"a\ud800","projectPath":"/x"}"#;
-            assert_eq!(home.held("POST", path, body), None, "{path}");
-            assert_eq!(home.held("post", path, "{"), None, "{path}");
-        }
         home.sql(&format!(
             r#"INSERT INTO projects (id, local_id, name, local_path, created_at)
                VALUES ('p1', '{}', 'project', '{dir}', '2026-01-01');
                INSERT INTO snapshots (id, project_id, label, state, created_at)
-               VALUES ('snapshot-1', 'p1', 'l', '{{"platform_files":{{}}}}', '2026-01-01'),
-                      ('snapshot-2', 'p1', 'l', '{{"platform_files":{{"a":"b"}}}}', '2026-01-01');"#,
-            local_id(&dir)
+               VALUES ('snapshot-1', 'p1', 'l', '{state}', '2026-01-01');"#,
+            path_project_id("/", &dir)
         ));
-        let target = format!("/v1/project/history?projectPath={dir}");
-        assert_eq!(home.held("GET", &target, ""), None);
-        // A revert that would run.
-        let body = format!(r#"{{"snapshotId":"snapshot-1","projectPath":"{dir}"}}"#);
-        for path in ["/v1/revert", "/v1/project/revert"] {
-            assert_eq!(home.held("POST", path, &body), None, "{path}");
-        }
-        let lock = home.dot().join("profile-apply.lock");
-        std::fs::write(&lock, "1\n").unwrap();
-        for path in ["/v1/revert", "/v1/project/revert"] {
-            assert_eq!(home.held("POST", path, "{"), None, "{path}");
-        }
+        (home, dir)
     }
 
-    /// A folder with a git remote is read by its origin, unless a path-keyed project is to be
-    /// moved to it.
+    fn body(dir: &str) -> String {
+        json!({ "snapshotId": "snapshot-1", "projectPath": dir }).to_string()
+    }
+
     #[test]
-    fn origin_projects_answer_until_one_is_to_be_moved() {
-        let home = Home::new("project-history-origin");
-        let project = home.dot().join("repo");
-        std::fs::create_dir(&project).unwrap();
-        let dir = project.to_string_lossy().into_owned();
-        let path_id = local_id(&dir);
-        for args in [
-            vec!["init", "-q"],
-            vec![
-                "remote",
-                "add",
-                "origin",
-                "https://example.com/org/repo.git",
-            ],
-        ] {
-            let git = std::process::Command::new("git")
-                .args(args)
-                .current_dir(&project)
-                .status();
-            assert!(git.unwrap().success());
+    fn a_revert_puts_the_missing_files_back_and_leaves_the_users_own() {
+        let state = json!({ "platform_files": { "cursor": { "a.md": "a", "b.md": "b" } } });
+        for (name, route) in [("one", "/v1/project/revert"), ("two", "/v1/revert")] {
+            let (home, dir) = with_snapshot(&format!("revert-{name}"), state.clone());
+            std::fs::write(format!("{dir}/b.md"), "mine").unwrap();
+            let (status, answer) = home.json("POST", route, &body(&dir));
+            assert_eq!(status, 200, "{answer}");
+            assert_eq!(answer["restored_file_count"], 1, "{answer}");
+            assert_eq!(answer["snapshot"]["label"], "l");
+            let read = |file: &str| std::fs::read_to_string(format!("{dir}/{file}")).unwrap();
+            assert_eq!((read("a.md"), read("b.md")), ("a".into(), "mine".into()));
+            let history = format!("/v1/project/history?projectPath={dir}/");
+            assert_eq!(
+                home.json("GET", &history, "").1["snapshots"][0]["file_count"],
+                2
+            );
         }
-        home.sql(
-            r#"INSERT INTO projects (id, git_origin, name, local_path, created_at)
-               VALUES ('p1', 'https://example.com/org/repo', 'org/repo', '/old', '2026-01-01');
-               INSERT INTO snapshots (id, project_id, label, state, created_at)
-               VALUES ('snapshot-1', 'p1', 'l', '{"platform_files":{}}', '2026-01-01');"#,
-        );
-        let history = format!("/v1/project/history?projectPath={dir}");
-        assert_eq!(home.held("GET", &history, ""), Some(200));
-        // Found, so the revert would run; another project's folder is refused.
-        let revert = |path: &str| {
-            let body = format!(r#"{{"snapshotId":"snapshot-1","projectPath":"{path}"}}"#);
-            home.held("POST", "/v1/project/revert", &body)
-        };
-        assert_eq!(revert(&dir), None);
-        assert_eq!(revert("/no-such-folder"), Some(409));
-        home.sql(&format!(
-            "INSERT INTO projects (id, local_id, name, local_path, created_at)
-             VALUES ('p2', '{path_id}', 'repo', '{dir}', '2026-01-01');"
-        ));
-        assert_eq!(home.held("GET", &history, ""), None);
     }
 
-    fn local_id(dir: &str) -> String {
-        match resolve_project_identity("/", dir) {
-            harness_rs::project_identity::Identity::Path { local_id, .. } => local_id,
-            other => panic!("{other:?}"),
+    #[test]
+    fn a_revert_is_refused_before_it_writes() {
+        let state = json!({ "platform_files": { "cursor": { "a.md": "a", "../../out.md": "x" } } });
+        let (home, dir) = with_snapshot("revert-refused", state);
+        for route in ["/v1/revert", "/v1/project/revert"] {
+            let (status, answer) = home.json("POST", route, &body(&dir));
+            assert_eq!(status, 422, "{answer}");
         }
+        assert!(!std::path::Path::new(&dir).join("a.md").exists());
+        assert!(!home.at("out.md").exists());
+        let status = |path: &str| home.json("POST", "/v1/project/revert", &body(path)).0;
+        assert_eq!(status("/no-such-folder"), 409);
+        assert_eq!(status("project"), 400);
+        assert_eq!(
+            home.json("GET", "/v1/project/history?projectPath=project", "")
+                .0,
+            400
+        );
+    }
+
+    #[test]
+    fn a_revert_waits_for_no_switch() {
+        let state = json!({ "platform_files": { "cursor": { "a.md": "a" } } });
+        let (home, dir) = with_snapshot("revert-busy", state);
+        let lock = home.with(&Default::default(), |ctx| {
+            ProfileApplyLock::acquire(ctx.env).ok().unwrap()
+        });
+        assert_eq!(home.json("POST", "/v1/revert", &body(&dir)).0, 409);
+        assert!(!std::path::Path::new(&dir).join("a.md").exists());
+        drop(lock);
+        assert_eq!(home.json("POST", "/v1/revert", &body(&dir)).0, 200);
     }
 }

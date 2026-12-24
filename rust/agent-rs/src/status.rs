@@ -1,33 +1,34 @@
-//! `GET /v1/status` (`handleStatus` in `src/agent/routes.ts`: `parseStatusDepth`,
-//! `detectGlobalProfileStatus` in `src/services/global-profile-drift.ts` up to the global apply
-//! dry run, then `withSwitchingStatus`). No auth, as in the original.
+//! `GET /v1/status` (`handleStatus` in `src/agent/routes.ts`, `detectGlobalProfileStatus` in
+//! `src/services/global-profile-drift.ts`, `withSwitchingStatus`): whether the home still holds
+//! what the active profile wrote, and what differs. Read again each time; nothing is written.
 //!
-//! Answered: an invalid `depth`; an active profile whose plugin is missing or not tagged as a
-//! profile, at either depth, with `projectPath` unset or naming a folder no
-//! project record matches (`drift_summary.project` is then `na`). The payload is read fresh each
-//! time: the original's status read cache (in its memory) answers the same once warm, but the
-//! stale entry it serves while refreshing after a watched path changes (`refreshing: true`) is
-//! not reproduced, a wave 4 cutover gate.
-//!
-//! The switch registry lives in the original sidecar's memory (#846): this answers as if no
-//! switch were in progress (`switching: false`), a wave 4 cutover gate.
-//!
-//! Held (`None`, nothing written; the library and a project folder's git `origin` may have been
-//! read first): no library, no active profile (the boot
-//! always sets one, so the original could not be recorded there); a tagged profile (the global
-//! apply dry run is not ported); a full depth with Claude Code or Cursor files in HOME (the live
-//! harness rows and Cursor's host managed skills); a `projectPath` that is not absolute or holds
-//! NUL or U+FFFD, a project to move from its path to its git origin (`migratePathProjectToOrigin`), a
-//! folder a project record matches (`detectProjectDriftFromLatest`) or any project whose
-//! `local_path` is not absolute; any library error; and a payload holding U+FFFD (it may come
-//! from a lone surrogate the original echoes as an escape).
+//! A profile whose files cannot be worked out answers with the reason as its `warning`.
 
+use std::collections::HashMap;
+
+use db_rs::paths::{posix_join, posix_resolve};
+use emit_rs::js::ordered_entries;
+use fs_layer_rs::js_bytes::utf8_lossy;
 use models_rs::Clock;
+use models_rs::global_apply_snapshot::list_global_apply_snapshot_installs;
+use plugin_model_rs::apply_merge::merge_plugins_for_apply;
 use serde_json::{Map, Value, json};
+use serializers_rs::global_profile_drift::{GlobalDrift, load_global_drift};
+use serializers_rs::harness_live_status::{
+    HarnessLiveStatus, PanelInput, count_missing, declared_mcp_from_files, harness_live_status,
+    harnesses_value, panel_status,
+};
+use serializers_rs::profile_apply::CLEARED_GLOBAL_PROFILE_NAME;
 
 use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
-use crate::{Ctx, Response, Target};
+use crate::host_managed::host_managed;
+use crate::preview_changes::affected_resources;
+use crate::profile_add_resource::Thrown;
+use crate::profile_apply_preview::{declared_by_name, not_staged};
+use crate::profile_discard::{Input, bad_request, plain};
+use crate::profile_expected::project_for_root;
+use crate::{Ctx, Response, Target, switch};
 
 /// `readUpstreamCheckSummary(5)`: pending updates, then pending majors, dismissed versions left out.
 pub(crate) fn upstream_check_summary(db: &db_rs::connection::Db) -> Option<Value> {
@@ -81,27 +82,38 @@ pub(crate) fn upstream_check_summary(db: &db_rs::connection::Db) -> Option<Value
     Some(json!({ "count": updates.len(), "major_count": majors.len(), "items": items }))
 }
 
-/// `resolveProjectDriftSummary` where no project matches: `{ status: "na", report: null }`.
-/// `None` where the original would read or move a project.
-fn project_drift_na(model: &models_rs::Ctx, project_path: &str) -> Option<Value> {
-    if !project_path.starts_with('/') || project_path.contains(['\0', '\u{FFFD}']) {
-        return None;
+/// `resolveProjectDriftSummary`: what changed in a project since its last snapshot. A project
+/// still recorded by its path is not moved to its git origin here.
+fn project_drift(mctx: &models_rs::Ctx, root: &str) -> Thrown<Value> {
+    let Some(project) = project_for_root(mctx, root)? else {
+        return Ok(json!({ "status": "na", "report": null }));
+    };
+    let snapshot = models_rs::snapshot::get_latest_snapshot(mctx, &project.id).map_err(plain)?;
+    let mut changes = Vec::new();
+    let platforms = snapshot
+        .as_ref()
+        .and_then(|s| s.state["platform_files"].as_object());
+    for (platform, files) in platforms.into_iter().flat_map(ordered_entries) {
+        for (path, expected) in files.as_object().into_iter().flat_map(ordered_entries) {
+            let kind = match std::fs::read(posix_join(&[root, path])) {
+                Err(_) => "deleted",
+                Ok(bytes) if Some(utf8_lossy(&bytes).as_str()) != expected.as_str() => "modified",
+                Ok(_) => continue,
+            };
+            changes.push(json!({ "path": path, "type": kind, "platform": platform }));
+        }
     }
-    let root = db_rs::paths::posix_resolve("/", project_path);
-    let identity = harness_rs::project_identity::resolve_project_identity("/", &root);
-    if harness_rs::project_identity::find_project_for_root(model, &identity)?
-        .ok()?
-        .is_some()
-    {
-        return None;
-    }
-    let projects = models_rs::project::list_projects(model).ok()?;
-    if projects.iter().any(|p| {
-        !p.local_path.starts_with('/') || db_rs::paths::posix_resolve("/", &p.local_path) == root
-    }) {
-        return None;
-    }
-    Some(json!({ "status": "na", "report": null }))
+    let has_drift = !changes.is_empty();
+    Ok(json!({
+        "status": if has_drift { "drifted" } else { "clean" },
+        "report": {
+            "project_root": root,
+            "snapshot_id": snapshot.as_ref().map(|s| &s.id),
+            "snapshot_label": snapshot.as_ref().map(|s| &s.label),
+            "has_drift": has_drift,
+            "changes": changes,
+        },
+    }))
 }
 
 pub(crate) fn handle_status(target: &Target, ctx: &Ctx) -> Option<Response> {
@@ -110,92 +122,218 @@ pub(crate) fn handle_status(target: &Target, ctx: &Ctx) -> Option<Response> {
         None | Some("" | "full") => true,
         Some("fast") => false,
         Some(_) => {
-            return Some(Response::json(
-                400,
-                &json!({ "error": "invalid_depth", "message": "depth must be fast or full" }),
+            return Some(bad_request(
+                "invalid_depth",
+                Some("depth must be fast or full"),
             ));
         }
     };
-    // `?? undefined`, then spread only when truthy. `harness` only reaches the dry run.
-    let project_path = target.param("projectPath").filter(|p| !p.is_empty());
-    let home = resolve_home_root_in(ctx.env);
-    if full && plugin_model_rs::profile::live_harness_files_in_home(&home) {
-        return None;
+    let given = |name: &str| target.param(name).filter(|p| !p.is_empty());
+    let project = given("projectPath");
+    if project.as_ref().is_some_and(|p| !p.starts_with('/')) {
+        return Some(bad_request(
+            "invalid_project_path",
+            Some("projectPath must be an absolute path"),
+        ));
     }
-    let active = plugin_model_rs::profile::active_profile_name(ctx.env)??;
-    // A hand-back never creates the library.
-    if !std::path::Path::new(&db_rs::paths::db_path(ctx.env)).exists() {
-        return None;
-    }
-    let db = open_library(ctx.env).ok()?;
-    let model = model(&db, ctx.env);
-    let (profile_exists, warning) =
-        plugin_model_rs::profile::status_warning_before_dry_run(&model, &active).ok()??;
-    let project = match &project_path {
-        None => None,
-        Some(path) => Some(project_drift_na(&model, path)?),
-    };
-    let depth = if full { "full" } else { "fast" };
+    let project = project.map(|p| posix_resolve("/", &p));
+    Some(
+        match status(ctx, full, given("harness").as_deref(), project.as_deref()) {
+            Ok(body) => Response::json(200, &body),
+            Err(message) => Response::json(
+                500,
+                &json!({ "error": "status_failed", "message": message }),
+            ),
+        },
+    )
+}
 
-    // `computeGlobalProfilePanelStatus`: a warning on an active profile never applied is red.
-    let panel = json!({ "status": "red", "reasons": ["status_warning", "profile_not_applied"] });
-    let rows = || json!({ "plugins": [], "mcp": [] });
-    let mut drift_summary = Map::new();
-    drift_summary.insert(
+/// `detectGlobalProfileStatus`, then `withSwitchingStatus`.
+fn status(ctx: &Ctx, full: bool, harness: Option<&str>, project: Option<&str>) -> Thrown<Value> {
+    let db = open_library(ctx.env).map_err(plain)?;
+    let mctx = &model(&db, ctx.env);
+    let home = resolve_home_root_in(ctx.env);
+    let drift = load_global_drift(mctx, harness, &switch::cwd(), &mut Vec::new())
+        .or_else(|e| unreadable_drift(ctx, switch::apply_error(e)))?;
+    let active = drift.active_profile.as_deref();
+
+    let installs = match &drift.snapshot_id {
+        Some(id) => list_global_apply_snapshot_installs(mctx, id).map_err(plain)?,
+        None => Vec::new(),
+    };
+    let in_snapshot = |path: &str| {
+        installs.iter().any(|i| {
+            i.files
+                .as_array()
+                .is_some_and(|files| files.iter().any(|f| f == path))
+        })
+    };
+    let blocking = || drift.changes.iter().filter(|c| !c.is_kept());
+    let owned = blocking().filter(|c| in_snapshot(&c.path)).count();
+    let non_owned = blocking().count() - owned;
+
+    let (harnesses, (missing_plugins, missing_mcp)) = if full {
+        let rows = live_rows(mctx, &home, &drift)?;
+        (harnesses_value(&rows), count_missing(&rows))
+    } else {
+        let none = || json!({ "plugins": [], "mcp": [] });
+        (json!({ "claude-code": none(), "cursor": none() }), (0, 0))
+    };
+    let contents = match active {
+        Some(name) => crate::profile_contents::build(mctx, ctx, name)?.unwrap_or_default(),
+        None => Value::Null,
+    };
+    let host_managed = full.then(|| host_managed(&home, &contents)).transpose()?;
+    let project = project.map(|root| project_drift(mctx, root)).transpose()?;
+
+    let (mut light, mut reasons) = panel_status(&PanelInput {
+        fast: !full,
+        applied: drift.applied,
+        has_active_profile: active.is_some(),
+        stack_in_sync: drift.stack_in_sync,
+        owned_drift: owned,
+        non_owned_drift: non_owned,
+        missing_plugins,
+        missing_mcp,
+        project_drifted: project.as_ref().is_some_and(|p| p["status"] == "drifted"),
+        warning: drift.warning.is_some(),
+        host_collisions: host_managed
+            .as_ref()
+            .and_then(|h| h["cursor"]["collisions"].as_array())
+            .map_or(0, Vec::len),
+    });
+    // `withSwitchingStatus`.
+    let switching = switch::in_progress(ctx);
+    if switching {
+        light = "yellow";
+        reasons.insert(0, "switching");
+    }
+    let global = if !drift.applied {
+        "pending"
+    } else if drift.has_drift {
+        "drifted"
+    } else {
+        "clean"
+    };
+    let mut summary = Map::new();
+    summary.insert(
         "global".into(),
-        json!({ "status": "pending", "owned_changes": 0, "non_owned_changes": 0 }),
+        json!({ "status": global, "owned_changes": owned, "non_owned_changes": non_owned }),
     );
     if let Some(project) = project {
-        drift_summary.insert("project".into(), project);
+        summary.insert("project".into(), project);
     }
 
     let mut out = Map::new();
     out.insert("active_profile".into(), json!(active));
-    out.insert("profile_exists".into(), json!(profile_exists));
-    out.insert("applied".into(), json!(false));
-    out.insert("snapshot_id".into(), Value::Null);
-    out.insert("snapshot_at".into(), Value::Null);
-    out.insert("stack_in_sync".into(), json!(false));
-    out.insert("has_drift".into(), json!(true));
-    out.insert("changes".into(), json!([]));
-    out.insert("warning".into(), json!(warning));
-    out.insert("depth".into(), json!(depth));
-    out.insert("as_of".into(), json!(models_rs::SystemClock.now_iso()));
-    out.insert("panel".into(), panel);
-    out.insert(
-        "harnesses".into(),
-        json!({ "claude-code": rows(), "cursor": rows() }),
-    );
-    out.insert("drift_summary".into(), Value::Object(drift_summary));
-    // `buildProfileContents` is null for a missing plugin and an untagged one.
-    out.insert("contents".into(), Value::Null);
-    if full {
-        out.insert(
-            "host_managed".into(),
-            json!({ "cursor": { "skills": [], "collisions": [] } }),
-        );
-        // `detectNotStagedProfileResources` finds no profile to compare with.
-        out.insert("untracked_resource_count".into(), json!(0));
-        out.insert("not_staged_count".into(), json!(0));
+    out.insert("profile_exists".into(), json!(drift.profile_exists));
+    out.insert("applied".into(), json!(drift.applied));
+    out.insert("snapshot_id".into(), json!(drift.snapshot_id));
+    out.insert("snapshot_at".into(), json!(drift.snapshot_at));
+    out.insert("stack_in_sync".into(), json!(drift.stack_in_sync));
+    out.insert("has_drift".into(), json!(drift.has_drift));
+    out.insert("changes".into(), changes(&home, &drift));
+    if let Some(warning) = &drift.warning {
+        out.insert("warning".into(), json!(warning));
     }
+    out.insert("depth".into(), json!(if full { "full" } else { "fast" }));
+    out.insert("as_of".into(), json!(models_rs::SystemClock.now_iso()));
+    out.insert(
+        "panel".into(),
+        json!({ "status": light, "reasons": reasons }),
+    );
+    out.insert("harnesses".into(), harnesses);
+    out.insert("drift_summary".into(), Value::Object(summary));
+    out.insert("contents".into(), contents);
+    if let Some(host_managed) = host_managed {
+        out.insert("host_managed".into(), host_managed);
+    }
+    // Left out where the files cannot be scanned: the rest of the status still holds.
+    if let Some(name) = active.filter(|name| full && *name != CLEARED_GLOBAL_PROFILE_NAME) {
+        let input = Input {
+            selector: name.to_owned(),
+            project: false,
+            project_path: None,
+            harness: harness.map(str::to_owned),
+        };
+        if let Ok(rows) = not_staged(mctx, ctx, &input) {
+            out.insert("untracked_resource_count".into(), json!(rows.len()));
+            out.insert("not_staged_count".into(), json!(rows.len()));
+        }
+    }
+    // Each status is read again, so none is an older one.
     out.insert("refreshing".into(), json!(false));
-    out.insert("updates".into(), upstream_check_summary(&db)?);
-    let unread: i64 = db
+    let unread = || "The library cannot be read".to_owned();
+    out.insert(
+        "updates".into(),
+        upstream_check_summary(&db).ok_or_else(unread)?,
+    );
+    let count: i64 = db
         .conn
         .query_row(
             "SELECT COUNT(*) AS n FROM notifications WHERE read_at IS NULL",
             [],
             |r| r.get(0),
         )
-        .ok()?;
-    out.insert("unread_count".into(), json!(unread));
-    // `withSwitchingStatus`: the switch registry is the original's (#846).
-    out.insert("switching".into(), json!(false));
-    let body = Value::Object(out);
-    if body.to_string().contains('\u{FFFD}') {
-        return None;
-    }
-    Some(Response::json(200, &body))
+        .map_err(plain)?;
+    out.insert("unread_count".into(), json!(count));
+    out.insert("switching".into(), json!(switching));
+    Ok(Value::Object(out))
+}
+
+/// A profile whose files cannot be worked out: the status says why.
+fn unreadable_drift(ctx: &Ctx, message: String) -> Thrown<GlobalDrift> {
+    let Some(active) = plugin_model_rs::profile::active_profile_name(ctx.env) else {
+        return Err(message);
+    };
+    Ok(GlobalDrift {
+        active_profile: active,
+        profile_exists: true,
+        has_drift: true,
+        warning: Some(message),
+        ..GlobalDrift::default()
+    })
+}
+
+/// The changes, each with the resources it touches.
+fn changes(home: &str, drift: &GlobalDrift) -> Value {
+    let expected = drift.expected_apply.iter().flat_map(|a| &a.expected_files);
+    let texts: HashMap<&str, &str> = expected
+        .filter_map(|f| Some((f["path"].as_str()?, f["content"].as_str()?)))
+        .collect();
+    drift
+        .changes
+        .iter()
+        .map(|change| {
+            let mut value = change.to_value();
+            if change.changed_by.is_none()
+                && let Some(expected) = texts.get(change.path.as_str())
+            {
+                let current = std::fs::read(posix_join(&[home, &change.path]))
+                    .ok()
+                    .map(|bytes| utf8_lossy(&bytes));
+                value["affected_resources"] =
+                    affected_resources(&change.path, expected, current.as_deref());
+            }
+            value
+        })
+        .collect()
+}
+
+/// `buildHarnessLiveStatusMap` of a full status.
+fn live_rows(
+    mctx: &models_rs::Ctx,
+    home: &str,
+    drift: &GlobalDrift,
+) -> Thrown<Vec<HarnessLiveStatus>> {
+    let merged = merge_plugins_for_apply(mctx, &drift.plugin_ids).map_err(plain)?;
+    let run = drift.expected_apply.as_ref();
+    let declared = match run {
+        Some(run) => declared_mcp_from_files(&run.harnesses, &run.expected_files),
+        None => declared_by_name(&merged.resources),
+    };
+    let resolution = run.map(|r| &r.resolution);
+    harness_live_status(mctx, home, &merged.plugin_pins, resolution, &declared)
 }
 
 #[cfg(test)]
@@ -226,6 +364,7 @@ mod tests {
                 port: 7474,
                 version: "0.0.0",
                 first_run: false,
+                state: &Default::default(),
                 env: &env,
             };
             handle_status(&Target::parse(target).unwrap(), &ctx)
@@ -235,31 +374,6 @@ mod tests {
             let env = |n: &str| self.var(n);
             open_library(&env).unwrap().conn.execute_batch(sql).unwrap();
         }
-
-        /// Every file under the folder with its bytes.
-        fn files(&self) -> Vec<(std::path::PathBuf, Vec<u8>)> {
-            fn walk(dir: &std::path::Path, out: &mut Vec<(std::path::PathBuf, Vec<u8>)>) {
-                for entry in std::fs::read_dir(dir).unwrap().flatten() {
-                    let path = entry.path();
-                    if path.is_dir() {
-                        walk(&path, out);
-                    } else {
-                        out.push((path.clone(), std::fs::read(&path).unwrap()));
-                    }
-                }
-            }
-            let mut out = Vec::new();
-            walk(&self.0, &mut out);
-            out.sort();
-            out
-        }
-
-        /// Asserts the request is handed back with nothing written.
-        fn held(&self, target: &str) {
-            let before = self.files();
-            assert!(self.get(target).is_none(), "{target} was answered");
-            assert!(before == self.files(), "{target} wrote files");
-        }
     }
 
     impl Drop for Home {
@@ -268,76 +382,97 @@ mod tests {
         }
     }
 
+    fn body(response: Option<Response>) -> Value {
+        let response = response.expect("answered");
+        let body: Value = serde_json::from_slice(&response.body).unwrap();
+        assert_eq!(response.status, 200, "{body}");
+        body
+    }
+
     #[test]
-    fn holds_what_is_not_ported_and_writes_nothing() {
-        let home = Home::new("holds");
-        // The boot's `global default` is a tagged profile: the dry run.
-        home.held("/v1/status");
-        home.held("/v1/status?depth=fast");
-        home.sql("UPDATE plugins SET tags = '[]';");
-        assert_eq!(home.get("/v1/status").unwrap().status, 200);
-        // Relative, NUL and U+FFFD project paths, a matched project, any relative stored path.
-        home.held("/v1/status?projectPath=rel/dir");
-        home.held("/v1/status?projectPath=/tmp/a%00b");
-        home.held("/v1/status?projectPath=/tmp/%EF%BF%BD");
+    fn answers_for_the_profile_the_boot_makes() {
+        let home = Home::new("boot");
+        let status = body(home.get("/v1/status"));
+        assert_eq!(status["active_profile"], "global default");
+        assert_eq!(status["applied"], false);
+        assert_eq!(status["depth"], "full");
+        assert_eq!(status["refreshing"], false);
+        assert_eq!(status["switching"], false);
+        assert_eq!(status["drift_summary"]["global"]["status"], "pending");
+        assert_eq!(status["not_staged_count"], 0);
+        let fast = body(home.get("/v1/status?depth=fast"));
+        assert_eq!(
+            fast["harnesses"]["cursor"],
+            json!({"plugins": [], "mcp": []})
+        );
+        assert!(fast.get("host_managed").is_none());
+        assert!(fast.get("not_staged_count").is_none());
+    }
+
+    #[test]
+    fn refuses_what_it_cannot_read() {
+        let home = Home::new("refuses");
+        let status = |target: &str| home.get(target).unwrap().status;
+        assert_eq!(status("/v1/status?depth=no"), 400);
+        assert_eq!(status("/v1/status?projectPath=rel/dir"), 400);
+    }
+
+    #[test]
+    fn a_missing_profile_and_a_skill_of_the_home_are_told() {
+        let home = Home::new("told");
+        let skill = home.0.join("home/.claude/skills/mine");
+        std::fs::create_dir_all(&skill).unwrap();
+        std::fs::write(
+            skill.join("SKILL.md"),
+            "---\nname: mine\ndescription: d\n---\ntext\n",
+        )
+        .unwrap();
+        let rows = |home: &Home| -> i64 {
+            let env = |n: &str| home.var(n);
+            let db = open_library(&env).unwrap();
+            let sql = "SELECT COUNT(*) FROM resources";
+            db.conn.query_row(sql, [], |r| r.get(0)).unwrap()
+        };
+        let before = rows(&home);
+        assert_eq!(body(home.get("/v1/status"))["not_staged_count"], 1);
+        assert_eq!(rows(&home), before, "a status records nothing");
+        let pointer = home.0.join("home/.harnesstap/active-profile.json");
+        std::fs::write(&pointer, "{\"name\":\"ghost\"}").unwrap();
+        let status = body(home.get("/v1/status"));
+        assert_eq!(status["profile_exists"], false);
+        assert_eq!(status["contents"], Value::Null);
+    }
+
+    #[test]
+    fn a_project_is_compared_with_its_last_snapshot() {
+        let home = Home::new("project");
         let project = home.0.join("project");
         std::fs::create_dir(&project).unwrap();
         let project = project.to_string_lossy().into_owned();
         let target = format!("/v1/status?depth=fast&projectPath={project}/");
-        assert_eq!(home.get(&target).unwrap().status, 200);
+        let drift = || body(home.get(&target))["drift_summary"]["project"].clone();
+        assert_eq!(drift(), json!({"status": "na", "report": null}));
         home.sql(&format!(
             "INSERT INTO projects (id, local_id, name, local_path, created_at) \
-             VALUES ('p1', 'other', 'p', '{project}', 'now');"
-        ));
-        home.held(&target);
-        home.sql("UPDATE projects SET local_path = 'relative';");
-        home.held(&target);
-        home.sql("DELETE FROM projects;");
-        // A folder with a git origin: no project, one to move to it, then one it keys.
-        let git = |args: &[&str]| {
-            std::process::Command::new("git")
-                .args(args)
-                .current_dir(&project)
-                .output()
-                .map(|o| o.status.success())
-                .unwrap_or(false)
-        };
-        assert!(git(&["init", "-q"]));
-        assert!(git(&[
-            "remote",
-            "add",
-            "origin",
-            "https://example.com/x.git"
-        ]));
-        assert_eq!(home.get(&target).unwrap().status, 200);
-        home.sql(&format!(
-            "INSERT INTO projects (id, local_id, name, local_path, created_at) \
-             VALUES ('p1', '{}', 'p', '/elsewhere', 'now');",
+             VALUES ('p1', '{}', 'p', '{project}', 'now');",
             harness_rs::project_identity::path_project_id("/", &project)
         ));
-        home.held(&target);
-        home.sql("UPDATE projects SET local_id = '', git_origin = 'https://example.com/x';");
-        home.held(&target);
-        home.sql("DELETE FROM projects;");
-        // Live harness files at full depth; fast depth does not read them.
-        std::fs::create_dir(home.0.join("home/.cursor")).unwrap();
-        home.held("/v1/status");
-        assert_eq!(home.get("/v1/status?depth=fast").unwrap().status, 200);
-        std::fs::remove_dir(home.0.join("home/.cursor")).unwrap();
-        // A lone surrogate in the pointer reads as U+FFFD, which the original echoes escaped.
-        let pointer = home.0.join("home/.harnesstap/active-profile.json");
-        std::fs::write(&pointer, "{\"name\":\"x\\udc00\"}").unwrap();
-        home.held("/v1/status");
-        // No active profile: the boot always sets one, so it is not recorded.
-        std::fs::remove_file(&pointer).unwrap();
-        home.held("/v1/status");
-        // No library: handed back without creating it.
-        std::fs::write(&pointer, "{\"name\":\"ghost\"}").unwrap();
-        let db = home.0.join("home/.harnesstap/harnesstap.db");
-        std::fs::remove_file(&db).unwrap();
-        home.held("/v1/status?depth=fast");
-        assert!(!db.exists());
-        // The depth is checked first.
-        assert_eq!(home.get("/v1/status?depth=no").unwrap().status, 400);
+        assert_eq!(drift()["status"], "clean");
+        assert_eq!(drift()["report"]["snapshot_id"], Value::Null);
+        home.sql(
+            "INSERT INTO snapshots (id, project_id, label, state, created_at) VALUES \
+             ('s1', 'p1', 'first', '{\"platform_files\":{\"cursor\":{\"a.md\":\"a\",\"b.md\":\"b\",\"c.md\":\"c\"}}}', 'now');",
+        );
+        std::fs::write(format!("{project}/a.md"), "a").unwrap();
+        std::fs::write(format!("{project}/b.md"), "other").unwrap();
+        let found = drift();
+        assert_eq!(found["status"], "drifted");
+        assert_eq!(
+            found["report"]["changes"],
+            json!([
+                {"path": "b.md", "type": "modified", "platform": "cursor"},
+                {"path": "c.md", "type": "deleted", "platform": "cursor"},
+            ])
+        );
     }
 }

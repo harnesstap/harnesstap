@@ -187,7 +187,7 @@ pub fn unsupported_source(source: &str) -> Option<YamlError> {
     }
     if parse_may_accept_invalid(source) {
         return Some(YamlError::Unsupported(
-            "a document with a shape parse may read where the original fails".into(),
+            "a document that cannot be edited in place".into(),
         ));
     }
     None

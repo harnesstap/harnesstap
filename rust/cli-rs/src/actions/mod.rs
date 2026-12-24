@@ -15,16 +15,72 @@ use ui_rs::{Theme, Token, render_danger, render_hint, render_kv, render_success,
 use crate::Host;
 use crate::commander::ActionCall;
 
-mod add;
+/// What a service gave; its error ends the command with that message.
+macro_rules! given {
+    ($result:expr) => {
+        match $result {
+            Ok(value) => value,
+            Err(error) => {
+                let message = $crate::actions::mcp::undriven_lines(&error.to_string());
+                return Some($crate::actions::thrown(&message));
+            }
+        }
+    };
+}
+
+thread_local! {
+    /// The last error that kept this run from an answer of its own.
+    static UNANSWERED: std::cell::RefCell<Option<String>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Notes why there is no value, for a run that then ends without an answer.
+pub(crate) trait Noted<T> {
+    fn noted(self) -> Option<T>;
+}
+
+impl<T, E: std::fmt::Display> Noted<T> for Result<T, E> {
+    fn noted(self) -> Option<T> {
+        self.map_err(|e| UNANSWERED.set(Some(e.to_string()))).ok()
+    }
+}
+
+/// Notes that a run stops for values nobody gave, for a run that then ends without an answer.
+fn note_missing_values() {
+    UNANSWERED.set(Some(
+        "This command needs more values. Pass them as arguments (see --help), or run it in a terminal to be asked"
+            .to_owned(),
+    ));
+}
+
+/// What a run without an answer of its own ends with: the error it met, if it noted one.
+pub(crate) fn unanswered() -> Printed {
+    let message = UNANSWERED.take();
+    let message = message.filter(|m| !emit_rs::js::trim(m).is_empty());
+    thrown(&match message {
+        Some(message) => {
+            let message = match message.strip_prefix(serializers_rs::HELD_PREFIX) {
+                Some(reason) => format!("This cannot be done: {reason}"),
+                None => message,
+            };
+            mcp::undriven_lines(&message)
+        }
+        None => "This command could not be completed".to_owned(),
+    })
+}
+
+pub mod add;
 mod add_install;
 mod apply;
-mod apply_local;
+pub mod apply_local;
+mod ask;
 mod audit;
 mod auth;
-mod clone;
 mod completion;
 mod config;
 mod create;
+mod device_prompt;
+mod directories;
 mod doctor;
 mod environment;
 mod environment_write;
@@ -35,32 +91,42 @@ mod history;
 mod init;
 mod lock;
 mod marketplace;
-mod marketplace_refresh;
+mod marketplace_edit;
 pub(crate) mod mcp;
 mod migrate;
 mod mirror;
 mod notifications;
 mod open;
 mod pack;
+mod pins;
 mod plugin;
 mod plugin_add;
-mod plugin_catalog;
+pub mod plugin_catalog;
 mod plugin_check;
 mod plugin_edit;
 mod plugin_editor;
 mod plugin_from_source;
-mod plugin_origin;
+pub mod plugin_origin;
 mod plugin_origin_git;
-mod plugin_publish;
-mod plugin_pull;
+mod plugin_package;
+pub mod plugin_publish;
+pub mod plugin_pull;
 mod plugin_validate;
 mod plugin_write;
 mod profile;
-mod remote;
+mod profile_copy;
+mod profile_create;
+mod profile_live;
+mod profile_preview;
+mod profile_stash;
+mod prompt;
+pub mod remote;
 mod remote_list;
 pub(crate) mod resource;
 mod resource_show;
 mod scan;
+mod sidecar;
+mod skill_source;
 mod status;
 mod table;
 mod targets;
@@ -196,9 +262,22 @@ pub fn run(
     shown: Shown,
 ) -> Option<Printed> {
     take_refusal();
-    let printed = answer(call, host, args, shown);
+    UNANSWERED.take();
+    let next = ask::fill(call, &Ctx { host, args, shown });
+    let mut args = args.to_vec();
+    let asked = match next {
+        None => None,
+        Some(ask::Next::Stop(printed)) => return Some(printed),
+        Some(ask::Next::Run { call, settled }) => {
+            if settled {
+                args.push("--no-interactive".to_owned());
+            }
+            Some(call)
+        }
+    };
+    let printed = answer(asked.as_ref().unwrap_or(call), host, &args, shown);
     let Some(refusal) = take_refusal() else {
-        return printed;
+        return printed.or_else(|| output_format(call).err());
     };
     let answered = printed.filter(|out| shown(out.code, out.themed));
     Some(answered.unwrap_or_else(|| thrown(&mcp::visible(&refusal))))
@@ -218,7 +297,7 @@ fn answer(
         return refused.then_some(refusal);
     }
     match path.as_slice() {
-        ["help"] => crate::help_theme(host, args).map(|theme| help::help(call, &theme)),
+        ["help"] => Some(help::help(call, &crate::help_theme(host, args))),
         ["help", "scenario"] => Some(help::scenario(call)),
         ["config", "show"] => config::show(call, &Ctx { host, args, shown }),
         ["config", "validate"] => config::validate(call, &Ctx { host, args, shown }),
@@ -251,6 +330,30 @@ fn answer(
         ["resource", "scope"] => {
             with_selector_notices(true, || resource::scope(call, &Ctx { host, args, shown }))
         }
+        ["resource", "directories", "list"] => directories::list(call, &Ctx { host, args, shown }),
+        ["resource", "directories", "add"] => directories::add(call, &Ctx { host, args, shown }),
+        ["resource", "directories", "remove"] => {
+            directories::remove(call, &Ctx { host, args, shown })
+        }
+        ["resource", "directories", "rescan"] => {
+            directories::rescan(call, &Ctx { host, args, shown })
+        }
+        ["profile", "add-resource"] => with_selector_notices(true, || {
+            profile_live::add_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "commit-resource"] => with_selector_notices(true, || {
+            profile_live::commit_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "remove-resource"] => with_selector_notices(true, || {
+            profile_live::remove_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "add-all-resources"] => {
+            profile_live::add_all_resources(call, &Ctx { host, args, shown })
+        }
+        ["profile", "restore-file"] => profile_live::restore_file(call, &Ctx { host, args, shown }),
+        ["profile", "file-diff"] => profile_live::file_diff(call, &Ctx { host, args, shown }),
+        ["profile", "duplicate"] => profile_copy::duplicate(call, &Ctx { host, args, shown }),
+        ["profile", "detach"] => profile_copy::detach(call, &Ctx { host, args, shown }),
         ["__complete"] => completion::complete(call, &Ctx { host, args, shown }),
         ["init", "completion"] => Some(completion::script(call)),
         ["init"] => init::init(call, &Ctx { host, args, shown }),
@@ -280,22 +383,31 @@ fn answer(
         ["profile", "publish"] => plugin_publish::publish_profile(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
         ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
-        ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),
-        ["profile", "delete"] => create::profile_delete(call, &Ctx { host, args, shown }),
+        ["profile", "create"] => profile_create::profile_create(call, &Ctx { host, args, shown }),
+        ["profile", "delete"] => profile_create::profile_delete(call, &Ctx { host, args, shown }),
         ["history"] => history::history(call, &Ctx { host, args, shown }),
         ["revert"] => history::revert(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
         ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
         ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),
         ["environment", "status"] => environment::status(call, &Ctx { host, args, shown }),
+        ["marketplace", "add"] => marketplace_edit::add(call, &Ctx { host, args, shown }),
+        ["marketplace", "remove"] => marketplace_edit::remove(call, &Ctx { host, args, shown }),
         ["marketplace", "list"] => marketplace::list(call, &Ctx { host, args, shown }),
         ["marketplace", "show"] => marketplace::show(call, &Ctx { host, args, shown }),
         ["profile", "list"] => profile::list(call, &Ctx { host, args, shown }),
         ["profile", "show"] => profile::show(call, &Ctx { host, args, shown }),
         ["profile", "switch"] => profile::use_or_switch(call, &Ctx { host, args, shown }, true),
         ["profile", "status"] => profile::status(call, &Ctx { host, args, shown }),
-        ["profile", "preview"] => profile::preview(call, &Ctx { host, args, shown }),
-        ["profile", "stash"] => profile::stash(call, &Ctx { host, args, shown }),
+        ["profile", "preview"] => profile_preview::preview(call, &Ctx { host, args, shown }),
+        ["profile", "stash"] => profile_stash::push(call, &Ctx { host, args, shown }),
+        ["profile", "stash", "list"] => profile_stash::list(call, &Ctx { host, args, shown }),
+        ["profile", "stash", "pop"] => {
+            profile_stash::restore(call, &Ctx { host, args, shown }, true)
+        }
+        ["profile", "stash", "apply"] => {
+            profile_stash::restore(call, &Ctx { host, args, shown }, false)
+        }
         ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
         ["plugin" | "profile", "pull"] => plugin_pull::pull(call, &Ctx { host, args, shown }),
         ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args, shown }),
@@ -334,6 +446,7 @@ fn answer(
         ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
         ["auth", "logout"] => auth::logout(call, &Ctx { host, args, shown }),
         ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
+        ["github", "login"] => github::login(&Ctx { host, args, shown }),
         ["github", "status"] => github::status(call, &Ctx { host, args, shown }),
         ["github", "logout"] => github::logout(&Ctx { host, args, shown }),
         ["notifications"] | ["notifications", "list"] => {
@@ -382,6 +495,11 @@ pub(crate) fn opt_str<'a>(call: &'a ActionCall, key: &str) -> Option<&'a str> {
 
 thread_local! {
     static THEME: Cell<Option<Theme>> = const { Cell::new(None) };
+}
+
+/// Text from a file or the library, safe to show ([`mcp::undriven`]).
+pub(crate) fn shown(text: &str) -> String {
+    mcp::undriven(text)
 }
 
 /// The theme `ui` lines of this run are styled with; `None` when colors are on but Rust does
@@ -587,22 +705,6 @@ pub(crate) fn fail(message: &str, hints: &[&str]) -> Printed {
         code: 1,
         themed: false,
     }
-}
-
-/// Whether `failCaught` (`mapUserFacingError`) rewords this message: a SQLite UNIQUE failure
-/// or a git failure. An action checks it before its first write and hands back when it does.
-pub(crate) fn reworded(message: &str) -> bool {
-    let lower = message.to_lowercase();
-    message.contains("UNIQUE constraint failed")
-        || message.starts_with("Couldn't reach")
-        || [
-            "could not read username",
-            "terminal prompts disabled",
-            "authentication failed",
-            "fatal:",
-        ]
-        .iter()
-        .any(|s| lower.contains(s))
 }
 
 /// `failCaught` of a plain `Error` thrown by an action (no hint).

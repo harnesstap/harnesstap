@@ -116,7 +116,7 @@ pub type SharedGroups = Vec<Vec<Vec<PathStep>>>;
 
 /// `parse(source)`, and where its value reaches one collection more than once: an alias is
 /// the anchored node's own object, and so is every collection inside it. Unsupported where
-/// an alias is inside the node it names (the original's value is circular) and where more
+/// an alias is inside the node it names and where more
 /// than 1000 paths are shared.
 pub fn parse_shared(source: &str) -> Result<(Value, SharedGroups), YamlError> {
     parse_with(source, true)
@@ -127,13 +127,11 @@ fn parse_with(source: &str, shared: bool) -> Result<(Value, SharedGroups), YamlE
     let source = source.strip_prefix('\u{FEFF}').unwrap_or(source);
     if has_lone_carriage_return(source) {
         return Err(YamlError::Unsupported(
-            "a carriage return outside a CRLF line break (the original reads it as content)".into(),
+            "a carriage return outside a CRLF line break".into(),
         ));
     }
     if declares_yaml_1_1(source) {
-        return Err(YamlError::Unsupported(
-            "a %YAML 1.1 document (the original switches to the YAML 1.1 schema)".into(),
-        ));
+        return Err(YamlError::Unsupported("a %YAML 1.1 document".into()));
     }
     let mut patched: Option<String> = None;
     loop {
@@ -226,7 +224,7 @@ fn shared_groups(root: &Node) -> Result<SharedGroups, YamlError> {
             let at = node as *const Node;
             if self.open.contains(&at) {
                 return Err(YamlError::Unsupported(
-                    "an alias inside the node it names (the original's value is circular)".into(),
+                    "an alias inside the node it names".into(),
                 ));
             }
             match node {
@@ -669,7 +667,7 @@ fn to_js<'a>(node: &'a Node, anchors: &mut HashMap<usize, Anchor<'a>>) -> Result
             // yet is inside it: the original's value is circular.
             if !anchors.contains_key(id) {
                 return Err(YamlError::Unsupported(
-                    "an alias inside the node it names (the original's value is circular)".into(),
+                    "an alias inside the node it names".into(),
                 ));
             }
             // `Alias.toJS`: count the read against `maxAliasCount`.

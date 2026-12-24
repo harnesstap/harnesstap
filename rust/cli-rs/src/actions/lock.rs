@@ -7,20 +7,30 @@ use lockfile_rs::export::{
 use lockfile_rs::{LockError, YamlError, lockfile_path, read_lockfile};
 use serde_json::Value;
 
-use super::mcp::{drives_terminal, shell_safe, visible};
+use super::mcp::{drives_terminal, shell_safe, undriven_lines, visible};
 use super::scan::library;
-use super::{Ctx, Printed, fail, opt_str};
+use super::{Ctx, Noted, Printed, fail, opt_str};
 use crate::commander::ActionCall;
 
 const HINTS: [&str; 2] = ["ht apply", "ht install"];
 
-/// What the original prints for a lockfile it cannot read. `None` for the messages of the YAML
-/// parser and the file system, worded differently here, unless [`refusal`] keeps the file.
+/// The error for a lockfile that cannot be read: always an answer. The YAML parser and the file
+/// system word theirs differently from the original (ADR-033).
 pub(super) fn unreadable(error: &LockError, root: &str) -> Option<Printed> {
     match error {
         LockError::Invalid(m) => Some(fail(&visible(m), &[])),
-        _ => refusal(root, true),
+        _ => refusal(root, true).or_else(|| Some(fail(&described(error, root), &[]))),
     }
+}
+
+/// What is wrong with a lockfile that is not usable YAML, or that cannot be opened.
+pub(super) fn described(error: &LockError, root: &str) -> String {
+    let reason = match error {
+        LockError::Yaml(reason) => reason.to_string(),
+        other => other.to_string(),
+    };
+    let path = lockfile_path(root);
+    undriven_lines(&format!("Invalid lockfile in {path}: {reason}"))
 }
 
 /// The error for a lockfile with special characters that is not answered here (ADR-023); `None`
@@ -72,10 +82,10 @@ pub(super) fn hostile_names(ctx: &Ctx) -> Option<Printed> {
                  UNION ALL SELECT profile_name, '' FROM global_apply_snapshots
                  UNION ALL SELECT name, metadata FROM resources WHERE type = 'plugin'",
             )
-            .ok()?;
-        let mut rows = stmt.query([]).ok()?;
-        while let Some(row) = rows.next().ok()? {
-            let (name, other): (String, String) = (row.get(0).ok()?, row.get(1).ok()?);
+            .noted()?;
+        let mut rows = stmt.query([]).noted()?;
+        while let Some(row) = rows.next().noted()? {
+            let (name, other): (String, String) = (row.get(0).noted()?, row.get(1).noted()?);
             if drives_terminal(&name)
                 || drives_terminal(&other)
                 || serde_json::from_str(&other).is_ok_and(|v| hostile(&v))
@@ -140,7 +150,16 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         Ok(ts) => ts,
         Err(TimestampError::Invalid(m)) => return Some(fail(&m, &HINTS)),
         Err(TimestampError::Range) => return Some(fail("Invalid time value", &[])),
-        Err(TimestampError::Unsupported) => return None,
+        // A zoned date that is not ISO 8601, which the option asks for.
+        Err(TimestampError::Unsupported) => {
+            let given = undriven_lines(opt_str(call, "timestamp").unwrap_or_default());
+            return Some(fail(
+                &format!(
+                    "Invalid timestamp \"{given}\". Expected timezone-aware ISO 8601, e.g. 2024-06-01T00:00:00+00:00."
+                ),
+                &HINTS,
+            ));
+        }
     };
     let document = export_sbom(&lock, format, &timestamp);
 
@@ -159,11 +178,10 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         return None;
     }
     let path = ctx.resolve(output)?;
-    // A failed write goes to the original, which makes the same folders and words the error.
     if let Some(dir) = std::path::Path::new(&path).parent() {
-        std::fs::create_dir_all(dir).ok()?;
+        given!(std::fs::create_dir_all(dir));
     }
-    std::fs::write(&path, document).ok()?;
+    given!(std::fs::write(&path, document));
     Some(Printed {
         stdout: Default::default(),
         stderr: Default::default(),

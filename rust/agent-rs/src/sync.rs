@@ -8,12 +8,10 @@
 //! `500 harness_sync_failed`.
 //!
 //! Held (`None`, the original answers): a sync any step of which holds or throws before it
-//! writes (what holds is in `serializers_rs::harness_sync_material` and `materialize`), a
-//! project path that is not absolute (the original resolves it against its own working folder),
-//! a project folder with a git `origin` (the original may move path-keyed rows), and a library
-//! that cannot be read.
+//! writes (what holds is in `serializers_rs::harness_sync_material` and `materialize`) and
+//! a library that cannot be read.
 
-use harness_rs::project_identity::{Identity, resolve_project_identity};
+use harness_rs::project_identity::resolve_project_identity;
 use models_rs::js_trim;
 use serde_json::json;
 use serializers_rs::harness_union_sync::{SyncError, SyncRequest, sync_configured};
@@ -81,11 +79,14 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
         Err(response) => return Some(response),
     };
     let identity = match &body.project {
-        Some(path) if !path.starts_with('/') => return None,
-        Some(path) => match resolve_project_identity("/", path) {
-            identity @ Identity::Path { .. } => Some(identity),
-            Identity::Origin { .. } => return None,
-        },
+        Some(path) if !path.starts_with('/') => {
+            return Some(error(
+                400,
+                "invalid_project_path",
+                "project must be an absolute path",
+            ));
+        }
+        Some(path) => Some(resolve_project_identity("/", path)),
         None => None,
     };
     let db = open_library(ctx.env).ok()?;
@@ -113,7 +114,6 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
         SyncError::NoHarnesses => (400, "no_registered_harnesses"),
         SyncError::NeedTwoHarnesses => (400, "need_two_harnesses"),
         SyncError::Failed(_) => (500, "harness_sync_failed"),
-        SyncError::Held => return None,
     };
     Some(error(status, code, refused.message()))
 }
@@ -165,6 +165,7 @@ mod tests {
             port: 7474,
             version: "0.0.0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         crate::boot::boot(&env).unwrap();
@@ -186,7 +187,7 @@ mod tests {
         };
         set(&["claude-code"]);
         assert_eq!(sync("{}"), Some(400));
-        assert_eq!(sync(r#"{"project":"relative/p1"}"#), None);
+        assert_eq!(sync(r#"{"project":"relative/p1"}"#), Some(400));
         set(&["claude-code", "cursor"]);
         // An empty home: the sync writes nothing and answers.
         assert_eq!(sync("{}"), Some(200));

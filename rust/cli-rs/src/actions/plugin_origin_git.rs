@@ -6,11 +6,15 @@
 //! be inside the checkout, a plugin that links out of its folder is refused (ADR-028), and what
 //! cannot be read is an error of its row. Nothing here is handed back.
 
+use super::Noted;
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
+use agent_rs::clone::{github_token, stage_pinned};
+use agent_rs::marketplace_refresh::{folder_name, prepare};
+use agent_rs::skill_discovery::real_within;
 use apm_bundle_rs::ap_package::parse_ap_package_files;
 use db_rs::paths::posix_join;
 use host_plugins_rs::install_root::is_plugin_install_root;
@@ -28,10 +32,7 @@ use serializers_rs::plugin_source::{is_refused, path_outside, scan_plugin_source
 use serializers_rs::scan_persist::scanned_resources;
 
 use super::Ctx;
-use super::add::real_within;
-use super::clone::{github_token, stage_pinned};
 use super::marketplace::{known, stored_catalog};
-use super::marketplace_refresh::{folder_name, prepare};
 
 /// Where a manifest that lists plugins can be, in the original's order.
 const MANIFESTS: [&str; 5] = [
@@ -74,9 +75,7 @@ impl<'a> Remotes<'a> {
 
     fn token(&mut self) -> Option<String> {
         let ctx = self.ctx;
-        self.token
-            .get_or_insert_with(|| github_token(ctx).flatten())
-            .clone()
+        self.token.get_or_insert_with(|| github_token(ctx)).clone()
     }
 
     /// The checkout of `locator`. `force`: a marketplace is fetched even when its cached copy is
@@ -125,7 +124,7 @@ impl<'a> Remotes<'a> {
         let root = posix_join(&[&self.dir, "cache", "marketplaces", name]);
         if !force
             && self.recent(&posix_join(&[&root, "catalog.json"]))
-            && let Some(Some(stored)) = stored_catalog(&self.dir, name)
+            && let Some(stored) = stored_catalog(&self.dir, name)
             && let Some(sha) = stored.get("sha").and_then(Value::as_str)
             && !sha.is_empty()
         {
@@ -133,8 +132,7 @@ impl<'a> Remotes<'a> {
             return Ok(Fetched { root, sha });
         }
         let token = self.token();
-        let prepared = prepare(self.ctx, &self.dir, &entry, token.as_deref())
-            .ok_or("The folder of the checkout cannot be made.")?;
+        let prepared = prepare(self.ctx, &self.dir, &entry, token.as_deref());
         if let Some(failure) = &prepared.failure {
             prepared.discard();
             return Err(failure.clone());
@@ -233,8 +231,8 @@ fn plugin_folder(root: &str, name: &str) -> Option<String> {
     if !name.split('/').all(folder_name) {
         return None;
     }
-    let found = marketplace_plugin_directory(root, name).ok()??;
-    let real = real_within(&found, &fs::canonicalize(root).ok()?)?;
+    let found = marketplace_plugin_directory(root, name).noted()??;
+    let real = real_within(&found, &fs::canonicalize(root).noted()?)?;
     real.to_str().map(str::to_owned)
 }
 
@@ -284,8 +282,8 @@ fn scan(path: &str, name: &str) -> Result<Option<Source>, String> {
 
 /// An Agent Plugins package, which the scan does not read. `None` when `path` is not one.
 fn agent_plugin(path: &str) -> Option<Result<Source, String>> {
-    let manifest = fs::read_to_string(posix_join(&[path, "plugin.json"])).ok()?;
-    let manifest: Value = serde_json::from_str(&manifest).ok()?;
+    let manifest = fs::read_to_string(posix_join(&[path, "plugin.json"])).noted()?;
+    let manifest: Value = serde_json::from_str(&manifest).noted()?;
     let schema = manifest.get("$schema").and_then(Value::as_str);
     if schema != Some(host_plugins_rs::schema_registry::AP_SCHEMA_URL) {
         return None;
@@ -338,7 +336,7 @@ pub(super) fn holds(mctx: &models_rs::Ctx, plugin: &Plugin, fetched: &Fetched) -
 
 /// `scanOriginTree`.
 fn origin_tree(root: &str, name: &str) -> Option<Source> {
-    let real = fs::canonicalize(root).ok()?;
+    let real = fs::canonicalize(root).noted()?;
     for manifest in MANIFESTS {
         let path = posix_join(&[root, manifest]);
         if real_within(&path, &real).is_some()
@@ -365,8 +363,8 @@ fn refresh_host_copy(
     let declared = [".claude-plugin/plugin.json", "plugin.json"]
         .iter()
         .find_map(|manifest| {
-            let text = fs::read_to_string(posix_join(&[source, manifest])).ok()?;
-            let manifest: Value = serde_json::from_str(&text).ok()?;
+            let text = fs::read_to_string(posix_join(&[source, manifest])).noted()?;
+            let manifest: Value = serde_json::from_str(&text).noted()?;
             let version = emit_rs::js::trim(manifest.get("version")?.as_str()?).to_owned();
             (!version.is_empty()).then_some(version)
         });

@@ -3,23 +3,27 @@
 //! the names of `ui/resource-display.ts` and `ui/hook-display.ts`, and `formatRelativeTime`.
 //! The wizard, a TTY, text other than printable ASCII in the table, and timestamps
 //! this port does not read hand back. `resource delete` and `resource scope` live here too;
-//! `show` is in `resource_show.rs`. `sync` is answered on a library with no resources only.
+//! `show` is in `resource_show.rs`.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use agent_rs::dependency_sync::{Sync, SyncError, sync as sync_library};
 use emit_rs::js::{trim, truthy, utf16_len};
 use models_rs::resource::{
-    LISTABLE_RESOURCE_TYPES, ListFilters, ResolveMode, Resource, ResourceLookup, delete_resource,
-    list_linked_resources, list_resources, resolve_resource,
+    ConflictPolicy, LISTABLE_RESOURCE_TYPES, ListFilters, ResolveMode, Resource, ResourceLookup,
+    delete_resource, list_resources, resolve_resource,
 };
-use plugin_model_rs::dependency::parse_dependency_ref;
-use plugin_model_rs::resolve::known_marketplace_url_in;
 use serde_json::Value;
 use ui_rs::{Column, TableOptions, Token};
 
+use super::audit::count as counted;
 use super::harness::{ctx as model_ctx, open};
-use super::table::printable;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::mcp::visible;
+use super::profile::failed;
+use super::sidecar::with_service;
+use super::{
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
+};
 use crate::commander::ActionCall;
 use serializers_rs::resource_display::{display_name, duplicate_plugin_names, human_name};
 
@@ -94,11 +98,8 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(&message, &[]));
     }
     let json = matches!(format, Format::Json);
-    if !json {
-        // shouldUseInteractiveResourceList.
-        if (search.is_none() && wizard(ctx, false)) || !ctx.answers(uncolored()) {
-            return None;
-        }
+    if !json && !ctx.answers(uncolored()) {
+        return None;
     }
     let resource_type = match resolve_type(positional, flag) {
         TypeFilter::One(t) => Some(t),
@@ -115,7 +116,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             include_composition: false,
         },
     )
-    .ok()?;
+    .noted()?;
     let mut rows = to_rows(listed)?;
     // sortResourcesByUpdatedAt: Date.parse, newest first, stable.
     rows.sort_by_key(|r| std::cmp::Reverse(r.updated_ms));
@@ -123,7 +124,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let items = rows
             .iter()
             .map(|r| {
-                let mut value = serde_json::to_value(&r.resource).ok()?;
+                let mut value = serde_json::to_value(&r.resource).noted()?;
                 value
                     .as_object_mut()?
                     .insert("display_name".into(), Value::String(r.display_name.clone()));
@@ -186,12 +187,16 @@ pub(super) fn wizard(ctx: &Ctx, json: bool) -> bool {
         .var("CI")
         .map(|v| trim(&v).to_lowercase())
         .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
-    (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
+    let asks = (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
         || (host.stdin_is_tty() && host.stdout_is_tty()))
         && !ci
         && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
         && !ctx.args.iter().any(|a| a == "--no-interactive")
-        && !json
+        && !json;
+    if asks {
+        super::note_missing_values();
+    }
+    asks
 }
 
 /// `resource delete`. Hands back the wizard; deletes only when Rust prints the outcome.
@@ -228,7 +233,7 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             &["Run ht resource list to see your resources."],
         )
     };
-    match resolve_resource(&mctx, selector, ResolveMode::Display).ok()? {
+    match resolve_resource(&mctx, selector, ResolveMode::Display).noted()? {
         ResourceLookup::NotFound => Some(not_found()),
         ResourceLookup::Ambiguous { matches } => {
             let mut out = fail(
@@ -252,7 +257,7 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if !ctx.answers(uncolored()) {
                 return None;
             }
-            if !delete_resource(&mctx, &resource.id).ok()? {
+            if !delete_resource(&mctx, &resource.id).noted()? {
                 return Some(not_found());
             }
             let mut out = Printed::styled();
@@ -291,7 +296,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
     let error = |message: String| Some(fail(&message, &[]));
-    let resource = match resolve_resource(&mctx, selector, ResolveMode::Display).ok()? {
+    let resource = match resolve_resource(&mctx, selector, ResolveMode::Display).noted()? {
         ResourceLookup::NotFound => {
             return error(format!("Error: \"{selector}\" isn't in your library."));
         }
@@ -312,7 +317,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return error("Error: Pass at least one harness id.".into());
     }
     let added = serde_json::json!({ "kind": "subset", "harnesses": ids });
-    let plugins = plugin_model_rs::list_plugins_attaching_resource(&mctx, &resource.id).ok()?;
+    let plugins = plugin_model_rs::list_plugins_attaching_resource(&mctx, &resource.id).noted()?;
     if plugins.is_empty() {
         return error(format!(
             "Error: \"{}\" isn't attached to a profile or plugin.",
@@ -323,8 +328,8 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     for plugin in &plugins {
         let current =
             plugin_model_rs::get_plugin_resource_harness_scope(&mctx, &plugin.id, &resource.id)
-                .ok()?;
-        let union = harness_scope_rs::port::union_harness_scopes(current, added.clone()).ok()?;
+                .noted()?;
+        let union = harness_scope_rs::port::union_harness_scopes(current, added.clone()).noted()?;
         scopes.push((plugin.id.as_str(), union));
     }
     let last = scopes.last()?.1.clone();
@@ -350,17 +355,17 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !ctx.answers(out.themed) {
         return None;
     }
-    let tx = db.conn.unchecked_transaction().ok()?;
+    let tx = db.conn.unchecked_transaction().noted()?;
     for (plugin_id, scope) in &scopes {
         plugin_model_rs::set_plugin_resource_harness_scope(&mctx, plugin_id, &resource.id, scope)
-            .ok()?;
+            .noted()?;
     }
-    tx.commit().ok()?;
+    tx.commit().noted()?;
     Some(out)
 }
 
 /// `scopeLine(scope)`.
-fn scope_line(scope: &Value) -> Option<String> {
+pub(super) fn scope_line(scope: &Value) -> Option<String> {
     if scope.get("kind")?.as_str()? == "all" {
         return Some("Applies to all your harnesses".into());
     }
@@ -490,12 +495,12 @@ fn render_section(
             if show_id {
                 cells.push(shorten_id(&row.resource.id));
             }
-            cells.push(format!("  {}", row.human_name));
-            cells.push(list_namespace(&row.resource));
-            cells.push(clock.relative(row.updated_ms)?);
-            cells.iter().all(|c| printable(c)).then_some(cells)
+            cells.push(format!("  {}", super::mcp::visible(&row.human_name)));
+            cells.push(super::mcp::visible(&list_namespace(&row.resource)));
+            cells.push(clock.relative(row.updated_ms));
+            cells
         })
-        .collect::<Option<Vec<_>>>()?;
+        .collect();
     let mut text = ui_rs::render_table(
         &theme,
         &TableOptions {
@@ -607,87 +612,63 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 }
 
 /// `Date.now()` and the local time zone.
-pub(super) struct Clock<'a> {
+pub(super) struct Clock {
     now_ms: i64,
-    pub(super) utc: bool,
-    /// Tells the local time when the zone is one the C library reads as V8 does.
-    zone: Option<&'a db_rs::connection::Db>,
+    utc: bool,
 }
 
-impl<'a> Clock<'a> {
-    /// The clock with the machine's time zone, read through SQLite's `localtime` (the C
-    /// library's). A `TZ` that is not the name of a zone file here stays unknown: V8 and the C
-    /// library may read it differently.
-    pub(super) fn local(
-        host: &dyn crate::Host,
-        db: &'a db_rs::connection::Db,
-    ) -> Option<Clock<'a>> {
-        let mut clock = Clock::now(host)?;
-        let known = host.var("TZ").is_none_or(|tz| {
-            tz.starts_with(|c: char| c.is_ascii_alphabetic())
-                && !tz.contains("..")
-                && std::path::Path::new("/usr/share/zoneinfo")
-                    .join(&tz)
-                    .is_file()
-        });
-        clock.zone = known.then_some(db);
-        Some(clock)
-    }
-
-    /// `YYYY-MM-DD HH:MM:SS` in the local time zone. `None` for an unknown zone, and for a year
-    /// SQLite maps to another before asking the C library.
-    fn local_time(&self, ms: i64) -> Option<String> {
-        let (year, ..) = civil_from_days(ms.div_euclid(86_400_000));
-        if !(1971..2037).contains(&year) {
-            return None;
-        }
-        self.zone?
-            .conn
-            .query_row(
-                "SELECT strftime('%Y-%m-%d %H:%M:%S', ?1, 'unixepoch', 'localtime')",
-                [ms.div_euclid(1000)],
-                |row| row.get(0),
-            )
-            .ok()
-    }
-
-    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock<'a>> {
+impl Clock {
+    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock> {
         Some(Clock {
-            zone: None,
             now_ms: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
-                .ok()?
+                .noted()?
                 .as_millis()
                 .try_into()
-                .ok()?,
+                .noted()?,
             utc: matches!(host.var("TZ").as_deref(), Some("" | "UTC" | "Etc/UTC")),
         })
     }
 
-    /// `formatAbsoluteTime(ms, { includeTime: true })`. `None` in an unknown zone.
-    pub(super) fn absolute(&self, ms: i64) -> Option<String> {
+    /// `formatAbsoluteTime(ms, { includeTime: true })`: `YYYY-MM-DD HH:MM:SS` in the machine's
+    /// time zone, read through SQLite's `localtime` (the C library's); UTC for a year it does
+    /// not cover.
+    pub(super) fn absolute(&self, ms: i64) -> String {
         const DAY: i64 = 86_400_000;
-        if !self.utc {
-            return self.local_time(ms);
-        }
         let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
+        let local = || {
+            rusqlite::Connection::open_in_memory()
+                .noted()?
+                .query_row(
+                    "SELECT strftime('%Y-%m-%d %H:%M:%S', ?1, 'unixepoch', 'localtime')",
+                    [ms.div_euclid(1000)],
+                    |row| row.get(0),
+                )
+                .ok()
+        };
+        if !self.utc
+            && (1971..2037).contains(&y)
+            && let Some(text) = local()
+        {
+            return text;
+        }
         let secs = ms.rem_euclid(DAY) / 1000;
-        Some(format!(
+        format!(
             "{y}-{m:02}-{d:02} {:02}:{:02}:{:02}",
             secs / 3600,
             secs / 60 % 60,
             secs % 60
-        ))
+        )
     }
 
-    /// `formatRelativeTime`. `None` for an absolute date in an unknown zone.
-    pub(super) fn relative(&self, ms: i64) -> Option<String> {
+    /// `formatRelativeTime`.
+    pub(super) fn relative(&self, ms: i64) -> String {
         const MINUTE: i64 = 60_000;
         const HOUR: i64 = 60 * MINUTE;
         const DAY: i64 = 24 * HOUR;
         let diff = self.now_ms - ms;
         let ago = |n: i64, noun: &str| format!("{n} {noun}{} ago", if n == 1 { "" } else { "s" });
-        Some(if diff < MINUTE {
+        if diff < MINUTE {
             ago((diff.div_euclid(1000)).max(1), "second")
         } else if diff < HOUR {
             ago(diff / MINUTE, "minute")
@@ -695,98 +676,135 @@ impl<'a> Clock<'a> {
             ago(diff / HOUR, "hour")
         } else if diff <= 30 * DAY {
             ago(diff / DAY, "day")
-        } else if self.utc {
-            let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
-            format!("{y}-{m:02}-{d:02}")
         } else {
-            self.local_time(ms)?.split(' ').next()?.to_owned()
-        })
+            self.absolute(ms)[..10].to_owned()
+        }
     }
 }
 
-/// `resource sync` (`syncResourcesInstallingDependencies`) on a library with no resources: with
-/// no selector nothing is checked; with a `plugin:<name>@<marketplace>` selector and no plugins,
-/// the refusal for a marketplace nothing resolves. A library with resources, another selector,
-/// a marketplace that resolves (registered, built in, well known, or any Claude marketplace
-/// folder) and an invalid `--format` (thrown past the action) hand back.
+/// `resource sync [selector]`: the marketplace resources of the library, read again from what is
+/// installed (`agent_rs::dependency_sync`).
 pub(super) fn sync(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let selector = match call.args.first() {
-        None | Some(Value::Null) => None,
-        Some(Value::String(s)) if !trim(s).is_empty() => Some(s.as_str()),
-        _ => return None,
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(refused) => return Some(refused),
     };
-    let json = matches!(output_format(call).ok()?, Format::Json);
-    if let Some(message) = super::apply::on_conflict_error(opt_str(call, "onConflict")) {
-        if !ctx.answers(false) {
-            return None;
-        }
-        open(ctx.host)?;
+    let on_conflict = opt_str(call, "onConflict");
+    if let Some(message) = super::apply::on_conflict_error(on_conflict) {
         return Some(fail(&message, &[]));
     }
-    // A selector's deprecation notices are themed.
-    if !ctx.answers(selector.is_some() || (!json && uncolored())) {
-        return None;
-    }
-    // A run handed back leaves no database it made.
+    let set = |key: &str| super::migrate::set(call, key);
+    let selector = call.args.first().and_then(Value::as_str).map(trim);
+    let options = Sync {
+        selector: selector.filter(|s| !s.is_empty()),
+        policy: match on_conflict {
+            Some("replace" | "overwrite") => Some(ConflictPolicy::Overwrite),
+            Some("skip" | "ignore") => Some(ConflictPolicy::Skip),
+            _ if set("overwrite") => Some(ConflictPolicy::Overwrite),
+            _ => None,
+        },
+        force: set("force"),
+        dry_run: set("dryRun"),
+    };
     super::scan::library(ctx, |db| {
-        let count = |table: &str| -> Option<i64> {
-            db.conn
-                .query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
-                .ok()
-        };
-        if count("resources")? > 0 {
-            return None;
-        }
-        let Some(selector) = selector else {
-            if json {
-                return Some(print_json(&serde_json::json!({
-                    "checked": 0, "updated": [], "stale": [], "unchanged": [], "skipped": [],
-                })));
-            }
-            let mut out = Printed::styled();
-            out.success("Checked 0 resources \u{b7} 0 updated, 0 unchanged, 0 skipped, 0 stale");
-            return Some(out);
-        };
-        // `marketplaceDependencySelectorRef`.
-        let trimmed = trim(selector);
-        let reference = ["plugin:", "plugin_pin:"]
-            .iter()
-            .find_map(|p| trimmed.strip_prefix(p))
-            .unwrap_or(trimmed);
-        let parsed = parse_dependency_ref(reference);
-        if parsed.source_kind != "marketplace" || count("plugins")? > 0 {
-            return None;
-        }
         let env = |name: &str| ctx.host.var(name);
         let model = model_ctx(db, &env);
-        // `syncLinkedResources` resolves the selector twice, warning of a deprecated one each time.
-        resolve_resource(&model, selector, ResolveMode::Compose).ok()?;
-        list_linked_resources(&model, Some(selector)).ok()?;
-        let marketplace = &parsed.namespace;
-        let home = plugin_model_rs::claude_pins::resolve_home_root(&env);
-        let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx);
-        if known_marketplace_url_in(&harnesstap_dir, marketplace).is_some()
-            || plugin_model_rs::claude_pins::claude_plugins_dir(&home)
-                .join("marketplaces")
-                .exists()
-        {
-            return None;
-        }
-        let reason = format!(
-            "marketplace {marketplace} is not configured. Add it with ht marketplace add <git-url> --name {marketplace}, then run this command again"
-        );
+        let report = match with_service(ctx, |service| sync_library(service, &model, &options)) {
+            Ok(report) => report,
+            Err(e) => {
+                let named = quote_name(&visible(options.selector.unwrap_or_default()));
+                return Some(match e {
+                    SyncError::NotFound => fail(
+                        &format!("Resource not found: {named}."),
+                        &["Run ht resource list to see your resources."],
+                    ),
+                    SyncError::Ambiguous(matches) => {
+                        let mut out = fail(&format!("Ambiguous resource name: {named}."), &[]);
+                        for found in matches {
+                            let line = format!(
+                                "  {} {:<14} {}",
+                                found.id,
+                                found.resource_type,
+                                visible(&found.name)
+                            );
+                            let line = theme().style(Token::Muted, &line);
+                            out.stderr.push_str(&format!("{line}\n"));
+                        }
+                        out
+                    }
+                    SyncError::NotLinked(found) => fail(
+                        &format!(
+                            "{} {} does not come from a marketplace, so there is nothing to sync.",
+                            found.resource_type,
+                            quote_name(&visible(&found.name))
+                        ),
+                        &[],
+                    ),
+                    SyncError::Failed(message) => fail(&visible(&message), &[]),
+                });
+            }
+        };
+        let stale = set("check") && !report.stale.is_empty();
         if json {
-            let mut out = print_json(&serde_json::json!({
-                "checked": 0, "updated": [], "stale": [], "unchanged": [], "skipped": [],
-                "failed": [{ "ref": reference, "reason": reason }],
-            }));
-            out.code = 1;
+            let mut out = print_json(&report.to_value());
+            out.code = u8::from(stale || !report.failed.is_empty());
             return Some(out);
         }
-        Some(fail(
-            &format!("Could not install {reference}: {reason}."),
-            &[],
-        ))
+        let mut out = Printed::styled();
+        let sentence = |reason: &str| visible(reason).trim_end_matches('.').to_owned();
+        if report.checked == 0 && !report.failed.is_empty() {
+            let lines = report.failed.iter().map(|f| {
+                format!(
+                    "Could not install {}: {}.",
+                    visible(&f.reference),
+                    sentence(&f.reason)
+                )
+            });
+            let lines = lines.collect::<Vec<_>>().join("\n");
+            return Some(failed(out, &lines, &[]));
+        }
+        out.success(&format!(
+            "Checked {} \u{b7} {} updated, {} unchanged, {} skipped, {} stale",
+            counted(report.checked, "resource"),
+            report.updated.len(),
+            report.unchanged.len(),
+            report.skipped.len(),
+            report.stale.len()
+        ));
+        for (row, reason) in &report.stale {
+            out.warn(&visible(&format!(
+                "{}:{}: {reason}",
+                row.resource_type, row.name
+            )));
+        }
+        for f in &report.failed {
+            if !report.stale.iter().any(|(_, reason)| *reason == f.reason) {
+                out.warn(&visible(&format!("{}: {}", f.reference, f.reason)));
+            }
+        }
+        if !report.failed.is_empty() {
+            let mut names: Vec<String> = Vec::new();
+            for f in &report.failed {
+                let name = visible(&f.reference);
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+            }
+            let verb = if report.failed.iter().all(|f| f.install) {
+                "install"
+            } else {
+                "sync"
+            };
+            let message = format!("Could not {verb} {}.", names.join(", "));
+            return Some(failed(out, &message, &[]));
+        }
+        if stale {
+            let stale = report.stale.len();
+            let verb = if stale == 1 { "is" } else { "are" };
+            let message = format!("{} {verb} stale.", counted(stale, "linked resource"));
+            return Some(failed(out, &message, &[]));
+        }
+        Some(out)
     })
 }
 
@@ -895,37 +913,16 @@ mod tests {
     #[test]
     fn relative_time_like_format_ts() {
         let at = parse_iso_ms("2026-03-01T12:00:00.000Z").unwrap();
-        let clock = |now_ms, utc| Clock {
-            now_ms,
-            utc,
-            zone: None,
-        };
-        assert_eq!(
-            clock(at - 5_000, true).relative(at).unwrap(),
-            "1 second ago"
-        );
-        assert_eq!(
-            clock(at + 59_999, true).relative(at).unwrap(),
-            "59 seconds ago"
-        );
-        assert_eq!(
-            clock(at + 60_000, true).relative(at).unwrap(),
-            "1 minute ago"
-        );
-        assert_eq!(
-            clock(at + 7_200_000, true).relative(at).unwrap(),
-            "2 hours ago"
-        );
+        let clock = |now_ms, utc| Clock { now_ms, utc };
+        assert_eq!(clock(at - 5_000, true).relative(at), "1 second ago");
+        assert_eq!(clock(at + 59_999, true).relative(at), "59 seconds ago");
+        assert_eq!(clock(at + 60_000, true).relative(at), "1 minute ago");
+        assert_eq!(clock(at + 7_200_000, true).relative(at), "2 hours ago");
         let day = 86_400_000;
-        assert_eq!(
-            clock(at + 30 * day, false).relative(at).unwrap(),
-            "30 days ago"
-        );
-        assert_eq!(
-            clock(at + 31 * day, true).relative(at).unwrap(),
-            "2026-03-01"
-        );
-        assert!(clock(at + 31 * day, false).relative(at).is_none());
+        assert_eq!(clock(at + 30 * day, false).relative(at), "30 days ago");
+        assert_eq!(clock(at + 31 * day, true).relative(at), "2026-03-01");
+        let local = clock(at + 31 * day, false).absolute(at);
+        assert!(local.starts_with("2026-0") && local.len() == 19, "{local}");
     }
 
     #[test]

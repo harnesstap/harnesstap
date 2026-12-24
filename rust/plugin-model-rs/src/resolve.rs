@@ -30,11 +30,11 @@ use node_semver_rs::{self as semver, Options};
 use platforms_rs::{ResourceClass, resource_class};
 use resolve_rs::resource_resolution::{resolution_key, resource_fingerprint};
 use resolve_rs::types::{
-    ConstraintRecord, DependencySourceKind, ResolutionRoot, ResourceDecision,
-    ResourceDecisionReason, ResourceSide, SelectedPlugin, SelectionReason, SingletonConflictError,
-    UnsatisfiableConstraintError, UnsatisfiableInput, preview_conflict_content,
+    ConstraintRecord, ResolutionRoot, ResourceDecision, ResourceDecisionReason, ResourceSide,
+    SelectedPlugin, SelectionReason, SingletonConflictError, UnsatisfiableConstraintError,
+    UnsatisfiableInput, preview_conflict_content,
 };
-pub use resolve_rs::types::{ResolutionResult, ResolveError};
+pub use resolve_rs::types::{DependencySourceKind, ResolutionResult, ResolveError};
 use resolve_rs::version_mediation::{SelectInput, select_version};
 use rusqlite::OptionalExtension;
 use serde::Serialize;

@@ -50,7 +50,8 @@ pub fn satisfies_constraint(constraint: &str, installed: &str) -> Result<bool, S
         return Ok(false);
     }
     if semver::valid(installed, Options::STRICT).is_none() {
-        return Ok(false);
+        // Such as the commit a git package without a version has for one.
+        return Ok(COMMIT_LIKE.is_match(installed) && js_trim(constraint) == installed);
     }
     match parse_version_constraint(constraint)? {
         VersionConstraint::Exact { version } => semver::eq(installed, &version, Options::STRICT),

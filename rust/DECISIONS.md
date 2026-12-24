@@ -117,7 +117,7 @@ Decision: `cli-rs` decides first (the parse and a ported action build their outp
 Consequences: Interactive runs with telemetry on stay in Rust. Root help and the `uninstall`/`version` guards still come before the prologue, as in the original. Packaging (wave 4) decides what the binary's path looks like to the channel detection. Since `ui-rs` is wired into `cli-rs` (#839), root help, commander help and `help` are answered in color, and so are the actions whose output is only `ui` lines; the color rule now covers tables and the other themed action output, colored action output on a terminal, colored output on Windows, and any run where Node would warn that `NO_COLOR` is ignored because `FORCE_COLOR` is set.
 
 ## ADR-020: Real GETs are answered on a 2xx, everything else is handed back
-Status: proposed (2026-12-15)
+Status: accepted (2026-12-24), without the hand-back: a request that fails is an error with its reason (ADR-033)
 Context: Until now Rust answered only requests Node's fetch refuses before connecting, so with a working network every catalog command ran in the original. ADR-016 records effects but does not say what Rust does when a request fails, and the wording of failures comes from undici.
 Decision: `cloud_rs::get_json` sends a GET that has no side effect and answers only a 2xx response whose body is JSON both sides read the same way. A transport error, a timeout, a redirect, any other status or any other body is handed back, and the original sends the same GET again. This is never used for a POST, a token refresh or any other request with a side effect. Nothing is sent when the environment may make Node connect another way (a proxy through `NODE_USE_ENV_PROXY`, Node options, TLS overrides) or print debug lines (`NODE_DEBUG`), or when the output would be handed back anyway.
 Consequences: The server can get one more GET than before, and a failing run takes longer (up to 30 s more on a timeout). Error texts stay the original's until the fallback goes away, so they must be ported before v2.0. Tests use a mock on 127.0.0.1, never a real service.
@@ -217,6 +217,15 @@ Status: accepted (2026-12-23). Relaxes ADR-003 for the cases it names.
 Context: The port has matched the original's output byte for byte, in every state recorded. The last commands meet rare states where the original prints something odd, and matching them delays the switch more than it helps anyone.
 Decision: Files a user commits, the lockfile, exit codes, `--format json` keys and the refusals that protect files stay as in ADR-003. For a rare case where the original's human output is odd, Rust gives a correct answer or a clear error, writes nothing in case of doubt, and the difference is listed here.
 Consequences: The differences decided before are in ADR-020 to ADR-032. The others:
+- Live file routes (file diff, restore, commit of a whole file): a path that leaves the home or project folder, links followed, is refused. A restore writes the bytes of a file kept as base64.
+- Profile stash: an entry is saved before any file is removed, and is dropped only once its files are back. The stash file is readable by its owner only, and a file comes back with the permissions it had. Shared configuration files, files that are not UTF-8 text and files outside the home folder stay in place. `--dry-run` writes nothing, `stash pop` included. A pop leaves the other entries as they are in the file. A stash file that does not parse is an error for the commands that would rewrite it; `stash list` shows nothing. `profile use --changes stash` gives each changed file the content of the last apply, shared configuration files excepted.
+- Restoring a stashed file over a different one keeps a copy of the replaced file in the trash. `profile use --changes stash` also removes a file the user edited once its content is in the stash.
+- `marketplace add` saves a marketplace only after its catalog was read, compares names without case and keeps the built-in name for one repository. A local folder with a bare `.git` is kept.
+- `--verbose` shows no stack, and Node's warning on `NO_COLOR` with `FORCE_COLOR` is not printed. A settings file that does not parse is an error.
+- On a terminal, `list` commands, `plugin search` and `marketplace show` print their table; there is no interactive browser.
+- A command refused for its options creates no database.
+- The apply lock of a process that is gone is taken over.
+- `profile use --changes save` and `stash` stop before the switch when a changed file could not be saved or stashed. An option typed after `profile stash pop`, `apply` or `list` counts for that command.
 - A command stops at the first plugin the catalog cannot give, and does not ask for the next ones.
 - A failed lookup keeps its own reason, also when the reason or the name holds words such as `fatal:`.
 - A base URL that no request can be sent to (not a URL, another scheme, credentials in it) is refused at once: "Not a URL a request can be sent to". There are no retries.
@@ -233,4 +242,48 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - A checkout replaces the cached one as it is: a `catalog.json` left by an earlier version goes. Only the refresh of a marketplace keeps the catalog it had.
 - `plugin update` waits up to 5 minutes for another update. A lock whose process is gone is cleared.
 - An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
-- Network commands send no telemetry event of their own.
+- Network commands and `plugin show` send no telemetry event of their own.
+- `apply` of a URL downloads only over https (or from this machine), follows no redirect to another host, and sends no account.
+- `apply` of a package, from a URL or a file, checks its hashes first. A package that holds a part HarnessTap does not import is refused, and so is one whose name and version are in the library with other content.
+- `plugin catalog` makes the HarnessTap folder on a first run, and says so when there is no plugin to publish. Settings that cannot be read or saved are an error.
+- `plugin from-project` reports the file it could not read or import.
+- `plugin publish --vendor-extensions` leaves out, with a warning, a hook whose command names a file outside the package.
+- `auth login` checks the accounts file before it asks for a code. It signs in only over https, or to a server on this machine. `auth orgs --switch --format json` prints only the organization, and an organization without an id or a slug is refused.
+- A stored marketplace catalog of an earlier index version is listed as it is and not rewritten. An entry that is no object is left out, and a field that is no text is printed as text. Attaching a plugin of such a catalog, or of one that cannot be read, asks for a refresh first.
+- `marketplace show --refresh` and `plugin search --refresh` refuse a tracked branch whose name reads as a commit, and two marketplaces that share a cache folder.
+- The MCP Registry's unreadable JSON is one clear error. A next page whose cursor a shell would read is left to `--format json`. `--limit` that is no whole number is refused.
+- A refused URL is shown without its user and password.
+- `add` and `plugin create --from` take a folder, a GitHub `owner/repo` or a git URL. A path that is not there is an invalid source. A repository of another host than GitHub is named after its host too, in the library and in the cache.
+- A git source replaces its cached copy only when a run imports it, and it is found to hold skills that stay inside it: `--list`, `--dry-run` and a question left unanswered change nothing. The `.git` folder is not part of a source, and a checkout keeps no user or password of its URL. A skill with a link that leads out of its source is refused, before anything is written. Frontmatter is read as data only.
+- Installing a skill never takes away a file or a folder that is where a link would go, and never writes through a project folder that leads out of the project: both are clear errors. When a link cannot be made, those made before it are undone.
+- `--method copy` copies what a link inside the source leads to, not the link.
+- `--create-plugin` with a name already taken is refused before the import.
+- What `add` and `plugin create --from` still need is asked before anything is written.
+- `plugin edit --sync` fetches what the edit needs before it writes. A plugin that cannot be fetched is attached as it is, with a warning.
+- On a terminal, `plugin rollback` and `plugin update --all` ask first, and nothing changes without a yes. `plugin doctor` without a name asks which plugin.
+- `plugin add <GitHub repository>` reads and checks the whole repository before it writes. A library error in any `plugin` command is printed as its message.
+- An error of the library itself is reported and nothing is written. A lockfile that cannot be read is an error that names the file.
+- Every command answers. One that cannot finish ends with the error behind it ("This cannot be done: ..."). An unknown `--format` is always refused.
+- JSON and YAML errors name the file and use Rust's wording. A settings file with JSON HarnessTap cannot read stops a command before it writes anything in the project. A policy file that is not valid YAML stops the commands that depend on it.
+- Lists are sorted without a locale. A completion that cannot look something up offers nothing. A snapshot date that cannot be read is shown as stored. A plugin source with text that is not Unicode shows none of its resources in `status`.
+- The wizards ask fewer questions, one at a time, and there is one conflict question for all files. "Replace it" never covers a file HarnessTap did not write, nor one that was changed since.
+- `scan` never installs into global harness folders: `scan --global` points to `apply <path> --global`. It asks what to do with resources the library holds with other content.
+- `status` has no line on Cursor rule collisions. `profile preview` gives no tips on portable MCP servers.
+- A pack replaces only an earlier pack's output: a folder that holds anything else is an error, and so is an archive path that is not a file. It stays inside the output folder. The bytes of an archive differ from Node's zlib.
+- `approve` and `deny` keep the comments of `apm.yml`, or refuse to change the file.
+- `mirror` prints its refusals after its progress line.
+- `resource sync`: a selector that is unknown or not linked is an error. `--overwrite` alone overwrites. One plugin's failure does not stop the others. Authored plugins are skipped. The copy HarnessTap holds is used when no harness has the plugin. A marketplace that was not added is named with its declared source, never added.
+- Pins: a held version that the constraint accepts stays. Consent is asked only when something is missing, and again for what those plugins need. Only the declared marketplace that is needed is registered. Pins are settled before unsaved changes. A failed install is an error. A dry run changes nothing in the library and refuses a version it does not know. HarnessTap does not run the `claude` or `agent` programs to add a marketplace. `--strict` and `--ignore-plugin-versions` have no further effect. The sidecar installs missing pins as part of the apply, without a question of its own.
+- A git dependency whose plugin has another name is refused before anything is stored. A git package without a version is applied with its commit as its version, and a full commit is taken as declared. Other hosts' sources are cached under `@host/<path>`.
+- A project apply writes nothing outside the project, and its dry run leaves nothing in the library. Resources of a scanned package are stored once. `--explain --format json` is one document. In a project that approves its executables, a dependency sets Claude settings only when it is approved for every executable type. Claude plugins and marketplaces that are not approved are left out with a warning.
+- `apply --global` names a wrong argument before a missing library or harness. A dry run of a plugin that is not a profile does not say "Applied".
+- Vendor hook scripts are copied from outside a package only when they are scripts, and each copy is named. A hook that names another outside file is left out. A package made to be shared, and `migrate export`, take no outside file: such a hook is left out.
+- `migrate export` takes one plugin at a time, and its JSON holds the warnings. A workspace import keeps the other local settings and the plugins the library has, which it names. Workspace archives and exported state are readable by their owner only. Archive members are restricted to what an export writes. The sidecar's migrate paths are absolute.
+- `use` pins the exact version, and imports only after the answer. `use --dry-run` plans inline profiles.
+- `profile switch` applies the profile that was found, and a restore asks again. `profile use --changes stash` puts the generated content back in an edited file, whose edit is in the stash, so the switch may then remove the file.
+- `profile delete` asks before it demotes a profile. `profile create --dry-run` without `--use` is a preview for library sources, and with `--from` and `--use` it stops after the dry run. Names, harnesses and `--on-conflict-use` are checked before anything is written. The plugin in its JSON has a name, a version and tags.
+- `profile duplicate --to` is an error on a Cloud without that feature.
+- `config init` makes a profile of a plugin already named `global default`.
+- A plugin that exists already is pointed to `ht plugin edit`.
+- Opt-in telemetry sends the start-up events only.
+- The sidecar asks for its token on `GET /v1/status` and `GET /v1/project/history` too, and the Desktop app sends it.

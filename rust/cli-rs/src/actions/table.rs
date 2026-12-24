@@ -5,19 +5,21 @@
 
 use ui_rs::{Column, TableOptions};
 
-/// Printable ASCII.
-pub(super) fn printable(s: &str) -> bool {
-    s.bytes().all(|b| (0x20..0x7f).contains(&b))
-}
+use super::mcp::visible;
 
-/// `renderTable` with plain `(header, width)` columns, then `console.log`.
+/// `renderTable` with plain `(header, width)` columns, then `console.log`. Control characters
+/// in the cells are shown escaped.
 pub(super) fn render_table<const N: usize>(
     columns: [(&str, usize); N],
     rows: &[[String; N]],
     summary: Option<&str>,
     empty: &str,
 ) -> String {
-    render_styled(columns.map(|(h, w)| (h, w, None)), rows, summary, empty)
+    let rows: Vec<[String; N]> = rows
+        .iter()
+        .map(|row| row.each_ref().map(|cell| visible(cell)))
+        .collect();
+    render_styled(columns.map(|(h, w)| (h, w, None)), &rows, summary, empty)
 }
 
 /// A column's `style` (`(value) => string`).

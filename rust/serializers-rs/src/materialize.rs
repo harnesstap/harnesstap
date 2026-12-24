@@ -420,6 +420,50 @@ pub fn is_mcp_config_managed_path(path: &str) -> bool {
     ) || path_matches_known_file(path, registry_mcp_file_paths())
 }
 
+/// `INSTRUCTION_FILE_BASENAMES`.
+const INSTRUCTION_FILE_BASENAMES: [&str; 13] = [
+    "claude.md",
+    "agents.md",
+    "agents.local.md",
+    "agent.md",
+    "gemini.md",
+    "amazonq.md",
+    "conventions.md",
+    "jules.md",
+    ".windsurfrules",
+    ".cursorrules",
+    ".goosehints",
+    ".rules",
+    "copilot-instructions.md",
+];
+
+/// `isSourceBoundCommitPath(path)`: a file that can hold several resources (a harness's shared
+/// config, an instruction file, a plugin registry), committed as a whole.
+pub fn is_source_bound_commit_path(path: &str) -> bool {
+    static AGGREGATES: OnceLock<Vec<String>> = OnceLock::new();
+    static INSTRUCTIONS: OnceLock<Vec<String>> = OnceLock::new();
+    let aggregates = AGGREGATES.get_or_init(|| {
+        collect_registry_file_paths(|p| {
+            let alternates = p.path_alternates.and_then(|a| a.settings);
+            [p.mcp, p.settings, p.hooks, p.permissions]
+                .into_iter()
+                .chain(alternates.unwrap_or_default().iter().map(|raw| Some(*raw)))
+                .collect()
+        })
+    });
+    let instructions = INSTRUCTIONS.get_or_init(|| {
+        collect_registry_file_paths(|p| vec![p.instructions, p.legacy_instructions])
+    });
+    let normalized = normalize_managed_path(path).to_lowercase();
+    let base = normalized.rsplit('/').next().unwrap_or_default();
+    is_mcp_config_managed_path(path)
+        || is_mergeable_host_config_path(path)
+        || path_matches_known_file(path, aggregates)
+        || path_matches_known_file(path, instructions)
+        || INSTRUCTION_FILE_BASENAMES.contains(&base)
+        || is_plugin_registry_managed_path(path)
+}
+
 /// `isPluginRegistryManagedPath(path)`.
 pub fn is_plugin_registry_managed_path(path: &str) -> bool {
     let normalized = normalize_managed_path(path);
@@ -947,7 +991,7 @@ pub(crate) fn link_write_escapes(root_path: &str, full_path: &str) -> bool {
 fn guard_cleanup_path(root_path: &str, path: &str, rewrite: bool, what: &str) -> JsResult<()> {
     let full_path = assert_materialized_path_is_safe(root_path, path).map_err(|e| {
         held(format!(
-            "{what} would {} {path}, which leaves the root ({e}); the original goes through",
+            "{what} would {} {path}, which leaves the root ({e})",
             if rewrite { "rewrite" } else { "remove" }
         ))
     })?;
@@ -956,7 +1000,7 @@ fn guard_cleanup_path(root_path: &str, path: &str, rewrite: bool, what: &str) ->
             || link_write_escapes(root_path, &full_path))
     {
         return Err(held(format!(
-            "{what} would rewrite {path}, a link out of the root; the original writes through it"
+            "{what} would rewrite {path}, a link out of the root"
         )));
     }
     Ok(())
@@ -1047,23 +1091,18 @@ fn check_planned_files(
             full_paths.push(None);
             continue;
         }
-        let full_path = assert_materialized_path_is_safe(root_path, path).map_err(|e| {
-            held(format!(
-                "materializeFiles would stop at {path} ({e}) after the cleanups and the writes before it"
-            ))
-        })?;
+        let full_path = assert_materialized_path_is_safe(root_path, path)
+            .map_err(|e| held(format!("{path} cannot be written ({e})")))?;
         if link_write_escapes(root_path, &full_path) {
             return Err(held(format!(
-                "materializeFiles would write {path} through a link whose target is outside the root; the original follows it"
+                "{path} goes through a link whose target is outside the root"
             )));
         }
         // The comparison below, after writes, holds here instead.
         semantically_matches_existing(&full_path, file)?;
         // A backstop: callers check [`claude_settings_only_json_parse_reads`] before any write.
         if is_claude_settings_path(path) && only_json_parse_reads(&full_path) {
-            return Err(held(format!(
-                "materializeFiles would record the keys of {path}, which only JSON.parse reads"
-            )));
+            return Err(held(format!("{path} holds JSON HarnessTap cannot read")));
         }
         full_paths.push(Some(full_path));
     }

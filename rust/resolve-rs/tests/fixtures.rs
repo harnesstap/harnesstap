@@ -65,6 +65,24 @@ fn run(fn_name: &str, args: &[Value]) -> Result<Value, Value> {
     }
 }
 
+/// A commit that is a plugin's version is found by a constraint that is that commit, where the
+/// original refuses it (ADR-033).
+fn commit_asked_for(fn_name: &str, args: &[Value], got: &Value) -> bool {
+    let commit = |v: &Value| {
+        let text = v.as_str().unwrap_or_default();
+        text.len() >= 7 && text.chars().all(|c| c.is_ascii_hexdigit())
+    };
+    match fn_name {
+        "satisfiesConstraint" => commit(&args[0]) && args[0] == args[1] && got["ok"] == true,
+        "selectVersion" => {
+            let constraints = args[0]["constraints"].as_array().expect("constraints");
+            let version = &got["ok"]["version"];
+            commit(version) && constraints.iter().all(|c| c["constraint"] == *version)
+        }
+        _ => false,
+    }
+}
+
 #[test]
 fn replays_recorded_resolve() {
     let text = std::fs::read_to_string(concat!(
@@ -86,7 +104,7 @@ fn replays_recorded_resolve() {
             (_, Some(e)) => json!({ "err": e }),
             _ => Value::Null,
         };
-        if got != want {
+        if got != want && !commit_asked_for(fn_name, args, &got) {
             failures.push(format!("{fn_name}({args:?}):\n  want {want}\n  got  {got}"));
         }
     }

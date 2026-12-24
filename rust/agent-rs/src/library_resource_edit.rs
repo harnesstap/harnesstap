@@ -61,16 +61,16 @@ pub(crate) fn handle_library_resource_edit(
     }
 }
 
-fn missing(trimmed: &str) -> Response {
+pub(crate) fn missing(trimmed: &str) -> Response {
     not_found(&format!("Resource not found: {trimmed}"))
 }
 
-fn error(status: u16, code: &str, message: &str) -> Response {
+pub(crate) fn error(status: u16, code: &str, message: &str) -> Response {
     Response::json(status, &json!({"error": code, "message": message}))
 }
 
 /// `readJsonObject`: a blank body is an empty object.
-fn object_or_empty(request: &Request) -> Result<JsonValue, Response> {
+pub(crate) fn object_or_empty(request: &Request) -> Result<JsonValue, Response> {
     let text = request_text(request);
     if emit_rs::js::trim(&text).is_empty() {
         return Ok(JsonValue::Null);
@@ -155,7 +155,7 @@ fn patch(trimmed: &str, body: &JsonValue, ctx: &Ctx) -> Option<Response> {
 }
 
 /// `parseBool(value, false)`.
-fn is_forced(value: Option<&JsonValue>) -> bool {
+pub(crate) fn is_forced(value: Option<&JsonValue>) -> bool {
     match value {
         Some(JsonValue::Bool(on)) => *on,
         Some(JsonValue::String(text)) => text == "true" || text == "1",

@@ -10,7 +10,7 @@ pub fn request_json(request: &Request) -> Option<JsonValue> {
 }
 
 /// `await request.text()`: the WHATWG UTF-8 decode, which drops one leading byte order mark.
-pub(crate) fn request_text(request: &Request) -> String {
+pub fn request_text(request: &Request) -> String {
     let text = String::from_utf8_lossy(&request.body);
     text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned()
 }
@@ -34,15 +34,16 @@ mod tests {
         assert_eq!(body(b"{"), None);
     }
 
-    /// A body nested too deep hands back before any route parses it.
+    /// A body nested too deep is refused before any route parses it.
     #[test]
-    fn a_body_nested_too_deep_holds() {
+    fn a_body_nested_too_deep_is_refused() {
         let env = |_: &str| None;
         let ctx = crate::Ctx {
             token: "t",
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let request = Request {
@@ -51,6 +52,6 @@ mod tests {
             headers: vec![("Authorization".into(), "Bearer t".into())],
             body: format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000)).into_bytes(),
         };
-        assert_eq!(crate::handle(&request, &ctx), None);
+        assert_eq!(crate::handle(&request, &ctx).map(|r| r.status), Some(400));
     }
 }

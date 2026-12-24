@@ -8,7 +8,9 @@ description = "The Desktop sidecar's routes (src/agent/), ported route by route 
 
 [dependencies]
 apm-bundle-rs = { path = "../apm-bundle-rs" }
+apm-import-rs = { path = "../apm-import-rs" }
 apm-rs = { path = "../apm-rs" }
+cloud-rs = { path = "../cloud-rs" }
 collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
@@ -19,19 +21,23 @@ harness-rs = { path = "../harness-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 js-json-rs = { path = "../js-json-rs" }
+lockfile-rs = { path = "../lockfile-rs" }
 models-rs = { path = "../models-rs" }
+node-semver-rs = { path = "../node-semver-rs" }
 platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+plugin-semver-rs = { path = "../plugin-semver-rs" }
 resolve-rs = { path = "../resolve-rs" }
+rusqlite = { version = "0.37", features = ["bundled"] }
 serializer-services-rs = { path = "../serializer-services-rs" }
 serializers-rs = { path = "../serializers-rs" }
 settings-rs = { path = "../settings-rs" }
 telemetry-rs = { path = "../telemetry-rs" }
 serde_json = { version = "1", features = ["preserve_order"] }
 url = "2"
+uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
-rusqlite = { version = "0.37", features = ["bundled"] }
 regex = "1"
 sha2 = "0.10"
 toml = "0.8"

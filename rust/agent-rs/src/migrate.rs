@@ -1,18 +1,11 @@
-//! `POST /v1/migrate/detect-import-scope` (`handleMigrateDetectImportScope` in
-//! `src/agent/migrate-handlers.ts`, with `detectImportScopeFromFile` in
-//! `src/services/migrate-scope.ts`): what an import file holds, read from its path alone.
-//!
-//! Answered: every body check in the original's order, a path that does not exist, and the
-//! scope or the error `detectImportScopeFromFile` throws, with `clientErrorStatus`'s status.
-//! Held (`None`, the original answers): a path that is not absolute once trimmed (it resolves
-//! against the sidecar's working folder), and a path holding U+FFFD (it may come from a lone
-//! surrogate the original keeps) or NUL. Nothing is written either way.
+//! `POST /v1/migrate/detect-import-scope`, `/v1/migrate/export` and `/v1/migrate/import`
+//! (`src/agent/migrate-handlers.ts`) on [`apm_bundle_rs::migrate`], which `ht migrate` runs too.
 
 use std::path::Path;
 
-use apm_bundle_rs::{
-    BundleError, is_ap_envelope_path, is_legacy_toml_transport_path, is_zip_bundle_path,
-    legacy_toml_transport_rejection,
+use apm_bundle_rs::migrate::{
+    ExportRequest, ImportError, Scope, detect_import_scope, import_plugin, import_scope,
+    import_workspace, node_tmpdir, resolve_export,
 };
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
@@ -47,29 +40,27 @@ fn client_error_status(message: &str) -> u16 {
     }
 }
 
-/// `detectImportScopeFromFile(resolved)` for a path that exists.
-fn detect_import_scope(resolved: &str) -> Result<&'static str, String> {
-    if Path::new(resolved).is_dir() {
-        if !Path::new(resolved).join("plugin.json").exists() {
-            return Err(format!(
-                "{resolved} is a directory but has no plugin.json: expected an Agent Plugins package."
-            ));
-        }
-        return Ok("plugin");
+/// The absolute path a request names, or why it cannot be used: a relative one would depend on the
+/// folder the sidecar was started in, which the caller does not see.
+fn absolute(path: &str) -> Result<String, Response> {
+    if !path.starts_with('/') || path.contains('\0') {
+        let message = "path must be absolute";
+        return Err(Response::json(
+            400,
+            &json!({ "error": "invalid_path", "message": message }),
+        ));
     }
-    if resolved.to_lowercase().ends_with(".tar.gz") {
-        return Ok("workspace");
-    }
-    if is_ap_envelope_path(resolved) || is_zip_bundle_path(resolved) {
-        return Ok("plugin");
-    }
-    if is_legacy_toml_transport_path(resolved) {
-        return Err(legacy_toml_transport_rejection(resolved));
-    }
-    Err(format!(
-        "Cannot tell what {resolved} is. Pass an Agent Plugins package directory, \
-         an .ap.json envelope, or a .tar.gz workspace archive."
-    ))
+    Ok(db_rs::paths::posix_resolve("/", path))
+}
+
+fn answer(result: Result<Value, String>, error: &str) -> Option<Response> {
+    Some(match result {
+        Ok(value) => Response::json(200, &value),
+        Err(message) => Response::json(
+            client_error_status(&message),
+            &json!({ "error": error, "message": message }),
+        ),
+    })
 }
 
 pub(crate) fn handle_migrate_detect_import_scope(request: &Request, ctx: &Ctx) -> Option<Response> {
@@ -91,33 +82,25 @@ pub(crate) fn handle_migrate_detect_import_scope(request: &Request, ctx: &Ctx) -
             ));
         }
     };
-    if !path.starts_with('/') || path.contains(['\u{FFFD}', '\0']) {
-        return None;
-    }
-    let resolved = db_rs::paths::posix_resolve("/", path);
+    let resolved = match absolute(path) {
+        Ok(resolved) => resolved,
+        Err(refused) => return Some(refused),
+    };
     if !Path::new(&resolved).exists() {
         return Some(Response::json(
             400,
             &json!({ "error": "path_not_found", "message": format!("Path not found: {resolved}") }),
         ));
     }
-    Some(match detect_import_scope(&resolved) {
-        Ok(scope) => Response::json(200, &json!({ "scope": scope })),
-        Err(message) => Response::json(
-            client_error_status(&message),
-            &json!({ "error": "detect_failed", "message": message }),
-        ),
-    })
+    let scope = detect_import_scope(&resolved);
+    answer(
+        scope.map(|scope| json!({ "scope": scope.name() })),
+        "detect_failed",
+    )
 }
 
-/// `POST /v1/migrate/export` (`handleMigrateExport`): every body check, the refusals of
-/// `resolveExportScope`, "Plugin not found" for a plugin export, and the workspace export of a
-/// library with no plugins and no environments (`apm_bundle_rs::migrate_export`). The boot
-/// seeds a profile and an environment, so a real library's workspace export still hands back.
-/// Held (`None`): a path that is not absolute once trimmed, or holds U+FFFD or NUL; a plugin the
-/// library holds, an empty first plugin name, and a resource export (their writers are not
-/// ported); a workspace export `migrate_export` holds; and a write that fails (what it made is
-/// removed first).
+/// `POST /v1/migrate/export` (`handleMigrateExport`): the body checks, then
+/// [`resolve_export`] and what it plans.
 pub(crate) fn handle_migrate_export(request: &Request, ctx: &Ctx) -> Option<Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
@@ -172,68 +155,32 @@ pub(crate) fn handle_migrate_export(request: &Request, ctx: &Ctx) -> Option<Resp
         }
         _ => {}
     }
-    if !path.starts_with('/') || path.contains(['\u{FFFD}', '\0']) {
-        return None;
-    }
-    let output = db_rs::paths::posix_resolve("/", path);
-    // `resolveExportScope`.
-    let archive = flag("archive") || output.to_lowercase().ends_with(".zip");
-    let refusal = if flag("single_file") && archive {
-        Some("Choose a package directory, a .zip, or a .ap.json envelope.".to_owned())
-    } else if scope == "resource" && archive {
-        Some("Resource export writes a directory or a .ap.json envelope.".to_owned())
-    } else {
-        None
+    let output = match absolute(path) {
+        Ok(output) => output,
+        Err(refused) => return Some(refused),
     };
     let env = ctx.env;
-    let refusal = match (refusal, scope) {
-        (Some(message), _) => message,
-        (None, "plugin") => {
-            // `resolvePluginOrThrow`: the first comma-separated name.
-            let first = trim(plugin?.split(',').next()?);
-            // U+FFFD may be a lone surrogate the original echoes as is.
-            if first.is_empty() || first.contains('\u{FFFD}') {
-                return None;
-            }
-            let db = open_library(env).ok()?;
-            if plugin_model_rs::get_plugin(&model(&db, env), first)
-                .ok()?
-                .is_some()
-            {
-                return None;
-            }
-            format!("Plugin not found: {first}")
-        }
-        (None, "workspace") => {
-            let dir = db_rs::paths::harnesstap_dir(env);
-            let tmp = apm_bundle_rs::migrate_export::node_tmpdir(&|k| env.var(k));
-            let prepared = apm_bundle_rs::migrate_export::prepare(&output, &tmp, &dir)?;
-            let db = open_library(env).ok()?;
-            let export = prepared.plan(&model(&db, env), &dir, flag("include_plugins"))?;
-            export.write()?;
-            let mut result = export.manifest.as_object()?.clone();
-            result.insert("output".into(), json!(output));
-            result.insert("scope".into(), json!("workspace"));
-            return Some(Response::json(200, &Value::Object(result)));
-        }
-        _ => return None,
+    let home = || plugin_model_rs::claude_pins::resolve_home_root(env);
+    let request = ExportRequest {
+        workspace: scope == "workspace",
+        plugin: plugin.filter(|_| scope == "plugin"),
+        resource: text("resource").filter(|_| scope == "resource"),
+        output: Some(output),
+        single_file: flag("single_file"),
+        archive: flag("archive"),
+        include_plugins: flag("include_plugins"),
+        vendor_home: flag("vendor_extensions").then(home),
     };
-    Some(Response::json(
-        client_error_status(&refusal),
-        &json!({ "error": "export_failed", "message": refusal }),
-    ))
+    let exported = resolve_export(request, "/").and_then(|plan| {
+        let db = open_library(env).map_err(|e| e.to_string())?;
+        let tmp = node_tmpdir(&|k| env.var(k));
+        plan.run(&model(&db, env), &db_rs::paths::harnesstap_dir(env), &tmp)
+    });
+    answer(exported.map(|done| done.to_value()), "export_failed")
 }
 
-/// `POST /v1/migrate/import` (`handleMigrateImport`, `resolveImportScope`,
-/// `importScopedMigration`): every body check in the original's order, then what
-/// `statSync`, `detectImportScopeFromFile`, the forced scope check and, for a plugin package,
-/// `loadVerifiedPackageFiles` throw before anything is written. Rust writes nothing.
-/// Held (`None`): a path that is not absolute once trimmed, or holds U+FFFD or NUL; a `stat`
-/// error other than a missing file; a workspace archive (`importMigrationState` is not
-/// ported); a package that loads (`importApPackageFiles` is not ported); a load error the
-/// port does not word like the original (held bundles, YAML, an envelope that is not valid
-/// JSON, which Bun words differently, an errno `node_error` does not list); and a message
-/// holding U+FFFD (a lone surrogate the original echoes).
+/// `POST /v1/migrate/import` (`handleMigrateImport`): the body checks, then the import, which
+/// takes a package with files the library does not know and says which.
 pub(crate) fn handle_migrate_import(request: &Request, ctx: &Ctx) -> Option<Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
@@ -273,44 +220,30 @@ pub(crate) fn handle_migrate_import(request: &Request, ctx: &Ctx) -> Option<Resp
             );
         }
     };
-    if !path.starts_with('/') || path.contains(['\u{FFFD}', '\0']) {
-        return None;
-    }
-    let resolved = db_rs::paths::posix_resolve("/", path);
-    let message = match std::fs::metadata(&resolved) {
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            fs_layer_rs::node_error(&e, "stat", &resolved)
-        }
-        Err(_) => return None,
-        Ok(_) => match detect_import_scope(&resolved) {
-            Err(message) => message,
-            Ok(detected) if forced.is_some_and(|f| f != detected) => format!(
-                "Import file looks like {detected} data but --{} was specified.",
-                forced?
-            ),
-            Ok("plugin") => match apm_bundle_rs::load_verified_package_files(&resolved) {
-                Err(
-                    e @ (BundleError::Error(_)
-                    | BundleError::PathEscape(_)
-                    | BundleError::Symlink(_)
-                    | BundleError::Integrity(_)
-                    | BundleError::Zip(_)),
-                ) => e.message(),
-                _ => return None,
-            },
-            Ok(_) => return None,
-        },
+    let resolved = match absolute(path) {
+        Ok(resolved) => resolved,
+        Err(refused) => return Some(refused),
     };
-    if message.contains('\u{FFFD}')
-        || message.contains(" is not valid JSON: ")
-        || message.starts_with("EIO: ")
-    {
-        return None;
-    }
-    Some(Response::json(
-        client_error_status(&message),
-        &json!({ "error": "import_failed", "message": message }),
-    ))
+    let env = ctx.env;
+    let import = || -> Result<Value, String> {
+        std::fs::metadata(&resolved).map_err(|e| fs_layer_rs::node_error(&e, "stat", &resolved))?;
+        let scope = import_scope(&resolved, forced)?;
+        let db = open_library(env).map_err(|e| e.to_string())?;
+        let model = model(&db, env);
+        match scope {
+            Scope::Workspace => {
+                let dir = db_rs::paths::harnesstap_dir(env);
+                let tmp = node_tmpdir(&|k| env.var(k));
+                Ok(import_workspace(&model, &dir, &tmp, &resolved)?.to_value())
+            }
+            Scope::Plugin => match import_plugin(&model, &resolved, false) {
+                Ok(done) => Ok(done.to_value()),
+                Err(ImportError::Failed(message)) => Err(message),
+                Err(ImportError::Skipped(left)) => Err(left.skipped_lines().join("\n")),
+            },
+        }
+    };
+    answer(import(), "import_failed")
 }
 
 #[cfg(test)]
@@ -325,243 +258,246 @@ mod tests {
         assert_eq!(client_error_status("/a/un\u{212A}nown is a directory"), 500);
     }
 
-    /// Relative paths, U+FFFD (a lone surrogate) and NUL hold.
-    #[test]
-    fn unanswerable_paths_hold() {
-        let env = |_: &str| None;
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            env: &env,
-        };
-        for body in [
-            r#"{"path":"rel/x.tar.gz"}"#,
-            r#"{"path":" ./x.zip "}"#,
-            r#"{"path":"/tmp/\ud800.zip"}"#,
-            "{\"path\":\"/tmp/\u{FFFD}.zip\"}",
-            r#"{"path":"/tmp/a\u0000.zip"}"#,
-        ] {
-            let request = Request {
-                method: "POST".into(),
-                target: "/v1/migrate/detect-import-scope".into(),
-                headers: vec![("Authorization".into(), "Bearer t".into())],
-                body: body.as_bytes().to_vec(),
-            };
-            assert_eq!(crate::handle(&request, &ctx), None, "{body}");
-        }
+    /// A library in its own folder, with `inputs/` beside it.
+    struct Place {
+        base: std::path::PathBuf,
     }
 
-    /// Import hand-backs write nothing: no HOME, no temp folder, no change under the inputs.
-    #[test]
-    fn import_holds_write_nothing() {
-        let base = std::env::temp_dir().join(format!("agent-rs-import-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&base);
-        let (home, tmp, files) = (base.join("home"), base.join("tmp"), base.join("files"));
-        std::fs::create_dir_all(files.join("pkg")).unwrap();
-        std::fs::create_dir_all(&tmp).unwrap();
-        std::fs::write(files.join("pkg/plugin.json"), r#"{"name":"pkg"}"#).unwrap();
-        std::fs::create_dir_all(files.join("yaml")).unwrap();
-        std::fs::write(files.join("yaml/plugin.json"), "{}").unwrap();
-        std::fs::write(files.join("yaml/apm.lock.yaml"), "a: [").unwrap();
-        std::fs::write(files.join("w.tar.gz"), "x").unwrap();
-        std::fs::write(files.join("file.txt"), "x").unwrap();
-        std::fs::write(files.join("bad.ap.json"), "{").unwrap();
-        std::fs::write(files.join("deep.ap.json"), "[".repeat(100_000)).unwrap();
-        std::fs::write(
-            files.join("surrogate.ap.json"),
-            r#"{"schema":"\ud800","files":{}}"#,
-        )
-        .unwrap();
-        let listing = || {
-            let mut out = Vec::new();
-            let mut stack = vec![base.clone()];
-            while let Some(dir) = stack.pop() {
-                for entry in std::fs::read_dir(&dir).unwrap() {
-                    let path = entry.unwrap().path();
-                    if path.is_dir() {
-                        stack.push(path.clone());
-                    }
-                    out.push(path);
-                }
-            }
-            out.sort();
-            out
-        };
-        let before = listing();
-        let (home_str, tmp_str) = (
-            home.to_string_lossy().into_owned(),
-            tmp.to_string_lossy().into_owned(),
-        );
-        let env = |name: &str| match name {
-            "HOME" => Some(home_str.clone()),
-            "TMPDIR" => Some(tmp_str.clone()),
-            _ => None,
-        };
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            env: &env,
-        };
-        let at = |p: &str| files.join(p).to_string_lossy().into_owned();
-        for (path, scope) in [
-            ("rel/x.zip".to_owned(), None),
-            (at("a\u{FFFD}.zip"), None),
-            (at("a\0.zip"), None),
-            (at("file.txt/x.zip"), None),
-            (at("w.tar.gz"), None),
-            (at("w.tar.gz"), Some("workspace")),
-            (at("pkg"), None),
-            (at("pkg"), Some("plugin")),
-            (at("yaml"), None),
-            (at("bad.ap.json"), None),
-            (at("deep.ap.json"), None),
-            (at("surrogate.ap.json"), None),
-        ] {
-            let request = Request {
-                method: "POST".into(),
-                target: "/v1/migrate/import".into(),
-                headers: vec![("Authorization".into(), "Bearer t".into())],
-                body: serde_json::to_vec(&json!({ "path": path, "scope": scope })).unwrap(),
-            };
-            assert_eq!(crate::handle(&request, &ctx), None, "{path:?}");
+    impl Place {
+        fn new(name: &str) -> Place {
+            let name = format!("agent-rs-{name}-{}", std::process::id());
+            let base = std::env::temp_dir().join(name);
+            let _ = std::fs::remove_dir_all(&base);
+            std::fs::create_dir_all(base.join("tmp")).unwrap();
+            std::fs::create_dir_all(base.join("inputs")).unwrap();
+            Place { base }
         }
-        assert_eq!(listing(), before);
-        std::fs::remove_dir_all(&base).unwrap();
-    }
 
-    /// The workspace export's holds leave nothing behind (no output, no output folder, no temp
-    /// folder); a library with no plugins exports to a tar of the original's members.
-    #[test]
-    fn export_holds_write_nothing() {
-        let base = std::env::temp_dir().join(format!("agent-rs-export-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&base);
-        let (home, tmp) = (base.join("home"), base.join("tmp"));
-        std::fs::create_dir_all(&tmp).unwrap();
-        std::fs::write(base.join("file.txt"), "x").unwrap();
-        // A link at the output path is never followed.
-        std::os::unix::fs::symlink(base.join("file.txt"), base.join("link.tar.gz")).unwrap();
-        let (home_str, tmp_str) = (
-            home.to_string_lossy().into_owned(),
-            tmp.to_string_lossy().into_owned(),
-        );
-        let relative_tmp = std::cell::Cell::new(false);
-        let env = |name: &str| match name {
-            "HOME" => Some(home_str.clone()),
-            "TMPDIR" if relative_tmp.get() => Some("rel-tmp".to_owned()),
-            "TMPDIR" => Some(tmp_str.clone()),
-            _ => None,
-        };
-        crate::boot::boot(&env).unwrap();
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            env: &env,
-        };
-        let send = |body: Value| {
+        fn at(&self, path: &str) -> String {
+            self.base.join(path).to_string_lossy().into_owned()
+        }
+
+        fn write(&self, path: &str, text: &str) {
+            let path = self.base.join(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+
+        /// The answer of `route` with the library in `home`.
+        fn send(&self, home: &str, route: &str, body: Value) -> (u16, Value) {
+            let env = |name: &str| match name {
+                "HOME" => Some(self.at(home)),
+                "TMPDIR" => Some(self.at("tmp")),
+                _ => None,
+            };
+            crate::boot::boot(&env).unwrap();
+            let ctx = Ctx {
+                token: "t",
+                port: 0,
+                version: "0",
+                first_run: false,
+                state: &Default::default(),
+                env: &env,
+            };
             let request = Request {
                 method: "POST".into(),
-                target: "/v1/migrate/export".into(),
+                target: format!("/v1/migrate/{route}"),
                 headers: vec![("Authorization".into(), "Bearer t".into())],
                 body: serde_json::to_vec(&body).unwrap(),
             };
-            crate::handle(&request, &ctx)
-        };
-        let at = |p: &str| base.join(p).to_string_lossy().into_owned();
-        // The boot's `global default` profile and `default` environment: a plugin export, and a
-        // workspace with plugins and environments.
-        let plugin = json!({ "scope": "plugin", "path": at("p"), "plugin": "global default" });
-        assert_eq!(send(plugin), None);
-        let workspace = |path: String| json!({ "scope": "workspace", "path": path });
-        assert_eq!(send(workspace(at("out/w.tar.gz"))), None);
-        let resource = json!({ "scope": "resource", "path": at("r"), "resource": "skill:x" });
-        assert_eq!(send(resource), None);
-        rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db"))
-            .unwrap()
-            .execute_batch("DELETE FROM plugins; DELETE FROM environments;")
-            .unwrap();
-        for path in [
-            "rel/w.tar.gz".to_owned(),
-            "/ht-export-root.tar.gz".to_owned(),
-            at("file.txt"),
-            at("file.txt/sub/w.tar.gz"),
-            at("out/$x/w.tar.gz"),
-            at("out/a\"b.tar.gz"),
-            at("out/a`b.tar.gz"),
-            at("out/a\\b.tar.gz"),
-            at("out/\u{FFFD}.tar.gz"),
-            at("out/a\0.tar.gz"),
-            at("link.tar.gz"),
-        ] {
-            assert_eq!(send(workspace(path.clone())), None, "{path:?} is held");
+            let answer = crate::handle(&request, &ctx).expect("answered");
+            let tmp = std::fs::read_dir(self.base.join("tmp")).unwrap();
+            assert_eq!(tmp.count(), 0, "a temporary folder is left");
+            (answer.status, serde_json::from_slice(&answer.body).unwrap())
         }
-        // An empty first plugin name, and one holding U+FFFD (a lone surrogate in the body).
-        for name in [" , x", "a\u{FFFD}, x"] {
-            let plugin = json!({ "scope": "plugin", "path": at("p"), "plugin": name });
-            assert_eq!(send(plugin), None, "{name:?}");
-        }
-        let request = Request {
-            method: "POST".into(),
-            target: "/v1/migrate/export".into(),
-            headers: vec![("Authorization".into(), "Bearer t".into())],
-            body: br#"{"scope":"plugin","path":"/tmp/p","plugin":"\ud800"}"#.to_vec(),
-        };
-        assert_eq!(crate::handle(&request, &ctx), None);
-        // A temp folder that is not absolute.
-        relative_tmp.set(true);
-        assert_eq!(send(workspace(at("out/w.tar.gz"))), None);
-        relative_tmp.set(false);
-        // An `active-profile.json` that is a folder, or (for a `.json` output) not JSON.
-        let pointer = home.join(".harnesstap/active-profile.json");
-        let saved = std::fs::read(&pointer).unwrap();
-        std::fs::remove_file(&pointer).unwrap();
-        std::fs::create_dir(&pointer).unwrap();
-        assert_eq!(send(workspace(at("out/w.tar.gz"))), None);
-        std::fs::remove_dir(&pointer).unwrap();
-        // Not JSON, a lone surrogate escape, or U+FFFD: held for a `.json` output.
-        for text in ["{", r#"{"name":"\uD83D"}"#, "{\"name\":\"\u{FFFD}\"}"] {
-            std::fs::write(&pointer, text).unwrap();
-            assert_eq!(send(workspace(at("out/s.json"))), None, "{text:?}");
-        }
-        std::fs::write(&pointer, &saved).unwrap();
-        assert!(!base.join("out").exists());
-        assert_eq!(std::fs::read_to_string(base.join("file.txt")).unwrap(), "x");
-        assert_eq!(std::fs::read_dir(&tmp).unwrap().count(), 0);
 
-        let response = send(workspace(at("out/w.tar.gz"))).unwrap();
-        assert_eq!(response.status, 200);
-        assert_eq!(std::fs::read_dir(&tmp).unwrap().count(), 0);
-        // A plain gzip stream, with no padding after it.
-        let gzip = std::process::Command::new("gzip")
-            .args(["-t", &at("out/w.tar.gz")])
-            .output()
-            .unwrap();
-        assert!(gzip.status.success() && gzip.stderr.is_empty(), "{gzip:?}");
-        let listing = std::process::Command::new("tar")
-            .args(["-tzf", &at("out/w.tar.gz")])
-            .output()
-            .unwrap();
-        let mut members: Vec<&str> = std::str::from_utf8(&listing.stdout)
-            .unwrap()
-            .lines()
-            .collect();
-        members.sort_unstable();
-        assert_eq!(
-            members,
-            [
-                "./",
-                "./active-profile.json",
-                "./config.json",
-                "./environments/",
-                "./manifest.json",
-                "./plugins/"
-            ]
+        fn library(&self, home: &str) -> rusqlite::Connection {
+            rusqlite::Connection::open(self.base.join(home).join(".harnesstap/harnesstap.db"))
+                .unwrap()
+        }
+
+        /// How many plugins, resources and environments the library holds.
+        fn held(&self, home: &str) -> [i64; 3] {
+            ["plugins", "resources", "environments"].map(|table| {
+                let count = format!("SELECT COUNT(*) FROM {table}");
+                self.library(home)
+                    .query_row(&count, [], |r| r.get(0))
+                    .unwrap()
+            })
+        }
+    }
+
+    impl Drop for Place {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.base);
+        }
+    }
+
+    const SKILL: &str = "---\nname: one\ndescription: One.\n---\n\nSay one.\n";
+
+    #[test]
+    fn a_path_that_is_not_absolute_is_refused() {
+        let place = Place::new("paths");
+        for path in ["rel/x.tar.gz", " ./x.zip ", "/tmp/a\0.zip"] {
+            for route in ["detect-import-scope", "import", "export"] {
+                let body = json!({ "path": path, "scope": "workspace" });
+                let (status, answer) = place.send("home", route, body);
+                assert_eq!(status, 400, "{route} {path:?} {answer}");
+            }
+        }
+    }
+
+    #[test]
+    fn an_import_that_is_refused_writes_nothing() {
+        let place = Place::new("import-refused");
+        place.write("inputs/yaml/plugin.json", "{}");
+        place.write("inputs/yaml/apm.lock.yaml", "a: [");
+        place.write("inputs/w.tar.gz", "x");
+        place.write("inputs/file.txt", "x");
+        place.write("inputs/state.json", "{");
+        place.write("inputs/bad.ap.json", "{");
+        place.write("inputs/deep.ap.json", &"[".repeat(100_000));
+        let up = r#"{"schema":"\ud800","files":{"../../out.txt":"x"}}"#;
+        place.write("inputs/up.ap.json", up);
+        place.send("home", "detect-import-scope", json!({ "path": "/x.zip" }));
+        let before = place.held("home");
+        for (file, scope) in [
+            ("file.txt/x.zip", None),
+            ("missing.tar.gz", None),
+            ("w.tar.gz", None),
+            ("w.tar.gz", Some("workspace")),
+            ("w.tar.gz", Some("plugin")),
+            ("state.json", None),
+            ("yaml", None),
+            ("bad.ap.json", None),
+            ("deep.ap.json", None),
+            ("up.ap.json", None),
+        ] {
+            let path = place.at(&format!("inputs/{file}"));
+            let (status, answer) =
+                place.send("home", "import", json!({ "path": path, "scope": scope }));
+            assert!((400..=500).contains(&status), "{file} {status} {answer}");
+            assert_eq!(place.held("home"), before, "{file}");
+        }
+        assert!(!place.base.join("out.txt").exists());
+    }
+
+    #[test]
+    fn an_archive_with_a_link_or_a_path_that_leaves_it_is_refused() {
+        let place = Place::new("import-members");
+        place.write("secret.txt", "secret");
+        place.write("inputs/a/manifest.json", r#"{"version":2}"#);
+        std::fs::create_dir_all(place.base.join("inputs/a/plugins")).unwrap();
+        let link = place.base.join("inputs/a/plugins/x.ap.json");
+        std::os::unix::fs::symlink(place.at("secret.txt"), link).unwrap();
+        let tar = |args: &[&str]| {
+            let run = std::process::Command::new("tar").args(args).output();
+            assert!(run.unwrap().status.success());
+        };
+        let (linked, up) = (
+            place.at("inputs/linked.tar.gz"),
+            place.at("inputs/up.tar.gz"),
         );
-        std::fs::remove_dir_all(&base).unwrap();
+        tar(&["-czf", &linked, "-C", &place.at("inputs/a"), "."]);
+        let from = place.at("inputs/a");
+        tar(&[
+            "-czPf",
+            &up,
+            "-C",
+            &from,
+            "manifest.json",
+            "../../secret.txt",
+        ]);
+        for path in [linked, up] {
+            let (status, answer) = place.send("home", "import", json!({ "path": path }));
+            assert!((400..=500).contains(&status), "{path} {status} {answer}");
+            assert!(!answer.to_string().contains("\"secret\""), "{answer}");
+        }
+    }
+
+    #[test]
+    fn an_export_never_writes_through_a_link() {
+        let place = Place::new("export-links");
+        place.write("file.txt", "x");
+        place.write(
+            "inputs/pkg/plugin.json",
+            r#"{"name":"pkg","version":"1.0.0"}"#,
+        );
+        place.write("inputs/pkg/skills/one/SKILL.md", SKILL);
+        let package = json!({ "path": place.at("inputs/pkg") });
+        assert_eq!(place.send("home", "import", package).0, 200);
+        std::fs::create_dir_all(place.base.join("linked/skills")).unwrap();
+        std::fs::create_dir_all(place.base.join("elsewhere")).unwrap();
+        let link = |to: &str, at: &str| {
+            std::os::unix::fs::symlink(place.at(to), place.base.join(at)).unwrap();
+        };
+        link("elsewhere", "linked/skills/one");
+        let export = |path: &str| {
+            let body = json!({ "scope": "plugin", "plugin": "pkg", "path": place.at(path) });
+            place.send("home", "export", body)
+        };
+        let (status, answer) = export("linked");
+        assert_eq!(status, 500, "{answer}");
+        assert!(answer.to_string().contains("is a link"), "{answer}");
+        assert!(!place.base.join("linked/plugin.json").exists());
+        let elsewhere = std::fs::read_dir(place.base.join("elsewhere")).unwrap();
+        assert_eq!(elsewhere.count(), 0);
+        for path in ["file.txt", "file.txt/sub"] {
+            let (status, answer) = export(path);
+            assert!((400..=500).contains(&status), "{path} {status} {answer}");
+        }
+        assert_eq!(
+            std::fs::read_to_string(place.base.join("file.txt")).unwrap(),
+            "x"
+        );
+        for (scope, key, name) in [
+            ("plugin", "plugin", " , "),
+            ("plugin", "plugin", "nope"),
+            ("resource", "resource", "skill:nope"),
+        ] {
+            let body = json!({ "scope": scope, "path": place.at("out"), key: name });
+            let (status, answer) = place.send("home", "export", body);
+            assert!((400..=500).contains(&status), "{name} {status} {answer}");
+            assert!(!place.base.join("out").exists(), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_library_goes_to_another_one() {
+        use std::os::unix::fs::PermissionsExt;
+        let place = Place::new("round-trip");
+        let manifest = r#"{"name":"pkg","version":"1.0.0","description":"A package"}"#;
+        place.write("inputs/pkg/plugin.json", manifest);
+        place.write("inputs/pkg/skills/one/SKILL.md", SKILL);
+        let (status, answer) =
+            place.send("home", "import", json!({ "path": place.at("inputs/pkg") }));
+        assert_eq!(status, 200, "{answer}");
+        for (scope, file) in [
+            ("plugin", "out/pkg.ap.json"),
+            ("plugin", "out/pkg.zip"),
+            ("workspace", "out/w.tar.gz"),
+        ] {
+            let path = place.at(file);
+            let mut body = json!({ "scope": scope, "path": path });
+            if scope == "plugin" {
+                body["plugin"] = "pkg".into();
+            }
+            let (status, answer) = place.send("home", "export", body);
+            assert_eq!(status, 200, "{file} {answer}");
+            if scope == "workspace" {
+                let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+                assert_eq!(mode & 0o777, 0o600, "{file}");
+            }
+            let other = format!("other-{}", file.rsplit('.').next().unwrap());
+            let (status, answer) = place.send(&other, "import", json!({ "path": path }));
+            assert_eq!(status, 200, "{file} {answer}");
+            let held: i64 = place
+                .library(&other)
+                .query_row("SELECT COUNT(*) FROM plugins WHERE name = 'pkg'", [], |r| {
+                    r.get(0)
+                })
+                .unwrap();
+            assert_eq!(held, 1, "{file}");
+        }
     }
 }

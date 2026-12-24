@@ -255,7 +255,7 @@ fn refresh_runs_match_the_original() {
     let _ = std::fs::remove_dir_all(BASE);
     let (count, all) = (failures.len(), failures.join("\n"));
     assert!(failures.is_empty(), "{count} mismatches:\n{all}");
-    assert_eq!(back, ["cached plugin search --refresh -v"]);
+    assert_eq!(back, [""; 0]);
 }
 
 /// A repository whose content cannot be listed is refused and its cached copy stays, listed
@@ -440,4 +440,248 @@ fn links_that_lead_back_are_read_up_to_a_limit() {
     assert!(!stderr.contains("one: "), "{stderr}");
     assert!(after["one/catalog.json"].contains("\"fine\""));
     assert!(!after.contains_key("many/catalog.json"));
+}
+
+/// `marketplace show --refresh` lists what it fetched; a marketplace that cannot be refreshed is
+/// an error, with its cached catalog as it was.
+#[test]
+fn show_refreshes_its_marketplace() {
+    let _folder = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = std::fs::remove_dir_all(BASE);
+    let leaving = json!({ "name": "leaving", "source": "../out" });
+    let fine = json!({ "plugins": [{ "name": "fine", "version": "1.0.0" }, leaving] });
+    let odd = json!({ "plugins": [{ "name": "odd", "source": "odd" }] });
+    let repos = json!({
+        "fine": { "marketplace.json": fine.to_string() },
+        "odd": { "marketplace.json": odd.to_string(), "odd/plugin.json": r#"{"name":"odd","keywords":"x"}"# },
+        "none": { "README.md": "x" },
+    });
+    let kept = json!({ "indexVersion": 2, "plugins": [{ "name": "kept", "ref": "k@k" }] });
+    let (mut entries, mut files) = (Vec::new(), BTreeMap::new());
+    for (name, repo) in repos.as_object().unwrap() {
+        make_repo(name, json!({ "main": repo }).as_object().unwrap());
+        entries.push(json!({ "name": name, "url": format!("{BASE}/repos/{name}.git"), "platforms": ["claude-code"] }));
+        let path = format!(".harnesstap/cache/marketplaces/{name}/catalog.json");
+        files.insert(path, kept.to_string());
+    }
+    entries.push(json!({ "name": "gone", "url": format!("{BASE}/repos/gone.git"), "platforms": ["claude-code"] }));
+    entries.push(json!({ "name": "goose", "url": "x", "platforms": ["goose"] }));
+    entries.push(json!({ "name": "pinned", "url": "x", "platforms": ["cursor"], "trackedBranches": ["0123456789"] }));
+    let config = json!({ "plugins": { "marketplaces": entries } });
+    files.insert(".harnesstap/config.jsonc".into(), config.to_string());
+    let mut home = home_with(&files);
+    let mut show = |words: &str| {
+        let words = format!("marketplace show {words}");
+        answer(&mut home, &args(&words)).expect("answered")
+    };
+    let json = show("fine --refresh --format json");
+    let human = show("fine --refresh");
+    let refused: Vec<_> = ["odd", "none", "gone", "goose", "pinned", "nope"]
+        .map(|name| (name, show(&format!("{name} --refresh"))))
+        .into();
+    let after = cache_of(&home);
+    let _ = std::fs::remove_dir_all(BASE);
+    assert_eq!((json.1.as_str(), json.2), ("", 0));
+    let listed: Value = serde_json::from_str(&json.0).unwrap();
+    assert_eq!(listed["plugins"][0]["name"], "fine");
+    assert_eq!(listed["plugins"][1], Value::Null);
+    let refresh = &listed["refresh"];
+    assert_eq!(refresh["ok"], true);
+    assert_eq!(refresh["message"], "Refreshed from git");
+    assert_eq!(refresh["sha"].as_str().unwrap().len(), 40);
+    assert_eq!(refresh["warnings"], listed["warnings"]);
+    assert_eq!((human.1.as_str(), human.2), ("", 0));
+    assert!(human.0.contains("fine@fine"), "{}", human.0);
+    for (name, (stdout, stderr, code)) in &refused {
+        assert_eq!((stdout.as_str(), *code), ("", 1), "{name}");
+        let want = match *name {
+            "odd" => "The marketplace has content that cannot be read.",
+            "none" => "No marketplace manifest found",
+            "gone" => "Couldn't reach",
+            "goose" => "not supported for Goose-only marketplaces.",
+            "pinned" => "the name reads as a commit.",
+            _ => "Marketplace not found: nope.",
+        };
+        assert!(
+            stderr.starts_with("Error: ") && stderr.contains(want),
+            "{name}: {stderr}"
+        );
+    }
+    for name in ["odd", "none"] {
+        assert_eq!(after[&format!("{name}/catalog.json")], kept.to_string());
+    }
+}
+
+/// What a stored catalog says is printed escaped, and a plugin of a catalog whose warnings cannot
+/// be read is not attached.
+#[test]
+fn a_stored_catalog_is_not_trusted() {
+    let _folder = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = std::fs::remove_dir_all(BASE);
+    let text = "a\u{1b}[2Jb\u{202e}";
+    let row =
+        json!({ "name": text, "ref": text, "version": text, "flavor": text, "description": text });
+    let plugin = json!({ "name": "tool", "ref": "tool@m", "version": "1.0.0" });
+    let catalogs = [
+        (
+            "hostile",
+            json!({ "indexVersion": 2, "plugins": [row], "warnings": [text] }),
+        ),
+        (
+            "empty",
+            json!({ "indexVersion": 2, "plugins": [], "warnings": [text] }),
+        ),
+        ("old", json!({ "plugins": [plugin] })),
+        (
+            "text",
+            json!({ "indexVersion": 2, "plugins": [plugin], "warnings": "x" }),
+        ),
+        (
+            "mixed",
+            json!({ "indexVersion": 2, "plugins": [plugin], "warnings": [1] }),
+        ),
+        ("broken", json!("x")),
+    ];
+    let (mut entries, mut files) = (Vec::new(), BTreeMap::new());
+    for (name, catalog) in &catalogs {
+        entries.push(json!({ "name": name, "url": text, "platforms": ["claude-code"] }));
+        let path = format!(".harnesstap/cache/marketplaces/{name}/catalog.json");
+        files.insert(path, catalog.to_string());
+    }
+    let config = json!({ "plugins": { "marketplaces": entries } });
+    files.insert(".harnesstap/config.jsonc".into(), config.to_string());
+    let mut home = home_with(&files);
+    for words in [
+        "marketplace list",
+        "marketplace show hostile",
+        "marketplace show empty",
+        "plugin search",
+    ] {
+        let (stdout, stderr, code) = answer(&mut home, &args(words)).expect(words);
+        assert_eq!(code, 0, "{words}: {stderr}");
+        let shown = stdout + &stderr;
+        assert!(
+            !shown.contains(['\u{1b}', '\u{202e}']),
+            "{words}: {shown:?}"
+        );
+        assert!(shown.contains("a\\u{1b}[2J"), "{words}: {shown}");
+    }
+    let created = answer(&mut home, &args("plugin create mine")).expect("created");
+    assert_eq!(created.2, 0, "{}", created.1);
+    for name in ["old", "text", "mixed", "broken"] {
+        let words = format!("plugin edit mine --add tool@{name} --type plugin");
+        let (_, stderr, code) = answer(&mut home, &args(&words)).expect(name);
+        assert_eq!(code, 1, "{name}");
+        let want = format!("Cannot attach a plugin of {name}: its stored catalog");
+        assert!(stderr.contains(&want), "{name}: {stderr}");
+    }
+    let (shown, _, _) = answer(&mut home, &args("plugin show mine --format json")).expect("shown");
+    assert!(!shown.contains("tool@"), "{shown}");
+    let _ = std::fs::remove_dir_all(BASE);
+}
+
+/// `marketplace add` saves a marketplace only once its catalog was read, takes its platforms
+/// from it, and `marketplace remove` takes it out again.
+#[test]
+fn a_marketplace_is_added_once_and_removed() {
+    let _folder = FOLDER.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = std::fs::remove_dir_all(BASE);
+    let catalog = json!({ "plugins": [{ "name": "fine" }] }).to_string();
+    let repos = json!({
+        "tools": { ".cursor-plugin/marketplace.json": catalog },
+        "broken": { "marketplace.json": "{" },
+    });
+    for (name, repo) in repos.as_object().unwrap() {
+        make_repo(name, json!({ "main": repo }).as_object().unwrap());
+    }
+    let config = r#"{"plugins":{"marketplaces":[{"name":"taken","url":"/x","platforms":["cursor"]},{"name":"private","url":"https://u:secret@git.invalid/o/r","platforms":["cursor"]}]}}"#;
+    let path = ".harnesstap/config.jsonc";
+    let mut home = home_with(&BTreeMap::from([(path.to_string(), config.to_string())]));
+    std::fs::create_dir_all(format!("{}/empty", home.0)).unwrap();
+    let saved = format!("{}/{path}", home.0);
+    let mut run = |words: &str| answer(&mut home, &args(words)).expect("answered");
+
+    for (words, message, hint) in [
+        ("~/nowhere", "Couldn't find a marketplace at", ""),
+        ("~/empty", "is not a marketplace", ""),
+        ("BASE/repos/broken.git", "Couldn't reach", "Failed to parse"),
+        (
+            "https://git.invalid/o/r",
+            "Couldn't reach https://git.invalid/o/r.",
+            "Check the URL",
+        ),
+        (
+            "BASE/repos/tools.git --name ../x",
+            "Couldn't reach",
+            "not a folder name",
+        ),
+        (
+            "BASE/repos/tools.git --branch none",
+            "Couldn't reach",
+            "Tracked branch \"none\"",
+        ),
+    ] {
+        let words = words.replace("BASE", BASE);
+        let (stdout, stderr, code) = run(&format!("marketplace add {words}"));
+        assert_eq!((stdout.as_str(), code), ("", 1), "{words}");
+        assert!(
+            stderr.contains(message) && stderr.contains(hint),
+            "{stderr}"
+        );
+        assert!(stderr.ends_with("Nothing was saved.\n"), "{stderr}");
+    }
+    for (words, message) in [
+        ("--name taken", "\"taken\" already points at /x."),
+        ("--name TAKEN", "\"taken\" already points at /x."),
+        (
+            "--name Cursor-Public",
+            "\"cursor-public\" already points at",
+        ),
+        (
+            "--name cursor-public",
+            "\"cursor-public\" already points at",
+        ),
+        ("--platform codex", "Invalid --platform value: codex."),
+    ] {
+        let (_, stderr, code) = run(&format!("marketplace add {BASE}/repos/tools.git {words}"));
+        assert_eq!(code, 1);
+        assert!(stderr.contains(message), "{stderr}");
+    }
+    assert_eq!(std::fs::read_to_string(&saved).unwrap(), config);
+    let cache = format!("{BASE}/home/.harnesstap/cache/marketplaces");
+    let left: Vec<_> = std::fs::read_dir(&cache).into_iter().flatten().collect();
+    assert!(left.is_empty(), "{left:?}");
+
+    let add = format!("marketplace add file://{BASE}/repos/tools.git --format json");
+    for status in ["added", "already_configured"] {
+        let (stdout, stderr, code) = run(&add);
+        assert_eq!(code, 0, "{stderr}");
+        let out: Value = serde_json::from_str(&stdout).unwrap();
+        assert_eq!(out["status"], status);
+        assert_eq!(
+            out["entry"],
+            json!({ "name": "tools", "url": format!("{BASE}/repos/tools.git"), "platforms": ["cursor"] })
+        );
+        assert_eq!(out["refresh"]["ok"], true);
+        let kept: Value = serde_json::from_str(&std::fs::read_to_string(&saved).unwrap()).unwrap();
+        assert_eq!(kept["plugins"]["marketplaces"].as_array().unwrap().len(), 3);
+        assert_eq!(kept["plugins"]["marketplaces"][2], out["entry"]);
+    }
+    assert!(Path::new(&format!("{cache}/tools/catalog.json")).exists());
+
+    let (stdout, _, code) = run("marketplace remove private --format json");
+    assert!(stdout.contains("https://git.invalid/o/r"), "{stdout}");
+    assert!(!stdout.contains("secret"), "{stdout}");
+    assert_eq!(code, 0);
+    let (stdout, _, code) = run("marketplace remove tools");
+    assert_eq!(
+        (stdout.contains("Removed marketplace: tools"), code),
+        (true, 0)
+    );
+    let (_, stderr, code) = run("marketplace rm tools");
+    assert_eq!(
+        (stderr.as_str(), code),
+        ("Error: Marketplace not found: tools.\n", 1)
+    );
+    let _ = std::fs::remove_dir_all(BASE);
 }

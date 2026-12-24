@@ -50,7 +50,7 @@ fn parse_object(path: &str, raw: Option<&str>) -> Result<Option<Map<String, Valu
         Ok(Value::Object(map)) => Ok(Some(map)),
         Ok(_) => Ok(None),
         Err(_) if js_json_rs::only_json_parse_reads(raw) => Err(format!(
-            "{HELD_PREFIX}Claude registration prune would read {path}, which only JSON.parse reads"
+            "{HELD_PREFIX}{path} holds JSON HarnessTap cannot read"
         )),
         Err(_) => Ok(None),
     }

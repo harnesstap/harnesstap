@@ -122,7 +122,17 @@ fn matches_the_original() {
         }
     }
 
+    // Recorded where `.Claude` is not `.claude`: on a disk that takes them for one folder (macOS by
+    // default), such a tree has the harness, and the recording does not apply.
+    std::fs::create_dir_all(format!("{BASE}/case")).unwrap();
+    let one_case = Path::new(BASE).join("CASE").exists();
+    assert!(!(one_case && cfg!(target_os = "linux")));
+    let other_case =
+        |e: &Entry| e.path.starts_with('.') && e.path[1..].starts_with(char::is_uppercase);
     for (n, tree) in f.detect.iter().enumerate() {
+        if one_case && tree.entries.iter().any(other_case) {
+            continue;
+        }
         let root = Path::new(BASE).join("detect").join(n.to_string());
         build(&root, &tree.entries);
         let got = harness_rs::scanner::detect_platforms(root.to_str().unwrap());
@@ -237,9 +247,9 @@ fn matches_the_original() {
         let (op, path) = (case["op"].as_str().unwrap(), case["path"].as_str().unwrap());
         let identity = resolve_project_identity(&cwd, path);
         let out = if op == "find" {
-            json!(find_project_for_root(&ctx, &identity).unwrap().unwrap())
+            json!(find_project_for_root(&ctx, &identity).unwrap())
         } else {
-            json!(ensure_project_for_root(&ctx, &identity).unwrap().unwrap())
+            json!(ensure_project_for_root(&ctx, &identity).unwrap())
         };
         let got = norm(json!({ "op": op, "path": path, "out": out }));
         if &got != case {

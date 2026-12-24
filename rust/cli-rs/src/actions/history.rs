@@ -24,9 +24,9 @@ use super::lock::hostile_names;
 use super::mcp::visible;
 use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
-use super::table::{printable, render_table};
+use super::table::render_table;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, output_format, print_json, uncolored};
+use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json, uncolored};
 use crate::apply_summary::DRY_RUN_NOTHING_CHANGED;
 use crate::commander::ActionCall;
 
@@ -54,9 +54,9 @@ pub(super) fn history(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let identity = resolve_project_identity(&cwd, &root);
     library(ctx, |db| {
         let model = model_ctx(db, &env);
-        let project = find_project_for_root(&model, &identity)?.ok()?;
+        let project = find_project_for_root(&model, &identity).noted()?;
         let snapshots = match &project {
-            Some(p) => list_snapshots(&model, &p.id).ok()?,
+            Some(p) => list_snapshots(&model, &p.id).noted()?,
             None => Vec::new(),
         };
         let out = match format {
@@ -95,11 +95,9 @@ pub(super) fn history(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 fn table(snapshots: &[Snapshot], show_id: bool, clock: &Clock) -> Option<Printed> {
     let mut rows = Vec::new();
     for s in snapshots {
-        let when = clock.relative(parse_iso_ms(&s.created_at)?)?;
+        let when = parse_iso_ms(&s.created_at)
+            .map_or_else(|| visible(&s.created_at), |at| clock.relative(at));
         let label = visible(&s.label);
-        if !printable(&label) {
-            return None;
-        }
         rows.push((when, short_id(&s.id), label));
     }
     let summary = match rows.len() {
@@ -138,7 +136,7 @@ fn is_folder_backup(ctx: &Ctx, id: &str) -> Option<bool> {
     };
     let text = String::from_utf8_lossy(&bytes);
     if js_json_rs::only_json_parse_reads(&text) {
-        return None;
+        Err::<(), _>("cache/host-plugin-view-backups.json could not be read").noted()?;
     }
     Some(
         serde_json::from_str::<Value>(&text)
@@ -206,7 +204,7 @@ pub(super) fn revert(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |name: &str| host.var(name);
     library(ctx, |db| {
         let model = model_ctx(db, &env);
-        let plan = match resolve_revert_plan(&model, id).ok()? {
+        let plan = match resolve_revert_plan(&model, id).noted()? {
             ResolvedRevert::Plan(plan) => plan,
             ResolvedRevert::Error(message) => return Some(fail(&visible(&message), &[HINT])),
         };
@@ -216,13 +214,15 @@ pub(super) fn revert(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             apply_id: None,
         };
         // Reads what the real run reads, and writes nothing.
-        let mut result = execute_revert(&model, &plan, &options(true)).ok()?;
+        let mut result = execute_revert(&model, &plan, &options(true)).noted()?;
         if !dry_run {
             result = match execute_revert(&model, &plan, &options(false)) {
                 Ok(result) => result,
-                // Held before any write.
-                Err(e) if e.starts_with("Held: ") => return None,
-                Err(e) => return Some(fail(&visible(&e), &[])),
+                // A hold comes before any write.
+                Err(e) => {
+                    let e = e.strip_prefix("Held: ").unwrap_or(&e);
+                    return Some(fail(&visible(e), &[]));
+                }
             };
         }
         if json_out {

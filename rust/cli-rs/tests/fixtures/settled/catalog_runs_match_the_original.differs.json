@@ -1,0 +1,3 @@
+[
+  "[nodb] plugin list --remote-only --base-url http://u:p@127.0.0.1:9\n  want (\"⚠ harnesstap-cloud: Not a URL a request can be sent to: http://u:p@127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\\n\\n0 remote plugins across 1 source\\n\", \"\", 0)\n  got  (\"⚠ harnesstap-cloud: Not a URL a request can be sent to: http://127.0.0.1:9/api/public/plugins?limit=50&org=harnesstap-cloud&org=harnessdeck-cloud\\n\\n0 remote plugins across 1 source\\n\", \"\", 0)"
+]

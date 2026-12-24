@@ -1,25 +1,25 @@
-//! `apply` and `install` (`src/cli/commands/apply.ts`, `handleProjectApplyCommand` in
-//! `commands/plugin.ts`) up to the point where a plugin would be resolved: the option checks,
-//! the project folder, the destination line and the refusal when there is nothing to apply.
-//! Selectors on the command line, and an `apm.yml` that needs only ported code to yield them,
-//! go on to `apply_local.rs`; `--global` and any other manifest hand back.
-//! The project apply opens the database, which creates it, so the run hands back before
-//! that unless Rust prints the outcome.
+//! `apply` and `install` (`src/cli/commands/apply.ts`): the option checks, the destination line
+//! and the refusal when there is nothing to apply. A project apply goes on in `apply_local.rs`,
+//! `--global` in `profile.rs`; `install --mcp` adds a server to `apm.yml` first.
 
 use std::path::Path;
 
-use apm_rs::mcp_manifest::apm_manifest_path;
+use apm_rs::manifest::ManifestError;
+use apm_rs::mcp_manifest::with_mcp_manifest_append;
 use apm_rs::project_config::find_project_config;
 use serde_json::Value;
 
-use super::apply_local::{Opts, Selectors, apply_local, manifest_is_local};
+use super::apply_local::{
+    BOTH_VERSION_FLAGS, NOTHING_HINTS, NOTHING_TO_APPLY, Opts, Selectors, apply_local,
+};
 use super::harness::open;
+use super::mcp::{undriven, undriven_lines};
+use super::profile::apply_home;
+use super::prompt::{Asked, left};
 use super::resource::wizard;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, uncolored};
+use super::{Ctx, Format, Printed, fail, opt_str, output_format};
 use crate::commander::ActionCall;
-
-const NOTHING_TO_APPLY: &str = "Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.";
 
 /// `validateApplyOnConflict` (`parseOnConflict` without `merge`).
 pub(super) fn on_conflict_error(value: Option<&str>) -> Option<String> {
@@ -52,12 +52,11 @@ fn project_root(call: &ActionCall, ctx: &Ctx) -> Option<Result<String, Printed>>
     })
 }
 
-/// Whether `resolveApplySelectorsFromProjectManifest` returns `null` without writing: no
-/// `apm.yml`, or one with no installables, no profile to pick and (unless a dry run) no
-/// environment to import. `None` for anything else, a read error included.
-fn manifest_has_no_selectors(root: &str, dry_run: bool) -> Option<()> {
-    let Some(found) = find_project_config(Path::new(root)).ok()? else {
-        return Some(());
+/// Whether `resolveApplySelectorsFromProjectManifest` yields nothing: no `apm.yml`, or one with
+/// no installables, no profile to pick and (unless a dry run) no environment to import.
+fn manifest_has_no_selectors(root: &str, dry_run: bool) -> Result<bool, ManifestError> {
+    let Some(found) = find_project_config(Path::new(root))? else {
+        return Ok(true);
     };
     let config = &found.config;
     let installables = !found.apm_dependencies.is_empty()
@@ -70,14 +69,13 @@ fn manifest_has_no_selectors(root: &str, dry_run: bool) -> Option<()> {
         .default_profile
         .as_deref()
         .is_some_and(|p| !p.is_empty());
-    ((dry_run || config.environments.is_empty())
+    Ok((dry_run || config.environments.is_empty())
         && !installables
         && !default_profile
         && config.profiles.len() != 1)
-        .then_some(())
 }
 
-/// `handleApplyCommand(plugins, opts)` for a project, up to plugin resolution.
+/// `handleApplyCommand(plugins, opts)`.
 fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> {
     if let Some(message) = on_conflict_error(opt_str(call, "onConflict")) {
         return Some(fail(&message, &[]));
@@ -86,59 +84,66 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
         Ok(format) => format,
         Err(printed) => return Some(printed),
     };
+    let json = matches!(format, Format::Json);
+    let mut out = Printed::styled();
+    out.themed &= !json;
+    let ended = |mut out: Printed, refusal: Printed| {
+        out.stderr.push_str(&refusal.stderr);
+        out.code = refusal.code;
+        Some(out)
+    };
     if flag(call, "global") {
-        return None;
+        if !json {
+            out.muted("→ machine home");
+        }
+        let usage = ["ht apply <plugin> --global"];
+        return match plugins {
+            [plugin] => apply_home(call, ctx, out, plugin),
+            [] => ended(
+                out,
+                fail(
+                    "Provide exactly one plugin name for --global apply.",
+                    &usage,
+                ),
+            ),
+            _ => ended(
+                out,
+                fail("Global apply accepts exactly one plugin.", &usage),
+            ),
+        };
     }
     let root = match project_root(call, ctx)? {
         Ok(root) => root,
         Err(printed) => return Some(printed),
     };
-    let json = matches!(format, Format::Json);
-    let mut out = Printed::styled();
-    out.themed &= !json;
     if !json {
-        out.muted(&format!("→ project {root}"));
+        out.muted(&format!("→ project {}", undriven(&root)));
     }
-    let refusal = if plugins.is_empty() {
-        let dry_run = flag(call, "dryRun");
-        if manifest_has_no_selectors(&root, dry_run).is_none() {
-            // A read error hands back here too (YAML texts differ).
-            let config = find_project_config(Path::new(&root)).ok()??;
-            if flag(call, "explain") || !manifest_is_local(&config, dry_run) {
-                return None;
-            }
-            let opts = Opts::from(call, format);
-            return apply_local(ctx, out, &root, Selectors::Manifest, &opts);
+    let opts = Opts::from(call, format);
+    if !plugins.is_empty() {
+        if opts.both_version_flags {
+            return ended(out, fail(BOTH_VERSION_FLAGS, &[]));
         }
-        if wizard(ctx, json) {
-            return None;
-        }
-        fail(NOTHING_TO_APPLY, &["ht apply <plugin>", "ht config init"])
-    } else if flag(call, "strictPluginVersions") && flag(call, "ignorePluginVersions") {
-        fail(
-            "Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.",
-            &[],
-        )
-    } else {
-        // `--explain` goes on: its errors before the resolution are the plain apply's.
         let selectors: Vec<String> = plugins.iter().map(|p| (*p).to_owned()).collect();
-        return apply_local(
-            ctx,
-            out,
-            &root,
-            Selectors::Given(&selectors),
-            &Opts::from(call, format),
-        );
-    };
-    out.stderr = refusal.stderr;
-    out.code = refusal.code;
-    // The muted destination line and a plain `fail`: styled.
-    out.themed = !json && uncolored();
-    if !ctx.answers(out.themed) {
-        return None;
+        return apply_local(ctx, out, &root, Selectors::Given(&selectors), &opts);
+    }
+    match manifest_has_no_selectors(&root, opts.dry_run) {
+        Ok(true) => {}
+        Ok(false) => return apply_local(ctx, out, &root, Selectors::Manifest, &opts),
+        Err(e) => return ended(out, fail(&undriven_lines(&e.message), &[])),
+    }
+    if wizard(ctx, json) {
+        let kind = super::ask::Kind::Plugin;
+        match super::ask::pick(ctx, &kind, "Which plugin should be applied?")? {
+            Asked::Left => return Some(left()),
+            Asked::Answer(Some((_, name))) => {
+                return apply_local(ctx, out, &root, Selectors::Given(&[name]), &opts);
+            }
+            Asked::Answer(None) => {}
+        }
     }
     open(ctx.host)?;
-    Some(out)
+    ended(out, fail(NOTHING_TO_APPLY, &NOTHING_HINTS))
 }
 
 /// `apply [plugins...]`.
@@ -153,8 +158,8 @@ pub(super) fn apply(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     run_apply(call, ctx, &plugins)
 }
 
-/// `install` (`handleInstallCommand`): `apply` with no selector, after the `--mcp` manifest
-/// check. An `--mcp` id with an `apm.yml` (which the original edits) hands back.
+/// `install` (`handleInstallCommand`): `apply` with no selector, once the server `--mcp` names
+/// is in `apm.yml`. The file is put back when the apply fails.
 pub(super) fn install(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !call.operands.is_empty() {
         return Some(fail(
@@ -168,13 +173,30 @@ pub(super) fn install(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Ok(root) => root,
             Err(printed) => return Some(printed),
         };
-        if std::fs::metadata(apm_manifest_path(Path::new(&root))).is_ok() {
-            return None;
+        let dry_run = flag(call, "dryRun");
+        let mut applied = None;
+        let run = || {
+            applied = run_apply(call, ctx, &[]);
+            Ok(applied.as_ref().map_or(1, |out| i32::from(out.code)))
+        };
+        let added = with_mcp_manifest_append(Path::new(&root), registry_id, dry_run, run);
+        let mut out = applied.unwrap_or_else(Printed::styled);
+        let json = matches!(output_format(call), Ok(Format::Json));
+        let id = undriven(registry_id);
+        match added {
+            Ok(true) if json || (out.code != 0 && !dry_run) => {}
+            Ok(true) if dry_run => {
+                out.info(&format!("Would add \"{id}\" to apm.yml dependencies.mcp."));
+            }
+            Ok(true) => out.info(&format!("Added \"{id}\" to apm.yml dependencies.mcp.")),
+            Ok(false) => {}
+            Err(ManifestError { message, .. }) => {
+                let refusal = fail(&undriven_lines(&message), &[]);
+                out.stderr.push_str(&refusal.stderr);
+                out.code = refusal.code;
+            }
         }
-        return Some(fail(
-            &format!("No apm.yml found under {root}. Run ht config init first."),
-            &[],
-        ));
+        return Some(out);
     }
     run_apply(call, ctx, &[])
 }

@@ -3,16 +3,16 @@
 //! `src/services/profile-commands.ts`): renames a profile plugin, its plugin-typed resources,
 //! its global apply snapshots and the active profile.
 //!
-//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a library that
-//! cannot be read or written, and an `active-profile.json` that cannot be written. The rows are
-//! written in one transaction, so a hold leaves nothing renamed.
+//! A name that does not decode is a 400. A library or an `active-profile.json` that cannot be
+//! read or written is a 500 with nothing renamed: the rows are written in one transaction.
 
 use js_json_rs::JsonValue;
 use serde_json::json;
 
-use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
+use crate::profile_detail::unsaved_change;
+use crate::profile_discard::decode_name;
 use crate::{Ctx, Request, Response};
 
 /// `CLEARED_GLOBAL_PROFILE_NAME`.
@@ -35,16 +35,16 @@ fn bad_request(error: &str, message: Option<String>) -> Response {
     }
 }
 
-pub(crate) fn handle_profile_rename(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
-    // The route decodes the name before the handler checks the token.
-    let selector = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
+pub(crate) fn handle_profile_rename(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    answer(request, segment, ctx).unwrap_or_else(unsaved_change)
+}
+
+/// `None` where the library or a file cannot be read or written, with nothing changed.
+fn answer(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
+    let selector = match decode_name(request, segment, ctx) {
+        Ok(name) => name,
+        Err(response) => return Some(response),
+    };
     let Some(body) = request_json(request) else {
         return Some(bad_request("invalid_body", None));
     };
@@ -105,7 +105,7 @@ pub(crate) fn handle_profile_rename(
             }),
         )
     };
-    // Read before the first write, so a file nested too deep holds with nothing renamed.
+    // Read before the first write, so a file nested too deep fails with nothing renamed.
     let was_active = crate::library_resource_detail::active_profile_name(ctx.env)?
         .is_some_and(|active| active == old_name);
     if next_name == old_name {
@@ -131,8 +131,13 @@ pub(crate) fn handle_profile_rename(
     let mut active_text = None;
     if was_active {
         // Before the commit, so a file that cannot be written rolls the rows back.
-        active_text = Some(std::fs::read(&active_file).ok()?);
-        set_active_profile_name(ctx.env, next_name)?;
+        let text = std::fs::read(&active_file).ok()?;
+        if set_active_profile_name(ctx.env, next_name).is_none() {
+            // Best effort: the write may have cut the file short.
+            let _ = std::fs::write(&active_file, &text);
+            return None;
+        }
+        active_text = Some(text);
     }
     if tx.commit().is_err() {
         if let Some(text) = active_text {
@@ -170,9 +175,9 @@ mod tests {
         assert_eq!(rename_segment("/v1/plugins/work/rename"), None);
     }
 
-    /// An `active-profile.json` nested too deep holds before the library is renamed.
+    /// An `active-profile.json` nested too deep is refused before the library is renamed.
     #[test]
-    fn active_profile_nested_too_deep_holds_before_any_write() {
+    fn active_profile_nested_too_deep_fails_before_any_write() {
         let home =
             std::env::temp_dir().join(format!("agent-rs-rename-deep-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
@@ -185,6 +190,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let rename = |name: &str| {
@@ -202,7 +208,7 @@ mod tests {
         let deep = format!("{}1{}", "[".repeat(200_000), "]".repeat(200_000));
         let text = format!(r#"{{"name":"global default","j":{deep}}}"#);
         std::fs::write(&active, &text).unwrap();
-        assert_eq!(rename("next"), None);
+        assert_eq!(rename("next").unwrap().status, 500);
         assert_eq!(std::fs::read_to_string(&active).unwrap(), text);
         let db = open_library(&env).unwrap();
         let named = |n: &str| {
@@ -217,9 +223,9 @@ mod tests {
         std::fs::remove_dir_all(&home).unwrap();
     }
 
-    /// A write that fails after the plugin was renamed rolls everything back before the hold.
+    /// A write that fails after the plugin was renamed rolls everything back.
     #[test]
-    fn a_rename_that_fails_midway_holds_with_nothing_renamed() {
+    fn a_rename_that_fails_midway_renames_nothing() {
         let home = crate::test_support::Home::new("rename-midway");
         home.sql(
             r#"INSERT INTO plugins (id, name, version, tags, created_at, updated_at)
@@ -232,7 +238,7 @@ mod tests {
         let active = home.dot().join("active-profile.json");
         std::fs::write(&active, r#"{"name":"work"}"#).unwrap();
         let (path, body) = ("/v1/profiles/work/rename", r#"{"name":"next"}"#);
-        assert_eq!(home.held("POST", path, body), None);
+        assert_eq!(home.held("POST", path, body), Some(500));
         home.sql("DROP TRIGGER refuse;");
         // A deferred foreign key is checked by the commit alone.
         home.sql(
@@ -240,10 +246,14 @@ mod tests {
              CREATE TRIGGER orphan AFTER UPDATE ON plugins
              BEGIN INSERT INTO late VALUES ('none'); END;",
         );
-        assert_eq!(home.held("POST", path, body), None);
+        assert_eq!(home.held("POST", path, body), Some(500));
         let kept = std::fs::read_to_string(&active).unwrap();
         assert_eq!(kept, r#"{"name":"work"}"#);
         home.sql("DROP TRIGGER orphan;");
+        assert_eq!(
+            home.held("POST", "/v1/profiles/%zz/rename", body),
+            Some(400)
+        );
         assert_eq!(home.call("POST", path, body), Some(200));
         assert!(
             std::fs::read_to_string(&active)

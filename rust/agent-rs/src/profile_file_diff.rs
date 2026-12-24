@@ -2,42 +2,29 @@
 //! `src/agent/profile-file-diff-handlers.ts`, `getManagedFileDiff` in
 //! `src/services/profile-file-diff.ts`): the expected and current text of one managed file.
 //!
-//! Answered: every body check, a profile that is missing or not tagged `profile`, a project where
-//! no harness is detected (or `harness` filters them all out), which has no expected files (the
-//! `agent` live-file echo or `Path is not a managed file`), and a project where a harness is
-//! detected: the files `generateFiles` would write for the profile stack
-//! (`mergePluginsForApply`), matched by path, or by a `resource`'s identity
-//! (`resourceKeyFromManagedPath`), or a stacked dependency that is missing. An `mcp_server`,
-//! `permission`, `hook` or `env_var` resource picks the shared config file and cuts it down to
-//! that resource (`applyResourceScope`); the original scopes JSON only, other text is unchanged.
-//!
-//! Held (`None`, the original answers): the home scope for a profile and for `empty`
-//! (`applyProfilePlugin` and `clearGlobalProfileApply` dry runs), a `resource` whose name holds
-//! U+FFFD when a harness is detected, a scoped config nested past `js_json_rs::MAX_DEPTH`, with a
-//! non-finite number in what is kept, or whose kept text holds U+FFFD, a hook name other than
-//! ASCII or a hooks file `serde_json` refuses, what `generateFiles` holds or throws, a relative project
-//! path, a project folder with a git `origin` or a stored snapshot, a name `decodeURIComponent`
-//! rejects, a path or project path holding U+FFFD, and a library that cannot be read.
+//! The expected files are what applying the profile would write (`profile_expected`), matched by
+//! path or by a `resource`'s identity. An `mcp_server`, `permission`, `hook` or `env_var` resource
+//! picks the shared config file and cuts it down to that resource; a config the cut cannot read is
+//! shown whole. Every request is answered, and only files inside the root are read.
+
+use std::path::Path;
 
 use apm_rs::hook_serialization::parse_hooks_json_content;
 use emit_rs::js::trim;
+use fs_layer_rs::js_bytes::utf8_lossy;
 use fs_layer_rs::merged_host_config::is_mergeable_host_config_path;
-use harness_rs::project_identity::{Identity, find_project_for_root, resolve_project_identity};
 use js_json_rs::JsonValue;
 use serde_json::Value;
 use serde_json::json;
 use serializers_rs::managed_paths::resource_key_from_managed_path;
+use serializers_rs::materialize::serialized_file_bytes;
 use serializers_rs::profile_owned_paths::normalize_managed_path;
 
-use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
+use crate::profile_discard::{bad_request, decode_name};
+use crate::profile_expected::collect;
 use crate::{Ctx, Request, Response};
-
-/// `CLEARED_GLOBAL_PROFILE_NAME`.
-const CLEARED_GLOBAL_PROFILE_NAME: &str = "empty";
-/// `PROFILE_PLUGIN_TAG`.
-const PROFILE_PLUGIN_TAG: &str = "profile";
 
 /// `^/v1/profiles/([^/]+)/file-diff$`: the still-encoded name.
 pub(crate) fn file_diff_segment(pathname: &str) -> Option<&str> {
@@ -45,13 +32,6 @@ pub(crate) fn file_diff_segment(pathname: &str) -> Option<&str> {
         .strip_prefix("/v1/profiles/")?
         .strip_suffix("/file-diff")
         .filter(|s| !s.is_empty() && !s.contains('/'))
-}
-
-fn bad_request(error: &str, message: Option<&str>) -> Response {
-    match message {
-        Some(message) => Response::json(400, &json!({"error": error, "message": message})),
-        None => Response::json(400, &json!({"error": error})),
-    }
 }
 
 /// The body `parseFileDiffBody` (or `parseRestoreFileBody`) returns, with the trimmed name.
@@ -137,73 +117,74 @@ fn parse_body(body: &JsonValue, with_resource: bool) -> Result<Parsed, Response>
     })
 }
 
-pub(crate) fn handle_profile_file_diff(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
-    let parsed = match parse_request(request, segment, ctx, true)? {
-        Ok(parsed) => parsed,
-        Err(response) => return Some(response),
-    };
-    // `process.cwd()`, for `installedPackageForResource` on the MCP servers the profile links.
-    // Without a readable UTF-8 cwd those servers hold, as before; the rest still answers.
-    let cwd = crate::library_resource_files::process_cwd();
-    let (root, expected) = match project_expected_files(&parsed, ctx, cwd.as_deref())? {
-        Ok(found) => found,
-        Err(message) => return failed("file_diff_failed", message),
-    };
-    let resource = parsed.resource.as_ref();
-    if let Some((_, name)) = resource
-        && !expected.is_empty()
-        // A lone surrogate the original keeps would compare unlike U+FFFD.
-        && name.contains('\u{FFFD}')
-    {
-        return None;
+pub(crate) fn handle_profile_file_diff(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    match parse_request(request, segment, ctx, true) {
+        Ok(parsed) => diff(&parsed, ctx).map_or_else(
+            |message| failed("file_diff_failed", &message),
+            |body| Response::json(200, &body),
+        ),
+        Err(response) => response,
     }
+}
+
+/// `getManagedFileDiff`.
+fn diff(parsed: &Parsed, ctx: &Ctx) -> Result<Value, String> {
+    let db = open_library(ctx.env)?;
+    let expected = collect(parsed, ctx, &model(&db, ctx.env))?;
+    if let Some(warning) = expected.warning {
+        return Err(warning);
+    }
+    let root = expected.root;
+    let files: Vec<ExpectedFile> = expected
+        .files
+        .iter()
+        .map(|file| {
+            let path = file["path"].as_str().unwrap_or_default().to_owned();
+            (path, utf8_lossy(&serialized_file_bytes(file)))
+        })
+        .collect();
+    let resource = parsed.resource.as_ref();
     let one_to_one =
         resource.is_some_and(|(kind, _)| ONE_TO_ONE_DIFF_TYPES.contains(&kind.as_str()));
     let live_absolute = resolve_live_absolute(&parsed.path, &root);
-    if let Some((path, content)) = find_expected_managed_file(&expected, &parsed, &root) {
+    if let Some((path, content)) = find_expected_managed_file(&files, parsed, &root) {
         // `resolveCurrentAbsolute`.
         let relative = normalize_managed_path(path, Some(&root));
-        let absolute = if !one_to_one && std::path::Path::new(&live_absolute).exists() {
-            live_absolute
-        } else {
-            serializers_rs::js::join(&[&root, &relative])
+        let absolute = match &live_absolute {
+            Some(live) if !one_to_one && Path::new(live).exists() => live.clone(),
+            _ => serializers_rs::js::join(&[&root, &relative]),
         };
+        if crate::scope_path::leaves(&root, &absolute) {
+            return Err(crate::scope_path::outside(&parsed.path));
+        }
         let current = read_live_file(&absolute);
         let (content, current) = match resource {
             Some((kind, name)) => {
-                apply_resource_scope(&relative, &root, kind, name, content, current)?
+                apply_resource_scope(&relative, &root, kind, name, content, current)
             }
             None => (content.clone(), current),
         };
-        return Some(Response::json(
-            200,
-            &json!({
-                "path": relative,
-                "absolute_path": absolute,
-                "expected": content,
-                "current": current,
-            }),
-        ));
+        return Ok(json!({
+            "path": relative,
+            "absolute_path": absolute,
+            "expected": content,
+            "current": current,
+        }));
     }
-    if let Some((kind, _)) = &parsed.resource
+    if let Some((kind, _)) = resource
         && kind == "agent"
+        && let Some(live_absolute) = live_absolute
+        && really_inside(&live_absolute, &root)
         && let Some(live) = read_live_file(&live_absolute)
     {
-        return Some(Response::json(
-            200,
-            &json!({
-                "path": normalize_managed_path(&live_absolute, Some(&root)),
-                "absolute_path": live_absolute,
-                "expected": live,
-                "current": live,
-            }),
-        ));
+        return Ok(json!({
+            "path": normalize_managed_path(&live_absolute, Some(&root)),
+            "absolute_path": live_absolute,
+            "expected": live,
+            "current": live,
+        }));
     }
-    failed("file_diff_failed", not_managed(&parsed.path))
+    Err(not_managed(&parsed.path))
 }
 
 /// `ONE_TO_ONE_DIFF_TYPES`.
@@ -269,160 +250,43 @@ pub(crate) fn not_managed(path: &str) -> String {
     format!("Path is not a managed file for this profile: {path}")
 }
 
-pub(crate) fn failed(error: &str, message: String) -> Option<Response> {
-    Some(bad_request(error, Some(&message)))
+pub(crate) fn failed(error: &str, message: &str) -> Response {
+    bad_request(error, Some(message))
 }
 
-/// The route's decode, the token, the JSON body and `parse*Body` (`with_resource` for
-/// file-diff). `None` holds; `Some(Err)` is the answer.
+/// The token, the name, the JSON body and `parse*Body` (`with_resource` for file-diff).
 pub(crate) fn parse_request(
     request: &Request,
     segment: &str,
     ctx: &Ctx,
     with_resource: bool,
-) -> Option<Result<Parsed, Response>> {
-    // The route decodes the name before the handler checks the token.
-    let name = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(Err(denied));
-    }
+) -> Result<Parsed, Response> {
+    let name = decode_name(request, segment, ctx)?;
     let Some(body) = request_json(request) else {
-        return Some(Err(bad_request("invalid_json", None)));
+        return Err(bad_request("invalid_json", None));
     };
-    let mut parsed = parse_body(&body, with_resource);
-    if let Ok(parsed) = &mut parsed {
-        parsed.profile = trim(&name).to_owned();
-    }
-    Some(parsed)
+    let mut parsed = parse_body(&body, with_resource)?;
+    parsed.profile = trim(&name).to_owned();
+    Ok(parsed)
 }
 
-/// An expected file: its path as `generateFiles` gives it, and its content.
-pub(crate) type ExpectedFile = (String, String);
+/// An expected file: its path as `generateFiles` gives it, and its text.
+type ExpectedFile = (String, String);
 
-/// The expected files of a project (`collectExpectedManagedFiles`, project scope): `Ok((root,
-/// files))`, none where no harness is detected (or `harness` filters them all out) or for
-/// `empty`; `Err(message)` for a profile that is missing or not tagged `profile`, or a stacked
-/// dependency that is missing. `None` holds every other branch; nothing here writes. `cwd` is
-/// `process.cwd()` for the MCP server lookup in `generateFiles`; without it those servers hold.
-pub(crate) fn project_expected_files(
-    parsed: &Parsed,
-    ctx: &Ctx,
-    cwd: Option<&str>,
-) -> Option<Result<(String, Vec<ExpectedFile>), String>> {
-    // A lone surrogate the original would echo back.
-    let echoed = [Some(parsed.path.as_str()), parsed.project_path.as_deref()];
-    if echoed.into_iter().flatten().any(|s| s.contains('\u{FFFD}')) {
-        return None;
+/// The part of a shared config that holds one resource, the whole text for other types. `None`
+/// when it cannot be cut.
+pub(crate) fn scope_to_resource(content: &str, kind: &str, name: &str) -> Option<String> {
+    match kind {
+        "mcp_server" => scope_mcp_config_to_server(content, name),
+        "permission" => scope_to_permission(content, name),
+        "hook" => scope_to_hook(content, name),
+        "env_var" => scope_to_env_var(content, name),
+        _ => Some(content.to_owned()),
     }
-    let profile = parsed.profile.as_str();
-    let is_empty_builtin = profile == CLEARED_GLOBAL_PROFILE_NAME;
-    // The home scope ignores `projectPath`; the project scope always has one.
-    let root = match (parsed.project, &parsed.project_path) {
-        // `collectHomeExpectedManagedFiles`: the `empty` dry run is held.
-        (false, _) if is_empty_builtin => return None,
-        (false, _) => None,
-        (true, Some(path)) if path.starts_with('/') => Some(db_rs::paths::posix_resolve("/", path)),
-        (true, _) => return None,
-    };
-    let db = open_library(ctx.env).ok()?;
-    let mctx = model(&db, ctx.env);
-    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, profile).ok()? else {
-        return Some(Err(format!("missing plugin \"{profile}\"")));
-    };
-    let is_profile = plugin.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
-    if !is_profile && (root.is_none() || !is_empty_builtin) {
-        return Some(Err(format!(
-            "plugin \"{}\" is not tagged as a profile",
-            plugin.name
-        )));
-    }
-    // The home scope's `applyProfilePlugin` dry run is held.
-    let root = root?;
-    // `snapshotPreviousPaths` runs on every project branch and can throw; a stored snapshot holds.
-    let identity = resolve_project_identity("/", &root);
-    if matches!(identity, Identity::Origin { .. }) {
-        return None;
-    }
-    let project = match find_project_for_root(&mctx, &identity)?.ok()? {
-        Some(project) => Some(project),
-        None => models_rs::project::get_project_by_local_path(&mctx, "/", &root).ok()?,
-    };
-    if let Some(project) = project
-        && models_rs::snapshot::get_latest_snapshot(&mctx, &project.id)
-            .ok()?
-            .is_some()
-    {
-        return None;
-    }
-    let platforms: Vec<String> = harness_rs::scanner::detect_platforms(&root)
-        .into_iter()
-        .filter(|id| parsed.harness.as_deref().is_none_or(|h| h == *id))
-        .map(str::to_owned)
-        .collect();
-    if is_empty_builtin || platforms.is_empty() {
-        return Some(Ok((root, Vec::new())));
-    }
-    let plugin_ids = match plugin_model_rs::profile::collect_profile_plugin_ids(&mctx, &plugin) {
-        Ok(ids) => ids,
-        // Only the missing dependency is the original's own message.
-        Err(e) if e.starts_with("Missing local plugin dependency ") => return Some(Err(e)),
-        Err(_) => return None,
-    };
-    let merged = plugin_model_rs::apply_merge::merge_plugins_for_apply(&mctx, &plugin_ids).ok()?;
-    let material = merged
-        .resources
-        .iter()
-        .filter(|r| r.resource.resource_type != "plugin")
-        .map(serde_json::to_value)
-        .collect::<Result<Vec<_>, _>>()
-        .ok()?;
-    let options = serializers_rs::applier::GenerateFilesOptions {
-        target: Some(serializers_rs::base::SerializerTarget::Project),
-        claude_config: merged.claude.as_ref(),
-        cwd,
-        ..Default::default()
-    };
-    // A failure is a warning the original echoes; only holds and its own messages are known, so
-    // every failure holds.
-    let generated =
-        serializers_rs::applier::generate_files(&mctx, &material, &platforms, &root, &options)
-            .ok()?;
-    // `uniqueExpectedFiles`: the first file for each path.
-    let mut files: Vec<ExpectedFile> = Vec::new();
-    for file in generated.iter().flat_map(|result| &result.files) {
-        let text = |key: &str| file.get(key).and_then(serde_json::Value::as_str);
-        let (path, content) = (text("path")?, text("content")?);
-        if !files.iter().any(|(p, _)| p == path) {
-            files.push((path.to_owned(), content.to_owned()));
-        }
-    }
-    Some(Ok((root, files)))
-}
-
-/// `collectExpectedManagedFiles` where it has no expected files, for `apply-preview`: `Ok(root)`
-/// for a project where no harness is detected (or `harness` filters them all out), or for
-/// `empty`; `Err(warning)` as [`project_expected_files`] gives it. A detected harness holds.
-pub(crate) fn project_root_without_expected_files(
-    parsed: &Parsed,
-    ctx: &Ctx,
-) -> Option<Result<String, String>> {
-    let (root, _) = match project_expected_files(parsed, ctx, None)? {
-        Ok(found) => found,
-        // Only a detected harness reaches the dependency check, and that holds here.
-        Err(warning) if warning.starts_with("Missing local plugin dependency ") => return None,
-        Err(warning) => return Some(Err(warning)),
-    };
-    let detected = harness_rs::scanner::detect_platforms(&root)
-        .into_iter()
-        .any(|id| parsed.harness.as_deref().is_none_or(|h| h == id));
-    if parsed.profile != CLEARED_GLOBAL_PROFILE_NAME && detected {
-        return None;
-    }
-    Some(Ok(root))
 }
 
 /// `applyResourceScope`: the expected and current text cut down to the resource when the file
-/// is a shared MCP or host config. `None` holds.
+/// is a shared MCP or host config. When either cannot be cut, both stay whole.
 fn apply_resource_scope(
     relative: &str,
     root: &str,
@@ -430,27 +294,25 @@ fn apply_resource_scope(
     name: &str,
     expected: &str,
     current: Option<String>,
-) -> Option<(String, Option<String>)> {
+) -> (String, Option<String>) {
     let mcp = kind == "mcp_server" && is_mcp_config_path(relative, root);
     let host = HOST_CONFIG_DIFF_TYPES.contains(&kind) && is_mergeable_host_config_path(relative);
-    if !mcp && !host {
-        return Some((expected.to_owned(), current));
-    }
-    let scope = |content: &str| match kind {
-        _ if mcp => scope_mcp_config_to_server(content, name),
-        "permission" => scope_to_permission(content, name),
-        "hook" => scope_to_hook(content, name),
-        _ => scope_to_env_var(content, name),
+    let scope = |content: &str| scope_to_resource(content, kind, name);
+    let scoped = || {
+        let current = match &current {
+            Some(current) => Some(scope(current)?),
+            None => None,
+        };
+        Some((scope(expected)?, current))
     };
-    let current = match current {
-        Some(current) => Some(scope(&current)?),
-        None => None,
-    };
-    Some((scope(expected)?, current))
+    (mcp || host)
+        .then(scoped)
+        .flatten()
+        .unwrap_or_else(|| (expected.to_owned(), current))
 }
 
 /// `JSON.parse(content)`: `Some(None)` when it throws or gives anything but an object, `None`
-/// (hold) past the nesting [`js_json_rs::parse_bounded`] reads.
+/// past the nesting [`js_json_rs::parse_bounded`] reads.
 fn parse_json_object(content: &str) -> Option<Option<JsonValue>> {
     Some(match js_json_rs::parse_bounded(content)? {
         Ok(object @ JsonValue::Object(_)) => Some(object),
@@ -458,8 +320,8 @@ fn parse_json_object(content: &str) -> Option<Option<JsonValue>> {
     })
 }
 
-/// `JSON.stringify(value, null, 2) + "\n"`; holds on U+FFFD, which may stand for a lone
-/// surrogate the original escapes.
+/// `JSON.stringify(value, null, 2) + "\n"`; `None` on U+FFFD, which may stand for a lone surrogate
+/// the file escapes.
 fn fragment(value: &Value) -> Option<String> {
     let text = emit_rs::json::to_file_string(value);
     (!text.contains('\u{FFFD}')).then_some(text)
@@ -480,7 +342,7 @@ fn scope_mcp_config_to_server(content: &str, name: &str) -> Option<String> {
     let Some((wrapper, servers)) = wrapper else {
         return Some(content.to_owned());
     };
-    // A non-finite number (`null` in the original) holds.
+    // `None` for a number too large to print.
     let scoped = match servers.get(name) {
         Some(entry) => json!({ name: entry.to_value()? }),
         None => json!({}),
@@ -512,6 +374,22 @@ fn scope_to_permission(content: &str, name: &str) -> Option<String> {
     fragment(&json!({"permissions": {}}))
 }
 
+fn wrap_hooks(document: &Value) -> String {
+    emit_rs::json::stringify(&json!({"hooks": document}), "")
+}
+
+/// `hookResourcesFromContent`: the hooks of a settings file, or of a bare hooks object.
+pub(crate) fn hooks_in(
+    content: &str,
+    document: &Value,
+) -> Vec<apm_rs::hook_serialization::HookResource> {
+    let hooks = parse_hooks_json_content(content, "");
+    if hooks.is_empty() {
+        return parse_hooks_json_content(&wrap_hooks(document), "");
+    }
+    hooks
+}
+
 /// `scopeToHook` (`host-config-resource-detail.ts`), on `hookResourcesFromContent`.
 fn scope_to_hook(content: &str, name: &str) -> Option<String> {
     if parse_json_object(content)?.is_none() {
@@ -525,14 +403,10 @@ fn scope_to_hook(content: &str, name: &str) -> Option<String> {
     // `parseHooksJsonContent` reads with `serde_json`, which refuses some of what `JSON.parse`
     // reads (a lone surrogate escape, a number past `f64`, deep nesting).
     let document = serde_json::from_str::<Value>(content).ok()?;
-    let mut hooks = parse_hooks_json_content(content, "");
-    if hooks.is_empty() {
-        let wrapped = emit_rs::json::stringify(&json!({"hooks": document}), "");
-        // The wrap adds a level: hold where `serde_json` now refuses the nesting, instead of
-        // reading it as no hooks.
-        serde_json::from_str::<Value>(&wrapped).ok()?;
-        hooks = parse_hooks_json_content(&wrapped, "");
-    }
+    // The wrap adds a level: `None` where `serde_json` now refuses the nesting, instead of
+    // reading it as no hooks.
+    serde_json::from_str::<Value>(&wrap_hooks(&document)).ok()?;
+    let hooks = hooks_in(content, &document);
     let needle = name.to_ascii_lowercase();
     let Some(hook) = hooks.iter().find(|h| h.name.to_lowercase() == needle) else {
         return fragment(&json!({"hooks": {}}));
@@ -555,13 +429,26 @@ fn scope_to_env_var(content: &str, name: &str) -> Option<String> {
     }
 }
 
-/// `resolveLiveAbsolute`.
-fn resolve_live_absolute(path: &str, root_path: &str) -> String {
-    let normalized = normalize_managed_path(path, Some(root_path));
-    if normalized.starts_with('/') {
-        return normalized;
+/// `resolveLiveAbsolute`, `None` for a path outside the root.
+fn resolve_live_absolute(path: &str, root: &str) -> Option<String> {
+    let normalized = normalize_managed_path(path, Some(root));
+    let absolute = if normalized.starts_with('/') {
+        serializers_rs::js::join(&[&normalized])
+    } else {
+        serializers_rs::js::join(&[root, &normalized])
+    };
+    absolute
+        .strip_prefix(root)?
+        .starts_with('/')
+        .then_some(absolute)
+}
+
+/// Whether what `path` leads to, links followed, is inside the root.
+fn really_inside(path: &str, root: &str) -> bool {
+    match (std::fs::canonicalize(path), std::fs::canonicalize(root)) {
+        (Ok(path), Ok(root)) => path.starts_with(root),
+        _ => false,
     }
-    serializers_rs::js::join(&[root_path, &normalized])
 }
 
 /// `readLiveFile`: `None` when missing or unreadable (a folder), invalid UTF-8 replaced.
@@ -585,8 +472,7 @@ mod tests {
         assert_eq!(file_diff_segment("/v1/profiles/work"), None);
     }
 
-    /// A resource whose name holds U+FFFD holds once a harness is detected; the scoped types are
-    /// answered, here with no shared config to scope. Nothing on disk changes.
+    /// Every type is answered, here with no shared config to scope. Nothing on disk changes.
     #[test]
     fn resources_answer_when_a_harness_is_detected() {
         let root = std::env::temp_dir().join(format!("agent-rs-file-diff-{}", std::process::id()));
@@ -616,6 +502,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let request = |kind: &str, name: &str| Request {
@@ -634,7 +521,8 @@ mod tests {
             let answered = crate::handle(&request(kind, "helper"), &ctx).unwrap();
             assert_eq!(answered.status, 200, "{kind}");
         }
-        assert!(crate::handle(&request("agent", "h\u{FFFD}"), &ctx).is_none());
+        let answered = crate::handle(&request("agent", "h\u{FFFD}"), &ctx).unwrap();
+        assert_eq!(answered.status, 200);
         let answered = crate::handle(&request("agent", "HELPER"), &ctx).unwrap();
         assert_eq!(answered.status, 200);
         let listing = |dir: &std::path::Path| {
@@ -650,10 +538,10 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// What the original's scoping reads differently, or prints differently, holds (`None`);
-    /// text that is not a JSON object comes back unchanged.
+    /// A config the cut cannot read or print is `None`, and shown whole; text that is not a JSON
+    /// object comes back unchanged.
     #[test]
-    fn scoping_holds_what_it_cannot_match() {
+    fn a_config_that_cannot_be_cut_is_shown_whole() {
         // Top-level hook events nested 127 deep: the `{hooks: doc}` wrap reaches 128.
         let wrapped_deep = format!(
             "{{\"E\":[{{\"command\":\"a\",\"d\":{}{}}}]}}",
@@ -677,6 +565,17 @@ mod tests {
         // A lone surrogate the original escapes when it prints it.
         let lone = r#"{"mcpServers":{"srv":{"c":"\ud800"}}}"#;
         assert_eq!(scope_mcp_config_to_server(lone, "srv"), None);
+        assert_eq!(
+            apply_resource_scope(
+                ".mcp.json",
+                "/r",
+                "mcp_server",
+                "srv",
+                "{}",
+                Some(lone.into())
+            ),
+            ("{}".to_owned(), Some(lone.to_owned()))
+        );
         assert_eq!(scope_to_env_var(r#"{"env":{"A":"\udc00"}}"#, "A"), None);
         assert_eq!(
             scope_to_env_var(r#"{"env":{"A":"\udc00","B":"b"}}"#, "B").as_deref(),
@@ -720,7 +619,11 @@ mod tests {
             "b/a.md",
             "/r"
         ));
-        assert_eq!(resolve_live_absolute("a/../b.md", "/r"), "/r/b.md");
-        assert_eq!(resolve_live_absolute("/abs/x", "/r"), "/abs/x");
+        let live = |path| resolve_live_absolute(path, "/r");
+        assert_eq!(live("a/../b.md").as_deref(), Some("/r/b.md"));
+        assert_eq!(live("/r/b.md").as_deref(), Some("/r/b.md"));
+        for outside in ["/abs/x", "../x", "/rr/x", "/r/../x"] {
+            assert_eq!(live(outside), None, "{outside}");
+        }
     }
 }

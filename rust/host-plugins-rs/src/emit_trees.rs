@@ -322,7 +322,7 @@ pub fn emit_host_plugin_trees(
                 && serde_may_differ(raw)
             {
                 return Err(held(format!(
-                    "would read {installed_on_disk}, which serde_json refuses and JSON.parse may read"
+                    "would read {installed_on_disk}, which holds JSON HarnessTap cannot read"
                 )));
             }
             let merged = existing.and_then(|raw| {

@@ -17,6 +17,9 @@ platforms-rs = { path = "../platforms-rs" }
 sha2 = "0.10"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 rusqlite = { version = "0.37", features = ["bundled"] }
 ulid = "1"

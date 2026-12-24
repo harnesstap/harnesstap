@@ -1,38 +1,29 @@
-//! `handleProjectApplyCommand` (`src/cli/commands/plugin.ts`) for selectors given on the command
-//! line that name plugins of the local library, or the project plugin `apm.yml` builds from its
-//! `.apm/` primitives: resolve, gate, generate, then write the harness files, the lock, the
-//! ownership rows, the project link and the snapshot.
+//! `handleProjectApplyCommand` (`src/cli/commands/plugin.ts`): the plugins named on the command
+//! line, or the ones `apm.yml` yields, resolved, gated, generated and written into a project with
+//! the lock, the ownership rows, the project link and the snapshot.
 //!
-//! A plugin the library does not hold, or a dependency of one, is installed from its catalog
-//! first. Every other outcome is decided before the first write. Handed back before any write: a
-//! plugin with pins (host plugin syncs), a Claude plugin config, the
-//! errors the original follows with a recovery prompt, `--explain` once the roots resolve,
-//! telemetry on (the original reports the apply), a conflict policy that prompts, a project
-//! keyed by its git origin, and anything the ported services hold. Files are written through
-//! the ported materialization (which refuses links out of the root); the database rows go in
-//! one transaction committed once the output is built.
+//! What the library does not hold is installed first: catalog plugins and dependencies, then,
+//! once agreed to, plugins of marketplaces and git repositories (`pins.rs`). Every refusal comes
+//! before the first file is written. A dry run leaves nothing in the library. Files are written
+//! through the ported materialization (which refuses links out of the root).
 
+use std::cell::RefCell;
 use std::collections::HashSet;
 
-use apm_import_rs::git_import::{PluginSourceScanner, ScannedPluginSource};
-use apm_import_rs::graph::{ApmGraphHost, FetchedApmGit};
 use apm_import_rs::project_plugin::{
-    ManifestApplyOptions, ProfilePullOptions, ProjectPluginHost, ResolvedMcpDependency,
-    resolve_apply_selectors_from_project_manifest,
+    ManifestApplyOptions, resolve_apply_selectors_from_project_manifest,
 };
-use apm_import_rs::{ApmError, Result as ApmResult};
 use apm_rs::apply_gate::{
     ApplyPolicyInput, TrustGateInput, apply_executable_trust_gate, evaluate_apply_policy,
     overlapping_deployed_hashes,
 };
-use apm_rs::dependencies::{McpTransport, ParsedApmDependency, ParsedMcpDependency};
 use apm_rs::deploy_gate::{
     DeployGateError, DeployGateOptions, gate_deploy_files, unicode_gate_warnings,
 };
-use apm_rs::executable_trust::quote_cli_arg;
+use apm_rs::executable_trust::{format_approve_remedy, quote_cli_arg};
 use apm_rs::plugin_lookup::ModelLookup;
 use apm_rs::policy::{Enforcement, assert_policy_allows_apply};
-use apm_rs::project_config::{ProjectProfileEntry, ResolvedProjectConfig, find_project_config};
+use apm_rs::project_config::find_project_config;
 use fs_layer_rs::capture::{
     CaptureInput, Encoding, GeneratedFile, GeneratedPlatform, SerializedFile,
     capture_managed_snapshot_state,
@@ -42,13 +33,15 @@ use fs_layer_rs::materialization_ownership::{
 };
 use fs_layer_rs::safe_removal::SafeFileRemovalOptions;
 use harness_rs::project_identity::{
-    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
+    Identity, ensure_project_for_root, find_project_for_root, move_to_origin,
+    resolve_project_identity,
 };
 use lockfile_rs::{
-    DeployedFile, LockError, Lockfile, LockfileExtras, lock_is_usable, locked_versions_from,
-    lockfile_from_resolution, read_lockfile, write_lockfile,
+    ApmGitLockFields, DeployedFile, LockError, LockfileExtras, lock_is_usable,
+    locked_versions_from, lockfile_from_resolution, read_lockfile, write_lockfile,
 };
 use models_rs::resource::Resource;
+use resolve_rs::types::{ResolutionResult, display_constraint};
 use serde_json::{Map, Value, json};
 use serializers_rs::applier::{ApplyResult, GenerateFilesOptions, generate_files};
 use serializers_rs::environment_cascade::resolve_environment_cascade_for_apply;
@@ -60,18 +53,23 @@ use serializers_rs::shared_emit_paths::skill_placements_from_paths;
 
 use super::harness::ctx as model_ctx;
 use super::mcp::{undriven, undriven_lines};
+use super::pack::shell_quote;
+use super::pins::{self, Consent};
 use super::plugin_pull::Installer;
+use super::profile::ask_conflicts;
 use super::scan::library;
 use super::{Ctx, Format, Printed, fail, print_json};
 use crate::apply_resolve::{
-    ApplyError, collect_plugin_pins_for_prepare, resolve_apply_conflict_policy,
-    resolve_apply_harness_targets, resolve_apply_plugins, resolve_apply_root_selectors,
+    ApplyError, approved_claude, resolve_apply_conflict_policy, resolve_apply_harness_targets,
+    resolve_apply_plugins, resolve_apply_root_selectors, resolved_claude, told,
 };
 use crate::apply_summary::{
     ApplyKeptFile, ApplySuccess, HostPluginView, KeptReason, Line, apply_dry_run, apply_success,
     removal_skip_reason,
 };
 use crate::commander::ActionCall;
+use crate::manifest_host::ManifestHost;
+use crate::plugin_apply_source::Installs;
 
 /// The options of `apply` this path reads.
 pub(super) struct Opts<'a> {
@@ -87,8 +85,10 @@ pub(super) struct Opts<'a> {
     pub harness: Option<&'a str>,
     /// `--strict-plugin-versions` with `--ignore-plugin-versions`.
     pub both_version_flags: bool,
-    /// `--explain`: printed after the resolution (not ported).
+    /// `--explain`: how the graph was resolved, printed too.
     pub explain: bool,
+    /// Plugins of marketplaces and git repositories are installed without a question.
+    pub yes: bool,
 }
 
 impl<'a> Opts<'a> {
@@ -113,6 +113,7 @@ impl<'a> Opts<'a> {
             harness: text("harness"),
             both_version_flags: flag("strictPluginVersions") && flag("ignorePluginVersions"),
             explain: flag("explain"),
+            yes: flag("yes"),
         }
     }
 }
@@ -123,147 +124,13 @@ pub(super) enum Selectors<'a> {
     Manifest,
 }
 
-/// The name of the error [`Unported`] throws, which hands the run back.
-const HELD: &str = "cli-rs:held";
-
-fn held() -> ApmError {
-    ApmError::new(HELD, "not ported")
-}
-
-/// The services `resolveApplySelectorsFromProjectManifest` reaches that are not ported: git
-/// fetches and the scanner (`dependencies.apm`), the MCP registry, importing environments and
-/// installing a profile. `apply.rs` hands those manifests back before the database opens, so
-/// these only guard. MCP servers defined inline need no registry.
-struct Unported;
-
-impl PluginSourceScanner for Unported {
-    fn is_plugin_install_root(&self, _: &str) -> bool {
-        false
-    }
-    fn scan_plugin_source(&self, _: &models_rs::Ctx, _: &str) -> ApmResult<ScannedPluginSource> {
-        Err(held())
-    }
-}
-
-impl ApmGraphHost for Unported {
-    fn fetch_git(
-        &self,
-        _: &ParsedApmDependency,
-        _: &str,
-        _: bool,
-        _: Option<&Lockfile>,
-    ) -> ApmResult<FetchedApmGit> {
-        Err(held())
-    }
-}
-
-impl ProjectPluginHost for Unported {
-    fn resolve_mcp_dependencies(
-        &self,
-        deps: &[ParsedMcpDependency],
-    ) -> ApmResult<Vec<ResolvedMcpDependency>> {
-        deps.iter()
-            .map(|dep| {
-                if mcp_dependency_needs_registry(dep) {
-                    return Err(held());
-                }
-                Ok(ResolvedMcpDependency {
-                    name: dep.name.clone(),
-                    registry_id: dep.registry_id.clone(),
-                    metadata: metadata_from_inline(dep),
-                })
-            })
-            .collect()
-    }
-    fn import_project_config_environments(
-        &self,
-        _: &models_rs::Ctx,
-        config: &ResolvedProjectConfig,
-    ) -> ApmResult<()> {
-        if config.config.environments.is_empty() {
-            Ok(())
-        } else {
-            Err(held())
-        }
-    }
-    fn resolve_project_profile_plugin_name(
-        &self,
-        _: &models_rs::Ctx,
-        _: &ResolvedProjectConfig,
-        _: &ProjectProfileEntry,
-        _: ProfilePullOptions,
-    ) -> ApmResult<String> {
-        Err(held())
-    }
-}
-
-/// `mcpDependencyNeedsRegistry(dep)` (`mcp-registry-resolve.ts`).
-fn mcp_dependency_needs_registry(dep: &ParsedMcpDependency) -> bool {
-    let set = |v: &Option<String>| v.as_deref().is_some_and(|s| !s.is_empty());
-    !dep.self_defined && !set(&dep.command) && !set(&dep.url) && set(&dep.registry_id)
-}
-
-/// `metadataFromInline(dep)` (`mcp-registry-resolve.ts`): the keys in its order, `command` and
-/// `url` only when not empty.
-fn metadata_from_inline(dep: &ParsedMcpDependency) -> Value {
-    let text = |v: &Option<String>| v.clone().filter(|s| !s.is_empty());
-    let pairs = |v: &[(String, String)]| {
-        Value::Object(
-            v.iter()
-                .map(|(k, v)| (k.clone(), Value::String(v.clone())))
-                .collect(),
-        )
-    };
-    let transport = match dep.transport {
-        Some(McpTransport::Stdio) => "stdio",
-        Some(McpTransport::Http) => "http",
-        None if text(&dep.url).is_some() => "http",
-        None => "stdio",
-    };
-    let mut metadata = Map::new();
-    metadata.insert("transport".into(), json!(transport));
-    if let Some(command) = text(&dep.command) {
-        metadata.insert("command".into(), json!(command));
-    }
-    if let Some(args) = &dep.args {
-        metadata.insert("args".into(), json!(args));
-    }
-    if let Some(url) = text(&dep.url) {
-        metadata.insert("url".into(), json!(url));
-    }
-    if let Some(env) = &dep.env {
-        metadata.insert("env".into(), pairs(env));
-    }
-    if let Some(headers) = &dep.headers {
-        metadata.insert("headers".into(), pairs(headers));
-    }
-    Value::Object(metadata)
-}
-
-/// Whether `resolveApplySelectorsFromProjectManifest` needs only ported code for `config`: no
-/// `dependencies.apm`, no MCP dependency from the registry, no environment to import (a dry run imports none) and
-/// no default profile to install (a dry run only names it).
-pub(super) fn manifest_is_local(config: &ResolvedProjectConfig, dry_run: bool) -> bool {
-    config.apm_dependencies.is_empty()
-        && !config
-            .mcp_dependencies
-            .iter()
-            .any(mcp_dependency_needs_registry)
-        && (dry_run || config.config.environments.is_empty())
-        && config
-            .config
-            .default_profile
-            .as_deref()
-            .is_none_or(|p| dry_run && !p.is_empty())
-}
-
 /// What the run printed so far: `console.log` and `ui.*` lines on stdout, `console.warn` and
-/// `fail` lines on stderr.
+/// `fail` lines on stderr. The summary has no colors, so nothing in it may drive the terminal.
 pub(super) fn lines(out: &mut Printed, lines: Vec<Line>) {
     for line in lines {
         match line {
-            Line::Log(text) => out.log(&text),
-            Line::Warn(text) => out.warn(&text),
+            Line::Log(text) => out.log(&undriven_lines(&text)),
+            Line::Warn(text) => out.warn(&undriven_lines(&text)),
         }
     }
 }
@@ -278,20 +145,46 @@ fn failed(mut out: Printed, message: &str, hints: &[&str], code: u8) -> Printed 
     out
 }
 
-/// An apply error the original reports with `fail`; `None` for held ones. Off a terminal the
-/// recovery offers after `UnsatisfiableConstraintError` and `SingletonConflictError` print
-/// nothing, so those are plain failures here (a wizard run was handed back already).
-fn reported(out: Printed, error: ApplyError) -> Option<Printed> {
-    match error {
-        ApplyError::Held(_) => None,
-        ApplyError::Thrown { message, hints, .. } => {
-            let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
-            Some(failed(out, &message, &hints, 1))
+/// How a run ends before it is through.
+enum End {
+    /// `fail(message, { hints })`.
+    Failed(String, Vec<String>),
+    /// All is printed.
+    Said(Printed),
+}
+
+fn ended(message: &str, hints: &[&str]) -> End {
+    End::Failed(
+        message.to_owned(),
+        hints.iter().map(|h| (*h).to_owned()).collect(),
+    )
+}
+
+impl From<String> for End {
+    fn from(message: String) -> Self {
+        End::Failed(told(&message), Vec::new())
+    }
+}
+
+impl From<ApplyError> for End {
+    fn from(error: ApplyError) -> Self {
+        match error {
+            ApplyError::Held(message) => message.into(),
+            ApplyError::Thrown { message, hints, .. } => End::Failed(told(&message), hints),
         }
     }
 }
 
-fn owned_file(file: &Value) -> Option<OwnedFile> {
+fn text(error: impl std::fmt::Display) -> End {
+    error.to_string().into()
+}
+
+fn unreadable() -> End {
+    ended("A generated file could not be read back", &[])
+}
+
+/// A generated file with who owns what in it; `None` when it is not one.
+pub fn owned_file(file: &Value) -> Option<OwnedFile> {
     let ownership = match file.get("ownership") {
         None => None,
         Some(Value::Array(list)) => Some(
@@ -318,7 +211,8 @@ fn owned_file(file: &Value) -> Option<OwnedFile> {
     })
 }
 
-fn encoding(file: &Value) -> Option<Option<Encoding>> {
+/// The encoding of a generated file; `None` when it is unknown.
+pub fn encoding(file: &Value) -> Option<Option<Encoding>> {
     match file.get("encoding") {
         None => Some(None),
         // Skill companions that are not UTF-8 text; nothing generates `utf8`.
@@ -341,7 +235,7 @@ fn serialized_file(file: &Value) -> Option<SerializedFile> {
 }
 
 /// `{ path, content, managedKeys? }` of every generated file, for the gate and the lock.
-fn deployed(generated: &[ApplyResult]) -> Option<Vec<DeployedFile>> {
+pub fn deployed(generated: &[ApplyResult]) -> Option<Vec<DeployedFile>> {
     generated
         .iter()
         .flat_map(|r| &r.files)
@@ -390,144 +284,215 @@ pub(super) fn apply_local(
     selectors: Selectors,
     opts: &Opts,
 ) -> Option<Printed> {
-    let host = ctx.host;
-    if !ctx.draws_progress() {
-        return None;
-    }
-    // `trackPluginApplied` reports the apply when telemetry is on.
-    if telemetry_rs::is_telemetry_enabled(
-        &|n: &str| host.var(n),
-        &db_rs::paths::harnesstap_dir(ctx),
-    ) {
-        return None;
-    }
-    let cwd = host.cwd()?;
+    let cwd = ctx.host.cwd()?;
     let identity = resolve_project_identity(&cwd, root);
-    if matches!(identity, Identity::Origin { .. }) {
-        return None;
-    }
-    if !ctx.answers(out.themed) {
-        return None;
-    }
     library(ctx, |db| {
-        let env = |name: &str| host.var(name);
+        let env = |name: &str| ctx.host.var(name);
         let mctx = model_ctx(db, &env);
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let mut out = out;
+        if !opts.dry_run {
+            // Before the transaction, inside which the library cannot be copied. A move that
+            // fails leaves the project on its path, where it is found.
+            let _ = move_to_origin(&mctx, &identity);
+        }
+        let tx = match db.conn.unchecked_transaction() {
+            Ok(tx) => tx,
+            Err(e) => return Some(failed(out, &e.to_string(), &[], 1)),
+        };
         // `apply` has no `--account` or `--base-url`.
         let mut catalog = Installer::new(ctx, &mctx);
-        // Every answered run commits: the original writes as it goes, its errors included.
-        let printed = match selectors {
-            Selectors::Given(selectors) => run(
-                ctx,
-                &mut catalog,
-                out,
-                root,
-                selectors,
-                opts,
-                &identity,
-                &cwd,
-            ),
-            Selectors::Manifest => {
-                from_manifest(ctx, &mut catalog, out, root, opts, &identity, &cwd)
+        let places = (root, cwd.as_str(), &identity);
+        let done = match selectors {
+            Selectors::Given(given) => run(ctx, &mut catalog, &mut out, places, given, &[], opts),
+            Selectors::Manifest => from_manifest(ctx, &mut catalog, &mut out, places, opts),
+        };
+        let printed = match done {
+            Ok(()) => out,
+            Err(End::Said(printed)) => printed,
+            Err(End::Failed(message, hints)) => {
+                let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
+                failed(out, &message, &hints, 1)
             }
         };
-        let printed = printed.filter(|_| tx.commit().is_ok());
-        if printed.is_none() {
-            // The rows of what was installed are rolled back: its files go too.
+        if opts.dry_run {
+            // The rows of what was installed to plan are rolled back: its files go too.
+            drop(tx);
             catalog.undo();
+        } else if let Err(e) = tx.commit() {
+            // What is installed or written before an error stays, and is recorded.
+            catalog.undo();
+            return Some(failed(printed, &e.to_string(), &[], 1));
         }
-        printed
+        Some(printed)
     })
 }
 
 /// The start of `handleProjectApplyCommand` with no selector: build the project plugin from
-/// `apm.yml` (rows written even on a dry run), print the manifest's warnings, refuse both
-/// version flags, then apply what it yields.
+/// `apm.yml`, print the manifest's warnings, refuse both version flags, then apply what it yields.
 fn from_manifest(
     ctx: &Ctx,
     catalog: &mut Installer,
-    mut out: Printed,
-    root: &str,
+    out: &mut Printed,
+    places: (&str, &str, &Identity),
     opts: &Opts,
-    identity: &Identity,
-    cwd: &str,
-) -> Option<Printed> {
-    let mctx = catalog.mctx;
-    // The dependency graph reads the lock (not with `--update`); a lock it cannot read throws
-    // Node's `EISDIR`/`EACCES` texts, which differ from Rust's, and reaches `fail` below as a
-    // plain error. Hand those back.
-    if !opts.update
-        && matches!(
-            read_lockfile(root),
-            Err(LockError::Io(_) | LockError::Model(_))
-        )
-    {
-        return None;
-    }
+) -> Result<(), End> {
+    let root = places.0;
     let options = ManifestApplyOptions {
         dry_run: opts.dry_run,
         update: opts.update,
         ..Default::default()
     };
-    let selectors =
-        match resolve_apply_selectors_from_project_manifest(mctx, &Unported, root, options) {
-            Ok(Some(found)) if found.git_locks.is_empty() => found.selectors,
-            // No selector comes only after importing environments, and git locks only from
-            // `dependencies.apm`: both held.
-            Ok(_) => return None,
-            // Lock YAML errors read differently here; a `Held: ` error is a hold.
-            Err(e)
-                if e.name == HELD
-                    || e.name == "YAMLParseError"
-                    || e.message.starts_with("Held: ") =>
-            {
-                return None;
-            }
-            Err(e) => return Some(failed(out, &e.message, &[], 1)),
+    let found = {
+        let mctx = catalog.mctx;
+        let catalog = RefCell::new(&mut *catalog);
+        let pull = |selector: &str| {
+            let installed = catalog.borrow_mut().install(selector);
+            installed.map_err(|refusal| refusal.message)
         };
+        let host = ManifestHost {
+            env: ctx,
+            mctx,
+            pull: Some(&pull),
+        };
+        resolve_apply_selectors_from_project_manifest(mctx, &host, root, options)
+            .map_err(|e| End::from(e.message))?
+    };
+    let Some(found) = found.filter(|found| !found.selectors.is_empty()) else {
+        return Err(ended(NOTHING_TO_APPLY, &NOTHING_HINTS));
+    };
     if !matches!(opts.format, Format::Json) {
-        for warning in find_project_config(std::path::Path::new(root))
-            .ok()?
-            .iter()
-            .flat_map(|m| &m.warnings)
-        {
+        let manifest =
+            find_project_config(std::path::Path::new(root)).map_err(|e| End::from(e.message))?;
+        for warning in manifest.iter().flat_map(|m| &m.warnings) {
             out.warn(&undriven_lines(warning));
         }
     }
     if opts.both_version_flags {
-        return Some(failed(
-            out,
-            "Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.",
-            &[],
-            1,
-        ));
+        return Err(ended(BOTH_VERSION_FLAGS, &[]));
     }
-    run(ctx, catalog, out, root, &selectors, opts, identity, cwd)
+    let locks = &found.git_locks;
+    run(ctx, catalog, out, places, &found.selectors, locks, opts)
 }
 
-#[allow(clippy::too_many_arguments)]
+pub(super) const NOTHING_TO_APPLY: &str = "Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.";
+pub(super) const NOTHING_HINTS: [&str; 2] = ["ht apply <plugin>", "ht config init"];
+pub(super) const BOTH_VERSION_FLAGS: &str =
+    "Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.";
+
+/// A `kebab-case` reason of the resolver, in words.
+fn reason(value: &impl serde::Serialize) -> String {
+    match serde_json::to_value(value) {
+        Ok(Value::String(reason)) => match reason.as_str() {
+            "locked" => "lockfile".to_owned(),
+            "declaration-order" => "declared last".to_owned(),
+            other => other.replace('-', " "),
+        },
+        _ => String::new(),
+    }
+}
+
+/// `renderExplain(resolution)`: which version of each plugin was taken and why, and which plugin
+/// a resource several of them hold comes from.
+pub(super) fn explain(out: &mut Printed, resolution: &ResolutionResult) {
+    let muted = |text: &str| super::theme().style(ui_rs::Token::Muted, text);
+    out.log(&muted("Versions"));
+    let dependencies: Vec<_> = resolution
+        .selected
+        .iter()
+        .filter(|p| p.depth > 0.0)
+        .collect();
+    if dependencies.is_empty() {
+        out.log(&muted("  (no dependencies)"));
+    }
+    for plugin in dependencies {
+        let why = format!("depth {} · {}", plugin.depth, reason(&plugin.reason));
+        let name = undriven(&format!("{}@{}", plugin.name, plugin.version));
+        out.log(&format!("  {name}  {}", muted(&why)));
+        for asked in &plugin.constraints {
+            let wanted = display_constraint(&asked.constraint, asked.declared.as_deref());
+            let line = format!("    {} → {} {wanted}", asked.requirer, plugin.name);
+            out.log(&muted(&undriven(&line)));
+        }
+    }
+    out.log("");
+    out.log(&muted("Resources"));
+    let contested: Vec<_> = resolution
+        .decisions
+        .iter()
+        .filter(|d| !d.losers.is_empty())
+        .collect();
+    if contested.is_empty() {
+        out.log(&muted("  (no contested resources)"));
+    }
+    for decision in contested {
+        let side =
+            |s: &resolve_rs::types::ResourceSide| format!("{}@{}", s.plugin_name, s.plugin_version);
+        let losers: Vec<String> = decision.losers.iter().map(side).collect();
+        let why = format!(
+            "{} wins over {} · {}",
+            side(&decision.winner),
+            losers.join(", "),
+            reason(&decision.reason)
+        );
+        let key = undriven(&decision.key);
+        out.log(&format!("  {key}  {}", muted(&undriven(&why))));
+    }
+    out.log("");
+}
+
+/// `explainPayload(resolution)`.
+pub(super) fn explain_value(resolution: &ResolutionResult) -> Value {
+    json!({
+        "root": {
+            "name": resolution.root.name,
+            "version": resolution.root.version,
+            "ephemeral": resolution.root.ephemeral,
+        },
+        "selected": resolution.selected.iter().map(|p| json!({
+            "name": p.name,
+            "version": p.version,
+            "depth": p.depth,
+            "reason": p.reason,
+            "path": p.path,
+            "constraints": p.constraints.iter().map(|c| {
+                let mut constraint = json!({ "requirer": c.requirer, "constraint": c.constraint });
+                if let Some(declared) = &c.declared {
+                    constraint["declared"] = json!(declared);
+                }
+                constraint
+            }).collect::<Vec<_>>(),
+        })).collect::<Vec<_>>(),
+        "resources": resolution.decisions.iter().map(|d| json!({
+            "key": d.key,
+            "winner": d.winner,
+            "losers": d.losers,
+            "reason": d.reason,
+        })).collect::<Vec<_>>(),
+        "warnings": resolution.warnings,
+    })
+}
+
 fn run(
     ctx: &Ctx,
     catalog: &mut Installer,
-    mut out: Printed,
-    root: &str,
+    out: &mut Printed,
+    (root, cwd, identity): (&str, &str, &Identity),
     selectors: &[String],
+    git_locks: &[ApmGitLockFields],
     opts: &Opts,
-    identity: &Identity,
-    cwd: &str,
-) -> Option<Printed> {
+) -> Result<(), End> {
     let mctx = catalog.mctx;
     let host = ctx.host;
     let env = |name: &str| host.var(name);
     let json = matches!(opts.format, Format::Json);
-    let recorded = read_lockfile(root).ok()?;
+    let recorded = read_lockfile(root).map_err(text)?;
     let existing = if opts.update { None } else { recorded.as_ref() };
     let previous_paths: Vec<String> = recorded
         .as_ref()
         .and_then(|l| l.deployed_file_hashes.as_ref())
         .map(|h| h.iter().map(|(p, _)| p.clone()).collect())
         .unwrap_or_default();
-    let first = selectors.first()?.as_str();
+    let first = selectors.first().map_or("", String::as_str);
     let resolving = format!("Resolving {}...", selectors.join(" + "));
     let progress = out.progress(ctx, &resolving);
     out.stop(progress);
@@ -535,20 +500,10 @@ fn run(
         .filter(|l| lock_is_usable(l, first))
         .map(|l| locked_versions_from(l).into_iter().collect());
 
-    let roots = match resolve_apply_root_selectors(
-        mctx,
-        selectors,
-        false,
-        Some(&mut *catalog),
-        Some(cwd),
-    ) {
-        // The explanation (not ported) is printed once the roots resolve.
-        Ok(_) if opts.explain => return None,
-        Ok(roots) => roots,
-        Err(e) => return reported(out, e),
-    };
+    let roots =
+        resolve_apply_root_selectors(mctx, selectors, false, Some(&mut *catalog), Some(cwd))?;
     if let Err(message) = catalog.dependencies(&roots.root_plugin_ids) {
-        return Some(failed(out, &message, &[], 1));
+        return Err(message.into());
     }
     if !json {
         for source in &catalog.fetched {
@@ -558,29 +513,16 @@ fn run(
     for left_out in &catalog.left_out {
         out.warn(&undriven(left_out));
     }
-    if !collect_plugin_pins_for_prepare(mctx, &roots.root_plugin_ids)
-        .ok()?
-        .is_empty()
-    {
-        return None;
-    }
-    let bundle = match resolve_apply_plugins(mctx, roots, locked.as_ref()) {
-        Ok(bundle) => bundle,
-        // `offerConstraintRecovery` and `offerConflictScaffold` ask what to do.
-        Err(_) if super::resource::wizard(ctx, json) => return None,
-        Err(e) => return reported(out, e),
+    let consent = Consent {
+        yes: opts.yes,
+        json,
     };
-    if !collect_plugin_pins_for_prepare(mctx, &bundle.configured_plugin_ids)
-        .ok()?
-        .is_empty()
-    {
-        return None;
+    let quoted: Vec<String> = selectors.iter().map(|s| shell_quote(s)).collect();
+    let command = format!("ht apply {}", quoted.join(" "));
+    for id in &roots.root_plugin_ids {
+        pins::ready(ctx, mctx, out, id, consent, opts.dry_run, &command).map_err(End::Said)?;
     }
-    // `preparePluginPinsForApply` registers the marketplaces a Claude config declares
-    // (`Object.entries(config.marketplaces)`); with none declared it does nothing.
-    if bundle.claude.as_ref().is_some_and(declares_marketplaces) {
-        return None;
-    }
+    let bundle = resolve_apply_plugins(mctx, roots, locked.as_ref())?;
     for warning in &bundle.resolution.warnings {
         out.warn(&undriven_lines(warning));
     }
@@ -590,7 +532,7 @@ fn run(
         .find(|p| p.id == bundle.primary_configured_plugin_id)
         .or_else(|| bundle.plugins.first());
     let Some(primary) = primary else {
-        return Some(failed(out, "No plugin resolved for apply", &[], 1));
+        return Err(ended("No plugin resolved for apply", &[]));
     };
 
     let platforms =
@@ -601,35 +543,27 @@ fn run(
                 }
                 platforms
             }
-            // `fail` exits 1, a `TargetFlagError` included.
             Err(ApplyError::Thrown { message, .. }) => {
-                return Some(failed(
-                    out,
+                return Err(ended(
                     &message,
                     &[
                         "ht targets",
                         "Declare targets: in apm.yml or pass --target / --harness",
                     ],
-                    1,
                 ));
             }
-            Err(ApplyError::Held(_)) => return None,
+            Err(e) => return Err(e.into()),
         };
-    // The rest of a Claude Code apply with a Claude config (the registration prune, the
-    // installs) is not ported.
-    if bundle.claude.as_ref().is_some_and(emit_rs::js::truthy)
-        && platforms.iter().any(|p| p == "claude-code")
-    {
-        return None;
-    }
     if platforms.is_empty() {
         out.warn("No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.");
         out.code = 1;
-        return Some(out);
+        return Ok(());
     }
-
+    if opts.explain && !json {
+        explain(out, &bundle.resolution);
+    }
     let environment =
-        resolve_environment_cascade_for_apply(mctx, &bundle.configured_plugin_ids).ok()?;
+        resolve_environment_cascade_for_apply(mctx, &bundle.configured_plugin_ids).map_err(text)?;
     let resources: Vec<Map<String, Value>> = bundle
         .resources
         .iter()
@@ -637,42 +571,54 @@ fn run(
             Ok(Value::Object(map)) => Some(map),
             _ => None,
         })
-        .collect::<Option<_>>()?;
+        .collect::<Option<_>>()
+        .ok_or_else(unreadable)?;
     let (resources, missing) =
         serializer_services_rs::mcp_config_bridge::substitute_resources_for_apply(
             &resources,
             &environment.vars,
         )
-        .ok()?;
+        .map_err(text)?;
     if opts.strict && !missing.is_empty() {
         let hints: Vec<&str> = missing.iter().map(String::as_str).collect();
-        return Some(failed(
-            out,
+        return Err(ended(
             "Strict mode failed: unresolved environment variables.",
             &hints,
-            1,
         ));
     }
     let typed: Vec<Resource> = resources
         .iter()
-        .map(|r| serde_json::from_value(Value::Object(r.clone())).ok())
-        .collect::<Option<_>>()?;
+        .map(|r| serde_json::from_value(Value::Object(r.clone())))
+        .collect::<Result<_, _>>()
+        .map_err(text)?;
 
-    let manifest = find_project_config(std::path::Path::new(root)).ok()?;
+    let manifest =
+        find_project_config(std::path::Path::new(root)).map_err(|e| End::from(e.message))?;
+    let repositories: Vec<(String, String)> = git_locks
+        .iter()
+        .map(|lock| (lock.name.clone(), lock.repo_url.clone()))
+        .collect();
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx);
-    let trust = apply_executable_trust_gate(
+    let mut trust = apply_executable_trust_gate(
         mctx,
         TrustGateInput {
             project_root: root,
             resolution: &bundle.resolution,
             resources: &typed,
-            git_locks: &[],
+            git_locks: &repositories,
             loaded: None,
             harnesstap_dir: &harnesstap_dir,
             cwd,
         },
     )
-    .ok()?;
+    .map_err(|e| {
+        End::from(format!(
+            "The project's executable trust could not be read: {e}"
+        ))
+    })?;
+    let claude = approved_claude(mctx, &bundle, &mut trust)?;
+    let claude = claude.map(|config| resolved_claude(ctx, &config));
+    let claude = claude.transpose()?;
     let evaluation = evaluate_apply_policy(
         mctx,
         ApplyPolicyInput {
@@ -681,11 +627,11 @@ fn run(
             resources: &typed,
             apm_dependencies: manifest.as_ref().map_or(&[], |m| &m.apm_dependencies),
             mcp_dependencies: manifest.as_ref().map_or(&[], |m| &m.mcp_dependencies),
-            git_locks: &[],
+            git_locks: &repositories,
             pin: manifest.as_ref().and_then(|m| m.policy_pin.clone()),
         },
     )
-    .ok()?;
+    .map_err(|e| End::from(e.to_string()))?;
     if !json {
         for warning in evaluation.warnings.iter().chain(&trust.warnings) {
             out.warn(&undriven_lines(warning));
@@ -700,11 +646,9 @@ fn run(
         }
     }
     if let Err(e) = assert_policy_allows_apply(&evaluation) {
-        return Some(failed(
-            out,
+        return Err(ended(
             &e.message,
             &["Fix apm-policy.yml or the install plan, then re-apply"],
-            1,
         ));
     }
     let resources: Vec<Value> = trust
@@ -712,14 +656,20 @@ fn run(
         .iter()
         .map(|&i| Value::Object(resources[i].clone()))
         .collect();
-    // Only dependencies park executables, and those were handed back above.
-    if !trust.parked.is_empty() {
-        return None;
+    if !json && !trust.parked.is_empty() {
+        for (package, types) in &trust.parked {
+            let types = types.join(", ");
+            out.warn(&undriven(&format!(
+                "Parked unapproved executables from {package} ({types})"
+            )));
+        }
+        let packages: Vec<String> = trust.parked.iter().map(|(name, _)| name.clone()).collect();
+        out.hint(&undriven(&format_approve_remedy(&packages)));
     }
 
-    let project = find_project_for_root(mctx, identity)?.ok()?;
+    let project = find_project_for_root(mctx, identity).map_err(text)?;
     let harness_config = match &project {
-        Some(p) => models_rs::harness::get_project_harness_config(mctx, &p.id).ok()?,
+        Some(p) => models_rs::harness::get_project_harness_config(mctx, &p.id).map_err(text)?,
         None => None,
     };
     let placements = existing
@@ -734,7 +684,7 @@ fn run(
         &platforms,
         root,
         &GenerateFilesOptions {
-            claude_config: bundle.claude.as_ref(),
+            claude_config: claude.as_ref(),
             resolved_environment: Some(&environment_value),
             skill_source_root: Some(root),
             skill_cursor_mode: harness_config
@@ -745,9 +695,9 @@ fn run(
             ..Default::default()
         },
     )
-    .ok()?;
+    .map_err(text)?;
 
-    let files = deployed(&generated)?;
+    let files = deployed(&generated).ok_or_else(unreadable)?;
     // `existing` is `None` with `--update`.
     let verify = existing.is_some_and(|l| {
         lock_is_usable(l, first)
@@ -782,12 +732,12 @@ fn run(
             }
         }
         Err(DeployGateError::Unicode(e)) => {
-            return Some(failed(out, &e.message(), &["ht apply --force"], 1));
+            return Err(ended(&e.message(), &["ht apply --force"]));
         }
         Err(DeployGateError::Lock(LockError::Integrity(message))) => {
-            return Some(failed(out, &message, &["ht apply --update"], 1));
+            return Err(ended(&message, &["ht apply --update"]));
         }
-        Err(DeployGateError::Lock(_)) => return None,
+        Err(DeployGateError::Lock(e)) => return Err(text(e)),
     }
 
     let pending = if !opts.dry_run && !bundle.resolution.root.ephemeral {
@@ -797,6 +747,7 @@ fn run(
                 .and_then(|m| m.config.default_environment.clone())
                 .filter(|e| !e.is_empty()),
             deployed_files: Some(files.clone()),
+            git_locks: Some(git_locks.to_vec()),
             exec_statuses: trust
                 .opted_in
                 .then(|| trust.exec_statuses.iter().cloned().collect()),
@@ -805,7 +756,7 @@ fn run(
         let lookup = ModelLookup { ctx: mctx };
         Some(
             lockfile_from_resolution(&bundle.resolution, &extras, &lookup, &mctx.clock.now_iso())
-                .ok()?,
+                .map_err(text)?,
         )
     } else {
         None
@@ -816,7 +767,7 @@ fn run(
         .iter()
         .map(serde_json::to_value)
         .collect::<Result<_, _>>()
-        .ok()?;
+        .map_err(text)?;
     let platforms_generated: Vec<GeneratedPlatform> = generated
         .iter()
         .map(|r| {
@@ -835,7 +786,8 @@ fn run(
                     .collect::<Option<_>>()?,
             })
         })
-        .collect::<Option<_>>()?;
+        .collect::<Option<_>>()
+        .ok_or_else(unreadable)?;
     let captured = capture_managed_snapshot_state(&CaptureInput {
         root_path: root,
         plugins: Some(plugins),
@@ -849,7 +801,8 @@ fn run(
         .iter()
         .flat_map(|r| &r.files)
         .map(|f| f.get("path").and_then(Value::as_str).map(str::to_owned))
-        .collect::<Option<_>>()?;
+        .collect::<Option<_>>()
+        .ok_or_else(unreadable)?;
     let unique_desired = desired.iter().collect::<HashSet<_>>().len();
     let kept = |skipped: &[fs_layer_rs::safe_removal::SafeRemovalSkip]| -> Vec<ApplyKeptFile> {
         skipped
@@ -874,7 +827,7 @@ fn run(
             ..Default::default()
         },
     )
-    .ok()?;
+    .map_err(text)?;
 
     let all_files: Vec<Value> = generated.iter().flat_map(|r| r.files.clone()).collect();
     if opts.dry_run {
@@ -882,10 +835,10 @@ fn run(
             dry_run: true,
             ..Default::default()
         };
-        let dry = materialize_files(mctx, &all_files, root, &mut options, None).ok()?;
+        let dry = materialize_files(mctx, &all_files, root, &mut options, None).map_err(text)?;
         let would_keep = kept(&stale_plan.skipped);
         if json {
-            let printed = print_json(&json!({
+            let mut payload = json!({
                 "scope": "project",
                 "plugin": primary.name,
                 "plugins": selectors,
@@ -897,11 +850,14 @@ fn run(
                 "would_write": dry.written_files,
                 "would_remove": stale_plan.removed,
                 "would_keep": kept_value(&would_keep),
-            }));
-            out.stdout.push_str(&printed.stdout);
+            });
+            if opts.explain {
+                payload["explain"] = explain_value(&bundle.resolution);
+            }
+            out.stdout.push_str(&print_json(&payload).stdout);
         } else {
             lines(
-                &mut out,
+                out,
                 apply_dry_run(
                     &dry.written_files,
                     &stale_plan.removed,
@@ -912,7 +868,7 @@ fn run(
             );
         }
         out.stderr.push_str(&materialize_stderr(&options.stderr));
-        return Some(out);
+        return Ok(());
     }
 
     let mut prompts = false;
@@ -927,30 +883,39 @@ fn run(
         Ok("replace") => ConflictPolicy::Replace,
         Ok("skip") => ConflictPolicy::Skip,
         Ok("cancel") => ConflictPolicy::Cancel,
-        // Asks about a conflict only: planned as a cancel, which hands back.
-        Ok("prompt") => {
+        // Asks about a conflict only: planned as a cancel first.
+        Ok(_) => {
             prompts = true;
             ConflictPolicy::Cancel
         }
-        _ => return None,
+        Err(e) => return Err(ended(e.message(), &[])),
     };
     let mut plan_options = MaterializeOptions {
         conflict_policy: Some(policy),
         ..Default::default()
     };
-    let plan =
-        plan_materialization_across_harnesses(mctx, &generated, root, &mut plan_options).ok()?;
+    let mut plan = plan_materialization_across_harnesses(mctx, &generated, root, &mut plan_options)
+        .map_err(text)?;
     if plan.cancelled && prompts {
-        return None;
+        let paths: Vec<String> = plan.conflicts.iter().map(|c| c.path.clone()).collect();
+        let answer = ask_conflicts(ctx, out, &paths);
+        if answer != ConflictPolicy::Cancel {
+            plan_options = MaterializeOptions {
+                conflict_policy: Some(answer),
+                ..Default::default()
+            };
+            plan = plan_materialization_across_harnesses(mctx, &generated, root, &mut plan_options)
+                .map_err(text)?;
+        }
     }
     if plan.cancelled {
         let paths: Vec<String> = plan.conflicts.iter().map(|c| c.path.clone()).collect();
-        return Some(failed(
-            out,
-            &apply_cancelled_message("Apply cancelled.", &paths),
-            &["Use --on-conflict replace to replace it."],
-            1,
-        ));
+        let hint = match paths.len() {
+            1 => "Use --on-conflict replace to replace it.",
+            _ => "Use --on-conflict replace to replace them.",
+        };
+        let message = apply_cancelled_message("Apply cancelled.", &paths);
+        return Err(ended(&message, &[hint]));
     }
 
     // materializeFiles would hold on it after other platforms' files are written.
@@ -958,15 +923,18 @@ fn run(
         .iter()
         .any(|r| claude_settings_only_json_parse_reads(root, &r.files))
     {
-        return None;
+        return Err(ended(
+            "The project's Claude Code settings cannot be read, so nothing was applied",
+            &[],
+        ));
     }
 
-    // Writes from here on. Nothing hands back past this point: `library` would remove a database
-    // this run created. An error is printed instead, and what was written stays recorded.
+    // Writes from here on. What was written before an error stays recorded.
     let owned: Vec<Vec<OwnedFile>> = generated
         .iter()
         .map(|r| r.files.iter().map(owned_file).collect::<Option<_>>())
-        .collect::<Option<_>>()?;
+        .collect::<Option<_>>()
+        .ok_or_else(unreadable)?;
     out.stderr
         .push_str(&materialize_stderr(&plan_options.stderr));
     let written = (|| -> Result<Written, String> {
@@ -1017,9 +985,7 @@ fn run(
             write_lockfile(root, lock, &crate::package_version()).map_err(|e| e.to_string())?;
         }
         let has_changes = written_total > 0 || !stale.removed.is_empty();
-        let project = ensure_project_for_root(mctx, identity)
-            .ok_or("No project for this root")?
-            .map_err(|e| e.to_string())?;
+        let project = ensure_project_for_root(mctx, identity).map_err(|e| e.to_string())?;
         models_rs::project::apply_plugin_to_project(
             mctx,
             &project.id,
@@ -1055,7 +1021,7 @@ fn run(
         snapshot_id,
     } = match written {
         Ok(written) => written,
-        Err(e) => return Some(failed(out, &e, &[], 1)),
+        Err(e) => return Err(e.into()),
     };
     for warning in &stale.warnings {
         out.warn(&undriven_lines(warning));
@@ -1076,10 +1042,13 @@ fn run(
         if let Some(id) = &snapshot_id {
             payload["snapshot_id"] = json!(id);
         }
+        if opts.explain {
+            payload["explain"] = explain_value(&bundle.resolution);
+        }
         out.stdout.push_str(&print_json(&payload).stdout);
     } else {
         lines(
-            &mut out,
+            out,
             apply_success(
                 &ApplySuccess {
                     name: &primary.name,
@@ -1094,7 +1063,7 @@ fn run(
             ),
         );
     }
-    Some(out)
+    Ok(())
 }
 
 /// What the writes did, for the summary.
@@ -1108,15 +1077,4 @@ struct Written {
 /// The `warning: ...` lines the materialization printed to stderr.
 fn materialize_stderr(lines: &[String]) -> String {
     lines.iter().map(|l| format!("{l}\n")).collect()
-}
-
-/// Whether `Object.entries(config?.marketplaces ?? {})` has entries: a non-empty object, array
-/// or string. A config that is not an object holds no `marketplaces`.
-fn declares_marketplaces(config: &Value) -> bool {
-    match config.get("marketplaces") {
-        Some(Value::Object(m)) => !m.is_empty(),
-        Some(Value::Array(a)) => !a.is_empty(),
-        Some(Value::String(s)) => !s.is_empty(),
-        _ => false,
-    }
 }

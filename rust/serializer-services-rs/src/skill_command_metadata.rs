@@ -103,7 +103,7 @@ pub fn scan_skill_command_metadata_resources(
         // which serde_json refuses: hold rather than report a file the original reads.
         if js_json_rs::only_json_parse_reads(&raw) {
             return Err(format!(
-                "Held: scan would read {metadata_path}, which only JSON.parse reads"
+                "Held: {metadata_path} holds JSON HarnessTap cannot read"
             ));
         }
         return Err(format!(

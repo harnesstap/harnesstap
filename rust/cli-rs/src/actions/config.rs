@@ -12,8 +12,10 @@ use apm_rs::project_config::{
 };
 use serde_json::{Value, json};
 
-use super::table::{printable, render_table};
-use super::{Ctx, Format, Printed, opt_str, output_format, print_json, uncolored};
+use super::mcp::{undriven, undriven_lines};
+use super::prompt::{Asked, select};
+use super::table::render_table;
+use super::{Ctx, Format, Noted, Printed, opt_str, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
 const MISSING_PROJECT_CONFIG_MESSAGE: &str =
@@ -58,26 +60,119 @@ fn danger(message: &str) -> Printed {
     printed
 }
 
-/// `use` (`handleUseCommand`, `executeProjectUse`) when no `apm.yml` is found: the
-/// `ui.danger` refusal. A project config, one the port cannot read, the empty built-in
-/// profile (stashed first) and an invalid `--format` (thrown past the action) go to the
-/// original.
+/// `use` (`handleUseCommand`): a profile of the project's `apm.yml` becomes the active one.
+/// `--list` shows them.
 pub(super) fn use_project(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
-    output_format(call).ok()?;
-    let list = call.opts().get("list").is_some_and(emit_rs::js::truthy);
-    if !list && opt_str(call, "profile").is_some_and(|p| emit_rs::js::trim(p) == "empty") {
-        return None;
-    }
-    let Found::Missing = find(call, ctx)? else {
-        return None;
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(refused) => return Some(refused),
     };
-    let out = danger(MISSING_PROJECT_CONFIG_MESSAGE);
-    // The action opens the database first.
-    if !ctx.answers(out.themed) {
-        return None;
+    let flag = |key: &str| call.opts().get(key).is_some_and(emit_rs::js::truthy);
+    let given = opt_str(call, "profile").filter(|p| !p.is_empty());
+    if !flag("list") && given.is_some_and(|p| emit_rs::js::trim(p) == "empty") {
+        return super::profile::use_in_project(call, ctx, "empty", false);
     }
     super::harness::open(ctx.host)?;
-    Some(out)
+    let start = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
+    let resolved = match find_project_config(Path::new(&start)) {
+        Ok(Some(resolved)) => resolved,
+        Ok(None) => return Some(danger(MISSING_PROJECT_CONFIG_MESSAGE)),
+        Err(e) => return Some(danger(&undriven_lines(&e.message))),
+    };
+    let config = &resolved.config;
+    if flag("list") {
+        return Some(list_profiles(config, json));
+    }
+    let names: Vec<String> = config.profiles.iter().map(|p| p.name.clone()).collect();
+    let asked;
+    let key = match (given, names.as_slice()) {
+        (Some(key), _) => key,
+        (None, []) => return Some(danger("Project config has no profiles")),
+        (None, [one]) => one,
+        (None, _) if super::resource::wizard(ctx, json) && ctx.host.prompts() => {
+            match select(ctx, "Which profile should be active?", &names) {
+                Some(Asked::Answer(picked)) => {
+                    asked = &names[picked];
+                    asked
+                }
+                _ => return Some(super::prompt::left()),
+            }
+        }
+        (None, _) => {
+            return Some(danger(
+                "multiple profiles configured; pass --profile <name>",
+            ));
+        }
+    };
+    super::profile::use_in_project(call, ctx, key, false)
+}
+
+/// The profiles of a project, as `config show` and `use --list` show them.
+fn profile_rows(config: &ProjectConfig) -> Vec<[String; 5]> {
+    let row = |entry: &ProjectProfileEntry| {
+        let target = match entry.source {
+            ProfileSource::Catalog | ProfileSource::Local => entry.selector.clone(),
+            ProfileSource::Inline => entry.plugin.clone(),
+        };
+        let default = config.default_profile.as_deref() == Some(entry.name.as_str());
+        [
+            entry.name.clone(),
+            entry.source.as_str().to_owned(),
+            target.unwrap_or_default(),
+            resolve_profile_environment(config, entry)
+                .unwrap_or("")
+                .to_owned(),
+            if default { "*" } else { "" }.to_owned(),
+        ]
+    };
+    config.profiles.iter().map(row).collect()
+}
+
+fn profile_table(rows: &[[String; 5]]) -> String {
+    let rows: Vec<[String; 5]> = rows
+        .iter()
+        .map(|row| row.each_ref().map(|cell| undriven(cell)))
+        .collect();
+    let n = rows.len();
+    render_table(
+        [
+            ("PROFILE", 16),
+            ("SOURCE", 10),
+            ("SELECTOR/PLUGIN", 24),
+            ("ENVIRONMENT", 16),
+            ("", 2),
+        ],
+        &rows,
+        Some(&format!("{n} profile{}", if n == 1 { "" } else { "s" })),
+        "",
+    )
+}
+
+/// `listProjectProfiles`.
+fn list_profiles(config: &ProjectConfig, json: bool) -> Printed {
+    let rows = profile_rows(config);
+    if json {
+        let rows = rows
+            .iter()
+            .map(|[profile, source, target, environment, default]| {
+                let mut row = json!({
+                    "profile": profile, "source": source, "selector_or_plugin": target,
+                });
+                if !environment.is_empty() {
+                    row["environment"] = json!(environment);
+                }
+                row["default"] = json!(default == "*");
+                row
+            });
+        return print_json(&rows.collect());
+    }
+    let mut out = Printed::styled();
+    if rows.is_empty() {
+        out.muted("No profiles configured in project config.");
+    } else {
+        out.stdout.push_str(&profile_table(&rows));
+    }
+    out
 }
 
 /// `config show` (`handleConfigShowCommand`).
@@ -125,42 +220,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         out.info("No profiles configured.");
         return Some(out);
     }
-    let rows: Vec<[String; 5]> = config
-        .profiles
-        .iter()
-        .map(|entry| {
-            let target = match entry.source {
-                ProfileSource::Catalog | ProfileSource::Local => entry.selector.clone(),
-                ProfileSource::Inline => entry.plugin.clone(),
-            };
-            let default = config.default_profile.as_deref() == Some(entry.name.as_str());
-            [
-                entry.name.clone(),
-                entry.source.as_str().to_owned(),
-                target.unwrap_or_default(),
-                resolve_profile_environment(config, entry)
-                    .unwrap_or("")
-                    .to_owned(),
-                if default { "*" } else { "" }.to_owned(),
-            ]
-        })
-        .collect();
-    if !rows.iter().flatten().all(|c| printable(c)) {
-        return None;
-    }
-    let n = rows.len();
-    out.stdout.push_str(&render_table(
-        [
-            ("PROFILE", 16),
-            ("SOURCE", 10),
-            ("SELECTOR/PLUGIN", 24),
-            ("ENVIRONMENT", 16),
-            ("", 2),
-        ],
-        &rows,
-        Some(&format!("{n} profile{}", if n == 1 { "" } else { "s" })),
-        "",
-    ));
+    out.stdout.push_str(&profile_table(&profile_rows(config)));
     Some(out)
 }
 
@@ -210,6 +270,19 @@ pub(super) fn read_name_file(path: &str) -> Option<Option<String>> {
     Some(name)
 }
 
+/// `migrateLegacyDefaultProfile`: the profile `default` gets its new name, in the pointer of the
+/// active profile too.
+pub(super) fn rename_legacy_profile(model: &models_rs::Ctx, home: &str) -> Result<(), String> {
+    let pointer = "active-profile.json";
+    if agent_rs::boot::rename_legacy_default_profile(model)?
+        && read_name_file(&db_rs::paths::posix_join(&[home, pointer])).flatten()
+            == Some(LEGACY_DEFAULT_PROFILE_NAME.to_owned())
+    {
+        write_name_file(home, pointer, GLOBAL_DEFAULT_PROFILE_NAME).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 /// `JSON.stringify({ name }, null, 2)` and a newline, after `mkdirSync(dir, { recursive })`.
 pub(super) fn write_name_file(dir: &str, file: &str, name: &str) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
@@ -220,7 +293,7 @@ pub(super) fn write_name_file(dir: &str, file: &str, name: &str) -> std::io::Res
 }
 
 /// What `writeFileSync(configPath)` throws, as Node words it; `None` when it should succeed,
-/// `Some(None)` for an error the port does not word.
+/// `Some(None)` for any other error.
 fn write_error(root: &str, config_path: &str) -> Option<Option<String>> {
     let node = |code: &str, text: &str| Some(Some(format!("{code}: {text}, open '{config_path}'")));
     match std::fs::metadata(root) {
@@ -270,22 +343,10 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         _ => Vec::new(),
     };
     let default_override = opt_str(call, "default").filter(|d| !d.is_empty());
-    let host = ctx.host;
 
     // shouldUseWizard.
     let missing = overrides.is_empty() || default_override.is_none();
-    let ci = host
-        .var("CI")
-        .map(|v| emit_rs::js::trim(&v).to_lowercase())
-        .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
-    let wizard = (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
-        || (host.stdin_is_tty() && host.stdout_is_tty()))
-        && !ci
-        && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
-        && !ctx.args.iter().any(|a| a == "--no-interactive")
-        && opt_str(call, "format") != Some("json")
-        && (opts.get("interactive").is_some_and(emit_rs::js::truthy) || missing);
-    if wizard && missing {
+    if missing && super::resource::wizard(ctx, opt_str(call, "format") == Some("json")) {
         return None;
     }
 
@@ -320,22 +381,18 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         if !ctx.answers(themed) {
             return None;
         }
-        let db = db_rs::connection::open(ctx).ok()?;
+        let db = db_rs::connection::open(ctx).noted()?;
         let error = plugin_model_rs::list_plugins(&models_ctx(&db, ctx)).err()?;
         return Some(report(Err(error)));
     }
-    let db = db_rs::connection::open(ctx).ok()?;
+    let db = db_rs::connection::open(ctx).noted()?;
     let mctx = models_ctx(&db, ctx);
+    rename_legacy_profile(&mctx, &db_rs::paths::harnesstap_dir(ctx)).noted()?;
     let plugins = match plugin_model_rs::list_plugins(&mctx) {
         Ok(p) => p,
         Err(e) => return ctx.answers(themed).then(|| report(Err(e))),
     };
     let is_profile = |p: &plugin_model_rs::Plugin| p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
-    let profile_named = |n: &str| plugins.iter().any(|p| p.name == n && is_profile(p));
-    // migrateLegacyDefaultProfile renames `default`: not ported.
-    if !profile_named(GLOBAL_DEFAULT_PROFILE_NAME) && profile_named(LEGACY_DEFAULT_PROFILE_NAME) {
-        return None;
-    }
     let mut available: Vec<String> = plugins
         .iter()
         .filter(|p| is_profile(p))
@@ -343,13 +400,6 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         .collect();
     let create_profile = available.is_empty();
     if create_profile {
-        // createProfileCommand would tag the existing plugin of that name: not ported.
-        if plugins
-            .iter()
-            .any(|p| p.name == GLOBAL_DEFAULT_PROFILE_NAME)
-        {
-            return None;
-        }
         available.push(GLOBAL_DEFAULT_PROFILE_NAME.to_owned());
     }
     let home = db_rs::paths::harnesstap_dir(ctx);
@@ -362,7 +412,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     } else {
         active_before
     };
-    let environments = models_rs::environment::list_environments(&mctx).ok()?;
+    let environments = models_rs::environment::list_environments(&mctx).noted()?;
     let create_environment = environments.is_empty();
     let environment_file = db_rs::paths::posix_join(&[&home, "active-environment.json"]);
     let set_active_environment = create_environment && read_name_file(&environment_file)?.is_none();
@@ -370,7 +420,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let project = opt_str(call, "project").unwrap_or(".");
     let root = ctx.resolve(project)?;
     let config_path = db_rs::paths::posix_join(&[&root, apm_rs::manifest::APM_MANIFEST_FILENAME]);
-    let result = (|| {
+    let result = (|| -> Result<(String, String, Vec<String>), String> {
         // resolveProfilePluginNames
         let names: Vec<String> = if overrides.is_empty() {
             available.clone()
@@ -378,9 +428,9 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             let mut unique: Vec<String> = Vec::new();
             for name in &overrides {
                 if !available.contains(name) {
-                    return Ok(Err(format!(
+                    return Err(format!(
                         "Unknown profile plugin: {name}. Create it with `ht profile create {name}` first."
-                    )));
+                    ));
                 }
                 if !unique.contains(name) {
                     unique.push(name.clone());
@@ -389,17 +439,15 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             unique
         };
         if names.is_empty() {
-            return Ok(Err(
-                "Select at least one profile plugin for project config.".to_owned()
-            ));
+            return Err("Select at least one profile plugin for project config.".to_owned());
         }
         // resolveDefaultProfileName
         let default = match default_override {
             Some(d) if !names.iter().any(|n| n == d) => {
-                return Ok(Err(format!(
+                return Err(format!(
                     "Default profile \"{d}\" must be one of: {}",
                     names.join(", ")
-                )));
+                ));
             }
             Some(d) => d.to_owned(),
             None => match active.as_ref().filter(|a| names.contains(a)) {
@@ -409,15 +457,14 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         };
         // writeStarterProjectConfig
         if std::fs::metadata(&config_path).is_ok() && !force {
-            return Ok(Err(PROJECT_CONFIG_EXISTS_MESSAGE.to_owned()));
+            return Err(PROJECT_CONFIG_EXISTS_MESSAGE.to_owned());
         }
         match write_error(&root, &config_path) {
-            Some(Some(message)) => Ok(Err(message)),
-            Some(None) => Err(()),
-            None => Ok(Ok((config_path.clone(), default, names))),
+            Some(Some(message)) => Err(message),
+            Some(None) => Err(format!("{config_path} cannot be written.")),
+            None => Ok((config_path.clone(), default, names)),
         }
-    })()
-    .ok()?;
+    })();
 
     if !ctx.answers(themed) {
         return None;
@@ -431,16 +478,29 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             tags: Some(vec![PROFILE_PLUGIN_TAG.to_owned()]),
             ..Default::default()
         };
-        plugin_model_rs::create_plugin(&mctx, &input).ok()?;
+        // A plugin that already has the name becomes the profile, as it is.
+        match plugins
+            .iter()
+            .find(|p| p.name == GLOBAL_DEFAULT_PROFILE_NAME)
+        {
+            Some(existing) => {
+                let mut tags = existing.tags.clone();
+                tags.push(PROFILE_PLUGIN_TAG.to_owned());
+                plugin_model_rs::set_plugin_tags(&mctx, &existing.id, &tags).noted()?;
+            }
+            None => {
+                plugin_model_rs::create_plugin(&mctx, &input).noted()?;
+            }
+        }
         if set_active {
-            write_name_file(&home, "active-profile.json", GLOBAL_DEFAULT_PROFILE_NAME).ok()?;
+            write_name_file(&home, "active-profile.json", GLOBAL_DEFAULT_PROFILE_NAME).noted()?;
         }
     }
     if create_environment {
         models_rs::environment::create_environment(&mctx, "default", Some("Default environment"))
-            .ok()?;
+            .noted()?;
         if set_active_environment {
-            write_name_file(&home, "active-environment.json", "default").ok()?;
+            write_name_file(&home, "active-environment.json", "default").noted()?;
         }
     }
     if let Ok((_, default, names)) = &result {
@@ -460,7 +520,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             ..ProjectConfig::default()
         };
         let text = apm_rs::manifest::format_apm_manifest(&config, &root);
-        std::fs::write(&config_path, text).ok()?;
+        std::fs::write(&config_path, text).noted()?;
     }
     Some(report(result))
 }

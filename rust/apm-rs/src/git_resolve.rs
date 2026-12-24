@@ -416,19 +416,8 @@ fn resolve_literal_ref(
     clone_url: &str,
     r: &str,
 ) -> Result<String, GitResolveError> {
+    // A commit is taken as is: what the remote lists under that name is a ref, not the commit.
     if is_full_sha(r) {
-        let remote = git.authorized_remote(clone_url);
-        let probe = git.run(&["ls-remote".into(), remote, r.into()]);
-        if probe.exit_code == 0 {
-            let sha = parse_ls_remote(&probe.stdout)
-                .into_iter()
-                .next()
-                .map(|e| e.sha)
-                .unwrap_or_else(|| r.to_lowercase());
-            if is_full_sha(&sha) {
-                return Ok(sha);
-            }
-        }
         return Ok(r.to_lowercase());
     }
     let remote = git.authorized_remote(clone_url);

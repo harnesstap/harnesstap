@@ -139,7 +139,7 @@ fn plugin_files(
         harnesstap_dir: &harnesstap_dir,
         home_harnesstap_dir: &home_harnesstap_dir,
     };
-    let extras = plugin_resource_show_extras(mctx, resource, &roots)?;
+    let extras = plugin_resource_show_extras(mctx, resource, &roots);
     let Some(install_path) = extras.install_path.filter(|p| !p.is_empty()) else {
         return Some(None);
     };
@@ -256,7 +256,7 @@ pub(crate) fn parse_untracked_selector(trimmed: &str) -> Option<(&str, &str)> {
 
 /// `decodeURIComponent`: `None` where it throws (a `%` not followed by two hex digits, bytes
 /// that are not UTF-8).
-pub(crate) fn decode_uri_component(text: &str) -> Option<String> {
+pub fn decode_uri_component(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;

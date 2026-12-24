@@ -52,7 +52,7 @@ fn parse_json(path: &str, text: &str) -> Result<Option<Value>, String> {
                 .any(|m| message.contains(m))
             {
                 Err(format!(
-                    "{HELD_PREFIX}Claude marketplace registration would read {path}, which JSON.parse may read where serde_json fails ({message})"
+                    "{HELD_PREFIX}{path} holds JSON HarnessTap cannot read ({message})"
                 ))
             } else {
                 Ok(None)

@@ -92,7 +92,7 @@ fn io(e: &std::io::Error) -> AuditError {
 fn lock_error(e: LockError) -> AuditError {
     match e {
         LockError::Invalid(m) => AuditError::Thrown(m),
-        other => AuditError::Held(format!("lockfile: {other:?}")),
+        other => AuditError::Held(other.to_string()),
     }
 }
 

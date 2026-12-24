@@ -2,23 +2,53 @@
 //! `src/agent/parity-handlers/library-plugins.ts`, over `plugin-fork.ts` and
 //! `plugin-duplicate.ts`.
 //!
-//! Held (`None`, nothing written): a detach that would go through and the undo of one (the
-//! original keeps what an undo needs in its own memory), and what the library cannot answer.
+//! `None` is a library that cannot answer; nothing is written then.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use js_json_rs::JsonValue;
 use plugin_model_rs::extends::{
-    assert_no_extends_cycle, catalog_upstream_base, list_composed_items,
+    ComposedItem, assert_no_extends_cycle, catalog_upstream_base, list_composed_items,
+    list_plugin_excludes, write_plugin_excludes,
 };
 use plugin_model_rs::fork::{ForkError, ForkOptions, fork_plugin};
 use plugin_model_rs::upstream::{
     PluginUpstream, build_upstream, format_upstream_label, set_plugin_upstream,
 };
+use plugin_model_rs::versioning::{mark_plugin_clean, mark_plugin_dirty};
 use plugin_model_rs::{CreatePluginInput, Plugin};
 use serde_json::json;
 
 use crate::boot::{model, open_library};
 use crate::library_plugins::{error, invalid_body, not_found, optional_json, plugin_exists};
+use crate::state::locked;
 use crate::{Ctx, Request, Response};
+
+/// `DETACH_UNDO_TTL_MS`.
+const UNDO_LIMIT: Duration = Duration::from_secs(10 * 60);
+
+/// What the undo of each detach needs, by plugin id (`detachUndoSnapshots`).
+#[derive(Default)]
+pub(crate) struct DetachUndos(Mutex<HashMap<String, DetachUndo>>);
+
+/// `DetachUndoSnapshot`.
+#[derive(Clone)]
+struct DetachUndo {
+    token: String,
+    upstream: PluginUpstream,
+    upstream_plugin_id: String,
+    excludes: Vec<String>,
+    own_order: Vec<String>,
+    added: Vec<String>,
+    was_dirty: bool,
+    working: Option<WorkingSnapshot>,
+    made: Instant,
+}
+
+/// The row of `plugin_working_snapshots`: source version, payload, creation date.
+type WorkingSnapshot = (String, String, String);
 
 /// `forkErrorResponse`; `None` holds what the database refused.
 fn fork_error(failure: ForkError) -> Option<Response> {
@@ -174,11 +204,99 @@ pub(crate) fn detach(selector: &str, ctx: &Ctx) -> Option<Response> {
             ),
         ));
     }
-    let message = list_composed_items(&mctx, &plugin.id).err()?;
-    if message == plugin_model_rs::extends::parent_missing_error(&plugin) {
-        return Some(error(409, "parent_missing", &message));
-    }
-    extends_error(&message)
+    let upstream = plugin.upstream.clone()?;
+    let items = match list_composed_items(&mctx, &plugin.id) {
+        Ok(items) => items,
+        Err(message) if message == plugin_model_rs::extends::parent_missing_error(&plugin) => {
+            return Some(error(409, "parent_missing", &message));
+        }
+        Err(message) => return extends_error(&message),
+    };
+    let undo = detach_from_parent(&mctx, &plugin, upstream.clone(), &items).ok()?;
+    let answer = json!({
+        "name": plugin.name,
+        "upstream": PluginUpstream { kind: "fork".to_owned(), ..upstream },
+        "materialized": undo.added.len(),
+        "hidden_cleared": undo.excludes,
+        "undo_token": undo.token,
+    });
+    let mut undos = locked(&ctx.state.detaches.0);
+    undos.retain(|_, undo| undo.made.elapsed() < UNDO_LIMIT);
+    undos.insert(plugin.id, undo);
+    Some(Response::json(200, &answer))
+}
+
+/// `detachPlugin`'s writes, in one transaction: the parent's items become the plugin's own.
+fn detach_from_parent(
+    mctx: &models_rs::Ctx,
+    plugin: &Plugin,
+    upstream: PluginUpstream,
+    items: &[ComposedItem],
+) -> Result<DetachUndo, String> {
+    plugin_model_rs::transaction(mctx, || {
+        let own_order: Vec<String> = plugin_model_rs::get_plugin_resources(mctx, &plugin.id)?
+            .into_iter()
+            .map(|own| own.resource.id)
+            .collect();
+        let conn = &mctx.db.conn;
+        let upstream_plugin_id = conn
+            .query_row(
+                "SELECT upstream_plugin_id FROM plugins WHERE id = ?",
+                [&plugin.id],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .map_err(|e| e.to_string())?
+            .unwrap_or_default();
+        let working = conn
+            .prepare(
+                "SELECT source_version, payload, created_at FROM plugin_working_snapshots
+                 WHERE plugin_id = ?",
+            )
+            .and_then(|mut found| {
+                found
+                    .query_map([&plugin.id], |row| {
+                        Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                    })?
+                    .next()
+                    .transpose()
+            })
+            .map_err(|e| e.to_string())?;
+        let excludes = list_plugin_excludes(mctx, &plugin.id)?;
+        mark_plugin_dirty(mctx, &plugin.id)?;
+        let mut held: HashSet<&str> = own_order.iter().map(String::as_str).collect();
+        let mut added = Vec::new();
+        for ComposedItem { resource, source } in items {
+            let id = resource.resource.id.as_str();
+            if *source != "parent" || !held.insert(id) {
+                continue;
+            }
+            let scope = serde_json::to_value(&resource.harness_scope).map_err(|e| e.to_string())?;
+            plugin_model_rs::add_resource_to_plugin(mctx, &plugin.id, id, Some(&scope))?;
+            added.push(id.to_owned());
+        }
+        let order: Vec<&str> = items
+            .iter()
+            .map(|item| item.resource.resource.id.as_str())
+            .collect();
+        plugin_model_rs::set_plugin_resource_order(mctx, &plugin.id, &order)?;
+        let fork = PluginUpstream {
+            kind: "fork".to_owned(),
+            ..upstream.clone()
+        };
+        set_plugin_upstream(mctx, &plugin.id, &fork, &upstream_plugin_id)?;
+        write_plugin_excludes::<&str>(mctx, &plugin.id, &[])?;
+        Ok(DetachUndo {
+            token: uuid::Uuid::new_v4().to_string(),
+            upstream,
+            upstream_plugin_id,
+            excludes,
+            own_order,
+            added,
+            was_dirty: plugin.dirty,
+            working,
+            made: Instant::now(),
+        })
+    })
 }
 
 pub(crate) fn detach_undo(request: &Request, selector: &str, ctx: &Ctx) -> Option<Response> {
@@ -186,37 +304,138 @@ pub(crate) fn detach_undo(request: &Request, selector: &str, ctx: &Ctx) -> Optio
         Ok(body) => body,
         Err(response) => return Some(response),
     };
-    if !matches!(body.get("undo_token"), Some(JsonValue::String(t)) if !t.is_empty()) {
-        return Some(error(400, "invalid_body", "undo_token is required"));
-    }
+    let token = match body.get("undo_token") {
+        Some(JsonValue::String(token)) if !token.is_empty() => token,
+        _ => return Some(error(400, "invalid_body", "undo_token is required")),
+    };
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
-    match plugin_model_rs::resolve_plugin_selector(&mctx, selector).ok()? {
-        None => Some(not_found(selector)),
-        Some(_) => None,
-    }
+    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, selector).ok()? else {
+        return Some(not_found(selector));
+    };
+    let mut undos = locked(&ctx.state.detaches.0);
+    let undo = undos.get(&plugin.id).filter(|undo| {
+        undo.token == *token
+            && undo.made.elapsed() < UNDO_LIMIT
+            && plugin
+                .upstream
+                .as_ref()
+                .is_some_and(|u| u.kind == "fork" && u.reference == undo.upstream.reference)
+    });
+    let Some(undo) = undo else {
+        let message = format!("Undo is no longer available for {}.", plugin.name);
+        return Some(error(409, "undo_expired", &message));
+    };
+    reattach(&mctx, &plugin, undo).ok()?;
+    let answer = json!({ "name": plugin.name, "upstream": undo.upstream });
+    undos.remove(&plugin.id);
+    Some(Response::json(200, &answer))
+}
+
+/// `undoDetachPlugin`'s writes, in one transaction. No resource is deleted.
+fn reattach(mctx: &models_rs::Ctx, plugin: &Plugin, undo: &DetachUndo) -> Result<(), String> {
+    plugin_model_rs::transaction(mctx, || {
+        for id in &undo.added {
+            plugin_model_rs::remove_resource_from_plugin(mctx, &plugin.id, id)?;
+        }
+        plugin_model_rs::set_plugin_resource_order(mctx, &plugin.id, &undo.own_order)?;
+        set_plugin_upstream(mctx, &plugin.id, &undo.upstream, &undo.upstream_plugin_id)?;
+        write_plugin_excludes(mctx, &plugin.id, &undo.excludes)?;
+        if undo.was_dirty {
+            return Ok(());
+        }
+        mark_plugin_clean(mctx, &plugin.id)?;
+        mctx.db.run(
+            "DELETE FROM plugin_working_snapshots WHERE plugin_id = ?",
+            [&plugin.id],
+        )?;
+        if let Some((version, payload, created)) = &undo.working {
+            mctx.db.run(
+                "INSERT INTO plugin_working_snapshots (plugin_id, source_version, payload, created_at)
+                 VALUES (?, ?, ?, ?)",
+                [&plugin.id, version, payload, created],
+            )?;
+        }
+        Ok(())
+    })
 }
 
 #[cfg(test)]
 mod tests {
+    use serde_json::{Value, json};
+
+    use crate::state::AgentState;
     use crate::test_support::Home;
 
-    #[test]
-    fn a_detach_and_its_undo_are_held() {
-        let home = Home::new("plugin-detach");
-        home.sql(
+    fn home(name: &str) -> Home {
+        let home = Home::new(name);
+        let at = "'2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'";
+        home.sql(&format!(
             "INSERT INTO plugins (id, name, version, origin, created_at, updated_at, upstream_kind,
-               upstream_ref, upstream_version_at_link) VALUES
-               ('p1', 'base', '1.0.0', 'authored', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', '', '', ''),
-               ('p2', 'kid', '1.0.0', 'authored', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z', 'extends', 'base', '1.0.0');",
-        );
-        let kid = "/v1/library/plugins/kid";
-        assert_eq!(home.held("POST", &format!("{kid}/detach"), ""), None);
-        let undo = r#"{"undo_token":"t"}"#;
-        assert_eq!(home.held("POST", &format!("{kid}/detach/undo"), undo), None);
+               upstream_ref, upstream_version_at_link, upstream_plugin_id) VALUES
+               ('p1', 'base', '1.0.0', 'authored', {at}, '', '', '', ''),
+               ('p2', 'kid', '1.0.0', 'authored', {at}, 'extends', 'base', '1.0.0', 'p1');
+             INSERT INTO resources (id, type, name, namespace, content, created_at, updated_at) VALUES
+               ('r1', 'command', 'one', '', 'a', {at}),
+               ('r2', 'command', 'two', '', 'b', {at}),
+               ('r3', 'command', 'three', '', 'c', {at});
+             INSERT INTO plugin_resources (plugin_id, resource_id, \"order\") VALUES
+               ('p1', 'r1', 0), ('p1', 'r2', 1), ('p2', 'r3', 0);
+             INSERT INTO plugin_excludes (plugin_id, entry, created_at)
+               VALUES ('p2', 'command:two', '2026-01-01T00:00:00.000Z');",
+        ));
+        home
+    }
+
+    const DETACH: &str = "/v1/library/plugins/kid/detach";
+    const UNDO: &str = "/v1/library/plugins/kid/detach/undo";
+
+    #[test]
+    fn a_detach_is_undone_once() {
+        let home = home("plugin-detach");
+        let state = AgentState::default();
+        let without_dates = |rows: Option<Vec<String>>| {
+            let mut rows = rows.unwrap();
+            rows.retain(|row| !row.contains("T"));
+            rows
+        };
+        let before = without_dates(home.rows());
+        let (status, body) = home.send(&state, "POST", DETACH, &json!({}));
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["upstream"]["kind"], "fork");
+        assert_eq!(body["materialized"], 1);
+        assert_eq!(body["hidden_cleared"], json!(["command:two"]));
+        let (_, detail) = home.send(&state, "GET", "/v1/library/plugins/kid", &Value::Null);
+        assert_eq!(detail["resources"].as_array().unwrap().len(), 2, "{detail}");
+        let wrong = json!({"undo_token": "other"});
+        assert_eq!(home.send(&state, "POST", UNDO, &wrong).0, 409);
+        let token = json!({"undo_token": body["undo_token"]});
         assert_eq!(
-            home.call("POST", "/v1/library/plugins/base/detach", ""),
+            home.send(&AgentState::default(), "POST", UNDO, &token).0,
+            409
+        );
+        let (status, body) = home.send(&state, "POST", UNDO, &token);
+        assert_eq!(
+            (status, &body["upstream"]["kind"]),
+            (200, &json!("extends"))
+        );
+        assert_eq!(without_dates(home.rows()), before);
+        assert_eq!(home.send(&state, "POST", UNDO, &token).0, 409);
+    }
+
+    #[test]
+    fn a_detach_needs_a_parent() {
+        let home = home("plugin-detach-refused");
+        assert_eq!(
+            home.held("POST", "/v1/library/plugins/base/detach", ""),
             Some(400)
         );
+        assert_eq!(
+            home.held("POST", "/v1/library/plugins/none/detach", ""),
+            Some(404)
+        );
+        home.sql("DELETE FROM plugins WHERE id = 'p1'");
+        assert_eq!(home.held("POST", DETACH, ""), Some(409));
+        assert_eq!(home.held("POST", UNDO, "{}"), Some(400));
     }
 }

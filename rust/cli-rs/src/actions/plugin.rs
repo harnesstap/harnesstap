@@ -3,11 +3,11 @@
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
 //! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why`
-//! (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
-//! checks the original runs before its lookup pass; a plugin it finds goes to the original.
+//! (`handlers/plugin-why.ts`).
 //! Hands back: wizards and prompts, a `TZ` that names no zone file, timestamps not in
 //! `toISOString`'s form and a `show` the original would report to telemetry.
 
+use agent_rs::plugin_doctor::{DOCTOR_CHECKS, has_install_rows};
 use std::path::Path;
 
 use apm_bundle_rs::ap_import::plugin_install_root_path;
@@ -30,47 +30,19 @@ use super::harness::{ctx as model_ctx, open};
 use super::mcp::{undriven, undriven_lines};
 use super::plugin_check;
 use super::remote_list::collect;
-use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
+use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
 use super::table::{render_styled, render_table};
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::{
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
+};
 use crate::Host;
 use crate::apply_resolve::ApplyError;
 use crate::commander::ActionCall;
 
 /// `CLI_HINTS.pluginList`.
 const SHOW_HINT: &str = "Run ht plugin list to see your plugins.";
-
-/// `listPluginDoctorChecks`: id and description, in registration order.
-pub(super) const DOCTOR_CHECKS: [(&str, &str); 5] = [
-    (
-        "empty-plugin",
-        "Detect plugins that do not contain any resources",
-    ),
-    (
-        "duplicate-resources",
-        "Detect duplicate resource type/name entries in a plugin",
-    ),
-    (
-        "empty-content",
-        "Detect resources whose definition is empty or incomplete",
-    ),
-    (
-        "plugin-metadata",
-        "Validate plugin refs, versions, and Claude plugin metadata",
-    ),
-    (
-        "skipped-files",
-        "Detect package files that import skipped (bad frontmatter, unsupported dirs)",
-    ),
-];
-
-/// Text whose width this port measures like `renderTable`: printable ASCII and the profile
-/// mark `◎` (one column for cli-table3, one UTF-16 unit for the widths).
-pub(super) fn narrow(s: &str) -> bool {
-    s.chars().all(|c| matches!(c, ' '..='~' | '◎'))
-}
 
 /// `formatCount`.
 pub(super) fn count(n: usize, noun: &str) -> String {
@@ -140,9 +112,7 @@ pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Op
         Err(printed) => return Some(printed),
     };
     let json = matches!(format, Format::Json);
-    let searched = opt_str(call, "search").is_some_and(|q| !trim(q).is_empty());
-    // shouldUseInteractiveRemoteSearch.
-    if (searched && wizard(ctx, json)) || !ctx.answers(!json && uncolored()) {
+    if !ctx.answers(!json && uncolored()) {
         return None;
     }
     Some(match collect(call, ctx, tag) {
@@ -173,18 +143,18 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && (browses(call, ctx) || !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
     let env = |name: &str| host.var(name);
-    let plugins = filter_local(list_plugins(&model_ctx(&db, &env)).ok()?, call);
+    let plugins = filter_local(given!(list_plugins(&model_ctx(&db, &env))), call);
     let remote = match flag("remote").then(|| collect(call, ctx, opt_str(call, "tag"))) {
         Some(Err(message)) => return Some(fail(&undriven_lines(&message), &[])),
         remote => remote.and_then(Result::ok),
     };
     if json {
-        let local = serde_json::to_value(&plugins).ok()?;
+        let local = serde_json::to_value(&plugins).noted()?;
         return Some(print_json(&match remote {
             None => local,
             Some(remote) => json!({
@@ -321,13 +291,13 @@ pub(super) fn find_local(
     selector: &str,
     prefer_profiles: bool,
 ) -> Option<Local> {
-    if let Some(exact) = resolve_plugin_selector(mctx, selector).ok()? {
+    if let Some(exact) = resolve_plugin_selector(mctx, selector).noted()? {
         return Some(Local::Found(Box::new(exact)));
     }
     let Ok(parsed) = parse_plugin_selector(selector) else {
         return Some(Local::Missing);
     };
-    let all = list_plugins(mctx).ok()?;
+    let all = list_plugins(mctx).noted()?;
     let (candidates, version): (Vec<Plugin>, Option<String>) = match parsed {
         ParsedPluginSelector::Published {
             org,
@@ -435,18 +405,6 @@ fn installed_source_name(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Optio
     Some(name.map(str::to_owned))
 }
 
-/// Whether `recordedPluginInstallRoot` may find this plugin's install folder.
-pub(super) fn has_install_rows(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<bool> {
-    mctx.db
-        .conn
-        .query_row(
-            "SELECT EXISTS (SELECT 1 FROM plugin_install_files WHERE plugin_name = ? AND plugin_version = ?)",
-            [&plugin.name, &plugin.version],
-            |r| r.get(0),
-        )
-        .ok()
-}
-
 /// `resolveConfiguredPlugin(selector, plugin)`.
 fn configured(mctx: &models_rs::Ctx, selector: &str, plugin: &Plugin) -> Option<Option<Plugin>> {
     if is_ulid(selector) {
@@ -467,19 +425,17 @@ fn default_environment(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Option<
     else {
         return Some(None);
     };
-    let env = models_rs::environment::get_environment(mctx, id).ok()?;
+    let env = models_rs::environment::get_environment(mctx, id).noted()?;
     Some(Some(env.map_or_else(|| id.to_owned(), |e| e.name)))
 }
 
 /// `plugin show <name>`.
 pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
-    // Without a name (or an empty one) the original may prompt for one.
-    let name = call
-        .args
-        .first()
-        .and_then(Value::as_str)
-        .filter(|n| !n.is_empty())?;
+    let name = call.args.first().and_then(Value::as_str).unwrap_or("");
+    if name.is_empty() {
+        return Some(fail("Pass a plugin name.", &[SHOW_HINT]));
+    }
     let json = matches!(strict_format(call)?, Format::Json);
     if !json && !ctx.answers(uncolored()) {
         return None;
@@ -500,11 +456,10 @@ pub(super) fn show_named(
     active: Option<bool>,
 ) -> Option<Printed> {
     let host = ctx.host;
-    let env = |n: &str| host.var(n);
     let plugin = match get_plugin(mctx, name) {
         // `mine@bogus`: the original throws the resolver's message.
         Err(e) => {
-            let message = undriven_lines(&plugin_check::selector_message(e)?);
+            let message = undriven_lines(&e.to_string());
             return Some(super::thrown(&message));
         }
         Ok(Some(p)) => p,
@@ -521,11 +476,6 @@ pub(super) fn show_named(
             }
         },
     };
-    // trackPluginUsed sends an event when telemetry is on.
-    let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx);
-    if telemetry_rs::is_telemetry_enabled(&env, &harnesstap_dir) {
-        return None;
-    }
     let exact =
         plugin.name == name || plugin.id == name || name.starts_with(&format!("{}@", plugin.name));
     if json {
@@ -549,13 +499,13 @@ fn show_json(
     active: Option<bool>,
 ) -> Option<Printed> {
     let resources: Vec<_> = get_plugin_resources(mctx, &plugin.id)
-        .ok()?
+        .noted()?
         .into_iter()
         .filter(|r| r.resource.resource_type != "plugin")
         .collect();
     let pins: Vec<Value> =
         plugin_model_rs::composition::list_attached_plugin_pins(mctx, &plugin.id)
-            .ok()?
+            .noted()?
             .into_iter()
             .enumerate()
             .map(|(i, pin)| {
@@ -568,7 +518,7 @@ fn show_json(
                 })
             })
             .collect();
-    let dependencies = list_plugin_dependencies(mctx, &plugin.id).ok()?;
+    let dependencies = list_plugin_dependencies(mctx, &plugin.id).noted()?;
     let configured = if exact {
         configured(mctx, name, plugin)?
     } else {
@@ -585,19 +535,23 @@ fn show_json(
         out.insert("claude".into(), claude.clone());
     }
     if let Some(upstream) = &plugin.upstream {
-        out.insert("upstream".into(), serde_json::to_value(upstream).ok()?);
+        out.insert("upstream".into(), serde_json::to_value(upstream).noted()?);
         if upstream.kind == "extends" {
-            let excludes = plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).ok()?;
+            let excludes =
+                plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).noted()?;
             out.insert("excludes".into(), json!(excludes));
         }
     }
     out.insert("created_at".into(), json!(plugin.created_at));
     out.insert("updated_at".into(), json!(plugin.updated_at));
-    out.insert("resources".into(), serde_json::to_value(&resources).ok()?);
+    out.insert(
+        "resources".into(),
+        serde_json::to_value(&resources).noted()?,
+    );
     out.insert("plugin_pins".into(), Value::Array(pins));
     out.insert(
         "dependencies".into(),
-        serde_json::to_value(&dependencies).ok()?,
+        serde_json::to_value(&dependencies).noted()?,
     );
     if let Some(c) = configured {
         out.insert(
@@ -626,14 +580,14 @@ fn render_show(
     active: Option<bool>,
 ) -> Option<String> {
     let resources: Vec<_> = get_plugin_resources(mctx, &plugin.id)
-        .ok()?
+        .noted()?
         .into_iter()
         .map(|r| r.resource)
         .filter(|r| r.resource_type != "plugin")
         .collect();
-    let dependencies = list_dependencies(mctx, &plugin.id).ok()?;
+    let dependencies = list_dependencies(mctx, &plugin.id).noted()?;
     let configured = configured(mctx, selector, plugin)?;
-    let clock = Clock::local(host, mctx.db)?;
+    let clock = Clock::now(host)?;
     let updated = parse_iso_ms(&plugin.updated_at)?;
 
     // summarizeResourceTypes
@@ -670,7 +624,8 @@ fn render_show(
         if upstream.kind == "fork" {
             rows.push(("Forked from", label));
         } else {
-            let hidden = plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).ok()?;
+            let hidden =
+                plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).noted()?;
             let inherited = match plugin_model_rs::extends::list_composed_items(mctx, &plugin.id) {
                 Ok(items) => {
                     let n = items.iter().filter(|i| i.source == "parent").count();
@@ -708,11 +663,7 @@ fn render_show(
     }
     rows.push((
         "Updated",
-        format!(
-            "{} ({})",
-            clock.relative(updated)?,
-            clock.absolute(updated)?
-        ),
+        format!("{} ({})", clock.relative(updated), clock.absolute(updated)),
     ));
 
     let theme = theme();
@@ -729,9 +680,6 @@ fn render_show(
         .iter()
         .map(|r| [&shorten_id(&r.id), &r.resource_type, &r.name].map(|cell| undriven(cell)))
         .collect();
-    if cells.iter().flatten().any(|c| !narrow(c)) {
-        return None;
-    }
     let empty = "No resources in this plugin.";
     let kind = |v: &str| theme.style_resource_type(v);
     let table = if show_id {
@@ -769,9 +717,6 @@ fn render_show(
                 Some([&d.name, &constraint, &source].map(|cell| undriven(cell)))
             })
             .collect::<Option<Vec<[String; 3]>>>()?;
-        if rows.iter().flatten().any(|c| !narrow(c)) {
-            return None;
-        }
         lines.push(render_subheader(&theme, "DEPENDENCIES"));
         let table = render_table(
             [("NAME", 22), ("CONSTRAINT", 12), ("SOURCE", 14)],
@@ -795,9 +740,10 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let db = open(host)?;
     let env = |n: &str| host.var(n);
-    let versions =
-        plugin_model_rs::versioning::list_plugin_version_history(&model_ctx(&db, &env), name)
-            .ok()?;
+    let versions = given!(plugin_model_rs::versioning::list_plugin_version_history(
+        &model_ctx(&db, &env),
+        name
+    ));
     if versions.is_empty() {
         let mut out = Printed::styled();
         out.danger(&format!("Plugin not found: {name}"));
@@ -820,10 +766,8 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 v.frozen_at.clone().unwrap_or_default(),
             ]
         })
+        .map(|row: [String; 3]| row.map(|cell| undriven(&cell)))
         .collect();
-    if rows.iter().flatten().any(|c| !narrow(c)) {
-        return None;
-    }
     let mut out = Printed::styled();
     out.stdout.push_str(&render_table(
         [("VERSION", 12), ("STATE", 16), ("FROZEN", 24)],
@@ -866,8 +810,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `handlePluginWhyCommand`. What the lockfile holds is printed in escaped form. Hands back
-/// a lockfile that isn't readable YAML.
+/// `handlePluginWhyCommand`. What the lockfile holds is printed in escaped form.
 pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let format = strict_format(call)?;
     let target = first_arg(call)?;
@@ -883,12 +826,12 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let message = undriven_lines(message);
         let hints: Vec<String> = hints.iter().map(|hint| undriven(hint)).collect();
         let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
-        (!super::reworded(&message)).then(|| fail(&message, &hints))
+        Some(fail(&message, &hints))
     };
     let lock = match lockfile_rs::read_lockfile(&project) {
         Ok(lock) => lock,
         Err(LockError::Invalid(message)) => return told(&message, &[]),
-        Err(_) => return None,
+        Err(error) => return Some(fail(&super::lock::described(&error, &project), &[])),
     };
     let refused = |message: &str, hints: Option<&[&str]>| {
         let mut out = Printed::styled();
@@ -914,7 +857,9 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Err(error) => {
             return match ApplyError::from(error) {
                 ApplyError::Thrown { message, hints, .. } => told(&message, &hints),
-                ApplyError::Held(_) => None,
+                ApplyError::Held(reason) => {
+                    told(reason.strip_prefix("Held: ").unwrap_or(&reason), &[])
+                }
             };
         }
     };
@@ -929,7 +874,7 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 None,
             );
         };
-        let value = serde_json::to_value(decision).ok()?;
+        let value = serde_json::to_value(decision).noted()?;
         if json {
             let mut printed = json!({ "kind": "resource" });
             let fields = printed.as_object_mut()?;
@@ -966,7 +911,7 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             |e: &lockfile_rs::LockEntry| e.name == plugin.name && e.version == plugin.version;
         lock.plugins.iter().any(same)
     });
-    let value = serde_json::to_value(plugin).ok()?;
+    let value = serde_json::to_value(plugin).noted()?;
     if json {
         let constraint = |record: &Value| json!({ "requirer": record["requirer"], "constraint": record["constraint"] });
         let constraints: Vec<Value> = value["constraints"]
@@ -1014,9 +959,4 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// The first positional argument, when it is a string.
 pub(super) fn first_arg(call: &ActionCall) -> Option<&str> {
     call.args.first().and_then(Value::as_str)
-}
-
-/// `shouldUseInteractivePluginListBrowse` of a human run: a search prints a list instead.
-pub(super) fn browses(call: &ActionCall, ctx: &Ctx) -> bool {
-    opt_str(call, "search").is_none_or(|q| trim(q).is_empty()) && wizard(ctx, false)
 }

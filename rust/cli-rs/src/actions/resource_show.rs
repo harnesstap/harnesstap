@@ -3,7 +3,7 @@
 //! `readResourceContentFromPathHint` (`services/resource-editor-path.ts`), and the package half
 //! of `services/plugin-resource-show.ts` (`listPackageTreeFiles` on `listContainedFilesPage`).
 //! Hands back: plugins (their install folders and marketplaces are not ported), the wizard, a
-//! TTY, a time zone other than UTC, timestamps not in `toISOString`'s form, `null`
+//! TTY, timestamps not in `toISOString`'s form, `null`
 //! metadata (the original throws), file names or contents that are not UTF-8, and an
 //! ambiguous selector's table with text other than printable ASCII.
 
@@ -21,8 +21,8 @@ use super::harness::{ctx as model_ctx, open};
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
 use ui_rs::{render_panel, render_subheader};
 
-use super::table::{printable, render_styled};
-use super::{Ctx, Format, Printed, fail, output_format, print_json, theme, uncolored};
+use super::table::render_styled;
+use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json, theme, uncolored};
 use crate::commander::ActionCall;
 use serializers_rs::resource_display::{display_name, human_name};
 
@@ -59,7 +59,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 include_composition: false,
             },
         )
-        .ok()?;
+        .noted()?;
         let message = if listed.is_empty() {
             "No resources found. Scan or import resources first (e.g. `ht init`)."
         } else {
@@ -68,15 +68,15 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(message, &[]));
     };
     let lookup =
-        models_rs::resource::resolve_resource(&mctx, selector, ResolveMode::Display).ok()?;
+        models_rs::resource::resolve_resource(&mctx, selector, ResolveMode::Display).noted()?;
     match (lookup, json) {
         (ResourceLookup::Ambiguous { matches }, true) => Some(print_json(&json!({
             "error": "ambiguous_resource_name",
             "input": selector,
-            "matches": serde_json::to_value(&matches).ok()?,
+            "matches": serde_json::to_value(&matches).noted()?,
         }))),
         (ResourceLookup::Found { resource }, true) => {
-            Some(print_json(&serde_json::to_value(&*resource).ok()?))
+            Some(print_json(&serde_json::to_value(&*resource).noted()?))
         }
         (ResourceLookup::NotFound, _) => Some(fail(
             &format!("No resource named {}.", quote_name(selector)),
@@ -108,13 +108,13 @@ fn ambiguous(selector: &str, matches: &[Resource], show_id: bool) -> Option<Prin
         &format!("Ambiguous resource selector: {}.", quote_name(selector)),
         &[],
     );
-    let cells = |r: &Resource| [shorten_id(&r.id), r.resource_type.clone(), r.name.clone()];
-    if matches
-        .iter()
-        .any(|r| !cells(r).iter().all(|c| printable(c)))
-    {
-        return None;
-    }
+    let cells = |r: &Resource| {
+        [
+            shorten_id(&r.id),
+            r.resource_type.clone(),
+            super::mcp::visible(&r.name),
+        ]
+    };
     let theme = theme();
     let kind = |v: &str| theme.style_resource_type(v);
     let table = if show_id {
@@ -157,13 +157,7 @@ fn render(
     all_fields: bool,
     full: bool,
 ) -> Option<String> {
-    if resource.resource_type == "plugin" || resource.metadata.is_null() {
-        return None;
-    }
     let clock = Clock::now(ctx.host)?;
-    if !clock.utc {
-        return None;
-    }
     let home = plugin_model_rs::claude_pins::resolve_home_root(ctx);
     let cwd = ctx.host.cwd()?;
     let file = resolve_existing_resource_filesystem_path(mctx, resource, None, &home, &cwd)?;
@@ -192,13 +186,10 @@ fn render(
     if body.is_none()
         && let Some(path) = &file
     {
-        // readResourceContentFromPathHint re-resolves the path from its trimmed text.
-        if trim(path) != path {
-            return None;
-        }
-        // A file found but unreadable: the original falls back to the package's SKILL.md, not
-        // ported.
-        body = Some(read_utf8(path)??);
+        // A file that cannot be read shows what the library holds.
+        body = fs::read(path)
+            .ok()
+            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
     }
     let body = body.unwrap_or_else(|| resource.content.clone());
 
@@ -240,11 +231,7 @@ fn render(
         ("Origin", origin_label(&resource.origin_kind, &origin_ref)),
         (
             "Updated",
-            format!(
-                "{} ({})",
-                clock.relative(updated)?,
-                clock.absolute(updated)?
-            ),
+            format!("{} ({})", clock.relative(updated), clock.absolute(updated)),
         ),
     ];
     if !resource.namespace.is_empty() {
@@ -286,15 +273,6 @@ fn truncate_content(content: &str) -> String {
         lines[..CONTENT_LINE_LIMIT].join("\n"),
         lines.len()
     )
-}
-
-/// `readFileSync(path, "utf-8")` in a `try`: `Some(None)` where it throws, `None` (hand back)
-/// for bytes that are not UTF-8.
-fn read_utf8(path: &str) -> Option<Option<String>> {
-    match fs::read(path) {
-        Ok(bytes) => String::from_utf8(bytes).ok().map(Some),
-        Err(_) => Some(None),
-    }
 }
 
 /// `formatOriginDisplayLabel(kind, ref)` for the kinds the schema allows.

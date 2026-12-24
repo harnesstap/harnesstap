@@ -45,11 +45,15 @@
     "d .harnesstap/blobs",
     "d .harnesstap/blobs/sha256",
     "d .harnesstap/blobs/sha256/24",
+    "d .harnesstap/trash",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]/.claude",
     "f .claude/CLAUDE.md 644 09204dbfbdb8fc121fb2a47988fe1a42a1981ac4e16ea4afc915e2d87b40d324",
     "f .claude/agents/new/x.md 644 253b610bd786f2543252c8d4b45bb40eb375882587f825cb9ce1fd1241f66f1e",
     "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
     "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
     "f .harnesstap/blobs/sha256/24/246c1c1f29c7d4c8fe26e68b0c55db6fc88f73a3c6ecc826245a9921fca01415 644 fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda",
-    "f .harnesstap/profile-stash.json 644 364b37738032a28a72829f4d2192b70bd9353c9ee8dddfc5b70c2785f995d6ac"
+    "f .harnesstap/profile-stash.json 600 6b1d7aef82406f39c72ca1efd858cc711a7e4ee99874b8429eea054152d79dab",
+    "f .harnesstap/trash/[ULID]/.claude/CLAUDE.md 644 fcbc800db3f1867000b852f1ce0044b8f1584f76ade1ed6e65189824f95c3cda"
   ]
 }

@@ -83,7 +83,7 @@ pub fn hold_on_only_json_parse_reads(path: &str) -> Result<(), JsError> {
         Ok(bytes) if js_json_rs::only_json_parse_reads(&String::from_utf8_lossy(&bytes)) => {
             Err(JsError {
                 name: "Held",
-                message: format!("would read {path}, which only JSON.parse reads"),
+                message: format!("would read {path}, which holds JSON HarnessTap cannot read"),
             })
         }
         _ => Ok(()),

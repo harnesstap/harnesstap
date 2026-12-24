@@ -47,9 +47,7 @@ fn held(message: String) -> String {
 }
 
 fn held_yaml(path: &str, error: &YamlError) -> String {
-    held(format!(
-        "would read {path} where this port may not match the original ({error})"
-    ))
+    held(format!("cannot read {path} ({error})"))
 }
 
 /// `parse(content)` in a `try`: `Ok(None)` where the original's `parse` throws, held where
@@ -71,9 +69,7 @@ fn parse_or_skip(path: &str, content: &str) -> JsResult<Option<Value>> {
 /// merged value still reaches it twice.
 fn parse_for_merge(path: &str, content: &str) -> JsResult<(Value, yaml_rs::SharedGroups)> {
     let Some(value) = parse_or_skip(path, content)? else {
-        return Err(held(format!(
-            "would fail on {path} with the original parser's message"
-        )));
+        return Err(held(format!("cannot read {path}, which is not valid YAML")));
     };
     let groups = if yaml_rs::has_alias(content) {
         yaml_rs::parse_shared(content)
@@ -623,7 +619,7 @@ fn read_package_json(path: &str, content: &str) -> JsResult<Option<Value>> {
                 .any(|m| message.contains(m))
             {
                 Err(held(format!(
-                    "would read {path}, which JSON.parse may read where serde_json fails ({message})"
+                    "would read {path}, which holds JSON HarnessTap cannot read ({message})"
                 )))
             } else {
                 Ok(None)

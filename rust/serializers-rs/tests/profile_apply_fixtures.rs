@@ -410,17 +410,9 @@ fn plans_and_applies_as_the_original() {
         counts.into_iter().collect::<Vec<_>>(),
         [
             ("drift".to_owned(), 110),
-            (
-                "held: applying a profile that pins host plugins".to_owned(),
-                2
-            ),
             ("ran".to_owned(), 75),
-            ("real".to_owned(), 108),
-            (
-                "real held: Held: applying a profile that pins host plugins".to_owned(),
-                2
-            ),
-            ("thrown".to_owned(), 33),
+            ("real".to_owned(), 110),
+            ("thrown".to_owned(), 35),
         ]
     );
 }

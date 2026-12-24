@@ -218,8 +218,6 @@ pub enum SyncError {
     NoHarnesses,
     /// `HarnessUnionSyncError("need_two_harnesses")`.
     NeedTwoHarnesses,
-    /// Nothing was written, and only the original can answer.
-    Held,
     /// `error.message` of what the original throws.
     Failed(String),
 }
@@ -231,7 +229,6 @@ impl SyncError {
                 "No harnesses configured. Run ht harness set --harnesses <slugs>."
             }
             SyncError::NeedTwoHarnesses => "Add another harness to sync.",
-            SyncError::Held => "",
             SyncError::Failed(message) => message,
         }
     }
@@ -245,14 +242,16 @@ pub fn sync_configured(
     request: &SyncRequest,
     stderr: &mut Vec<String>,
 ) -> Result<Value, SyncError> {
-    let held = |_| SyncError::Held;
+    let failed = |e: String| {
+        let e = e.strip_prefix(HELD_PREFIX).unwrap_or(&e);
+        // The thrown error's text without its `Error: ` name.
+        SyncError::Failed(e.strip_prefix("Error: ").unwrap_or(e).to_owned())
+    };
     let mut platforms = Vec::new();
     let mut skill_cursor_mode = None;
     if let Some(identity) = request.project
-        && let Some(project) = find_project_for_root(ctx, identity)
-            .ok_or(SyncError::Held)?
-            .map_err(held)?
-        && let Some(config) = get_project_harness_config(ctx, &project.id).map_err(held)?
+        && let Some(project) = find_project_for_root(ctx, identity).map_err(failed)?
+        && let Some(config) = get_project_harness_config(ctx, &project.id).map_err(failed)?
     {
         platforms = unique_harness_targets(&config.registered_harnesses);
         if !platforms.is_empty() {
@@ -261,7 +260,7 @@ pub fn sync_configured(
     }
     if platforms.is_empty() {
         platforms = get_harness_preference(ctx)
-            .map_err(held)?
+            .map_err(failed)?
             .map(|p| unique_harness_targets(&p.registered_harnesses))
             .unwrap_or_default();
     }
@@ -285,17 +284,9 @@ pub fn sync_configured(
         None => SyncScope::global(&home_root),
     };
     if request.dry_run {
-        // Nothing is written: any error is the original's to word.
-        return dry_run(ctx, &platforms, scope, &mode, request.cwd).map_err(|_| SyncError::Held);
+        return dry_run(ctx, &platforms, scope, &mode, request.cwd).map_err(failed);
     }
-    sync(ctx, &platforms, scope, &mode, request.cwd, stderr).map_err(|e| {
-        if e.starts_with(HELD_PREFIX) {
-            SyncError::Held
-        } else {
-            // The thrown error's text without its `Error: ` name.
-            SyncError::Failed(e.strip_prefix("Error: ").unwrap_or(&e).to_owned())
-        }
-    })
+    sync(ctx, &platforms, scope, &mode, request.cwd, stderr).map_err(failed)
 }
 
 /// The dry run of either scope: the payload the original answers with; nothing is written.
@@ -543,7 +534,7 @@ fn check_writes(
     let plan = plan_material(material)?;
     if claude_settings_only_json_parse_reads(material.root_path, &planned.files) {
         return Err(held_write(
-            "where the Claude settings file is one only JSON.parse reads",
+            "over a Claude settings file with JSON HarnessTap cannot read",
         ));
     }
     check_materialize_files(ctx, &planned.files, material.root_path)?;
@@ -781,9 +772,7 @@ pub fn sync(
         if e.starts_with(HELD_PREFIX) {
             e
         } else {
-            held_write(&format!(
-                "before its writes, where the original throws ({e})"
-            ))
+            held_write(&format!("({e})"))
         }
     };
     let mut planned = plan(ctx, platforms, scope, plugin_resource_mode, cwd).map_err(as_held)?;
@@ -811,9 +800,7 @@ pub fn sync(
         // The project (an idempotent upsert) and its snapshot are the first writes: a failure
         // here hands the request back, whose wording this port does not model.
         let failed = |e: String| held_write(&format!("where the snapshot step fails ({e})"));
-        let project = ensure_project_for_root(ctx, identity)
-            .ok_or_else(|| held_write("for a project to move to its git origin"))?
-            .map_err(failed)?;
+        let project = ensure_project_for_root(ctx, identity).map_err(failed)?;
         // A project sync extracts no plugin material, so its results are the original's
         // `preferred`.
         let generated: Vec<GeneratedPlatform> = planned

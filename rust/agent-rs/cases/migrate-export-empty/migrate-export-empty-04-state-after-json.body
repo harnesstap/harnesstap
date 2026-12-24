@@ -45,7 +45,7 @@
     "d out",
     "d out/new",
     "f .keep 644 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "f deep/y/s.json 644 9ae669e247ddbe1ca1e65066904e68d9dae34d753c16ab8e77f924263d25870a",
-    "f out/new/state.json 644 a0177f3f05fede439331f0b7822d9c874c27449a3f78763d93aeb7fe8d3b2947"
+    "f deep/y/s.json 600 9ae669e247ddbe1ca1e65066904e68d9dae34d753c16ab8e77f924263d25870a",
+    "f out/new/state.json 600 a0177f3f05fede439331f0b7822d9c874c27449a3f78763d93aeb7fe8d3b2947"
   ]
 }

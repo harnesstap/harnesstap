@@ -52,23 +52,97 @@ impl Home {
         db.exec(sql).unwrap();
     }
 
+    /// A path in the home.
+    pub fn at(&self, relative: &str) -> PathBuf {
+        self.0.join(relative)
+    }
+
+    /// Writes a file of the home, with its folders.
+    pub fn write(&self, relative: &str, text: &str) {
+        let path = self.at(relative);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    /// The text of a file of the home, `None` without one.
+    pub fn read(&self, relative: &str) -> Option<String> {
+        std::fs::read_to_string(self.at(relative)).ok()
+    }
+
+    /// An empty profile, made the active one if asked.
+    pub fn profile(&self, id: &str, name: &str, active: bool) {
+        self.sql(&format!(
+            "INSERT INTO plugins (id, name, version, org_slug, catalog_slug, origin, description, \
+             tags, dirty, created_at, updated_at) VALUES ('{id}', '{name}', '1.0.0', '', '', \
+             'authored', '', '[\"profile\"]', 0, '', '')"
+        ));
+        if active {
+            self.write(
+                ".harnesstap/active-profile.json",
+                &format!(r#"{{"name":"{name}"}}"#),
+            );
+        }
+    }
+
+    /// The status and the JSON body of an answer to a valid token.
+    pub fn json(&self, method: &str, target: &str, body: &str) -> (u16, serde_json::Value) {
+        let response = self.answer(method, target, body).expect("an answer");
+        let body = serde_json::from_slice(&response.body).unwrap_or(serde_json::Value::Null);
+        (response.status, body)
+    }
+
     /// The status `handle` answers with a valid token, `None` for a hold.
     pub fn call(&self, method: &str, target: &str, body: &str) -> Option<u16> {
-        let env = self.env();
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            env: &env,
-        };
+        self.answer(method, target, body).map(|r| r.status)
+    }
+
+    fn answer(&self, method: &str, target: &str, body: &str) -> Option<crate::Response> {
         let request = Request {
             method: method.into(),
             target: target.into(),
             headers: vec![("Authorization".into(), "Bearer t".into())],
             body: body.into(),
         };
-        crate::handle(&request, &ctx).map(|r| r.status)
+        self.with(&Default::default(), |ctx| crate::handle(&request, ctx))
+    }
+
+    /// The home folder.
+    pub fn path(&self) -> &Path {
+        &self.0
+    }
+
+    /// Runs `f` with a context whose memory is `state`.
+    pub fn with<T>(&self, state: &crate::state::AgentState, f: impl FnOnce(&Ctx) -> T) -> T {
+        let env = self.env();
+        f(&Ctx {
+            token: "t",
+            port: 0,
+            version: "0",
+            first_run: false,
+            state,
+            env: &env,
+        })
+    }
+
+    /// The status and JSON body answered with a valid token.
+    pub fn send(
+        &self,
+        state: &crate::state::AgentState,
+        method: &str,
+        target: &str,
+        body: &serde_json::Value,
+    ) -> (u16, serde_json::Value) {
+        let request = Request {
+            method: method.into(),
+            target: target.into(),
+            headers: vec![("Authorization".into(), "Bearer t".into())],
+            body: body.to_string().into_bytes(),
+        };
+        let response = self
+            .with(state, |ctx| crate::handle(&request, ctx))
+            .expect("the route answers");
+        let body = serde_json::from_slice(&response.body).unwrap_or_default();
+        (response.status, body)
     }
 
     /// [`Home::call`], checked to leave every file and every library row as it was.
@@ -81,6 +155,12 @@ impl Home {
             "{method} {target} {body}"
         );
         status
+    }
+
+    /// The number a `SELECT COUNT(*)` gives.
+    pub fn count(&self, sql: &str) -> i64 {
+        let db = rusqlite::Connection::open(self.library()).unwrap();
+        db.query_row(sql, [], |row| row.get(0)).unwrap()
     }
 
     /// Every row of the library. `None` without a library.

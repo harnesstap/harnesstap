@@ -112,6 +112,7 @@ fn packs_match_the_recording() {
     let base_str = base.to_string_lossy().into_owned();
     let norm = |s: &str| s.replace(&base_str, "<base>");
     let (mut packed, mut errors, mut held) = (0, 0, 0);
+    let (mut replaced, mut refused) = (0, 0);
     for (i, case) in f["cases"].as_array().unwrap().iter().enumerate() {
         build(&base, case["tree"].as_array().unwrap());
         let before = list(&base);
@@ -123,6 +124,37 @@ fn packs_match_the_recording() {
             dry_run: o["dryRun"] == true,
         };
         let got = pack_project(&options, &now);
+        // The recorder left out what the original does with an output that exists. An archive
+        // replaces an earlier file; a folder this pack did not write stays as it is.
+        if case["held"] == "output exists" {
+            match &got {
+                Ok(r) => {
+                    assert!(r.archive, "case {i}: {r:?}");
+                    assert!(Path::new(&r.output_path).is_file(), "case {i}");
+                    let kept = |tree: Vec<(String, String)>| -> Vec<(String, String)> {
+                        tree.into_iter()
+                            .filter(|(path, _)| Path::new(&r.output_path) != base.join(path))
+                            .collect()
+                    };
+                    assert_eq!(kept(list(&base)), kept(before), "case {i}: more changed");
+                    replaced += 1;
+                }
+                Err(PackError::Pack(message)) => {
+                    assert!(
+                        message.contains(" already exists and is not "),
+                        "case {i}: {message}"
+                    );
+                    assert_eq!(
+                        list(&base),
+                        before,
+                        "case {i}: a refused pack changed the tree"
+                    );
+                    refused += 1;
+                }
+                other => panic!("case {i}: {other:?}"),
+            }
+            continue;
+        }
         if !case["held"].is_null() {
             assert!(
                 matches!(got, Err(PackError::Held(_))),
@@ -187,5 +219,56 @@ fn packs_match_the_recording() {
     }
     fs::remove_dir_all(&base).unwrap();
     eprintln!("{packed} packed, {errors} errors, {held} held");
-    assert_eq!((packed, errors, held), (975, 985, 74));
+    assert_eq!((packed, errors, held), (975, 985, 11));
+    eprintln!("{replaced} replaced, {refused} refused");
+    assert_eq!(replaced + refused, 63);
+}
+
+/// A second pack replaces the first one's output, and nothing it did not write.
+#[test]
+fn a_pack_replaces_only_a_previous_pack() {
+    let base = std::env::temp_dir()
+        .canonicalize()
+        .unwrap()
+        .join(format!("apm-pack-again-{}", std::process::id()));
+    fs::create_dir_all(base.join(".apm/skills/one")).unwrap();
+    fs::create_dir_all(base.join(".apm/skills/two")).unwrap();
+    fs::write(base.join("apm.yml"), "name: demo\nversion: 1.0.0\n").unwrap();
+    for skill in ["one", "two"] {
+        let text = format!("---\nname: {skill}\ndescription: d\n---\nBody\n");
+        fs::write(base.join(format!(".apm/skills/{skill}/SKILL.md")), text).unwrap();
+    }
+    let now = || "2026-01-01T00:00:00.000Z".to_owned();
+    for archive in [false, true] {
+        let options = PackOptions {
+            project_root: base.to_string_lossy().into_owned(),
+            output_dir: None,
+            archive,
+            dry_run: false,
+        };
+        let first = pack_project(&options, &now).unwrap();
+        assert_eq!(pack_project(&options, &now).unwrap().files, first.files);
+    }
+    let options = PackOptions {
+        project_root: base.to_string_lossy().into_owned(),
+        output_dir: None,
+        archive: false,
+        dry_run: false,
+    };
+    // A file that is gone from the project is gone from the bundle.
+    fs::remove_dir_all(base.join(".apm/skills/two")).unwrap();
+    pack_project(&options, &now).unwrap();
+    assert!(base.join("build/demo/skills/one/SKILL.md").exists());
+    assert!(!base.join("build/demo/skills/two").exists());
+    // The user's own file, then a folder no pack wrote, stay.
+    fs::write(base.join("build/demo/notes.md"), "mine").unwrap();
+    let refused = pack_project(&options, &now).unwrap_err().message();
+    assert!(refused.contains("holds notes.md"), "{refused}");
+    fs::remove_dir_all(base.join("build/demo")).unwrap();
+    fs::create_dir(base.join("build/demo")).unwrap();
+    fs::write(base.join("build/demo/notes.md"), "mine").unwrap();
+    let refused = pack_project(&options, &now).unwrap_err().message();
+    assert!(refused.contains("is not a packed bundle"), "{refused}");
+    assert!(base.join("build/demo/notes.md").exists());
+    fs::remove_dir_all(&base).unwrap();
 }

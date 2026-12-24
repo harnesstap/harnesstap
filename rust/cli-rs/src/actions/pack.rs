@@ -3,16 +3,13 @@
 //! files; the action catches its own errors, so only an invalid `--format`, thrown past the
 //! action (a stack under verbose), hands back for it.
 //!
-//! The pack runs dry first, so the outcome is known before anything is written; the bundle
-//! is written only when that outcome is printed here. Handed back to the original: whatever
-//! `pack_project` holds (an existing output among them), errors whose wording the port does
-//! not reproduce, and a real `--archive` (its deflate bytes come from zlib-rs, not Node's
-//! zlib, so the `.zip` would not be byte-identical).
+//! The pack runs dry first, so the outcome is known before anything is written.
 
 use apm_bundle_rs::pack::{PackError, PackOptions, PackResult, pack_project};
 use models_rs::{Clock, SystemClock};
 use serde_json::{Map, Value, json};
 
+use super::mcp::undriven_lines;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
@@ -34,23 +31,16 @@ pub(super) fn shell_quote(value: &str) -> String {
     format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-/// The `catch` of `handlePackCommand`, or `None` when the original words it differently.
-fn failure(e: &PackError) -> Option<Printed> {
+/// The `catch` of `handlePackCommand`.
+fn failure(e: &PackError) -> Printed {
     match e {
-        PackError::Held(_) | PackError::Yaml(_) => None,
-        PackError::Config(c)
-            if !matches!(
-                c.name.as_str(),
-                "Error" | "PolicyError" | "BundleSymlinkError"
-            ) || c.message.starts_with("Invalid YAML in ")
-                || c.message
-                    .starts_with("Invalid project local overrides TOML: ")
-                || c.message.contains("(os error ") =>
-        {
-            None
+        PackError::Held(m) => fail(&format!("This cannot be packed: {m}"), &[]),
+        PackError::Yaml(m) => {
+            let message = undriven_lines(&format!("Invalid YAML in apm.lock.yaml: {m}"));
+            fail(&message, &[])
         }
-        PackError::Pack(m) => Some(fail(m, &PACK_HINTS)),
-        other => Some(fail(&other.message(), &[])),
+        PackError::Pack(m) => fail(m, &PACK_HINTS),
+        other => fail(&other.message(), &[]),
     }
 }
 
@@ -121,8 +111,6 @@ pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let verbose = flag("verbose") || ctx.args.iter().any(|a| a == "-v" || a == "--verbose");
     let format = match output_format(call) {
         Ok(f) => f,
-        // renderCliError prints the stack under verbose.
-        Err(_) if verbose => return None,
         Err(p) => return Some(p),
     };
     let mut options = PackOptions {
@@ -134,19 +122,19 @@ pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let clock = || SystemClock.now_iso();
     let dry = match pack_project(&options, &clock) {
         Ok(r) => r,
-        Err(e) => return failure(&e),
+        Err(e) => return Some(failure(&e)),
     };
     if flag("dryRun") {
         return Some(printed(format, &dry, verbose));
     }
     let themed = matches!(format, Format::Human) && uncolored();
-    if options.archive || !ctx.answers(themed) {
+    if !ctx.answers(themed) {
         return None;
     }
     options.dry_run = false;
     match pack_project(&options, &clock) {
         Ok(r) => Some(printed(format, &r, verbose)),
-        Err(e) => failure(&e),
+        Err(e) => Some(failure(&e)),
     }
 }
 

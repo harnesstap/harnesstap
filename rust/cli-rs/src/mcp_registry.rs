@@ -10,17 +10,6 @@ use serde_json::{Map, Value, json};
 
 type Record = Map<String, Value>;
 
-/// Whether `payload` names `__proto__` anywhere: the original's `result[key] = value` then sets a
-/// prototype instead of a key, which is not reproduced.
-pub fn names_proto(payload: &Value) -> bool {
-    match payload {
-        Value::String(s) => s == "__proto__",
-        Value::Array(items) => items.iter().any(names_proto),
-        Value::Object(map) => map.iter().any(|(k, v)| k == "__proto__" || names_proto(v)),
-        _ => false,
-    }
-}
-
 /// `stringField(record[key])`.
 fn string<'a>(record: &'a Record, key: &str) -> Option<&'a str> {
     record
@@ -157,11 +146,10 @@ pub fn parse_server(value: &Value) -> Option<Record> {
     Some(out)
 }
 
-/// `parseListPayload(payload)`: the result, or the message of the error it throws. `None` when
-/// `metadata.count` is a number that is not a safe integer (printed as JavaScript reads it).
-pub fn parse_list(payload: &Value) -> Option<Result<Record, &'static str>> {
+/// `parseListPayload(payload)`: the result, or the message of the error it throws.
+pub fn parse_list(payload: &Value) -> Result<Record, &'static str> {
     let Some(servers) = payload.get("servers").and_then(Value::as_array) else {
-        return Some(Err("MCP registry list response is missing servers"));
+        return Err("MCP registry list response is missing servers");
     };
     let servers = servers
         .iter()
@@ -172,11 +160,13 @@ pub fn parse_list(payload: &Value) -> Option<Result<Record, &'static str>> {
     if let Some(metadata) = payload.get("metadata").and_then(Value::as_object) {
         copy(&mut out, metadata, &["nextCursor"]);
         if let Some(count @ Value::Number(n)) = metadata.get("count") {
-            n.as_i64().filter(|n| n.unsigned_abs() < 1 << 53)?;
-            out.insert("count".into(), count.clone());
+            // JavaScript has one kind of number: `5.0` is printed as `5`.
+            let whole = n.as_f64().filter(|n| n.fract() == 0.0 && n.abs() < 9e15);
+            let count = whole.map_or_else(|| count.clone(), |n| json!(n as i64));
+            out.insert("count".into(), count);
         }
     }
-    Some(Ok(out))
+    Ok(out)
 }
 
 fn placeholder(name: &str) -> String {

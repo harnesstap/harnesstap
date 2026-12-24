@@ -2,17 +2,14 @@
 //! `getProfileDetail` in `src/services/profile-edit.ts`): a profile's metadata, plugin
 //! dependencies, direct attachments and, for a kept-in-sync profile, its upstream link,
 //! hidden entries and inherited items.
-//!
-//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, and a library that
-//! cannot be read.
 
 use host_plugins_rs::resource_path::resolve_existing_resource_filesystem_path;
 use plugin_model_rs::{AttachedResource, Plugin};
 use serde_json::{Map, Value, json};
 
-use crate::auth::require_agent_bearer_auth;
 use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
+use crate::profile_discard::decode_name;
 use crate::{Ctx, Request, Response};
 
 /// `CLEARED_GLOBAL_PROFILE_NAME`.
@@ -27,23 +24,40 @@ pub(crate) fn detail_segment(pathname: &str) -> Option<&str> {
         .filter(|s| !s.is_empty() && !s.contains('/') && *s != "cloud")
 }
 
-pub(crate) fn handle_profile_detail(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
-    // The route decodes the name before the handler checks the token.
-    let selector = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
+pub(crate) fn handle_profile_detail(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    let selector = match decode_name(request, segment, ctx) {
+        Ok(selector) => selector,
+        Err(refused) => return refused,
+    };
+    detail(ctx, &selector).unwrap_or_else(unreadable_library)
+}
+
+fn detail(ctx: &Ctx, selector: &str) -> Option<Response> {
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
-    let profile = match resolve_profile(&mctx, &selector)? {
-        Ok(profile) => profile,
-        Err(response) => return Some(response),
-    };
-    Some(Response::json(200, &profile_detail(&mctx, ctx, &profile)?))
+    Some(match resolve_profile(&mctx, selector)? {
+        Ok(profile) => Response::json(200, &profile_detail(&mctx, ctx, &profile)?),
+        Err(response) => response,
+    })
+}
+
+/// The answer when the library cannot be read.
+pub(crate) fn unreadable_library() -> Response {
+    Response::json(
+        500,
+        &json!({"error": "library_unreadable", "message": "The HarnessTap library cannot be read"}),
+    )
+}
+
+/// The answer when the library or a file cannot be written: whatever was written is rolled back.
+pub(crate) fn unsaved_change() -> Response {
+    Response::json(
+        500,
+        &json!({
+            "error": "library_unwritable",
+            "message": "The change could not be saved, so nothing was changed",
+        }),
+    )
 }
 
 /// `resolveProfilePlugin`: the profile, or the answer for a reserved, unknown or untagged name.
@@ -142,27 +156,29 @@ pub(crate) fn direct_resource_views(
     attached: &[AttachedResource],
 ) -> Option<Vec<Value>> {
     let registered = registered_harness_ids(mctx)?;
-    // The original resolves relative sources against its own working folder.
-    let cwd = std::env::current_dir()
-        .ok()?
-        .into_os_string()
-        .into_string()
-        .ok()?;
+    Some(
+        attached
+            .iter()
+            .filter(|r| is_editable_direct(r))
+            .map(|resource| contents_resource_now(mctx, ctx, resource, &registered))
+            .collect(),
+    )
+}
+
+/// `toContentsResource(resource, registered)`. A path that cannot be told is left out.
+pub(crate) fn contents_resource_now(
+    mctx: &models_rs::Ctx,
+    ctx: &Ctx,
+    resource: &AttachedResource,
+    registered: &[String],
+) -> Value {
     let home = resolve_home_root_in(ctx.env);
-    attached
-        .iter()
-        .filter(|r| is_editable_direct(r))
-        .map(|resource| {
-            let path = resolve_existing_resource_filesystem_path(
-                mctx,
-                &resource.resource,
-                None,
-                &home,
-                &cwd,
-            )?;
-            Some(contents_resource(resource, path, &registered))
-        })
-        .collect()
+    // The original resolves relative sources against its own working folder.
+    let cwd = crate::switch::cwd();
+    let path =
+        resolve_existing_resource_filesystem_path(mctx, &resource.resource, None, &home, &cwd)
+            .flatten();
+    contents_resource(resource, path, registered)
 }
 
 /// `metadata.source_kind`, when a string.
@@ -194,15 +210,7 @@ pub(crate) fn to_contents_resource(
     resource: &AttachedResource,
 ) -> Option<Value> {
     let registered = registered_harness_ids(mctx)?;
-    let cwd = std::env::current_dir()
-        .ok()?
-        .into_os_string()
-        .into_string()
-        .ok()?;
-    let home = resolve_home_root_in(ctx.env);
-    let path =
-        resolve_existing_resource_filesystem_path(mctx, &resource.resource, None, &home, &cwd)?;
-    Some(contents_resource(resource, path, &registered))
+    Some(contents_resource_now(mctx, ctx, resource, &registered))
 }
 
 /// `registeredHarnessIds`.
@@ -255,7 +263,7 @@ fn contents_resource(
 }
 
 /// `resourceHarnessScope`: the harnesses of a `subset` scope, `None` for `all` or no scope.
-fn subset_harnesses(scope: Option<&Value>) -> Option<Vec<String>> {
+pub(crate) fn subset_harnesses(scope: Option<&Value>) -> Option<Vec<String>> {
     let scope = scope?;
     if scope.get("kind")?.as_str()? == "all" {
         return None;

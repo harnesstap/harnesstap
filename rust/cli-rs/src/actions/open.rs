@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use serializers_rs::open_path::resolve_openable_filesystem_path;
 
 use super::harness::{ctx as model_ctx, open as open_library};
+use super::mcp::visible;
 use super::{Ctx, Format, Printed, fail, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
@@ -49,8 +50,14 @@ pub(super) fn open(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             &["Run ht open --help to see the options."],
         ));
     }
-    if cfg!(windows) || path.contains(['\u{FFFD}', '\0']) {
-        return None;
+    if path.contains(['\u{FFFD}', '\0']) {
+        return Some(fail(
+            &format!(
+                "Cannot open {}: the path is not readable text.",
+                visible(path)
+            ),
+            &[],
+        ));
     }
     let db = open_library(ctx.host)?;
     let env = |name: &str| ctx.host.var(name);

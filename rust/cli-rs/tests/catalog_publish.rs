@@ -46,7 +46,6 @@ fn solo(more: &Value) -> Value {
 
 /// A home with `plugins`, a skill in the first one, signed in, and `acme/tools` registered.
 fn signed_in(plugins: &Value, stub: &Value) -> (Home, Seen) {
-    let (home, seen) = start(plugins, stub);
     let mut resources = json!([{
         "type": "skill", "name": "a", "description": "b", "content": "c\n",
         "metadata": "{}", "plugins": [0],
@@ -58,7 +57,12 @@ fn signed_in(plugins: &Value, stub: &Value) -> (Home, Seen) {
             "metadata": "{}", "plugins": [0],
         }));
     }
-    hold(&home, &resources);
+    signed_in_with(plugins, &resources, stub)
+}
+
+fn signed_in_with(plugins: &Value, resources: &Value, stub: &Value) -> (Home, Seen) {
+    let (home, seen) = start(plugins, stub);
+    hold(&home, resources);
     let accounts = json!({ "default_account": "me", "accounts": { "me": {
         "cloudBaseUrl": home.root, "accessToken": "fake-1", "refreshToken": "fake-r1",
     } } });
@@ -325,4 +329,139 @@ fn what_a_package_changes_is_told() {
     let strict = cli(&mut home, &["plugin", "publish", "solo", "--strict"]).expect("answered");
     assert_eq!(strict.2, 1, "{strict:?}");
     assert_eq!(requests(&seen).len(), 4);
+}
+
+/// Files outside the package are never read, whatever the library says of a hook.
+#[test]
+fn vendor_extensions_hold_what_the_library_holds() {
+    let secret = std::env::temp_dir().join(format!("ht-outside-{}.sh", std::process::id()));
+    std::fs::write(&secret, "echo private-text\n").unwrap();
+    let hook = |name: &str, script: &str| {
+        let metadata = json!({ "event": "Stop", "script": script }).to_string();
+        json!({
+            "type": "hook", "name": name, "description": "", "content": script,
+            "metadata": metadata, "plugins": [0],
+        })
+    };
+    let resources = json!([
+        hook("in", "sh hooks/in.sh"),
+        hook("out", &format!("sh {}", secret.display())),
+        { "type": "agent", "name": "my agent", "description": "d", "content": "Help.\n",
+          "metadata": "{}", "plugins": [0] },
+    ]);
+    let stub = cloud(&json!([]), &json!({}));
+    let (mut home, seen) = signed_in_with(&json!([solo(&json!({}))]), &resources, &stub);
+    let args = ["plugin", "publish", "solo", "--catalog", "acme/tools"];
+    let args = [&args[..], &["--vendor-extensions"]].concat();
+    let (stdout, stderr, status) = cli(&mut home, &args).expect("answered");
+    std::fs::remove_file(&secret).unwrap();
+    assert_eq!(status, 0, "{stdout}{stderr}");
+    assert!(stderr.contains("Skipped hook \"out\""), "{stderr}");
+    let body = sent(&seen, PUBLISH).to_string();
+    assert!(!body.contains("private-text"));
+    for path in [
+        "com.github.copilot/agents/my-agent.agent.md",
+        "com.github.copilot/hooks/hooks.json",
+        "com.openai/hooks/hooks.json",
+    ] {
+        assert!(body.contains(path), "{path}: {body}");
+    }
+}
+
+const DUPLICATE: &str = "POST /api/catalogs/acme/default/plugins/base/duplicate";
+
+#[test]
+fn a_profile_is_duplicated_in_the_cloud() {
+    let made = json!({
+        "selector": "acme/tools/mine", "version": "1.0.0", "mode": "extends",
+        "publishedVersion": { "upstream": { "ref": "acme/base@2.0.0" } },
+    });
+    let stub = cloud(&json!([]), &json!({ DUPLICATE: [body(&made)] }));
+    let (mut home, seen) = signed_in(&json!([solo(&json!({}))]), &stub);
+    let before = held(&home);
+    let args = [
+        "profile",
+        "duplicate",
+        "acme/base",
+        "mine",
+        "--to",
+        "acme/tools",
+    ];
+    let run = cli(&mut home, &args).expect("answered");
+    assert_eq!(run.2, 0, "{run:?}");
+    assert!(
+        run.0
+            .contains("Published acme/tools/mine 1.0.0, kept in sync with acme/base@2.0.0")
+    );
+    assert_eq!(requests(&seen), [DUPLICATE]);
+    let asked = json!({
+        "mode": "extends", "name": "mine", "targetOrg": "acme", "targetCatalog": "tools",
+    });
+    assert_eq!(sent(&seen, DUPLICATE), asked);
+    assert_eq!(held(&home), before);
+}
+
+#[test]
+fn a_refused_cloud_duplicate_says_why() {
+    let coded = |status: u16, code: &str| refusal(status, &json!({ "error": { "code": code } }));
+    for (source, answer, said, asked) in [
+        (
+            "acme/base",
+            coded(409, "duplicate_slug"),
+            "already has a profile",
+            1,
+        ),
+        (
+            "acme/base",
+            coded(404, "not_found"),
+            "Cloud cannot find acme/default/base",
+            1,
+        ),
+        (
+            "acme/base",
+            coded(403, "forbidden"),
+            "cannot publish there",
+            1,
+        ),
+        (
+            "acme/base",
+            refusal(404, &json!({})),
+            "cannot duplicate profiles yet",
+            1,
+        ),
+        (
+            "acme/base",
+            refusal(
+                500,
+                &json!({ "error": { "code": "c", "message": "no\u{1b}[2J" } }),
+            ),
+            "no\\u{1b}[2J",
+            1,
+        ),
+        ("solo", json!({}), "is not in a catalog", 0),
+    ] {
+        let stub = cloud(&json!([]), &json!({ DUPLICATE: [answer] }));
+        let (mut home, seen) = signed_in(&json!([solo(&json!({}))]), &stub);
+        let args = ["profile", "duplicate", source, "mine", "--to", "acme/tools"];
+        let run = cli(&mut home, &args).expect("answered");
+        assert_eq!(run.2, 1, "{run:?}");
+        assert!(
+            run.1.contains(said) && !run.1.contains('\u{1b}'),
+            "{said}: {run:?}"
+        );
+        assert_eq!(requests(&seen).len(), asked, "{said}");
+    }
+    let (mut home, seen) = signed_in(&json!([solo(&json!({}))]), &cloud(&json!([]), &json!({})));
+    std::fs::remove_file(home.dir.join(".harnesstap/cloud-accounts.json")).unwrap();
+    let args = [
+        "profile",
+        "duplicate",
+        "acme/base",
+        "mine",
+        "--to",
+        "acme/tools",
+    ];
+    let run = cli(&mut home, &args).expect("answered");
+    assert!(run.2 == 1 && run.1.contains("ht auth login"), "{run:?}");
+    assert!(requests(&seen).is_empty());
 }

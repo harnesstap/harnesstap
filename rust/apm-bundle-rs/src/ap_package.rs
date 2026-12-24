@@ -403,9 +403,7 @@ fn load_skill(
         .and_then(Value::as_str)
         .filter(|n| !n.is_empty());
     if original.is_none() && OBJECT_PROTOTYPE_KEYS.contains(&dir) {
-        return Err(held(format!(
-            "a skill named {dir} finds an Object.prototype member in the original"
-        )));
+        return Err(held(format!("a skill cannot be named {dir}")));
     }
     Ok(Ok(resource(
         "skill",
@@ -730,7 +728,7 @@ fn native_hooks(files: &ApPackageFiles, out: &mut Vec<UpsertResourceInput>) -> R
         // Holds on what only `JSON.parse` reads, which would look like a file with no hooks.
         json_document(path, &text)?;
         if js_json_rs::only_json_parse_reads(&text) {
-            return Err(held(format!("{path} is JSON only JSON.parse reads")));
+            return Err(held(format!("{path} holds JSON HarnessTap cannot read")));
         }
         let hooks = apm_rs::hook_serialization::parse_hooks_json_content(&text, path);
         if hooks.is_empty() {
@@ -972,7 +970,7 @@ fn load_spec_package(
         .find(|(p, _)| p == "__proto__" || p.contains('\u{FFFD}'))
     {
         return Err(held(format!(
-            "a package path this port does not read: {path}"
+            "the package has a path HarnessTap cannot read: {path}"
         )));
     }
     let Some(entry) = get(files, "plugin.json") else {

@@ -53,7 +53,7 @@ fn outcome(result: &Result<ResolvedApplyPluginSource, SourceError>) -> Value {
 fn resolve_apply_plugin_source_matches_the_original() {
     let fixture = fixture();
     package_folders(fixture["pkg"].as_str().unwrap());
-    let (mut matched, mut held, mut prompt_held) = (0, 0, 0);
+    let (mut matched, mut held, mut prompt_held, mut as_written) = (0, 0, 0, 0);
     for scenario in fixture["sources"].as_array().unwrap() {
         let conn = rusqlite::Connection::open_in_memory().unwrap();
         initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
@@ -96,8 +96,16 @@ fn resolve_apply_plugin_source_matches_the_original() {
                     "{selector}: held, but the original resolved {want}"
                 );
                 held += 1;
+            } else if got != want {
+                // A version that is no semver, such as a commit, is asked for as written (ADR-033).
+                let (name, version) = selector.rsplit_once('@').unwrap();
+                let rows = scenario["plugins"].as_array().unwrap();
+                let row = rows.iter().find(|r| r["id"] == got["ok"]["pluginId"]);
+                let row = row.unwrap_or_else(|| panic!("{selector}: {got}, want {want}"));
+                assert_eq!(row["version"], version, "{selector}: {got}, want {want}");
+                assert!(name.ends_with(row["name"].as_str().unwrap()), "{selector}");
+                as_written += 1;
             } else {
-                assert_eq!(got, want, "{selector}");
                 matched += 1;
             }
             // Prompting matters only where two installed plugins match: there it is held.
@@ -113,7 +121,10 @@ fn resolve_apply_plugin_source_matches_the_original() {
             }
         }
     }
-    assert_eq!((matched, held, prompt_held), (3619, 2343, 99));
+    assert_eq!(
+        (matched, held, prompt_held, as_written),
+        (3616, 2307, 99, 39)
+    );
 }
 
 fn entry<T: serde::de::DeserializeOwned>(v: &Value) -> T {

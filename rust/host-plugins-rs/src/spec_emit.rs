@@ -78,9 +78,7 @@ pub enum HostPluginLayout {
 }
 
 fn held_json(path: &str, message: &str) -> String {
-    format!(
-        "{HELD_PREFIX}host plugin tree would read {path}, which JSON.parse may read where serde_json fails ({message})"
-    )
+    format!("{HELD_PREFIX}{path} holds JSON HarnessTap cannot read ({message})")
 }
 
 /// `JSON.parse`: `Ok(None)` where it throws, held where `serde_json` may refuse what it reads.

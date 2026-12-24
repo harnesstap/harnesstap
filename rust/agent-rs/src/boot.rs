@@ -5,8 +5,8 @@
 //! are not started here.
 //!
 //! Every row is written in one transaction, committed once the boot is through; the two
-//! pointer files are written just before. Held (`Err("Held: ...")`, nothing written): a
-//! legacy `default` profile that the original renames, and what the home scan holds.
+//! pointer files are written just before. A platform whose files cannot be read is left out of
+//! the home scan, and the rows it had stay.
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ use models_rs::{SystemClock, UlidIds};
 use serializers_rs::scan_persist::{
     PersistScanOptions, persist_scan_results, reconcile_local_snapshot_scan,
 };
-use serializers_rs::scanner::{ScanResult, scan_home_defaults};
+use serializers_rs::scanner::{ScanResult, scan_home_readable};
 
 use crate::health::resolve_home_root_in;
 
@@ -49,7 +49,7 @@ fn read_name_file(path: &str) -> Result<Option<String>, String> {
         return Ok(None);
     };
     let parsed = js_json_rs::parse_bounded(&text)
-        .ok_or_else(|| held(&format!("{path} is JSON nested too deep to read")))?;
+        .ok_or_else(|| format!("{path} is JSON nested too deep to read"))?;
     Ok(match parsed.as_ref().ok().and_then(|v| v.get("name")) {
         Some(js_json_rs::JsonValue::String(s)) if !s.is_empty() => Some(s.clone()),
         _ => None,
@@ -75,19 +75,33 @@ fn assert_home_writable(dir: &str) -> Result<(), String> {
         .map_err(|_| format!("HarnessTap data folder is not writable: {dir}"))
 }
 
-fn held(what: &str) -> String {
-    format!("Held: {what}")
+/// `migrateLegacyDefaultProfile`: renames a `default` profile to `global default` when no plugin
+/// has that name. Whether it did.
+pub fn rename_legacy_default_profile(model: &models_rs::Ctx) -> Result<bool, String> {
+    let (old, new) = (LEGACY_DEFAULT_PROFILE_NAME, GLOBAL_DEFAULT_PROFILE_NAME);
+    let plugins = plugin_model_rs::list_plugins(model).map_err(|e| e.to_string())?;
+    let legacy = plugins
+        .iter()
+        .find(|p| p.name == old && p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG));
+    let Some(legacy) = legacy.filter(|_| plugins.iter().all(|p| p.name != new)) else {
+        return Ok(false);
+    };
+    plugin_model_rs::update_plugin_name(model, &legacy.id, new).map_err(|e| e.to_string())?;
+    models_rs::resource::rename_plugin_typed_resources(model, old, new)
+        .map_err(|e| e.to_string())?;
+    models_rs::global_apply_snapshot::rename_global_apply_snapshots_profile(model, old, new)
+        .map_err(|e| e.to_string())?;
+    Ok(true)
 }
 
-/// `seedDefaultProfileFromLibrary`: whether the active profile pointer is to be set.
-fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Result<bool, String> {
+/// `seedDefaultProfileFromLibrary`: whether the active profile pointer is to be set to
+/// `global default`. `active` is the profile it names.
+fn seed_default_profile(model: &models_rs::Ctx, active: Option<&str>) -> Result<bool, String> {
+    let renamed_active =
+        rename_legacy_default_profile(model)? && active == Some(LEGACY_DEFAULT_PROFILE_NAME);
     let plugins = plugin_model_rs::list_plugins(model).map_err(|e| e.to_string())?;
     let is_profile = |p: &plugin_model_rs::Plugin| p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
     let named = |n: &str| plugins.iter().find(|p| p.name == n && is_profile(p));
-    if named(GLOBAL_DEFAULT_PROFILE_NAME).is_none() && named(LEGACY_DEFAULT_PROFILE_NAME).is_some()
-    {
-        return Err(held("the legacy default profile rename"));
-    }
     let (plugin, created) = match named(GLOBAL_DEFAULT_PROFILE_NAME) {
         Some(p) => (p.clone(), false),
         None if plugins.iter().any(is_profile) => return Ok(false),
@@ -122,7 +136,7 @@ fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Result<
                 .map_err(|e| e.to_string())?;
         }
     }
-    Ok(created || !active_profile)
+    Ok(created || renamed_active || active.is_none())
 }
 
 /// `bootAgentDatabase`: `Ok(first_run)`, the value `getAgentFirstRun` then returns. Folders
@@ -144,7 +158,7 @@ fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
     let home_root = resolve_home_root_in(env);
     let db = open_library(env)?;
     let model = model(&db, env);
-    // Rolled back when dropped: on a hold or an error.
+    // Rolled back when dropped: on an error.
     let tx = db.conn.unchecked_transaction().map_err(|e| e.to_string())?;
     // ensureDefaultEnvironment
     let mut environment_pointer = false;
@@ -157,8 +171,10 @@ fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
         environment_pointer = environment_name.is_none();
     }
     // scanAndPersistHomeDefaults
-    let (results, _warnings) =
-        scan_home_defaults(&model, None, &home_root).map_err(|e| e.to_string())?;
+    let (results, warnings, complete) = scan_home_readable(&model, &home_root)?;
+    for warning in &warnings {
+        eprintln!("[ht-agent] {warning}");
+    }
     let scanned: Vec<ScanResult> = results
         .iter()
         .map(|r| ScanResult {
@@ -176,10 +192,12 @@ fn boot_in_disk_order(env: &dyn Env) -> Result<bool, String> {
         },
     )
     .map_err(|e| e.to_string())?;
-    reconcile_local_snapshot_scan(&model, &home_root, &scanned, "").map_err(|e| e.to_string())?;
+    if complete {
+        reconcile_local_snapshot_scan(&model, &home_root, &scanned, "")?;
+    }
     // seedDefaultProfileFromLibrary
-    let active = profile_name.is_some_and(|n| emit_rs::js::trim(&n) != "empty");
-    let profile_pointer = seed_default_profile(&model, active)?;
+    let active = profile_name.filter(|n| emit_rs::js::trim(n) != "empty");
+    let profile_pointer = seed_default_profile(&model, active.as_deref())?;
     if environment_pointer {
         write_name_file(&dir, "active-environment.json", "default")?;
     }

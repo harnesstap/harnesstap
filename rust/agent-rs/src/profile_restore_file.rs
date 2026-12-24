@@ -2,24 +2,23 @@
 //! `src/agent/profile-restore-file-handlers.ts`, `restoreManagedFile` in
 //! `src/services/profile-restore-file.ts`): writes the expected content of one managed file.
 //!
-//! Answered: the scopes `profile_file_diff` answers (a `resource` field is ignored): every body
-//! check, a profile that is missing or not tagged `profile`, a stacked dependency that is
-//! missing, a project with no expected files (`Path is not a managed file`, nothing written) and
-//! a project where a harness is detected, MCP servers included (looked up from `process.cwd()`
-//! as `generateFiles` does): the matching expected file is written (its folders created) and
-//! its paths answered.
-//!
-//! A write that fails answers `restore_file_failed` with Node's message.
-//!
-//! Held (`None`, the original answers): the same branches as `profile_file_diff`, before any
-//! write.
+//! The expected files are those of the file diff (a `resource` field is ignored). The file is
+//! written in place only: a path that leads out of the root, or that is a link or a folder, is
+//! refused before anything is written, and a different file it replaces is first copied to
+//! `~/.harnesstap/trash`. A restore in the home takes the profile apply lock.
 
 use std::path::Path;
 
-use serde_json::json;
+use fs_layer_rs::safe_removal::apply_trash_root;
+use serde_json::{Value, json};
+use serializers_rs::materialize::{assert_materialized_path_is_safe, serialized_file_bytes};
 use serializers_rs::profile_owned_paths::normalize_managed_path;
 
-use crate::profile_file_diff::{failed, not_managed, parse_request, project_expected_files};
+use crate::boot::{model, open_library};
+use crate::profile_discard::{lock_home, plain};
+use crate::profile_expected::collect;
+use crate::profile_file_diff::{Parsed, failed, not_managed, parse_request};
+use crate::scope_path::{outside, stays_inside};
 use crate::{Ctx, Request, Response};
 
 /// `^/v1/profiles/([^/]+)/restore-file$`: the still-encoded name.
@@ -30,44 +29,88 @@ pub(crate) fn restore_file_segment(pathname: &str) -> Option<&str> {
         .filter(|s| !s.is_empty() && !s.contains('/'))
 }
 
-pub(crate) fn handle_profile_restore_file(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
-    let parsed = match parse_request(request, segment, ctx, false)? {
-        Ok(parsed) => parsed,
-        Err(response) => return Some(response),
-    };
-    // `process.cwd()` for the MCP server lookup in `generateFiles`, as `profile_file_diff` does.
-    let cwd = crate::library_resource_files::process_cwd();
-    let (root, expected) = match project_expected_files(&parsed, ctx, cwd.as_deref())? {
-        Ok(found) => found,
-        Err(message) => return failed("restore_file_failed", message),
-    };
+pub(crate) fn handle_profile_restore_file(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    match parse_request(request, segment, ctx, false) {
+        Ok(parsed) => restore(&parsed, ctx).map_or_else(
+            |message| failed("restore_file_failed", &message),
+            |body| Response::json(200, &body),
+        ),
+        Err(response) => response,
+    }
+}
+
+/// `restoreManagedFile`.
+fn restore(parsed: &Parsed, ctx: &Ctx) -> Result<Value, String> {
+    let _lock = (!parsed.project).then(|| lock_home(ctx)).transpose()?;
+    let db = open_library(ctx.env)?;
+    let mctx = model(&db, ctx.env);
+    let expected = collect(parsed, ctx, &mctx)?;
+    if let Some(warning) = expected.warning {
+        return Err(warning);
+    }
+    let root = expected.root;
     let requested = normalize_managed_path(&parsed.path, None);
-    let Some((path, content)) = expected.iter().find(|(path, _)| {
-        normalize_managed_path(path, Some(&root)) == requested
-            || normalize_managed_path(path, None) == requested
-    }) else {
-        return failed("restore_file_failed", not_managed(&parsed.path));
-    };
-    let relative = normalize_managed_path(path, Some(&root));
-    let absolute = serializers_rs::js::join(&[&root, &relative]);
-    if let Some(parent) = Path::new(&absolute).parent()
-        && let Err(e) = std::fs::create_dir_all(parent)
-    {
-        let message = fs_layer_rs::node_error(&e, "mkdir", &parent.to_string_lossy());
-        return failed("restore_file_failed", message);
+    let path_of = |file: &Value| file["path"].as_str().unwrap_or_default().to_owned();
+    let file = expected
+        .files
+        .iter()
+        .find(|file| {
+            let path = path_of(file);
+            normalize_managed_path(&path, Some(&root)) == requested
+                || normalize_managed_path(&path, None) == requested
+        })
+        .ok_or_else(|| not_managed(&parsed.path))?;
+    let relative = normalize_managed_path(&path_of(file), Some(&root));
+    if !stays_inside(&root, &db_rs::paths::posix_resolve(&root, &relative)) {
+        return Err(outside(&parsed.path));
     }
-    if let Err(e) = std::fs::write(&absolute, content) {
-        let message = fs_layer_rs::node_error(&e, "open", &absolute);
-        return failed("restore_file_failed", message);
+    let absolute = assert_materialized_path_is_safe(&root, &relative).map_err(plain)?;
+    if !plainly_writable(Path::new(&absolute)) {
+        return Err(format!(
+            "Cannot restore {relative}: it is a link, a folder or cannot be written"
+        ));
     }
-    Some(Response::json(
-        200,
-        &json!({"path": relative, "absolute_path": absolute}),
-    ))
+    let backup = format!("{}/{}", apply_trash_root(&mctx), mctx.ids.ulid());
+    restore_file(
+        &backup,
+        &relative,
+        Path::new(&absolute),
+        &serialized_file_bytes(file),
+    )
+    .map_err(|e| fs_layer_rs::node_error(&e, "open", &absolute))?;
+    Ok(json!({"path": relative, "absolute_path": absolute}))
+}
+
+/// Writes one file back, with a copy of a different one it replaces.
+pub(crate) fn restore_file(
+    backup: &str,
+    path: &str,
+    full: &Path,
+    content: &[u8],
+) -> std::io::Result<()> {
+    if full.exists() {
+        if std::fs::read(full)? == content {
+            return Ok(());
+        }
+        let kept = Path::new(backup).join(path);
+        std::fs::create_dir_all(kept.parent().unwrap_or(Path::new(backup)))?;
+        std::fs::copy(full, kept)?;
+    } else if let Some(parent) = full.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::write(full, content)
+}
+
+/// Whether writing `path` plainly succeeds: an existing target is a writable file, else the
+/// nearest existing folder above it is a writable folder. A link is neither.
+fn plainly_writable(path: &Path) -> bool {
+    if let Ok(meta) = std::fs::symlink_metadata(path) {
+        return meta.is_file() && !meta.permissions().readonly();
+    }
+    path.ancestors()
+        .skip(1)
+        .find_map(|dir| std::fs::metadata(dir).ok())
+        .is_some_and(|meta| meta.is_dir() && !meta.permissions().readonly())
 }
 
 #[cfg(test)]
@@ -85,172 +128,139 @@ mod tests {
         assert_eq!(restore_file_segment("/v1/profiles/work/file-diff"), None);
     }
 
-    fn post(name: &str, body: &str) -> Request {
-        Request {
-            method: "POST".into(),
-            target: format!("/v1/profiles/{name}/restore-file"),
-            headers: vec![("Authorization".into(), "Bearer t".into())],
-            body: body.as_bytes().to_vec(),
+    use crate::test_support::Home;
+
+    const PROFILES: &str = r#"
+        INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at)
+        VALUES ('m', 'mcp_server', 'db', '{"command":"npx"}', '', '', ''),
+               ('a', 'agent', 'helper', '{}', 'Help.', '', '');
+        INSERT INTO plugin_resources (plugin_id, resource_id, "order")
+        VALUES ('01JDT000000000000000000001', 'a', 0), ('01JDT000000000000000000002', 'm', 0);"#;
+
+    fn home(name: &str) -> Home {
+        let home = Home::new(name);
+        home.profile("01JDT000000000000000000001", "work", true);
+        home.profile("01JDT000000000000000000002", "mcp", false);
+        home.sql(PROFILES);
+        home
+    }
+
+    fn body(project: Option<&Home>, folder: &str, path: &str) -> String {
+        match project {
+            Some(home) => json!({"scope": "project", "path": path,
+                "projectPath": home.at(folder).to_string_lossy()}),
+            None => json!({"scope": "home", "path": path, "harness": "claude-code"}),
+        }
+        .to_string()
+    }
+
+    const ROUTE: &str = "/v1/profiles/work/restore-file";
+    const DIFF: &str = "/v1/profiles/work/file-diff";
+
+    #[test]
+    fn a_file_of_the_home_is_shown_and_restored() {
+        let home = home("restore-home");
+        home.write(".claude/agents/helper.md", "mine\n");
+        let request = body(None, "", ".claude/agents/helper.md");
+        let (status, diff) = home.json("POST", DIFF, &request);
+        assert_eq!(
+            (status, &diff["current"]),
+            (200, &json!("mine\n")),
+            "{diff}"
+        );
+        let expected = diff["expected"].as_str().unwrap();
+        assert!(expected.contains("Help."));
+
+        let (status, answer) = home.json("POST", ROUTE, &request);
+        assert_eq!(status, 200, "{answer}");
+        assert_eq!(answer["path"], ".claude/agents/helper.md");
+        assert_eq!(
+            home.read(".claude/agents/helper.md").as_deref(),
+            Some(expected)
+        );
+        // What it replaced is kept.
+        let kept = std::fs::read_dir(home.at(".harnesstap/trash"))
+            .unwrap()
+            .map(|e| e.unwrap().path().join(".claude/agents/helper.md"))
+            .find_map(|p| std::fs::read_to_string(p).ok());
+        assert_eq!(kept.as_deref(), Some("mine\n"));
+
+        // Nothing is expected for `empty`, nor for a path the profile does not write.
+        for (name, path) in [
+            ("empty", ".claude/agents/helper.md"),
+            ("work", ".claude/agents/other.md"),
+        ] {
+            let route = format!("/v1/profiles/{name}/restore-file");
+            assert_eq!(home.held("POST", &route, &body(None, "", path)), Some(400));
         }
     }
 
-    /// The held branches hold before touching anything, and nothing on disk changes.
     #[test]
-    fn held_branches_hold_before_touching_anything() {
-        let root = std::env::temp_dir().join(format!("agent-rs-restore-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let home = root.join("home");
-        std::fs::create_dir_all(&home).unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        crate::boot::boot(&env).unwrap();
-        let db = rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db")).unwrap();
-        let project = |name: &str| root.join(name).to_string_lossy().into_owned();
-        let (claude, snap, origin, bare, blob) = (
-            project("claude"),
-            project("snap"),
-            project("origin"),
-            project("bare"),
-            project("blob"),
+    fn a_restore_never_leaves_the_root_or_follows_a_link() {
+        let home = home("restore-links");
+        let agent = ".claude/agents/helper.md";
+        // The folder above the file leads out of the project.
+        home.write("p/CLAUDE.md", "mine\n");
+        std::fs::create_dir_all(home.at("p/.claude")).unwrap();
+        std::fs::create_dir_all(home.at("elsewhere")).unwrap();
+        std::os::unix::fs::symlink(home.at("elsewhere"), home.at("p/.claude/agents")).unwrap();
+        assert_eq!(
+            home.held("POST", ROUTE, &body(Some(&home), "p", agent)),
+            Some(400)
         );
-        db.execute_batch(&format!(
-            "INSERT INTO plugins (id, name, version, org_slug, catalog_slug, origin, description, \
-             tags, dirty, created_at, updated_at) VALUES ('01JDT000000000000000000001', 'work', \
-             '1.0.0', '', '', 'authored', '', '[\"profile\"]', 0, '', ''), \
-             ('01JDT000000000000000000002', 'mcp', '1.0.0', '', '', 'authored', '', \
-             '[\"profile\"]', 0, '', ''), \
-             ('01JDT000000000000000000003', 'pkg', '1.0.0', '', '', 'authored', '', \
-             '[\"profile\"]', 0, '', ''), \
-             ('01JDT000000000000000000004', 'stk', '1.0.0', '', '', 'authored', '', \
-             '[\"profile\"]', 0, '', ''), \
-             ('01JDT000000000000000000005', 'tl', '1.0.0', '', '', 'authored', '', '[]', 0, \
-             '', ''); \
-             UPDATE plugins SET claude_config = '{{\"plugins\":[{{\"id\":\"__proto__\"}}]}}' \
-             WHERE name = 'tl'; \
-             INSERT INTO resources (id, type, name, metadata, content, created_at, updated_at) \
-             VALUES ('m', 'mcp_server', 'db', '{{\"command\":\"npx\"}}', '', '', ''), \
-             ('k', 'mcp_server', 'kit', '{{\"command\":\"${{CLAUDE_PLUGIN_DATA}}/run\"}}', '', '', ''), \
-             ('r', 'plugin', 'tl', '{{\"source_kind\":\"local\"}}', '', '', ''); \
-             INSERT INTO plugin_resources (plugin_id, resource_id, \"order\") \
-             VALUES ('01JDT000000000000000000002', 'm', 0), \
-             ('01JDT000000000000000000003', 'k', 0), ('01JDT000000000000000000004', 'r', 0), \
-             ('01JDT000000000000000000005', 'm', 0); \
-             INSERT INTO plugin_install_files (plugin_name, plugin_version, relative_path, \
-             content_hash) VALUES ('pkg', '1.0.0', 'x', ''); \
-             INSERT INTO projects (id, git_origin, local_id, name, local_path, tracked_at, \
-             created_at) VALUES ('p', '', 'path:{snap}', 'snap', '{snap}', '', ''); \
-             INSERT INTO snapshots (id, project_id, created_at) VALUES ('s', 'p', ''); \
-             INSERT INTO resource_materializations (id, resource_id, scope, root_path, \
-             platform_id, path, action, ownership_key, generated_hash, created_at, updated_at, \
-             managed_entries) VALUES ('rm', 'm', 'project', '{blob}', 'claude-code', '.mcp.json', \
-             'edit-file', 'k', 'h', '', '', X'7B7D');"
-        ))
-        .unwrap();
-        drop(db);
-        std::fs::create_dir_all(home.join(".harnesstap/cache/agent-plugins/pkg/1.0.0")).unwrap();
-        std::fs::create_dir_all(root.join("claude/.claude")).unwrap();
-        std::fs::write(root.join("claude/CLAUDE.md"), "mine\n").unwrap();
-        std::fs::create_dir_all(root.join("snap")).unwrap();
-        std::fs::create_dir_all(root.join("origin")).unwrap();
-        for args in [
-            &["init", "-q"][..],
-            &["remote", "add", "origin", "https://example.com/r.git"],
-        ] {
-            let status = std::process::Command::new("git")
-                .args(args)
-                .current_dir(root.join("origin"))
-                .status()
-                .unwrap();
-            assert!(status.success());
-        }
-        std::fs::create_dir_all(root.join("bare")).unwrap();
-        std::fs::create_dir_all(root.join("blob/.claude")).unwrap();
-        std::fs::write(root.join("blob/CLAUDE.md"), "mine\n").unwrap();
-        // A live server holding a lone surrogate, which the original would write back as is.
-        let surrogate = r#"{"mcpServers":{"x":{"command":"\ud800"}}}"#;
-        std::fs::create_dir_all(root.join("lone/.claude")).unwrap();
-        std::fs::write(root.join("lone/.mcp.json"), surrogate).unwrap();
-        std::fs::write(root.join("lone/CLAUDE.md"), "mine\n").unwrap();
-        let lone = project("lone");
+        assert_eq!(std::fs::read_dir(home.at("elsewhere")).unwrap().count(), 0);
 
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            env: &env,
-        };
-        let in_project = |dir: &str, path: &str| {
-            format!(r#"{{"scope":"project","projectPath":"{dir}","path":"{path}"}}"#)
-        };
-        let held = [
-            post("work", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
-            post("empty", r#"{"scope":"home","path":".claude/CLAUDE.md"}"#),
-            // An MCP server of an installed plugin whose data folder would have to be made.
-            post("pkg", &in_project(&claude, ".mcp.json")),
-            // A stacked plugin's Claude Code plugin config with a `__proto__` plugin id.
-            post("stk", &in_project(&claude, ".mcp.json")),
-            // Managed entry records rusqlite cannot read (a blob cell).
-            post("mcp", &in_project(&blob, ".mcp.json")),
-            post("mcp", &in_project(&lone, ".mcp.json")),
-            post("work", &in_project(&snap, "CLAUDE.md")),
-            post("work", &in_project(&origin, "CLAUDE.md")),
-            post("work", &in_project("rel", "CLAUDE.md")),
-            post("work", &in_project(&bare, "\u{FFFD}")),
-            post(
-                "work",
-                &in_project(&format!("{bare}/\u{FFFD}"), "CLAUDE.md"),
-            ),
-            post("%E0", &in_project(&bare, "CLAUDE.md")),
-        ];
-        for (i, request) in held.iter().enumerate() {
-            assert!(crate::handle(request, &ctx).is_none(), "held request {i}");
-        }
-        // A detected harness with nothing in the profile has no expected files either.
-        for dir in [&bare, &claude] {
-            let answered =
-                crate::handle(&post("work", &in_project(dir, "CLAUDE.md")), &ctx).unwrap();
-            assert_eq!(answered.status, 400);
+        // The file itself is a link, to a file or to nothing.
+        std::fs::create_dir_all(home.at("q/.claude/agents")).unwrap();
+        home.write("q/CLAUDE.md", "mine\n");
+        home.write("elsewhere/target.md", "theirs\n");
+        for target in ["elsewhere/target.md", "elsewhere/nothing.md"] {
+            let _ = std::fs::remove_file(home.at("q").join(agent));
+            std::os::unix::fs::symlink(home.at(target), home.at("q").join(agent)).unwrap();
+            assert_eq!(
+                home.held("POST", ROUTE, &body(Some(&home), "q", agent)),
+                Some(400)
+            );
         }
         assert_eq!(
-            std::fs::read_to_string(root.join("claude/CLAUDE.md")).unwrap(),
-            "mine\n"
+            home.read("elsewhere/target.md").as_deref(),
+            Some("theirs\n")
         );
-        assert!(!root.join("claude/.mcp.json").exists());
-        assert!(!home.join(".harnesstap/plugin-data").exists());
-        assert!(!root.join("blob/.mcp.json").exists());
-        assert_eq!(
-            std::fs::read_to_string(root.join("lone/.mcp.json")).unwrap(),
-            surrogate
-        );
-        // An MCP server no installed package can hold is written, through `process.cwd()`.
-        let answered =
-            crate::handle(&post("mcp", &in_project(&claude, ".mcp.json")), &ctx).unwrap();
-        assert_eq!(answered.status, 200);
-        assert!(
-            std::fs::read_to_string(root.join("claude/.mcp.json"))
-                .unwrap()
-                .contains("\"db\"")
-        );
-        // A write that fails is answered with Node's message, not held.
-        let target = root.join("claude/.mcp.json");
-        std::fs::remove_file(&target).unwrap();
-        std::os::unix::fs::symlink("nowhere/x", &target).unwrap();
-        let answered =
-            crate::handle(&post("mcp", &in_project(&claude, ".mcp.json")), &ctx).unwrap();
-        assert_eq!(answered.status, 400);
-        assert_eq!(
-            serde_json::from_slice::<serde_json::Value>(&answered.body).unwrap(),
-            json!({
-                "error": "restore_file_failed",
-                "message": format!(
-                    "ENOENT: no such file or directory, open '{claude}/.mcp.json'"
-                ),
-            })
-        );
-        for dir in ["bare", "snap", "origin"] {
-            assert!(!root.join(dir).join("CLAUDE.md").exists());
+
+        // A file outside the root is never read either.
+        home.write("secret.md", "secret");
+        let request = json!({"scope": "project", "path": home.at("secret.md").to_string_lossy(),
+            "projectPath": home.at("q").to_string_lossy(),
+            "resource": {"type": "agent", "name": "x"}});
+        let (status, answer) = home.json("POST", DIFF, &request.to_string());
+        assert_eq!(status, 400, "{answer}");
+        assert!(!answer.to_string().contains("\"secret\""));
+    }
+
+    #[test]
+    fn a_project_file_is_written_or_the_reason_is_answered() {
+        let home = home("restore-project");
+        let route = "/v1/profiles/mcp/restore-file";
+        home.write("p/CLAUDE.md", "mine\n");
+        let answer = home.json("POST", route, &body(Some(&home), "p", ".mcp.json"));
+        assert_eq!(answer.0, 200, "{}", answer.1);
+        assert!(home.read("p/.mcp.json").unwrap().contains("\"db\""));
+
+        // A live config that cannot be read whole is not merged into, so not overwritten.
+        let lone = r#"{"mcpServers":{"x":{"command":"\ud800"}}}"#;
+        home.write("lone/.mcp.json", lone);
+        home.write("lone/CLAUDE.md", "mine\n");
+        // No harness, a relative folder, a name that does not decode.
+        std::fs::create_dir_all(home.at("bare")).unwrap();
+        let relative = r#"{"scope":"project","projectPath":"rel","path":".mcp.json"}"#;
+        for (route, request) in [
+            (route, body(Some(&home), "lone", ".mcp.json")),
+            (route, body(Some(&home), "bare", ".mcp.json")),
+            (route, relative.to_owned()),
+            ("/v1/profiles/%E0/restore-file", relative.to_owned()),
+        ] {
+            assert_eq!(home.held("POST", route, &request), Some(400), "{request}");
         }
-        let _ = std::fs::remove_dir_all(&root);
+        assert_eq!(home.read("lone/.mcp.json").as_deref(), Some(lone));
     }
 }
