@@ -499,6 +499,10 @@ fn a_marketplace_is_added_once_and_removed() {
             "--name Cursor-Public",
             "\"cursor-public\" already points at",
         ),
+        (
+            "--name cursor-public",
+            "\"cursor-public\" already points at",
+        ),
         ("--platform codex", "Invalid --platform value: codex."),
     ] {
         let (_, stderr, code) = run(&format!("marketplace add {BASE}/repos/tools.git {words}"));

@@ -13,7 +13,9 @@ use serde_json::{Map, Value, json};
 use settings_rs::{PluginMarketplaceEntry, load_settings, save_settings, settings_held};
 
 use super::environment_write::strings;
-use super::marketplace::{BUILTIN_MARKETPLACE as BUILTIN, plugins_of, stored_catalog_at};
+use super::marketplace::{
+    BUILTIN_MARKETPLACE as BUILTIN, BUILTIN_URL, plugins_of, stored_catalog_at,
+};
 use super::mcp::undriven;
 use super::{
     Ctx, Format, Printed, clone, fail, marketplace_refresh, opt_str, output_format, print_json,
@@ -198,7 +200,9 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         .iter()
         .find(|e| e.name.eq_ignore_ascii_case(&name))
         .map(|e| (e.name.clone(), e.url.clone()));
-    let builtin = (name != BUILTIN && name.eq_ignore_ascii_case(BUILTIN))
+    // The built-in name stands for one repository only.
+    let official = name == BUILTIN && url == without_git(BUILTIN_URL);
+    let builtin = (name.eq_ignore_ascii_case(BUILTIN) && !official)
         .then(|| (BUILTIN.to_owned(), "a built-in marketplace".to_owned()));
     if added && let Some((taken, at)) = taken.or(builtin) {
         return Some(thrown(&format!(

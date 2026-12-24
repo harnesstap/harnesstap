@@ -27,6 +27,7 @@ use crate::commander::ActionCall;
 
 /// The marketplace `listCatalogSearchMarketplaces` adds to the registered ones.
 pub(super) const BUILTIN_MARKETPLACE: &str = "cursor-public";
+pub(super) const BUILTIN_URL: &str = "https://github.com/cursor/plugins.git";
 
 fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
     let dir = harnesstap_dir(ctx);
@@ -323,7 +324,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !marketplaces.iter().any(|m| m.name == BUILTIN_MARKETPLACE) {
         marketplaces.push(PluginMarketplaceEntry {
             name: BUILTIN_MARKETPLACE.into(),
-            url: "https://github.com/cursor/plugins.git".into(),
+            url: BUILTIN_URL.into(),
             platforms: vec!["cursor".into(), "claude-code".into()],
             tracked_branches: None,
         });
