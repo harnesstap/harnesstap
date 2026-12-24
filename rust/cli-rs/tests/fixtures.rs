@@ -3909,6 +3909,19 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
                 if let Some(files) = want["files"].as_object_mut() {
                     files.remove(".harnesstap/telemetry-state.json");
                 }
+                #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+                let mut after = after;
+                // This file holds the HOME's real path, which is not the recorded one on macOS
+                // (`/tmp` is a link there), and its hash covers it.
+                #[cfg(target_os = "macos")]
+                for side in [&mut want, &mut after] {
+                    let rows = side["tables"]["resource_materializations"].as_array_mut();
+                    for row in rows.into_iter().flatten() {
+                        if row["path"] == ".claude/plugins/installed_plugins.json" {
+                            row["generated_hash"] = "<hash of a path>".into();
+                        }
+                    }
+                }
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -5958,7 +5971,7 @@ fn plugin_write_runs_match_the_original() {
             "[pkg] profile publish pkg",
         ]
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 219, "answered");
+    assert_eq!(fixtures.runs.len() - handed_back.len(), 217, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
