@@ -48,12 +48,14 @@ mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
 mod profile_cloud;
+mod profile_contents;
 mod profile_create;
 mod profile_cut;
 mod profile_default_env;
 mod profile_delete;
 mod profile_detail;
 mod profile_discard;
+mod profile_expected;
 mod profile_file_diff;
 mod profile_patch;
 mod profile_plugin_add;
@@ -345,9 +347,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/profiles/cloud") => profile_cloud::handle_browse(request, ctx)?,
         ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
-        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
-        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
-        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
+        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx),
+        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx),
+        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx),
+        ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_apply(request, ctx),
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("POST", "/v1/profiles/preview") => {
             profile_create::handle_profile_create_preview(request, ctx)?
@@ -368,14 +371,14 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_file_diff::file_diff_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_restore_file::restore_file_segment(path).is_some() => {
             profile_restore_file::handle_profile_restore_file(
                 request,
                 profile_restore_file::restore_file_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_plugin_add::plugins_segment(path).is_some() => {
             profile_plugin_add::handle_profile_plugin_add(
@@ -399,35 +402,35 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_add_resource::add_all_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::add_segment(path).is_some() => {
             profile_add_resource::handle_profile_add_resource(
                 request,
                 profile_add_resource::add_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::commit_segment(path).is_some() => {
             profile_add_resource::handle_profile_commit_resource(
                 request,
                 profile_add_resource::commit_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_discard::discard_all_segment(path).is_some() => {
             profile_discard::handle_profile_discard_all_resources(
                 request,
                 profile_discard::discard_all_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_discard::discard_segment(path).is_some() => {
             profile_discard::handle_profile_discard_resource(
                 request,
                 profile_discard::discard_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_remove_resource::remove_resource_segment(path).is_some() => {
             profile_remove_resource::handle_profile_remove_resource(
@@ -441,7 +444,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_detail::detail_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_tag::tag_segment(path).is_some() => {
             profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?
