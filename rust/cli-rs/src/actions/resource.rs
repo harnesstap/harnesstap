@@ -357,7 +357,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `scopeLine(scope)`.
-fn scope_line(scope: &Value) -> Option<String> {
+pub(super) fn scope_line(scope: &Value) -> Option<String> {
     if scope.get("kind")?.as_str()? == "all" {
         return Some("Applies to all your harnesses".into());
     }

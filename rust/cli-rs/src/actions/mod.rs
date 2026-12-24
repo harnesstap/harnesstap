@@ -62,6 +62,7 @@ mod plugin_write;
 mod profile;
 mod profile_copy;
 mod profile_live;
+mod profile_preview;
 mod profile_stash;
 mod prompt;
 mod remote;
@@ -341,7 +342,7 @@ fn answer(
         ["profile", "show"] => profile::show(call, &Ctx { host, args, shown }),
         ["profile", "switch"] => profile::use_or_switch(call, &Ctx { host, args, shown }, true),
         ["profile", "status"] => profile::status(call, &Ctx { host, args, shown }),
-        ["profile", "preview"] => profile::preview(call, &Ctx { host, args, shown }),
+        ["profile", "preview"] => profile_preview::preview(call, &Ctx { host, args, shown }),
         ["profile", "stash"] => profile_stash::push(call, &Ctx { host, args, shown }),
         ["profile", "stash", "list"] => profile_stash::list(call, &Ctx { host, args, shown }),
         ["profile", "stash", "pop"] => {
