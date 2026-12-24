@@ -3,8 +3,8 @@
 //! `src/services/resource-editor-path.ts`): opens a file or a folder, or shows it in the file
 //! manager.
 //!
-//! Every path has to be under HOME, a project or a tracked folder. What the opener would run
-//! instead of opening (an executable file, an application folder) is shown in the file manager.
+//! Every path has to be under HOME, a project or a tracked folder. Only a folder and a file of a
+//! known text type are opened; anything else is shown in the file manager.
 
 use std::io::Write;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
@@ -57,24 +57,63 @@ impl Opener {
         Ok(())
     }
 
-    /// `openPathInSystemEditor`, or `revealPathInFileManager` with `reveal`.
+    /// `openPathInSystemEditor`, or `revealPathInFileManager` with `reveal`. `path` is a real
+    /// path.
     fn open(&self, path: &str, reveal: bool) -> Result<(), String> {
         let mac = cfg!(target_os = "macos");
-        let reveal = if Path::new(path).is_dir() {
-            mac && Path::new(path).join("Contents").is_dir()
-        } else {
-            let mode = std::fs::metadata(path).map_or(0, |meta| meta.permissions().mode());
-            reveal || mode & 0o111 != 0
-        };
         let parent = Path::new(path).parent().and_then(Path::to_str);
-        let started = match (mac, reveal) {
-            (true, true) => self.start("open", &["-R", path]),
-            (true, false) => self.start("open", &[path]),
-            (false, true) => self.start("xdg-open", &[parent.unwrap_or(path)]),
-            (false, false) => self.start("xdg-open", &[path]),
+        let started = match (mac, decide(path, reveal, mac)?) {
+            (true, Action::Reveal) => self.start("open", &["-R", path]),
+            (true, Action::Edit) => self.start("open", &["-t", path]),
+            (true, Action::Browse) => self.start("open", &[path]),
+            (false, Action::Reveal) => self.start("xdg-open", &[parent.unwrap_or("/")]),
+            (false, Action::Edit | Action::Browse) => self.start("xdg-open", &[path]),
         };
         started.map_err(|e| format!("Couldn't open {path}: {e}"))
     }
+}
+
+/// What is done with a path.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Action {
+    /// A text file, in the text editor.
+    Edit,
+    /// A folder, in the file manager.
+    Browse,
+    /// Shown in its folder, not opened.
+    Reveal,
+}
+
+/// The text files HarnessTap manages, by extension.
+const TEXT_TYPES: [&str; 10] = [
+    "json", "jsonc", "markdown", "md", "mdc", "mdx", "toml", "txt", "yaml", "yml",
+];
+
+/// What to do with `path`; an error when it cannot be read or is not a real path.
+fn decide(path: &str, reveal: bool, mac: bool) -> Result<Action, String> {
+    let at = Path::new(path);
+    let unreadable = |e: std::io::Error| format!("Couldn't read {path}: {e}");
+    if std::fs::canonicalize(at).map_err(unreadable)? != at {
+        return Err(format!("{path} is a link."));
+    }
+    let meta = std::fs::symlink_metadata(at).map_err(unreadable)?;
+    let extension = at.extension().map(|e| e.to_string_lossy().to_lowercase());
+    if meta.is_dir() {
+        // macOS may take a folder with an extension for an application or a document.
+        let package = mac && (extension.is_some() || at.join("Contents").exists());
+        return Ok(if package {
+            Action::Reveal
+        } else {
+            Action::Browse
+        });
+    }
+    let text = extension.is_some_and(|e| TEXT_TYPES.contains(&e.as_str()));
+    let plain = meta.is_file() && meta.permissions().mode() & 0o111 == 0;
+    Ok(if text && plain && !reveal {
+        Action::Edit
+    } else {
+        Action::Reveal
+    })
 }
 
 /// Characters no path of the library has: U+FFFD stands for text that was not Unicode.
@@ -262,9 +301,112 @@ mod tests {
             );
             assert_eq!(started.len(), 1);
             if cfg!(target_os = "macos") {
-                let shown = body["reveal"] == true || path.ends_with("run");
-                assert_eq!(started[0].len(), if shown { 2 } else { 1 }, "{body}");
+                let flag = match path.rsplit('/').next() {
+                    Some("notes") => None,
+                    Some("a.md") if body["reveal"] != true => Some("-t"),
+                    _ => Some("-R"),
+                };
+                let args: Vec<&str> = flag.into_iter().chain([path.as_str()]).collect();
+                assert_eq!(started[0], args, "{body}");
             }
+        }
+    }
+
+    fn decided(home: &Home, relative: &str, reveal: bool, mac: bool) -> Action {
+        decide(&real(home, relative), reveal, mac).unwrap()
+    }
+
+    #[test]
+    fn known_text_types_are_edited() {
+        let home = Home::new("open-text");
+        for name in [
+            "a.md", "a.MDC", "a.json", "a.jsonc", "a.toml", "a.yaml", "a.yml", "a.txt",
+        ] {
+            home.write(name, "x");
+            for mac in [true, false] {
+                assert_eq!(decided(&home, name, false, mac), Action::Edit, "{name}");
+                assert_eq!(decided(&home, name, true, mac), Action::Reveal, "{name}");
+            }
+        }
+    }
+
+    #[test]
+    fn other_files_are_shown() {
+        let home = Home::new("open-other");
+        for name in [
+            "a",
+            ".md",
+            "a.sh",
+            "a.command",
+            "a.html",
+            "a.desktop",
+            "a.md.webloc",
+        ] {
+            home.write(name, "x");
+            for mac in [true, false] {
+                assert_eq!(decided(&home, name, false, mac), Action::Reveal, "{name}");
+            }
+        }
+        home.write("run.md", "x");
+        let run = std::fs::Permissions::from_mode(0o755);
+        std::fs::set_permissions(home.at("run.md"), run).unwrap();
+        assert_eq!(decided(&home, "run.md", false, true), Action::Reveal);
+    }
+
+    #[test]
+    fn folders_with_an_extension_are_shown_on_macos() {
+        let home = Home::new("open-folders");
+        for name in [
+            "a.app",
+            "a.workflow",
+            "a.pkg",
+            "a.prefPane",
+            "a.bundle",
+            "a.other",
+        ] {
+            home.write(&format!("{name}/x"), "x");
+            assert_eq!(decided(&home, name, false, true), Action::Reveal, "{name}");
+            assert_eq!(decided(&home, name, false, false), Action::Browse, "{name}");
+        }
+        home.write("plain/Contents/x", "x");
+        assert_eq!(decided(&home, "plain", false, true), Action::Reveal);
+        for name in ["skills/x", ".claude/x"] {
+            home.write(name, "x");
+            let folder = name.trim_end_matches("/x");
+            assert_eq!(
+                decided(&home, folder, false, true),
+                Action::Browse,
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_path_that_is_not_real_or_not_there_is_refused() {
+        let home = Home::new("open-links");
+        home.write("a.md", "x");
+        std::os::unix::fs::symlink(home.at("a.md"), home.at("b.md")).unwrap();
+        let folder = std::path::PathBuf::from(real(&home, "a.md"));
+        for name in ["b.md", "none.md"] {
+            let path = folder.with_file_name(name);
+            assert!(
+                decide(path.to_str().unwrap(), true, true).is_err(),
+                "{name}"
+            );
+        }
+    }
+
+    /// The file a link leads to is what counts, not the link's name.
+    #[test]
+    fn a_link_is_resolved_first() {
+        let home = Home::new("open-resolved");
+        home.write("tool.sh", "x");
+        std::os::unix::fs::symlink(home.at("tool.sh"), home.at("notes.md")).unwrap();
+        let (status, answer, started) = send(&home, json!({"path": "~/notes.md"}));
+        let tool = real(&home, "tool.sh");
+        assert_eq!((status, &answer["path"]), (200, &json!(tool)));
+        if cfg!(target_os = "macos") {
+            assert_eq!(started, [["-R".to_owned(), tool]]);
         }
     }
 
