@@ -491,62 +491,6 @@
   "code": 1
  },
  {
-  "run": 72,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
-  "run": 73,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
-  "run": 74,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
-  "run": 75,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
-  "run": 76,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
-  "run": 77,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
-  "run": 78,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
-  "run": 79,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1,
-  "after": "plain"
- },
- {
   "run": 80,
   "tty": 0,
   "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
@@ -619,35 +563,35 @@
  {
   "run": 90,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Plugin acme/ok is not in your catalog scope.\u001b[39m\n\u001b[38;5;203mConnect the org: ht plugin catalog connect org <slug>\u001b[39m\n\u001b[38;5;203mConnect one lib: ht plugin catalog connect plugin acme/ok\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 91,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Plugin acme/ok is not in your catalog scope.\u001b[39m\n\u001b[38;5;203mConnect the org: ht plugin catalog connect org <slug>\u001b[39m\n\u001b[38;5;203mConnect one lib: ht plugin catalog connect plugin acme/ok\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 92,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 93,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 94,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
@@ -675,147 +619,147 @@
  {
   "run": 98,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Plugin acme/ok is not in your catalog scope.\u001b[39m\n\u001b[38;5;203mConnect the org: ht plugin catalog connect org <slug>\u001b[39m\n\u001b[38;5;203mConnect one lib: ht plugin catalog connect plugin acme/ok\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 99,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Plugin acme/ok is not in your catalog scope.\u001b[39m\n\u001b[38;5;203mConnect the org: ht plugin catalog connect org <slug>\u001b[39m\n\u001b[38;5;203mConnect one lib: ht plugin catalog connect plugin acme/ok\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 100,
   "tty": 0,
-  "output": "(node:14469) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+  "output": "\u001b[38;5;203m✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 101,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 102,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 103,
   "tty": 0,
-  "output": "(node:14509) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 104,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 105,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 106,
   "tty": 0,
-  "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 107,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 108,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "(node:14469) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 109,
   "tty": 0,
-  "output": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 110,
   "tty": 0,
-  "output": "Error: Profile work is not installed locally.\nPull it first: ht profile pull work\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 111,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "(node:14509) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 112,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 113,
   "tty": 0,
-  "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 114,
   "tty": 0,
-  "output": "Error: Profile café is not installed locally.\nPull it first: ht profile pull café\n",
+  "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 115,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 116,
   "tty": 0,
-  "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 117,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 118,
   "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "output": "Error: Profile work is not installed locally.\nPull it first: ht profile pull work\n",
   "code": 1,
   "after": "plain"
  },
@@ -829,35 +773,35 @@
  {
   "run": 120,
   "tty": 0,
-  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 121,
   "tty": 0,
-  "output": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
+  "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 122,
   "tty": 0,
-  "output": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
+  "output": "Error: Profile café is not installed locally.\nPull it first: ht profile pull café\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 123,
   "tty": 0,
-  "output": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
+  "output": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 124,
   "tty": 0,
-  "output": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
+  "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
   "code": 1,
   "after": "plain"
  },
@@ -871,91 +815,91 @@
  {
   "run": 126,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 127,
   "tty": 0,
-  "output": "(node:14736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 128,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 129,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 130,
   "tty": 0,
-  "output": "(node:14778) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 131,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 132,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 133,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 134,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 135,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "(node:14736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 136,
   "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 137,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 138,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "(node:14778) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
@@ -983,200 +927,208 @@
  {
   "run": 142,
   "tty": 0,
-  "output": "(node:14897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+  "output": "\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
   "run": 143,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 144,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 145,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 146,
   "tty": 0,
-  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
-  "code": 1
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 147,
   "tty": 0,
-  "output": "Error: missing required argument 'name'.\n",
-  "code": 1
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 148,
   "tty": 0,
-  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
-  "code": 1
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 149,
   "tty": 0,
-  "output": "Error: missing required argument 'name'.\n",
-  "code": 1
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 150,
   "tty": 0,
-  "output": "Error: Environment not found: staging.\n",
-  "code": 1
+  "output": "(node:14897) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+  "code": 1,
+  "after": "plain"
  },
  {
   "run": 151,
   "tty": 0,
-  "output": "Error: Environment not found: staging.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 152,
   "tty": 0,
-  "output": "Error: Environment not found: 01J0.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 153,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 154,
   "tty": 0,
-  "output": "Error: Invalid secret provider \"bogus\". Use keychain, env, or file.\n",
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
   "code": 1
  },
  {
   "run": 155,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \":env:r\". Expected KEY:provider:ref.\n",
+  "output": "Error: missing required argument 'name'.\n",
   "code": 1
  },
  {
   "run": 156,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
+  "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
   "code": 1
  },
  {
   "run": 157,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: missing required argument 'name'.\n",
   "code": 1
  },
  {
   "run": 158,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+  "output": "Error: Environment not found: staging.\n",
   "code": 1
  },
  {
   "run": 159,
   "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "output": "Error: Environment not found: staging.\n",
   "code": 1
  },
  {
   "run": 160,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: Environment not found: 01J0.\n",
   "code": 1
  },
  {
   "run": 161,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
   "run": 162,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: Invalid secret provider \"bogus\". Use keychain, env, or file.\n",
   "code": 1
  },
  {
   "run": 163,
   "tty": 0,
-  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+  "output": "Error: Invalid --secret entry \":env:r\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
   "run": 164,
   "tty": 0,
-  "output": "Error: Environment not found: café.\n",
+  "output": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
   "run": 165,
   "tty": 0,
-  "output": "Error: Environment not found: é.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 166,
   "tty": 0,
-  "output": "Error: Configured plugin not found: nope.\n",
+  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
   "run": 167,
   "tty": 0,
-  "output": "Error: Configured plugin not found: nope.\n",
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
   "run": 168,
   "tty": 0,
-  "output": "Error: Configured plugin not found: mine.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 169,
   "tty": 0,
-  "output": "Error: Configured plugin not found: mine.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 170,
   "tty": 0,
-  "output": "Error: --from-plugin requires at least one configured plugin selector.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 171,
   "tty": 0,
-  "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
   "code": 1
  },
  {
   "run": 172,
   "tty": 0,
-  "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+  "output": "Error: Environment not found: café.\n",
   "code": 1
  },
  {
   "run": 173,
   "tty": 0,
-  "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+  "output": "Error: Environment not found: é.\n",
   "code": 1
  },
  {
   "run": 174,
   "tty": 0,
-  "output": "Error: Configured plugin not found: mine.\n",
+  "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
@@ -1188,90 +1140,90 @@
  {
   "run": 176,
   "tty": 0,
-  "output": "Error: Configured plugin not found: nope.\n",
+  "output": "Error: Configured plugin not found: mine.\n",
   "code": 1
  },
  {
   "run": 177,
   "tty": 0,
-  "prompted": true
+  "output": "Error: Configured plugin not found: mine.\n",
+  "code": 1
  },
  {
   "run": 178,
+  "tty": 0,
+  "output": "Error: --from-plugin requires at least one configured plugin selector.\n",
+  "code": 1
+ },
+ {
+  "run": 179,
+  "tty": 0,
+  "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+  "code": 1
+ },
+ {
+  "run": 180,
+  "tty": 0,
+  "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+  "code": 1
+ },
+ {
+  "run": 181,
+  "tty": 0,
+  "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
+  "code": 1
+ },
+ {
+  "run": 182,
+  "tty": 0,
+  "output": "Error: Configured plugin not found: mine.\n",
+  "code": 1
+ },
+ {
+  "run": 183,
+  "tty": 0,
+  "output": "Error: Configured plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 184,
+  "tty": 0,
+  "output": "Error: Configured plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 185,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 186,
   "tty": 0,
   "output": "\u001b[38;5;43m✓ Created environment \u001b[38;5;75mwork\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 179,
+  "run": 187,
   "tty": 0,
   "prompted": true
  },
  {
-  "run": 180,
-  "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
-  "code": 1
- },
- {
-  "run": 181,
-  "tty": 0,
-  "output": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
-  "code": 1
- },
- {
-  "run": 182,
-  "tty": 0,
-  "output": "Error: Configured plugin not found: acme/internal/slug.\n",
-  "code": 1
- },
- {
-  "run": 183,
-  "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 184,
-  "tty": 0,
-  "output": "Error: Environment not found: staging.\n",
-  "code": 1
- },
- {
-  "run": 185,
-  "tty": 0,
-  "output": "Error: Environment not found: 01J0.\n",
-  "code": 1
- },
- {
-  "run": 186,
-  "tty": 0,
-  "output": "Error: Environment not found:.\n",
-  "code": 1
- },
- {
-  "run": 187,
-  "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
-  "code": 1
- },
- {
   "run": 188,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
   "run": 189,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
   "code": 1
  },
  {
   "run": 190,
   "tty": 0,
-  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
+  "output": "Error: Configured plugin not found: acme/internal/slug.\n",
   "code": 1
  },
  {
@@ -1283,126 +1235,174 @@
  {
   "run": 192,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: Environment not found: staging.\n",
   "code": 1
  },
  {
   "run": 193,
   "tty": 0,
-  "output": "(node:15408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+  "output": "Error: Environment not found: 01J0.\n",
   "code": 1
  },
  {
   "run": 194,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: Environment not found:.\n",
   "code": 1
  },
  {
   "run": 195,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
   "run": 196,
   "tty": 0,
-  "output": "(node:15438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 197,
   "tty": 0,
-  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75macme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
-  "code": 0,
-  "after": "plain"
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
  },
  {
   "run": 198,
   "tty": 0,
-  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
   "code": 1
  },
  {
   "run": 199,
   "tty": 0,
-  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 200,
   "tty": 0,
-  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 201,
   "tty": 0,
-  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75mx@acme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
-  "code": 0,
-  "after": "plain"
+  "output": "(node:15408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+  "code": 1
  },
  {
   "run": 202,
   "tty": 0,
-  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 203,
   "tty": 0,
-  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75ma@acme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
-  "code": 0,
-  "after": "plain"
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
  },
  {
   "run": 204,
   "tty": 0,
-  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "output": "(node:15438) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 205,
   "tty": 0,
-  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75m@acme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75macme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
   "run": 206,
   "tty": 0,
+  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "code": 1
+ },
+ {
+  "run": 207,
+  "tty": 0,
+  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "code": 1
+ },
+ {
+  "run": 208,
+  "tty": 0,
+  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "code": 1
+ },
+ {
+  "run": 209,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75mx@acme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 210,
+  "tty": 0,
+  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "code": 1
+ },
+ {
+  "run": 211,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75ma@acme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 212,
+  "tty": 0,
+  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+  "code": 1
+ },
+ {
+  "run": 213,
+  "tty": 0,
   "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75m@acme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 207,
+  "run": 214,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75m@acme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 215,
   "tty": 0,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 208,
+  "run": 216,
   "tty": 0,
   "output": "{\n  \"catalog\": {\n    \"org\": \"acme\",\n    \"catalog\": \"default\"\n  },\n  \"created\": true\n}\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 209,
+  "run": 217,
   "tty": 0,
   "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
-  "run": 210,
+  "run": 218,
   "tty": 0,
   "output": "\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75macme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 211,
+  "run": 219,
   "tty": 0,
   "output": "Anonymous usage telemetry is on.\nHarnessTap can send anonymous product analytics to our EU PostHog project so we can see how the product is used.\n\nWhat we track:\n• Which product you used (CLI or Desktop), version, and operating system\n• How the CLI was installed\n• HarnessTap Cloud interactions\n• Plugin install, apply, and view occurrences\n\nWhat we do not track:\n• No personal data: names, emails, file paths, code, secrets, or MCP configs\n• No resource-related information: plugin names, contents, or organization ids\nDisable with HARNESSTAP_TELEMETRY=0 or set \"telemetry\": { \"enabled\": false } in ~/.harnesstap/config.jsonc.\n\u001b[38;5;43m✓ Registered publish catalog \u001b[38;5;75macme/default\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
@@ -1424,380 +1424,285 @@
   }
  },
  {
-  "run": 212,
-  "tty": 0,
-  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
-  "code": 1
- },
- {
-  "run": 213,
-  "tty": 0,
-  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
-  "code": 1
- },
- {
-  "run": 214,
-  "tty": 0,
-  "output": "(node:15619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
-  "code": 1
- },
- {
-  "run": 215,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1
- },
- {
-  "run": 216,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1
- },
- {
-  "run": 217,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1
- },
- {
-  "run": 218,
-  "tty": 0,
-  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
-  "code": 1
- },
- {
-  "run": 219,
-  "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
-  "code": 1
- },
- {
   "run": 220,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
   "run": 221,
   "tty": 0,
-  "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
+  "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
   "run": 222,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
-  "code": 1
- },
- {
-  "run": 223,
-  "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
-  "code": 1
- },
- {
-  "run": 224,
-  "tty": 0,
-  "output": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
-  "code": 1
- },
- {
-  "run": 225,
-  "tty": 0,
-  "output": "Error: Profile work is not installed locally.\nPull it first: ht profile pull work\n",
-  "code": 1
- },
- {
-  "run": 226,
-  "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
-  "code": 1
- },
- {
-  "run": 227,
-  "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
-  "code": 1
- },
- {
-  "run": 228,
-  "tty": 0,
-  "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
-  "code": 1
- },
- {
-  "run": 229,
-  "tty": 0,
-  "output": "Error: Profile café is not installed locally.\nPull it first: ht profile pull café\n",
-  "code": 1
- },
- {
-  "run": 230,
-  "tty": 0,
-  "output": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
+  "output": "(node:15619) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
   "run": 231,
   "tty": 0,
-  "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1
  },
  {
   "run": 232,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1
  },
  {
   "run": 233,
   "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1
  },
  {
   "run": 234,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1
  },
  {
   "run": 235,
   "tty": 0,
-  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
   "run": 236,
   "tty": 0,
-  "output": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
   "run": 237,
   "tty": 0,
-  "output": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
+  "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
   "code": 1
  },
  {
   "run": 238,
   "tty": 0,
-  "output": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
   "run": 239,
   "tty": 0,
-  "output": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
   "run": 240,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
   "code": 1
  },
  {
   "run": 241,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Profile work is not installed locally.\nPull it first: ht profile pull work\n",
   "code": 1
  },
  {
   "run": 242,
   "tty": 0,
-  "output": "(node:15899) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 243,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 244,
   "tty": 0,
-  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
   "code": 1
  },
  {
   "run": 245,
   "tty": 0,
-  "output": "(node:15928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No profiles available. Create one with `ht profile create <name>`.\n",
+  "output": "Error: Profile café is not installed locally.\nPull it first: ht profile pull café\n",
   "code": 1
  },
  {
   "run": 246,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 247,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
   "code": 1
  },
  {
   "run": 248,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 249,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
   "run": 250,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 251,
   "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
   "code": 1
  },
  {
   "run": 252,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
   "code": 1
  },
  {
   "run": 253,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
   "code": 1
  },
  {
   "run": 254,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
   "code": 1
  },
  {
   "run": 255,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
   "code": 1
  },
  {
   "run": 256,
   "tty": 0,
-  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 257,
   "tty": 0,
-  "output": "(node:16048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 258,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "(node:15899) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 259,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
   "run": 260,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
   "run": 261,
   "tty": 0,
-  "prompted": true
+  "output": "(node:15928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: No profiles available. Create one with `ht profile create <name>`.\n",
+  "code": 1
  },
  {
   "run": 262,
   "tty": 0,
-  "output": "Error: missing required argument 'name'.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 263,
   "tty": 0,
-  "output": "Error: missing required argument 'name'.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 264,
   "tty": 0,
-  "output": "Error: missing required argument 'name'.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 265,
   "tty": 0,
-  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mEnv vars            \u001b[39m  1\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ A                            │ 1                                             │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n",
-  "code": 0,
-  "after": "plain"
+  "output": "\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
+  "code": 1
  },
  {
   "run": 266,
   "tty": 0,
-  "prompted": true
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
+  "code": 1
  },
  {
   "run": 267,
   "tty": 0,
-  "output": "Error: Environment selector is ambiguous: 01J0 (<id>, <id>).\n",
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
   "run": 268,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 269,
   "tty": 0,
-  "output": "Error: Invalid secret provider \"bogus\". Use keychain, env, or file.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 270,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \":env:r\". Expected KEY:provider:ref.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 271,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 272,
   "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
+  "output": "\u001b[38;5;203m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
   "run": 273,
   "tty": 0,
-  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+  "output": "(node:16048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1
  },
  {
   "run": 274,
   "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
@@ -1815,461 +1720,556 @@
  {
   "run": 277,
   "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 278,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 279,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 280,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 281,
+  "tty": 0,
+  "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mstaging\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mEnv vars            \u001b[39m  1\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ A                            │ 1                                             │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 282,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 283,
+  "tty": 0,
+  "output": "Error: Environment selector is ambiguous: 01J0 (<id>, <id>).\n",
+  "code": 1
+ },
+ {
+  "run": 284,
+  "tty": 0,
+  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+  "code": 1
+ },
+ {
+  "run": 285,
+  "tty": 0,
+  "output": "Error: Invalid secret provider \"bogus\". Use keychain, env, or file.\n",
+  "code": 1
+ },
+ {
+  "run": 286,
+  "tty": 0,
+  "output": "Error: Invalid --secret entry \":env:r\". Expected KEY:provider:ref.\n",
+  "code": 1
+ },
+ {
+  "run": 287,
+  "tty": 0,
+  "output": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
+  "code": 1
+ },
+ {
+  "run": 288,
+  "tty": 0,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 278,
+  "run": 289,
+  "tty": 0,
+  "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
+  "code": 1
+ },
+ {
+  "run": 290,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 291,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 292,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 293,
+  "tty": 0,
+  "output": "Error: Environment not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 294,
   "tty": 0,
   "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
   "code": 1
  },
  {
-  "run": 279,
+  "run": 295,
   "tty": 0,
   "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mcafé\u001b[39m\n  \u001b[38;5;103mDescription         \u001b[39m  none\n  \u001b[38;5;103mEnv vars            \u001b[39m  1\n  \u001b[38;5;103mModel configs       \u001b[39m  0\n  \u001b[38;5;103mPermissions         \u001b[39m  0\n  \u001b[38;5;103mSecret refs         \u001b[39m  0\n\u001b[38;5;103mENV VARS\u001b[39m\n┌──────────────────────────────┬───────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mKEY\u001b[39m\u001b[22m                          │ \u001b[1m\u001b[38;5;75mVALUE\u001b[39m\u001b[22m                                         │\n├──────────────────────────────┼───────────────────────────────────────────────┤\n│ A                            │ 1                                             │\n└──────────────────────────────┴───────────────────────────────────────────────┘\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 280,
+  "run": 296,
   "tty": 0,
   "output": "Error: Environment not found: é.\n",
   "code": 1
  },
  {
-  "run": 281,
+  "run": 297,
   "tty": 0,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 282,
+  "run": 298,
   "tty": 0,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 283,
+  "run": 299,
   "tty": 0,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 284,
+  "run": 300,
   "tty": 0,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 285,
+  "run": 301,
   "tty": 0,
   "output": "Error: --from-plugin requires at least one configured plugin selector.\n",
   "code": 1
  },
  {
-  "run": 286,
+  "run": 302,
   "tty": 0,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 287,
+  "run": 303,
   "tty": 0,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 288,
+  "run": 304,
   "tty": 0,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 289,
+  "run": 305,
   "tty": 0,
   "output": "\u001b[1mENVIRONMENT\u001b[22m  \u001b[38;5;103mcreate work from plugin\u001b[39m\n  \u001b[38;5;103mConfigured plugins  \u001b[39m  1\n  \u001b[38;5;103mPersisted           \u001b[39m  yes\n  \u001b[38;5;103mMissing keys        \u001b[39m  0\n  \u001b[38;5;103mBound plugins       \u001b[39m  0\n\u001b[38;5;43m✓ Created environment \u001b[38;5;75mwork\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 290,
+  "run": 306,
   "tty": 0,
   "output": "Error: An environment named \"staging\" already exists.\nUse --on-conflict replace to replace it.\n",
   "code": 1
  },
  {
-  "run": 291,
+  "run": 307,
   "tty": 0,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 292,
+  "run": 308,
   "tty": 0,
   "prompted": true
  },
  {
-  "run": 293,
+  "run": 309,
   "tty": 0,
   "output": "\u001b[38;5;43m✓ Created environment \u001b[38;5;75mwork\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 294,
+  "run": 310,
   "tty": 0,
   "prompted": true
  },
  {
-  "run": 295,
+  "run": 311,
   "tty": 0,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 296,
+  "run": 312,
   "tty": 0,
   "output": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
   "code": 1
  },
  {
-  "run": 297,
+  "run": 313,
   "tty": 0,
   "output": "Error: Configured plugin not found: acme/internal/slug.\n",
   "code": 1
  },
  {
-  "run": 298,
+  "run": 314,
   "tty": 0,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 299,
+  "run": 315,
   "tty": 0,
   "output": "\u001b[38;5;43m✓ Set global environment \u001b[38;5;75mstaging\u001b[39m\u001b[38;5;43m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 300,
+  "run": 316,
   "tty": 0,
   "output": "Error: Environment selector is ambiguous: 01J0 (<id>, <id>).\n",
   "code": 1
  },
  {
-  "run": 301,
+  "run": 317,
   "tty": 0,
   "output": "Error: Environment selector is ambiguous:  (<id>, <id>).\n",
   "code": 1
  },
  {
-  "run": 302,
-  "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
-  "code": 1
- },
- {
-  "run": 303,
-  "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 304,
-  "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 305,
-  "tty": 0,
-  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
-  "code": 1
- },
- {
-  "run": 306,
-  "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 307,
-  "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 308,
-  "tty": 0,
-  "output": "(node:16560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 309,
-  "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 310,
-  "tty": 0,
-  "output": "Error: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 311,
-  "tty": 0,
-  "output": "(node:16589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
-  "code": 1
- },
- {
-  "run": 312,
-  "tty": 0,
-  "prompted": true
- },
- {
-  "run": 313,
-  "tty": 0,
-  "prompted": true
- },
- {
-  "run": 314,
-  "tty": 0,
-  "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
-  "code": 1
- },
- {
-  "run": 315,
-  "tty": 0,
-  "prompted": true
- },
- {
-  "run": 316,
-  "tty": 0,
-  "prompted": true
- },
- {
-  "run": 317,
-  "tty": 0,
-  "output": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
-  "code": 1
- },
- {
   "run": 318,
   "tty": 0,
-  "output": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
   "run": 319,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 320,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 321,
   "tty": 0,
-  "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
+  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
   "code": 1
  },
  {
   "run": 322,
   "tty": 0,
-  "output": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 323,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 324,
   "tty": 0,
-  "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
+  "output": "(node:16560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 325,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 326,
   "tty": 0,
-  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 327,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "(node:16589) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
   "code": 1
  },
  {
   "run": 328,
   "tty": 0,
-  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
-  "code": 1
+  "prompted": true
  },
  {
   "run": 329,
   "tty": 0,
-  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
-  "code": 1
+  "prompted": true
  },
  {
   "run": 330,
   "tty": 0,
-  "output": "Error: Plugin \"cat-plugin\" is not tagged as a profile.\n",
+  "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
   "code": 1
  },
  {
   "run": 331,
   "tty": 0,
-  "output": "Error: Plugin \"cat-plugin\" is not tagged as a profile.\n",
-  "code": 1
+  "prompted": true
  },
  {
   "run": 332,
   "tty": 0,
-  "output": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
-  "code": 1
+  "prompted": true
  },
  {
   "run": 333,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
   "code": 1
  },
  {
   "run": 334,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
   "code": 1
  },
  {
   "run": 335,
   "tty": 0,
-  "output": "(node:16830) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 336,
   "tty": 0,
-  "prompted": true
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "code": 1
  },
  {
   "run": 337,
   "tty": 0,
-  "prompted": true
+  "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
+  "code": 1
  },
  {
   "run": 338,
   "tty": 0,
-  "prompted": true
+  "output": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
+  "code": 1
  },
  {
   "run": 339,
   "tty": 0,
-  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "output": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
   "run": 340,
   "tty": 0,
-  "output": "Error: Plugin \"pkg\" is not tagged as a profile.\n",
+  "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
   "code": 1
  },
  {
   "run": 341,
+  "tty": 0,
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "code": 1
+ },
+ {
+  "run": 342,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 343,
+  "tty": 0,
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "code": 1
+ },
+ {
+  "run": 344,
+  "tty": 0,
+  "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
+  "code": 1
+ },
+ {
+  "run": 345,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 346,
+  "tty": 0,
+  "output": "Error: Plugin \"cat-plugin\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 347,
+  "tty": 0,
+  "output": "Error: Plugin \"cat-plugin\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 348,
+  "tty": 0,
+  "output": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
+  "code": 1
+ },
+ {
+  "run": 349,
+  "tty": 0,
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "code": 1
+ },
+ {
+  "run": 350,
+  "tty": 0,
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "code": 1
+ },
+ {
+  "run": 351,
+  "tty": 0,
+  "output": "(node:16830) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "code": 1
+ },
+ {
+  "run": 352,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 353,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 354,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 355,
+  "tty": 0,
+  "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+  "code": 1
+ },
+ {
+  "run": 356,
+  "tty": 0,
+  "output": "Error: Plugin \"pkg\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 357,
   "tty": 0,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 342,
+  "run": 358,
   "tty": 0,
   "output": "Error: Unknown profile: dev.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 343,
+  "run": 359,
   "tty": 0,
   "output": "\u001b[38;5;203m✗ Project config has no profiles\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 344,
+  "run": 360,
   "tty": 0,
   "output": "\u001b[38;5;103mNo profiles configured in project config.\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 345,
+  "run": 361,
   "tty": 0,
   "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 346,
+  "run": 362,
   "tty": 0,
   "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 347,
+  "run": 363,
   "tty": 0,
   "output": "\u001b[38;5;203m✗ Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\u001b[39m\n\u001b[38;5;203m\u001b[39m\n\u001b[38;5;203mname: [unclosed\u001b[39m\n\u001b[38;5;203m\u001b[39m\n\u001b[38;5;203m^\u001b[39m\n\u001b[38;5;203m\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 348,
+  "run": 364,
   "tty": 0,
   "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 349,
+  "run": 365,
   "tty": 0,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 350,
+  "run": 366,
   "tty": 0,
   "output": "Error: Unknown profile: dev.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 351,
+  "run": 367,
   "tty": 0,
   "output": "\u001b[38;5;203m✗ Project config has no profiles\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 352,
+  "run": 368,
   "tty": 0,
   "output": "\u001b[38;5;103mNo profiles configured in project config.\u001b[39m\n",
   "code": 0,
@@ -2375,185 +2375,185 @@
   "code": 1
  },
  {
-  "run": 76,
+  "run": 84,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 81,
+  "run": 89,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 86,
+  "run": 94,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 91,
+  "run": 99,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Plugin acme/ok is not in your catalog scope.\u001b[39m\n\u001b[38;2;239;68;68mConnect the org: ht plugin catalog connect org <slug>\u001b[39m\n\u001b[38;2;239;68;68mConnect one lib: ht plugin catalog connect plugin acme/ok\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 96,
+  "run": 104,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 101,
+  "run": 109,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 106,
+  "run": 114,
   "tty": 1,
   "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 111,
+  "run": 119,
   "tty": 1,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 116,
+  "run": 124,
   "tty": 1,
   "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 121,
+  "run": 129,
   "tty": 1,
   "output": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 126,
+  "run": 134,
   "tty": 1,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 131,
+  "run": 139,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 136,
+  "run": 144,
   "tty": 1,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 141,
+  "run": 149,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 146,
+  "run": 154,
   "tty": 1,
   "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
   "code": 1
  },
  {
-  "run": 151,
+  "run": 159,
   "tty": 1,
   "output": "Error: Environment not found: staging.\n",
   "code": 1
  },
  {
-  "run": 156,
+  "run": 164,
   "tty": 1,
   "output": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
-  "run": 161,
+  "run": 169,
   "tty": 1,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 166,
+  "run": 174,
   "tty": 1,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 171,
+  "run": 179,
   "tty": 1,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 176,
+  "run": 184,
   "tty": 1,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 181,
+  "run": 189,
   "tty": 1,
   "output": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
   "code": 1
  },
  {
-  "run": 186,
+  "run": 194,
   "tty": 1,
   "output": "Error: Environment not found:.\n",
   "code": 1
  },
  {
-  "run": 191,
+  "run": 199,
   "tty": 1,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 196,
+  "run": 204,
   "tty": 1,
   "output": "(node:17400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 201,
+  "run": 209,
   "tty": 1,
   "output": "\u001b[38;2;20;184;166m✓ Registered publish catalog \u001b[38;2;59;130;246mx@acme/default\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 206,
+  "run": 214,
   "tty": 1,
   "output": "\u001b[38;2;20;184;166m✓ Registered publish catalog \u001b[38;2;59;130;246m@acme/default\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 211,
+  "run": 219,
   "tty": 1,
   "output": "Anonymous usage telemetry is on.\nHarnessTap can send anonymous product analytics to our EU PostHog project so we can see how the product is used.\n\nWhat we track:\n• Which product you used (CLI or Desktop), version, and operating system\n• How the CLI was installed\n• HarnessTap Cloud interactions\n• Plugin install, apply, and view occurrences\n\nWhat we do not track:\n• No personal data: names, emails, file paths, code, secrets, or MCP configs\n• No resource-related information: plugin names, contents, or organization ids\nDisable with HARNESSTAP_TELEMETRY=0 or set \"telemetry\": { \"enabled\": false } in ~/.harnesstap/config.jsonc.\n\u001b[38;2;20;184;166m✓ Registered publish catalog \u001b[38;2;59;130;246macme/default\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
   "code": 0,
@@ -2575,167 +2575,167 @@
   }
  },
  {
-  "run": 216,
+  "run": 232,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1
  },
  {
-  "run": 221,
+  "run": 237,
   "tty": 1,
   "output": "Error: No project config found. Omit --profile to switch a local profile plugin by name.\n",
   "code": 1
  },
  {
-  "run": 226,
+  "run": 242,
   "tty": 1,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 231,
+  "run": 247,
   "tty": 1,
   "output": "Error: Profile \"empty\" is no longer available. Use \"profile stash\" to save the active profile and clear global harness files.\n",
   "code": 1
  },
  {
-  "run": 236,
+  "run": 252,
   "tty": 1,
   "output": "Error: Profile mine is not installed locally.\nPull it first: ht profile pull mine\n",
   "code": 1
  },
  {
-  "run": 241,
+  "run": 257,
   "tty": 1,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 246,
+  "run": 262,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
-  "run": 251,
+  "run": 267,
   "tty": 1,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 256,
+  "run": 272,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ No project config found. Run `ht config init` to create `apm.yml`.\u001b[39m\n",
   "code": 1
  },
  {
-  "run": 261,
+  "run": 277,
   "tty": 1,
   "prompted": true
  },
  {
-  "run": 266,
+  "run": 282,
   "tty": 1,
   "prompted": true
  },
  {
-  "run": 271,
+  "run": 287,
   "tty": 1,
   "output": "Error: Invalid --secret entry \"K::r\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
-  "run": 276,
+  "run": 292,
   "tty": 1,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 281,
+  "run": 297,
   "tty": 1,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 286,
+  "run": 302,
   "tty": 1,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 291,
+  "run": 307,
   "tty": 1,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 296,
+  "run": 312,
   "tty": 1,
   "output": "Error: That name already exists.\nUse --on-conflict replace to replace it.\n",
   "code": 1
  },
  {
-  "run": 301,
+  "run": 317,
   "tty": 1,
   "output": "Error: Environment selector is ambiguous:  (<id>, <id>).\n",
   "code": 1
  },
  {
-  "run": 306,
+  "run": 322,
   "tty": 1,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 311,
+  "run": 327,
   "tty": 1,
   "output": "(node:17631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 316,
+  "run": 332,
   "tty": 1,
   "prompted": true
  },
  {
-  "run": 321,
+  "run": 337,
   "tty": 1,
   "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
   "code": 1
  },
  {
-  "run": 326,
+  "run": 342,
   "tty": 1,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 331,
+  "run": 347,
   "tty": 1,
   "output": "Error: Plugin \"cat-plugin\" is not tagged as a profile.\n",
   "code": 1
  },
  {
-  "run": 336,
+  "run": 352,
   "tty": 1,
   "prompted": true
  },
  {
-  "run": 341,
+  "run": 357,
   "tty": 1,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 346,
+  "run": 362,
   "tty": 1,
   "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 351,
+  "run": 367,
   "tty": 1,
   "output": "\u001b[38;2;239;68;68m✗ Project config has no profiles\u001b[39m\n",
   "code": 1,
@@ -2837,357 +2837,357 @@
   "code": 1
  },
  {
-  "run": 72,
+  "run": 80,
   "tty": 2,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 77,
+  "run": 85,
   "tty": 2,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 82,
+  "run": 90,
   "tty": 2,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 87,
+  "run": 95,
   "tty": 2,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 92,
+  "run": 100,
   "tty": 2,
   "output": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 97,
+  "run": 105,
   "tty": 2,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 102,
+  "run": 110,
   "tty": 2,
   "output": "\u001b[38;5;203m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 107,
+  "run": 115,
   "tty": 2,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 112,
+  "run": 120,
   "tty": 2,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 117,
+  "run": 125,
   "tty": 2,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 122,
+  "run": 130,
   "tty": 2,
   "output": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 127,
+  "run": 135,
   "tty": 2,
   "output": "(node:17970) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 132,
+  "run": 140,
   "tty": 2,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 137,
+  "run": 145,
   "tty": 2,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 142,
+  "run": 150,
   "tty": 2,
   "output": "(node:17993) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 147,
+  "run": 155,
   "tty": 2,
   "output": "Error: missing required argument 'name'.\n",
   "code": 1
  },
  {
-  "run": 152,
+  "run": 160,
   "tty": 2,
   "output": "Error: Environment not found: 01J0.\n",
   "code": 1
  },
  {
-  "run": 157,
+  "run": 165,
   "tty": 2,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 162,
+  "run": 170,
   "tty": 2,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 167,
+  "run": 175,
   "tty": 2,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 172,
+  "run": 180,
   "tty": 2,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 177,
+  "run": 185,
   "tty": 2,
   "prompted": true
  },
  {
-  "run": 182,
+  "run": 190,
   "tty": 2,
   "output": "Error: Configured plugin not found: acme/internal/slug.\n",
   "code": 1
  },
  {
-  "run": 187,
+  "run": 195,
   "tty": 2,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 192,
+  "run": 200,
   "tty": 2,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 197,
+  "run": 205,
   "tty": 2,
   "output": "✓ Registered publish catalog acme/default\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 202,
+  "run": 210,
   "tty": 2,
   "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
-  "run": 207,
+  "run": 215,
   "tty": 2,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 212,
+  "run": 220,
   "tty": 2,
   "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
-  "run": 217,
+  "run": 233,
   "tty": 2,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1
  },
  {
-  "run": 222,
+  "run": 238,
   "tty": 2,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
-  "run": 227,
+  "run": 243,
   "tty": 2,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 232,
+  "run": 248,
   "tty": 2,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 237,
+  "run": 253,
   "tty": 2,
   "output": "Error: Profile slug is not installed locally.\nPull it first: ht profile pull slug\n",
   "code": 1
  },
  {
-  "run": 242,
+  "run": 258,
   "tty": 2,
   "output": "(node:18199) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 247,
+  "run": 263,
   "tty": 2,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1
  },
  {
-  "run": 252,
+  "run": 268,
   "tty": 2,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1
  },
  {
-  "run": 257,
+  "run": 273,
   "tty": 2,
   "output": "(node:18230) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1
  },
  {
-  "run": 262,
+  "run": 278,
   "tty": 2,
   "output": "Error: missing required argument 'name'.\n",
   "code": 1
  },
  {
-  "run": 267,
+  "run": 283,
   "tty": 2,
   "output": "Error: Environment selector is ambiguous: 01J0 (<id>, <id>).\n",
   "code": 1
  },
  {
-  "run": 272,
+  "run": 288,
   "tty": 2,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 277,
+  "run": 293,
   "tty": 2,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 282,
+  "run": 298,
   "tty": 2,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 287,
+  "run": 303,
   "tty": 2,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 292,
+  "run": 308,
   "tty": 2,
   "prompted": true
  },
  {
-  "run": 297,
+  "run": 313,
   "tty": 2,
   "output": "Error: Configured plugin not found: acme/internal/slug.\n",
   "code": 1
  },
  {
-  "run": 302,
+  "run": 318,
   "tty": 2,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 307,
+  "run": 323,
   "tty": 2,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 312,
+  "run": 328,
   "tty": 2,
   "prompted": true
  },
  {
-  "run": 317,
+  "run": 333,
   "tty": 2,
   "output": "Error: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
   "code": 1
  },
  {
-  "run": 322,
+  "run": 338,
   "tty": 2,
   "output": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
   "code": 1
  },
  {
-  "run": 327,
+  "run": 343,
   "tty": 2,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 332,
+  "run": 348,
   "tty": 2,
   "output": "Error: Profile acme/internal/nope is not installed locally.\nPull it first: ht profile pull acme/internal/nope\n",
   "code": 1
  },
  {
-  "run": 337,
+  "run": 353,
   "tty": 2,
   "prompted": true
  },
  {
-  "run": 342,
+  "run": 358,
   "tty": 2,
   "output": "Error: Unknown profile: dev.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 347,
+  "run": 363,
   "tty": 2,
   "output": "✗ Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^\n\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 352,
+  "run": 368,
   "tty": 2,
   "output": "No profiles configured in project config.\n",
   "code": 0,
@@ -3298,354 +3298,354 @@
   }
  },
  {
-  "run": 73,
+  "run": 81,
   "tty": 3,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 78,
+  "run": 86,
   "tty": 3,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 83,
+  "run": 91,
   "tty": 3,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 88,
+  "run": 96,
   "tty": 3,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 93,
+  "run": 101,
   "tty": 3,
   "output": "✗ Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 98,
+  "run": 106,
   "tty": 3,
   "output": "\u001b[91m✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\u001b[39m\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 103,
+  "run": 111,
   "tty": 3,
   "output": "(node:18631) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 108,
+  "run": 116,
   "tty": 3,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 113,
+  "run": 121,
   "tty": 3,
   "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 118,
+  "run": 126,
   "tty": 3,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 123,
+  "run": 131,
   "tty": 3,
   "output": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 128,
+  "run": 136,
   "tty": 3,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 133,
+  "run": 141,
   "tty": 3,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 138,
+  "run": 146,
   "tty": 3,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 143,
+  "run": 151,
   "tty": 3,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 148,
+  "run": 156,
   "tty": 3,
   "output": "Error: No environments found. Create one with `ht environment create <name>` first.\n",
   "code": 1
  },
  {
-  "run": 153,
+  "run": 161,
   "tty": 3,
   "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
-  "run": 158,
+  "run": 166,
   "tty": 3,
   "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
-  "run": 163,
+  "run": 171,
   "tty": 3,
   "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
   "code": 1
  },
  {
-  "run": 168,
+  "run": 176,
   "tty": 3,
   "output": "Error: Configured plugin not found: mine.\n",
   "code": 1
  },
  {
-  "run": 173,
+  "run": 181,
   "tty": 3,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 178,
+  "run": 186,
   "tty": 3,
   "output": "✓ Created environment work\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 183,
+  "run": 191,
   "tty": 3,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 188,
+  "run": 196,
   "tty": 3,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 193,
+  "run": 201,
   "tty": 3,
   "output": "(node:18810) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 198,
+  "run": 206,
   "tty": 3,
   "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
-  "run": 203,
+  "run": 211,
   "tty": 3,
   "output": "✓ Registered publish catalog a@acme/default\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 208,
+  "run": 216,
   "tty": 3,
   "output": "{\n  \"catalog\": {\n    \"org\": \"acme\",\n    \"catalog\": \"default\"\n  },\n  \"created\": true\n}\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 213,
+  "run": 221,
   "tty": 3,
   "output": "Error: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
   "code": 1
  },
  {
-  "run": 218,
+  "run": 234,
   "tty": 3,
   "output": "✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
   "code": 1
  },
  {
-  "run": 223,
+  "run": 239,
   "tty": 3,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
-  "run": 228,
+  "run": 244,
   "tty": 3,
   "output": "Error: Profile a b is not installed locally.\nPull it first: ht profile pull \"a b\"\n",
   "code": 1
  },
  {
-  "run": 233,
+  "run": 249,
   "tty": 3,
   "output": "Error: Invalid --format value: xml. Use human or json.\n",
   "code": 1
  },
  {
-  "run": 238,
+  "run": 254,
   "tty": 3,
   "output": "Error: Profile acme/internal/slug is not installed locally.\nPull it first: ht profile pull acme/internal/slug\n",
   "code": 1
  },
  {
-  "run": 243,
+  "run": 259,
   "tty": 3,
   "output": "Error: No profiles available. Create one with `ht profile create <name>`.\n",
   "code": 1
  },
  {
-  "run": 248,
+  "run": 264,
   "tty": 3,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1
  },
  {
-  "run": 253,
+  "run": 269,
   "tty": 3,
   "output": "✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
   "code": 1
  },
  {
-  "run": 258,
+  "run": 274,
   "tty": 3,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 263,
+  "run": 279,
   "tty": 3,
   "output": "Error: missing required argument 'name'.\n",
   "code": 1
  },
  {
-  "run": 268,
+  "run": 284,
   "tty": 3,
   "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
-  "run": 273,
+  "run": 289,
   "tty": 3,
   "output": "Error: Invalid --secret entry \"bad\". Expected KEY:provider:ref.\n",
   "code": 1
  },
  {
-  "run": 278,
+  "run": 294,
   "tty": 3,
   "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\n",
   "code": 1
  },
  {
-  "run": 283,
+  "run": 299,
   "tty": 3,
   "output": "Error: Configured plugin not found: nope.\n",
   "code": 1
  },
  {
-  "run": 288,
+  "run": 304,
   "tty": 3,
   "output": "Error: Specify exactly one of --blank, --from-project, or --from-plugin.\n",
   "code": 1
  },
  {
-  "run": 293,
+  "run": 309,
   "tty": 3,
   "output": "✓ Created environment work\n",
   "code": 0,
   "after": "plain"
  },
  {
-  "run": 298,
+  "run": 314,
   "tty": 3,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 303,
+  "run": 319,
   "tty": 3,
   "output": "Error: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 308,
+  "run": 324,
   "tty": 3,
   "output": "(node:19040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
   "code": 1
  },
  {
-  "run": 313,
+  "run": 329,
   "tty": 3,
   "prompted": true
  },
  {
-  "run": 318,
+  "run": 334,
   "tty": 3,
   "output": "Error: Not set up for any harness yet.\nRun ht harness set, or pass --harness <slugs>.\n",
   "code": 1
  },
  {
-  "run": 323,
+  "run": 339,
   "tty": 3,
   "output": "Error: Profile nope is not installed locally, and the catalog lookup failed: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=nope&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 328,
+  "run": 344,
   "tty": 3,
   "output": "Error: Couldn't reach that git repository.\nCheck the URL, or sign in with ht github login if it's private.\nPull it first: ht profile pull \"fatal: x\"\n",
   "code": 1
  },
  {
-  "run": 333,
+  "run": 349,
   "tty": 3,
   "output": "Error: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
   "code": 1
  },
  {
-  "run": 338,
+  "run": 354,
   "tty": 3,
   "prompted": true
  },
  {
-  "run": 343,
+  "run": 359,
   "tty": 3,
   "output": "✗ Project config has no profiles\n",
   "code": 1,
   "after": "plain"
  },
  {
-  "run": 348,
+  "run": 364,
   "tty": 3,
   "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [unclosed\n\n^.\n",
   "code": 1,
