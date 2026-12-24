@@ -1,10 +1,50 @@
 //! A throwaway HOME for the route tests that check a hold leaves everything as it was.
 
+use std::cell::RefCell;
+use std::io::{Read, Write};
+use std::net::TcpListener;
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::{Receiver, channel};
 
 use crate::{Ctx, Request};
 
-pub(crate) struct Home(PathBuf);
+pub(crate) struct Home(PathBuf, RefCell<Option<String>>);
+
+/// A cloud on 127.0.0.1 that gives `answers` in order, each `(status, body)`. The head and body of
+/// every request it got come out of the receiver.
+pub(crate) fn cloud(answers: Vec<(u16, String)>) -> (String, Receiver<String>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let root = format!("http://{}", listener.local_addr().unwrap());
+    let (sender, receiver) = channel();
+    std::thread::spawn(move || {
+        for (status, body) in answers {
+            let Ok((mut stream, _)) = listener.accept() else {
+                return;
+            };
+            let mut request = Vec::new();
+            let mut byte = [0; 1];
+            while !request.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
+                request.push(byte[0]);
+            }
+            let head = String::from_utf8_lossy(&request).to_lowercase();
+            let length = head
+                .lines()
+                .find_map(|l| l.strip_prefix("content-length:"))
+                .map_or(0, |n| n.trim().parse().unwrap());
+            let mut sent = vec![0; length];
+            stream.read_exact(&mut sent).unwrap();
+            request.extend(sent);
+            let _ = sender.send(String::from_utf8_lossy(&request).into_owned());
+            let _ = write!(
+                stream,
+                "HTTP/1.1 {status} X\r\ncontent-type: application/json\r\n\
+                 content-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+        }
+    });
+    (root, receiver)
+}
 
 /// Every file and folder under `dir` with the files' bytes, the library's own files aside
 /// (opening it in WAL mode creates them; its rows are compared instead).
@@ -29,7 +69,22 @@ impl Home {
         let home = std::env::temp_dir().join(format!("agent-rs-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         std::fs::create_dir_all(home.join(".harnesstap")).unwrap();
-        Home(home)
+        Home(home, RefCell::new(None))
+    }
+
+    /// Requests to the cloud go to `root` from now on.
+    pub fn at_cloud(&self, root: &str) {
+        *self.1.borrow_mut() = Some(root.to_owned());
+    }
+
+    /// [`Home::at_cloud`], signed in there as the account `me`.
+    pub fn signed_in(&self, root: &str) {
+        self.at_cloud(root);
+        let store = serde_json::json!({
+            "default_account": "me",
+            "accounts": { "me": { "cloudBaseUrl": root, "accessToken": "a1", "refreshToken": "r1" } },
+        });
+        std::fs::write(self.dot().join("cloud-accounts.json"), store.to_string()).unwrap();
     }
 
     /// `~/.harnesstap`.
@@ -43,7 +98,12 @@ impl Home {
 
     fn env(&self) -> impl Fn(&str) -> Option<String> {
         let home = self.0.to_string_lossy().into_owned();
-        move |name: &str| (name == "HOME").then(|| home.clone())
+        let cloud = self.1.borrow().clone();
+        move |name: &str| match name {
+            "HOME" => Some(home.clone()),
+            "HARNESSTAP_CLOUD_URL" => cloud.clone(),
+            _ => None,
+        }
     }
 
     /// Creates the library's tables if needed, then runs `sql` on it.

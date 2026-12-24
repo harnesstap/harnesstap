@@ -10,7 +10,7 @@ pub mod actions;
 pub mod apply_resolve;
 pub mod apply_summary;
 pub mod catalog;
-mod catalog_config;
+pub mod catalog_config;
 pub mod commander;
 pub mod host_plugin_view_policy;
 mod mcp_registry;
@@ -22,6 +22,12 @@ use tree::{Node, tree};
 use ui_rs::Theme;
 use ui_rs::color::node_color_depth;
 use ui_rs::theme::strip_color;
+
+/// `text` from a server or the library, each of its lines with the characters that drive a terminal
+/// escaped: safe to store and print later.
+pub fn safe_text(text: &str) -> String {
+    actions::mcp::undriven_lines(text)
+}
 
 /// `GLOBAL_DEFAULT_PROFILE_NAME` and `LEGACY_DEFAULT_PROFILE_NAME` (`src/constants/profile.ts`).
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
