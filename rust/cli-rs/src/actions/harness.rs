@@ -340,7 +340,7 @@ pub(super) fn project_set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let ctx = ctx(&db, &env);
-    let project = ensure_project_for_root(&ctx, &identity)?.ok()?;
+    let project = ensure_project_for_root(&ctx, &identity).ok()?;
     let opts = call.opts();
     let harnesses = parse_harness_list(opt(opts, "harnesses"));
     let aliases = parse_harness_list(opt(opts, "aliases"));
@@ -399,7 +399,7 @@ pub(super) fn project_status(call: &ActionCall, host: &dyn Host, shown: Shown) -
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let ctx = ctx(&db, &env);
-    let project = find_project_for_root(&ctx, &identity)?.ok()?;
+    let project = find_project_for_root(&ctx, &identity).ok()?;
     let config = match project {
         Some(p) => get_project_harness_config(&ctx, &p.id).ok()?,
         None => None,

@@ -42,7 +42,8 @@ use fs_layer_rs::materialization_ownership::{
 };
 use fs_layer_rs::safe_removal::SafeFileRemovalOptions;
 use harness_rs::project_identity::{
-    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
+    Identity, ensure_project_for_root, find_project_for_root, move_to_origin,
+    resolve_project_identity,
 };
 use lockfile_rs::{
     DeployedFile, LockError, Lockfile, LockfileExtras, lock_is_usable, locked_versions_from,
@@ -403,15 +404,17 @@ pub(super) fn apply_local(
     }
     let cwd = host.cwd()?;
     let identity = resolve_project_identity(&cwd, root);
-    if matches!(identity, Identity::Origin { .. }) {
-        return None;
-    }
     if !ctx.answers(out.themed) {
         return None;
     }
     library(ctx, |db| {
         let env = |name: &str| host.var(name);
         let mctx = model_ctx(db, &env);
+        if !opts.dry_run {
+            // Before the transaction, inside which the library cannot be copied. A move that
+            // fails leaves the project on its path, where it is found.
+            let _ = move_to_origin(&mctx, &identity);
+        }
         let tx = db.conn.unchecked_transaction().ok()?;
         // `apply` has no `--account` or `--base-url`.
         let mut catalog = Installer::new(ctx, &mctx);
@@ -715,7 +718,7 @@ fn run(
         return None;
     }
 
-    let project = find_project_for_root(mctx, identity)?.ok()?;
+    let project = find_project_for_root(mctx, identity).ok()?;
     let harness_config = match &project {
         Some(p) => models_rs::harness::get_project_harness_config(mctx, &p.id).ok()?,
         None => None,
@@ -1015,9 +1018,7 @@ fn run(
             write_lockfile(root, lock, &crate::package_version()).map_err(|e| e.to_string())?;
         }
         let has_changes = written_total > 0 || !stale.removed.is_empty();
-        let project = ensure_project_for_root(mctx, identity)
-            .ok_or("No project for this root")?
-            .map_err(|e| e.to_string())?;
+        let project = ensure_project_for_root(mctx, identity).map_err(|e| e.to_string())?;
         models_rs::project::apply_plugin_to_project(
             mctx,
             &project.id,

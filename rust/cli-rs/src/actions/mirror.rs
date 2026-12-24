@@ -16,7 +16,9 @@ use emit_rs::js::truthy;
 use fs_layer_rs::capture::{
     CaptureInput, Encoding, GeneratedFile, GeneratedPlatform, capture_managed_snapshot_state,
 };
-use harness_rs::project_identity::{ensure_project_for_root, resolve_project_identity};
+use harness_rs::project_identity::{
+    ensure_project_for_root, move_to_origin, resolve_project_identity,
+};
 use harness_rs::resource_union::{main_scan_lacks_plugin_skills, merge_reference_resource_inputs};
 use harness_rs::scanner::detect_platforms;
 use models_rs::SystemClock;
@@ -410,9 +412,11 @@ fn answer(call: &ActionCall, ctx: &Ctx, json_out: bool, checks: &Checks) -> Opti
     }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
+        // A move that fails leaves the project on its path, where it is found.
+        let _ = move_to_origin(&model, &identity);
         // Rolled back when this returns before the commit.
         let tx = db.conn.unchecked_transaction().ok()?;
-        let project = ensure_project_for_root(&model, &identity)?.ok()?;
+        let project = ensure_project_for_root(&model, &identity).ok()?;
         if let Some(from) = from.filter(|f| !f.is_empty()) {
             let current = get_project_harness_config(&model, &project.id).ok()?;
             let mut registered = vec![from.to_owned()];

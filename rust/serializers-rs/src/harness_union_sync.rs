@@ -249,9 +249,7 @@ pub fn sync_configured(
     let mut platforms = Vec::new();
     let mut skill_cursor_mode = None;
     if let Some(identity) = request.project
-        && let Some(project) = find_project_for_root(ctx, identity)
-            .ok_or(SyncError::Held)?
-            .map_err(held)?
+        && let Some(project) = find_project_for_root(ctx, identity).map_err(held)?
         && let Some(config) = get_project_harness_config(ctx, &project.id).map_err(held)?
     {
         platforms = unique_harness_targets(&config.registered_harnesses);
@@ -811,9 +809,7 @@ pub fn sync(
         // The project (an idempotent upsert) and its snapshot are the first writes: a failure
         // here hands the request back, whose wording this port does not model.
         let failed = |e: String| held_write(&format!("where the snapshot step fails ({e})"));
-        let project = ensure_project_for_root(ctx, identity)
-            .ok_or_else(|| held_write("for a project to move to its git origin"))?
-            .map_err(failed)?;
+        let project = ensure_project_for_root(ctx, identity).map_err(failed)?;
         // A project sync extracts no plugin material, so its results are the original's
         // `preferred`.
         let generated: Vec<GeneratedPlatform> = planned

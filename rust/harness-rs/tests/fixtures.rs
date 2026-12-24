@@ -237,9 +237,9 @@ fn matches_the_original() {
         let (op, path) = (case["op"].as_str().unwrap(), case["path"].as_str().unwrap());
         let identity = resolve_project_identity(&cwd, path);
         let out = if op == "find" {
-            json!(find_project_for_root(&ctx, &identity).unwrap().unwrap())
+            json!(find_project_for_root(&ctx, &identity).unwrap())
         } else {
-            json!(ensure_project_for_root(&ctx, &identity).unwrap().unwrap())
+            json!(ensure_project_for_root(&ctx, &identity).unwrap())
         };
         let got = norm(json!({ "op": op, "path": path, "out": out }));
         if &got != case {

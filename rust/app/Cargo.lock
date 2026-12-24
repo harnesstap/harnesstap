@@ -750,6 +750,7 @@ dependencies = [
  "emit-rs",
  "models-rs",
  "platforms-rs",
+ "rusqlite",
  "serde_json",
  "serializer-services-rs",
  "sha2",

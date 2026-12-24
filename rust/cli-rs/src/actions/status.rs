@@ -951,7 +951,7 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
-        let tracked = find_project_for_root(&model, &identity)?.ok()?;
+        let tracked = find_project_for_root(&model, &identity).ok()?;
         if check {
             if let Some(project) = &tracked {
                 let payload = match payload(&model, &env, &root, &identity, Some(project))? {
