@@ -13,6 +13,10 @@ pub struct AgentState {
     pub(crate) catalogs: crate::marketplace_catalog::Refreshing,
     /// The detached plugins whose link can still be put back.
     pub(crate) detaches: crate::library_plugin_copy::DetachUndos,
+    pub(crate) cloud_login: crate::device_login::Login,
+    pub(crate) github_login: crate::device_login::Login,
+    /// GitHub's servers.
+    pub(crate) github: cloud_rs::device_login::Github,
 }
 
 /// The lock of a state field. A request that panicked while holding it left a whole value (every

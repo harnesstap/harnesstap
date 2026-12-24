@@ -91,12 +91,14 @@ export const initialStatusStoreState: StatusStoreState = {
 export interface StatusFetchers {
   fetchStatus: (
     baseUrl: string,
+    token: string | null,
     depth: GlobalProfileStatusDepth,
     projectPath?: string,
     init?: { signal?: AbortSignal },
   ) => Promise<GlobalProfileStatus>;
   fetchProfiles: (
     baseUrl: string,
+    token: string | null,
     projectPath?: string,
     init?: { signal?: AbortSignal },
   ) => Promise<ProfileSummary[]>;
@@ -376,6 +378,7 @@ export function createStatusStore(
       try {
         const next = await fetchers.fetchStatus(
           client.baseUrl,
+          client.token,
           depth,
           projectPath || undefined,
           { signal },
@@ -415,6 +418,7 @@ export function createStatusStore(
       try {
         const next = await fetchers.fetchProfiles(
           client.baseUrl,
+          client.token,
           projectPath || undefined,
           { signal },
         );

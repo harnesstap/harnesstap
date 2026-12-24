@@ -354,12 +354,12 @@ fn git(env: &dyn Env, remote: Option<&str>, args: &[&str], limit: Duration) -> O
         .env("GCM_INTERACTIVE", "never")
         .env("LC_ALL", "C");
     if remote.is_some_and(|url| url.starts_with("https://github.com/"))
-        && let Some(token) = crate::cli::github_token(env)
+        && let Some(token) = crate::process::github_token(env)
     {
         let inherited = host_var(env, "GIT_CONFIG_PARAMETERS");
         command.env(
             "GIT_CONFIG_PARAMETERS",
-            cli_rs::actions::clone::config_parameters(inherited, &token.replace(['\r', '\n'], "")),
+            crate::clone::config_parameters(inherited, &token.replace(['\r', '\n'], "")),
         );
     }
     for (name, default) in [

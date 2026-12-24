@@ -93,7 +93,7 @@ describe("status store generation counter", () => {
     const full = deferred<GlobalProfileStatus>();
     const fast = deferred<GlobalProfileStatus>();
     const store = storeWith({
-      fetchStatus: (_baseUrl, depth) => (depth === "full" ? full.promise : fast.promise),
+      fetchStatus: (_baseUrl, _token, depth) => (depth === "full" ? full.promise : fast.promise),
     });
 
     const fullRequest = store.refreshStatus("full", "");

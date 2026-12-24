@@ -46,8 +46,15 @@
   },
   "home": [
     "d .harnesstap",
+    "d .harnesstap/trash",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]/.claude",
+    "d .harnesstap/trash/[ULID]/.claude",
     "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
-    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/trash/[ULID]/.claude/settings.json 644 87c10da811b5e3b9a167b0e752e5097fcb382245541f89b385a44f4e4b2f263c",
+    "f .harnesstap/trash/[ULID]/.claude/settings.json 644 c6c5d3f650bdf011d453798967bb4ef445b173df6e4d84c386fc806ae43a4489"
   ],
   "projects": [
     "d bare",

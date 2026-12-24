@@ -22,6 +22,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use agent_rs::clone::Staged;
+use agent_rs::skill_discovery::Skill;
 use apm_rs::targets::{assert_supported_harness_targets, unique_harness_targets};
 use collate_rs::locale_compare;
 use db_rs::paths::posix_join;
@@ -40,8 +42,7 @@ use plugin_model_rs::composition::{AddAttachment, CompositionHost, add_plugin_at
 use plugin_model_rs::{CreatePluginInput, create_plugin, get_plugin};
 use serde_json::{Map, Value, json};
 
-use super::add::{Skill, root_locale, staged_checkout};
-use super::clone::Staged;
+use super::add::{root_locale, staged_checkout};
 use super::resource::wizard;
 use super::{Ctx, Printed, print_json, reworded, thrown};
 use crate::commander::ActionCall;

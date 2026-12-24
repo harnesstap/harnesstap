@@ -77,10 +77,10 @@ fn normalize_marketplace_url(url: &str, home_root: &str) -> String {
         return path.map_or_else(|| trimmed.to_owned(), |path| strip_git_suffix(&path));
     }
     if let Some(rest) = trimmed.strip_prefix("~/") {
-        return resolve(&posix_resolve(&crate::cli::cwd(), home_root), rest);
+        return resolve(&posix_resolve(&crate::process::cwd(), home_root), rest);
     }
     if trimmed.starts_with("./") || trimmed.starts_with("../") || has_windows_drive(trimmed) {
-        return resolve(&crate::cli::cwd(), trimmed);
+        return resolve(&crate::process::cwd(), trimmed);
     }
     strip_git_suffix(trimmed)
 }
@@ -1015,7 +1015,7 @@ mod tests {
 
     #[test]
     fn urls_are_normalized() {
-        let cwd = crate::cli::cwd();
+        let cwd = crate::process::cwd();
         for (url, expected) in [
             ("  ", String::new()),
             ("~/a/../b.Git", "/h/b".into()),

@@ -4,17 +4,18 @@
 //!
 //! A refresh is one POST that makes the stored refresh token useless, so everything that could
 //! stop the run is checked first: what the store holds, and that a new one can be written next
-//! to it. After the request nothing is handed back ([`Failure::Unsent`] is never returned).
+//! to it. A store that cannot be read safely ends the run.
 
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use js_json_rs::JsonValue;
 use serde_json::{Map, Value, json};
 use url::Url;
 
-use crate::client::{Failure, Method, Request, may_receive, not_its_server, send};
+use crate::client::{Method, Request, may_receive, not_its_server, send};
 
 /// `ACCESS_TOKEN_SKEW_SECONDS`.
 const SKEW_SECONDS: f64 = 60.0;
@@ -50,18 +51,25 @@ pub struct Run<'a> {
     pub now: i64,
 }
 
+/// Held from reading the store to writing the new token: a refresh token is sent once, whatever
+/// the number of requests of this process that find the access token expired.
+static RENEWING: Mutex<()> = Mutex::new(());
+
 /// `ensureCloudAccountAccess(name)`: the account with a usable access token, refreshed when it
 /// is about to expire. `Ok(None)`: not signed in.
-pub fn ensure(path: &Path, name: Option<&str>, run: &Run) -> Result<Option<Account>, Failure> {
+pub fn ensure(path: &Path, name: Option<&str>, run: &Run) -> Result<Option<Account>, String> {
+    let settled = |stored: &Stored| stored.usable(run.now) || stored.refresh.is_none();
+    match Stored::read(path, name)? {
+        None => return Ok(None),
+        Some(stored) if settled(&stored) => return Ok(stored.current()),
+        Some(_) => {}
+    }
+    let _renewing = RENEWING.lock().unwrap_or_else(PoisonError::into_inner);
+    // Another request may have renewed it in the meantime.
     let Some(stored) = Stored::read(path, name)? else {
         return Ok(None);
     };
-    let usable = match (&stored.access, stored.expires_at) {
-        (None, _) => false,
-        (Some(_), None) => true,
-        (Some(_), Some(at)) => at > run.now as f64 + SKEW_SECONDS,
-    };
-    if usable || stored.refresh.is_none() {
+    if settled(&stored) {
         return Ok(stored.current());
     }
     match stored.renew(path, run)? {
@@ -72,13 +80,19 @@ pub fn ensure(path: &Path, name: Option<&str>, run: &Run) -> Result<Option<Accou
     }
 }
 
-/// `forceRefreshCloudAccountAccess(name)`, after a 401. `Ok(None)`: no new token.
+/// `forceRefreshCloudAccountAccess(name)`, after a 401 on the access token `rejected`. When the
+/// store holds another one by now, that is the new token. `Ok(None)`: no new token.
 pub fn force_refresh(
     path: &Path,
     name: Option<&str>,
+    rejected: &str,
     run: &Run,
-) -> Result<Option<Account>, Failure> {
+) -> Result<Option<Account>, String> {
+    let _renewing = RENEWING.lock().unwrap_or_else(PoisonError::into_inner);
     match Stored::read(path, name)? {
+        Some(stored) if stored.access.as_deref().is_some_and(|a| a != rejected) => {
+            Ok(stored.current())
+        }
         Some(stored) if stored.refresh.is_some() => match stored.renew(path, run)? {
             Renewed::Yes(account) => Ok(Some(account)),
             Renewed::SignedOut | Renewed::Failed(_) => Ok(None),
@@ -104,9 +118,16 @@ enum Renewed {
 }
 
 impl Stored {
-    /// `getCloudAccount(name)`. [`Failure::Unsent`] for a store the original may read or write
-    /// differently.
-    fn read(path: &Path, name: Option<&str>) -> Result<Option<Self>, Failure> {
+    /// Whether the access token can still be sent.
+    fn usable(&self, now: i64) -> bool {
+        self.access.is_some()
+            && self
+                .expires_at
+                .is_none_or(|at| at > now as f64 + SKEW_SECONDS)
+    }
+
+    /// `getCloudAccount(name)`.
+    fn read(path: &Path, name: Option<&str>) -> Result<Option<Self>, String> {
         if !path.exists() {
             return Ok(None);
         }
@@ -118,12 +139,12 @@ impl Stored {
             (Some(name), _) => name,
             (None, Some(Value::String(name))) => name,
             (None, None | Some(Value::Null)) => return Ok(None),
-            (None, Some(_)) => return Err(Failure::Unsent),
+            (None, Some(_)) => return Err(unusable(path)),
         };
         let account = match store.get("accounts") {
             Some(Value::Object(accounts)) => accounts.get(name),
             None | Some(Value::Null) => None,
-            Some(_) => return Err(Failure::Unsent),
+            Some(_) => return Err(unusable(path)),
         };
         let Some(Value::Object(account)) = account.filter(|_| !name.is_empty()) else {
             return Ok(None);
@@ -132,21 +153,21 @@ impl Stored {
             None | Some(Value::Null) => Ok(None),
             Some(Value::String(s)) if s.is_empty() => Ok(None),
             Some(Value::String(s)) if sendable(s) => Ok(Some(s.clone())),
-            Some(_) => Err(Failure::Unsent),
+            Some(_) => Err(unusable(path)),
         };
         let (access, refresh) = (token("accessToken")?, token("refreshToken")?);
         if access.is_none() && refresh.is_none() {
             return Ok(None);
         }
         let Some(Value::String(base)) = account.get("cloudBaseUrl") else {
-            return Err(Failure::Unsent);
+            return Err(unusable(path));
         };
         Ok(Some(Stored {
             name: name.to_owned(),
             base_url: base.trim_end_matches('/').to_owned(),
             access,
             refresh,
-            expires_at: expires_at(account.get("accessTokenExpiresAt"))?,
+            expires_at: expires_at(account.get("accessTokenExpiresAt")),
             store,
         }))
     }
@@ -162,15 +183,15 @@ impl Stored {
     }
 
     /// `refreshCloudAccessToken`, then `updateCloudAccount` or `clearCloudTokens`.
-    fn renew(self, path: &Path, run: &Run) -> Result<Renewed, Failure> {
+    fn renew(self, path: &Path, run: &Run) -> Result<Renewed, String> {
         let Some(refresh) = &self.refresh else {
             return Ok(Renewed::Failed(self));
         };
         let url = format!("{}/api/cli/token/refresh", self.base_url);
         if !Url::parse(&url).is_ok_and(|u| may_receive(&u, &self.base_url)) {
-            return Err(Failure::Failed(not_its_server(&url)));
+            return Err(not_its_server(&url));
         }
-        let file = NewStore::open(path).ok_or(Failure::Unsent)?;
+        let file = NewStore::open(path).ok_or_else(|| unusable(path))?;
         let body = json!({ "refresh_token": refresh });
         let request = Request {
             json: Some(&body),
@@ -178,8 +199,7 @@ impl Stored {
         };
         let answer = match send(&request, run.cli_version, run.env) {
             Ok(answer) => answer,
-            Err(Failure::Unsent) => return Err(Failure::Unsent),
-            Err(Failure::Failed(_)) => return Ok(Renewed::Failed(self)),
+            Err(_) => return Ok(Renewed::Failed(self)),
         };
         // Another run may have renewed, signed out or replaced the account meanwhile. The store is
         // written only while the account is the one whose token was sent; the new token then
@@ -247,38 +267,38 @@ impl Stored {
     }
 }
 
+fn unusable(path: &Path) -> String {
+    format!("The accounts file cannot be used: {}", path.display())
+}
+
 /// Whether a token can be a header value. Node takes Latin-1 too; no server issues that.
 fn sendable(token: &str) -> bool {
     token.bytes().all(|b| (0x21..=0x7e).contains(&b))
 }
 
 /// `loadCloudAccounts`: `None` for the default store.
-fn load(path: &Path) -> Result<Option<Value>, Failure> {
-    let bytes = fs::read(path).map_err(|_| Failure::Unsent)?;
-    let text = String::from_utf8(bytes).map_err(|_| Failure::Unsent)?;
-    let store = match js_json_rs::parse_bounded(&text).ok_or(Failure::Unsent)? {
-        Ok(store @ JsonValue::Object(_)) => store.to_value().ok_or(Failure::Unsent)?,
+fn load(path: &Path) -> Result<Option<Value>, String> {
+    let bytes = fs::read(path).map_err(|_| unusable(path))?;
+    let text = String::from_utf8(bytes).map_err(|_| unusable(path))?;
+    let store = match js_json_rs::parse_bounded(&text).ok_or_else(|| unusable(path))? {
+        Ok(store @ JsonValue::Object(_)) => store.to_value().ok_or_else(|| unusable(path))?,
         _ => return Ok(None),
     };
     // A lone surrogate reads as U+FFFD here; the original writes the escape back.
     if store.to_string().contains('\u{FFFD}') {
-        return Err(Failure::Unsent);
+        return Err(unusable(path));
     }
     Ok(Some(store))
 }
 
-/// `parseExpiresAtSeconds`. A date is left to the original: HarnessTap writes seconds.
-fn expires_at(value: Option<&Value>) -> Result<Option<f64>, Failure> {
-    match value {
-        Some(Value::Number(n)) => Ok(n.as_f64()),
-        Some(Value::String(s)) if !s.is_empty() => {
-            if s.len() <= 15 && s.bytes().all(|b| b.is_ascii_digit()) {
-                Ok(s.parse().ok())
-            } else {
-                Err(Failure::Unsent)
-            }
+/// `parseExpiresAtSeconds`. Any other text is no known time: the server says when to renew.
+fn expires_at(value: Option<&Value>) -> Option<f64> {
+    match value? {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) if s.len() <= 15 && s.bytes().all(|b| b.is_ascii_digit()) => {
+            s.parse().ok()
         }
-        _ => Ok(None),
+        _ => None,
     }
 }
 
@@ -369,7 +389,7 @@ mod tests {
         }
     }
 
-    fn token(got: Result<Option<Account>, Failure>) -> Result<Option<String>, Failure> {
+    fn token(got: Result<Option<Account>, String>) -> Result<Option<String>, String> {
         got.map(|a| a.map(|a| a.access_token))
     }
 
@@ -457,7 +477,7 @@ mod tests {
             assert_eq!(main.get("refreshToken").is_some(), kept, "{line}");
             assert_eq!(main.get("accessTokenExpiresAt").is_some(), kept);
             assert_eq!(main["orgSlug"], "old");
-            assert_eq!(token(force_refresh(&path, None, &run())), Ok(None));
+            assert_eq!(token(force_refresh(&path, None, "a1", &run())), Ok(None));
             assert_eq!(files(&dir), 1);
         }
     }
@@ -510,7 +530,7 @@ mod tests {
             let mut main = account("x", json!(1));
             main["cloudBaseUrl"] = json!(base);
             let (dir, path) = store(main);
-            let Err(Failure::Failed(text)) = ensure(&path, None, &run()) else {
+            let Err(text) = ensure(&path, None, &run()) else {
                 panic!("{base}");
             };
             assert!(text.contains("only sent to its own server") && !text.contains("r1"));
@@ -519,10 +539,34 @@ mod tests {
     }
 
     #[test]
-    fn a_store_read_another_way_is_held_before_any_request() {
+    fn requests_at_the_same_time_send_the_refresh_token_once() {
+        let body = br#"{"access_token":"a2","refresh_token":"r2","expires_in":3600}"#;
+        for forced in [false, true] {
+            // The stub answers one request only: a second one would fail.
+            let (addr, requests) = serve(Some(http("200 OK", "", body.len(), body)));
+            let (dir, path) = store(account(&addr.to_string(), json!(1)));
+            std::thread::scope(|scope| {
+                let all: Vec<_> = (0..8)
+                    .map(|_| {
+                        scope.spawn(|| match forced {
+                            true => token(force_refresh(&path, None, "a1", &run())),
+                            false => token(ensure(&path, None, &run())),
+                        })
+                    })
+                    .collect();
+                for one in all {
+                    assert_eq!(one.join().unwrap(), Ok(Some("a2".to_owned())), "{forced}");
+                }
+            });
+            assert!(requests.recv().is_ok() && requests.try_recv().is_err());
+            assert_eq!(files(&dir), 1);
+        }
+    }
+
+    #[test]
+    fn a_store_that_cannot_be_used_ends_the_run_before_any_request() {
         let (addr, requests) = serve(Some(http("500 No", "", 0, b"")));
         for (key, value) in [
-            ("accessTokenExpiresAt", json!("2026-12-23T00:00:00Z")),
             ("accessToken", json!(1)),
             ("refreshToken", json!("é")),
             ("cloudBaseUrl", Value::Null),
@@ -533,14 +577,10 @@ mod tests {
             let (_dir, path) = store(main);
             assert_eq!(
                 token(ensure(&path, None, &run())),
-                Err(Failure::Unsent),
+                Err(unusable(&path)),
                 "{key}"
             );
         }
-        let (_dir, path) = store(account(&addr.to_string(), json!(1)));
-        let env = |name: &str| (name == "NODE_OPTIONS").then(String::new);
-        let run = Run { env: &env, ..run() };
-        assert_eq!(token(ensure(&path, None, &run)), Err(Failure::Unsent));
         assert!(requests.try_recv().is_err());
     }
 
@@ -549,7 +589,7 @@ mod tests {
         let (_dir, path) = store(json!({ "cloudBaseUrl": "https://a.test" }));
         for name in [None, Some("other"), Some("missing"), Some("")] {
             assert_eq!(token(ensure(&path, name, &run())), Ok(None), "{name:?}");
-            assert_eq!(token(force_refresh(&path, name, &run())), Ok(None));
+            assert_eq!(token(force_refresh(&path, name, "a1", &run())), Ok(None));
         }
         for text in ["", "{", "[]", "null", "{}", r#"{"default_account":null}"#] {
             fs::write(&path, text).unwrap();

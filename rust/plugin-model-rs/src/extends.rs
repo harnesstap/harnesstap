@@ -19,12 +19,13 @@ use crate::cloud_error::{
 };
 use crate::dependency::{DependencyView, dependencies_from_resources, is_host_plugin_pin_resource};
 use crate::upstream::{
-    PluginUpstream, exportable_upstream, is_catalog_upstream_ref, upstream_ref_base,
+    PluginUpstream, exportable_upstream, is_catalog_upstream_ref, set_plugin_upstream,
+    upstream_ref_base,
 };
 use crate::versioning::mark_plugin_dirty;
 use crate::{
-    AttachedResource, Plugin, Result, get_plugin_by_id, get_plugin_resources, resolve_ap_name,
-    transaction,
+    AttachedResource, Plugin, Result, add_resource_to_plugin, get_plugin_by_id,
+    get_plugin_resources, resolve_ap_name, set_plugin_resource_order, transaction,
 };
 
 /// `MAX_EXCLUDE_ENTRIES`: Cloud accepts at most this many per package.
@@ -414,6 +415,71 @@ pub fn list_composed_items(ctx: &Ctx, plugin_id: &str) -> Result<Vec<ComposedIte
     compose_items(ctx, plugin_id, &chain)
 }
 
+/// `detachPlugin`'s result, with what an undo needs: the ids it attached and the order the
+/// plugin's own items had.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Detached {
+    pub plugin: Plugin,
+    pub added: Vec<String>,
+    /// The hidden entries, which no longer apply.
+    pub hidden: Vec<String>,
+    pub own_order: Vec<String>,
+}
+
+/// `detachPlugin` once the plugin is found: what a keep-in-sync child shows becomes its own
+/// attachments and the link becomes `fork`. Library rows only, all or none of them; a missing
+/// parent fails before anything changes.
+pub fn detach_plugin(ctx: &Ctx, plugin: &Plugin) -> Result<Detached> {
+    let upstream = match &plugin.upstream {
+        Some(upstream) if upstream.kind == "extends" => upstream,
+        _ => {
+            return Err(format!(
+                "{} does not keep in sync with a parent; there is nothing to detach.",
+                plugin.name
+            ));
+        }
+    };
+    let items = list_composed_items(ctx, &plugin.id)?;
+    let hidden = list_plugin_excludes(ctx, &plugin.id)?;
+    let own_order: Vec<String> = get_plugin_resources(ctx, &plugin.id)?
+        .into_iter()
+        .map(|r| r.resource.id)
+        .collect();
+    let fork = PluginUpstream {
+        kind: "fork".to_owned(),
+        ..upstream.clone()
+    };
+    let parent_id = plugin.upstream_plugin_id.as_deref().unwrap_or_default();
+    let mut added = Vec::new();
+    transaction(ctx, || {
+        mark_plugin_dirty(ctx, &plugin.id)?;
+        for item in &items {
+            let id = &item.resource.resource.id;
+            if item.source != "parent" || own_order.contains(id) {
+                continue;
+            }
+            add_resource_to_plugin(ctx, &plugin.id, id, item.resource.harness_scope.as_ref())?;
+            added.push(id.clone());
+        }
+        let order: Vec<&str> = items
+            .iter()
+            .map(|item| item.resource.resource.id.as_str())
+            .collect();
+        set_plugin_resource_order(ctx, &plugin.id, &order)?;
+        set_plugin_upstream(ctx, &plugin.id, &fork, parent_id)?;
+        write_plugin_excludes::<&str>(ctx, &plugin.id, &[])?;
+        Ok(())
+    })?;
+    let plugin = get_plugin_by_id(ctx, &plugin.id)?
+        .ok_or_else(|| format!("Plugin not found after detach: {}", plugin.name))?;
+    Ok(Detached {
+        plugin,
+        added,
+        hidden,
+        own_order,
+    })
+}
+
 /// `getComposedPluginResources`: exactly `getPluginResources` for a plugin
 /// that does not extend anything.
 pub fn get_composed_plugin_resources(ctx: &Ctx, plugin_id: &str) -> Result<Vec<AttachedResource>> {
@@ -620,7 +686,14 @@ pub fn cloud_publish_error_message(plugin: &Plugin, error: &CloudFailure) -> Opt
             let why = detail.message.as_deref().map_or_else(String::new, |m| {
                 format!(" ({})", m.strip_suffix('.').unwrap_or(m))
             });
-            let fix = detail.entry.as_deref().map_or_else(String::new, |e| {
+            // The entry comes from the server: only a plain one goes in a command to copy.
+            let plain = |text: &str| {
+                let allowed = |b: u8| b.is_ascii_alphanumeric() || b"_./:@+=,-".contains(&b);
+                !text.starts_with('-') && text.bytes().all(allowed)
+            };
+            let fixable = detail.entry.as_deref();
+            let fixable = fixable.filter(|e| plain(e) && plain(&plugin.name));
+            let fix = fixable.map_or_else(String::new, |e| {
                 format!(
                     " Run `ht plugin edit {} --unhide {e}` and publish again.",
                     plugin.name

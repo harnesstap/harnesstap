@@ -5,11 +5,10 @@
 //! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why`
 //! (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
 //! checks the original runs before its lookup pass; a plugin it finds goes to the original.
-//! `list --remote-only` answers a catalog lookup refused before any connection.
-//! Hands back: the rest of the remote catalog, wizards and prompts, a TTY, a `TZ` that names no
-//! zone file, timestamps not in `toISOString`'s form, table text other than printable ASCII and a
-//! `show` the original would report to telemetry.
+//! Hands back: wizards and prompts, a `TZ` that names no zone file, timestamps not in
+//! `toISOString`'s form and a `show` the original would report to telemetry.
 
+use agent_rs::plugin_doctor::{DOCTOR_CHECKS, has_install_rows};
 use std::path::Path;
 
 use apm_bundle_rs::ap_import::plugin_install_root_path;
@@ -31,6 +30,7 @@ use serde_json::{Value, json};
 use super::harness::{ctx as model_ctx, open};
 use super::mcp::{undriven, undriven_lines};
 use super::plugin_check;
+use super::remote_list::collect;
 use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
@@ -42,30 +42,6 @@ use crate::commander::ActionCall;
 
 /// `CLI_HINTS.pluginList`.
 const SHOW_HINT: &str = "Run ht plugin list to see your plugins.";
-
-/// `listPluginDoctorChecks`: id and description, in registration order.
-pub(super) const DOCTOR_CHECKS: [(&str, &str); 5] = [
-    (
-        "empty-plugin",
-        "Detect plugins that do not contain any resources",
-    ),
-    (
-        "duplicate-resources",
-        "Detect duplicate resource type/name entries in a plugin",
-    ),
-    (
-        "empty-content",
-        "Detect resources whose definition is empty or incomplete",
-    ),
-    (
-        "plugin-metadata",
-        "Validate plugin refs, versions, and Claude plugin metadata",
-    ),
-    (
-        "skipped-files",
-        "Detect package files that import skipped (bad frontmatter, unsupported dirs)",
-    ),
-];
 
 /// Text whose width this port measures like `renderTable`: printable ASCII and the profile
 /// mark `◎` (one column for cli-table3, one UTF-16 unit for the widths).
@@ -132,59 +108,29 @@ pub(super) fn strict_format(call: &ActionCall) -> Option<Format> {
 }
 
 /// `handlePluginListCommand` with `--remote-only` (`plugin list`, and `profile list` with the
-/// `profile` tag), when the catalog lookup is refused before any connection (`cloud_rs`): the
-/// one scope source's `ui.warn`, then the empty listing. Hands back the remote search wizard, a
-/// `cloud-accounts.json` (`ensureCloudAccountAccess` may refresh a token), a config with
-/// `catalog` settings (registered catalogs, connected orgs and plugins, a base URL), and every
-/// request that would go out.
+/// `profile` tag): the catalogs' plugins. Hands back the remote search wizard.
 pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Option<Printed> {
-    let host = ctx.host;
     // The action opens the database, then parses --format inside its `try`.
+    open(ctx.host)?;
     let format = match output_format(call) {
         Ok(format) => format,
-        Err(printed) => {
-            open(host)?;
-            return Some(printed);
-        }
+        Err(printed) => return Some(printed),
     };
     let json = matches!(format, Format::Json);
-    let search = opt_str(call, "search");
-    let searched = search.is_some_and(|q| !trim(q).is_empty());
+    let searched = opt_str(call, "search").is_some_and(|q| !trim(q).is_empty());
     // shouldUseInteractiveRemoteSearch.
-    if searched && wizard(ctx, json) {
+    if (searched && wizard(ctx, json)) || !ctx.answers(!json && uncolored()) {
         return None;
     }
-    let catalog = crate::catalog::catalog(
-        host,
-        &db_rs::paths::harnesstap_dir(ctx),
-        opt_str(call, "baseUrl"),
-    )?;
-    if !ctx.answers(!json && uncolored()) {
-        return None;
-    }
-    let url = cloud_rs::public_plugins_url(
-        &catalog.base_url,
-        &cloud_rs::ListOptions {
-            q: search,
-            tag,
-            limit: Some(if searched { 25 } else { 50 }),
-            orgs: &cloud_rs::OPEN_CATALOG_ORG_ALIASES,
-            ..Default::default()
-        },
-    );
-    let error = cloud_rs::fetch_refused(&url)?;
-    open(host)?;
-    if json {
-        return Some(print_json(&json!([])));
-    }
-    let mut out = Printed::styled();
-    out.warn(&format!("{}: {error}", cloud_rs::DEFAULT_CATALOG_ORG_SLUG));
-    if searched {
-        out.info("No remote results.");
-    }
-    out.log("");
-    out.info("0 remote plugins across 1 source");
-    Some(out)
+    Some(match collect(call, ctx, tag) {
+        Err(message) => fail(&undriven_lines(&message), &[]),
+        Ok(remote) if json => print_json(&json!(remote.plugins())),
+        Ok(remote) => {
+            let mut out = Printed::styled();
+            remote.print(ctx, &mut out, None);
+            out
+        }
+    })
 }
 
 /// `plugin list` (alias `ls`) of local plugins.
@@ -193,9 +139,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let flag = |key: &str| opts.get(key).is_some_and(truthy);
     if flag("remoteOnly") {
         return remote_only(call, ctx, opt_str(call, "tag"));
-    }
-    if flag("remote") {
-        return None;
     }
     let host = ctx.host;
     // The action opens the database, then parses --format inside its `try`.
@@ -213,8 +156,21 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let plugins = filter_local(list_plugins(&model_ctx(&db, &env)).ok()?, call);
+    let remote = match flag("remote").then(|| collect(call, ctx, opt_str(call, "tag"))) {
+        Some(Err(message)) => return Some(fail(&undriven_lines(&message), &[])),
+        remote => remote.and_then(Result::ok),
+    };
     if json {
-        return Some(print_json(&serde_json::to_value(&plugins).ok()?));
+        let local = serde_json::to_value(&plugins).ok()?;
+        return Some(print_json(&match remote {
+            None => local,
+            Some(remote) => json!({
+                "local": local,
+                "remote": remote.plugins(),
+                "sources": remote.stats(),
+                "timedOut": remote.timed_out(),
+            }),
+        }));
     }
     let show_id = flag("showId");
     let mut rows: Vec<[String; 5]> = plugins
@@ -236,17 +192,15 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 version_label(p),
                 p.description.clone(),
             ]
+            .map(|cell| undriven(&cell))
         })
         .collect();
-    if rows.iter().flatten().any(|c| !narrow(c)) {
-        return None;
-    }
     // formatLocalPluginListName: the profile mark is accented in the cell (its codes count in
     // the column's width, as `.length` does).
     let theme = theme();
     for (row, p) in rows.iter_mut().zip(&plugins) {
         if is_profile(p) {
-            row[1] = format!("{} {}", theme.style(Token::Accent, "◎"), p.name);
+            row[1] = format!("{} {}", theme.style(Token::Accent, "◎"), undriven(&p.name));
         }
     }
     // formatOriginCell.
@@ -295,6 +249,9 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         &format!("Local plugins ({})", plugins.len()),
     ));
     out.stdout.push_str(&table);
+    if let Some(remote) = remote {
+        remote.print(ctx, &mut out, Some(plugins.len()));
+    }
     Some(out)
 }
 
@@ -453,18 +410,6 @@ fn installed_source_name(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Optio
         _ => None,
     };
     Some(name.map(str::to_owned))
-}
-
-/// Whether `recordedPluginInstallRoot` may find this plugin's install folder.
-pub(super) fn has_install_rows(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<bool> {
-    mctx.db
-        .conn
-        .query_row(
-            "SELECT EXISTS (SELECT 1 FROM plugin_install_files WHERE plugin_name = ? AND plugin_version = ?)",
-            [&plugin.name, &plugin.version],
-            |r| r.get(0),
-        )
-        .ok()
 }
 
 /// `resolveConfiguredPlugin(selector, plugin)`.
@@ -804,27 +749,6 @@ fn render_show(
     Some(lines.join("\n"))
 }
 
-/// `plugin pull` and `profile pull` (`handlePluginInstallCommand`) for a selector
-/// `parsePluginSelector` rejects: every path through `resolveInstallSelector` parses it before
-/// any catalog call, and the action prints it with `ui.danger`. A selector that parses goes on
-/// to [`pull_refused`].
-pub(super) fn pull(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let selector = call.args.first().and_then(Value::as_str)?;
-    // An invalid --format is printed with ui.danger in its own words; left to the original.
-    output_format(call).ok()?;
-    let Err(message) = parse_plugin_selector(selector) else {
-        return pull_refused(call, ctx, selector);
-    };
-    let mut out = Printed::styled();
-    out.danger(&message);
-    out.code = 1;
-    if !ctx.answers(out.themed) {
-        return None;
-    }
-    open(ctx.host)?;
-    Some(out)
-}
-
 /// `plugin versions <plugin>`.
 pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
@@ -1057,92 +981,7 @@ pub(super) fn first_arg(call: &ActionCall) -> Option<&str> {
     call.args.first().and_then(Value::as_str)
 }
 
-/// Opens the database (`getDb`, `initializeSchema`) and whether `getPlugin(selector)`, or
-/// `resolvePluginSelector(selector)` when `resolve`, finds nothing.
-fn missing(ctx: &Ctx, selector: &str, resolve: bool) -> Option<bool> {
-    let host = ctx.host;
-    let db = open(host)?;
-    let env = |n: &str| host.var(n);
-    let mctx = model_ctx(&db, &env);
-    let found = if resolve {
-        resolve_plugin_selector(&mctx, selector).ok()?
-    } else {
-        get_plugin(&mctx, selector).ok()?
-    };
-    Some(found.is_none())
-}
-
 /// `shouldUseInteractivePluginListBrowse` of a human run: a search prints a list instead.
 pub(super) fn browses(call: &ActionCall, ctx: &Ctx) -> bool {
     opt_str(call, "search").is_none_or(|q| trim(q).is_empty()) && wizard(ctx, false)
-}
-
-/// `ui.danger("Plugin not found: <selector>")`, exit code 1.
-fn danger_not_found(selector: &str) -> Printed {
-    let mut out = Printed::styled();
-    out.danger(&format!("Plugin not found: {selector}"));
-    out.code = 1;
-    out
-}
-
-/// `plugin publish <plugin>` (`handlePluginPublishCommand`) for a plugin not in the library.
-pub(super) fn publish(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let name = first_arg(call)?;
-    if !ctx.answers(uncolored()) || !missing(ctx, name, false)? {
-        return None;
-    }
-    Some(danger_not_found(name))
-}
-
-/// `plugin pull` and `profile pull` of a selector that parses, when a bare name's catalog lookup
-/// (`resolveInstallSelector`) fails in a way `crate::catalog` answers, a published selector's
-/// download (`installPluginFromCatalog`) is refused before any connection, or the selector is
-/// out of the catalog scope: the `ui.danger` line and its hints, exit code 1
-/// (`handleProfilePullCommand` stops there too). Hands back `--org`, `--catalog` or `--version`,
-/// a published selector whose name the library holds (`assertInstallPluginNameAvailable`), and
-/// everything else.
-fn pull_refused(call: &ActionCall, ctx: &Ctx, selector: &str) -> Option<Printed> {
-    let opts = call.opts();
-    if ["org", "catalog", "version"]
-        .iter()
-        .any(|key| opts.get(*key).is_some_and(truthy))
-    {
-        return None;
-    }
-    let host = ctx.host;
-    let env = |n: &str| host.var(n);
-    let catalog = crate::catalog::catalog(
-        host,
-        &db_rs::paths::harnesstap_dir(ctx),
-        opt_str(call, "baseUrl"),
-    )?;
-    if !ctx.answers(uncolored()) {
-        return None;
-    }
-    let refused = |error: &str, hints: &[String]| {
-        let mut out = Printed::styled();
-        let hints: Vec<&str> = hints.iter().map(String::as_str).collect();
-        let line = render_danger(&theme(), error, None, Some(&hints));
-        out.stderr.push_str(&format!("{line}\n"));
-        out.code = 1;
-        out
-    };
-    if let ParsedPluginSelector::Published {
-        org,
-        catalog: slug,
-        name,
-        version,
-    } = parse_plugin_selector(selector).ok()?
-    {
-        return super::scan::library(ctx, |db| {
-            if get_plugin(&model_ctx(db, &env), &name).ok()?.is_some() {
-                return None;
-            }
-            let error = catalog.download_refused(&org, &slug, &name, version.as_deref())?;
-            Some(refused(&error, &[]))
-        });
-    }
-    let (error, hints) = crate::catalog::install_selector_error(&catalog, selector)?;
-    open(host)?;
-    Some(refused(&error, &hints))
 }

@@ -4,14 +4,15 @@
 //! be refreshed and rewritten), telemetry on (`login` sends its connect events), catalog
 //! settings, an invalid `--format` (thrown past the action) and every request that would go out
 //! hand back.
-//! `logout` is local whatever tokens the account has; it hands back a store that is not an object
-//! of accounts and U+FFFD in what it writes (it may be a lone surrogate the original writes back).
+//! `logout` is local whatever tokens the account has; it refuses a store it could not write back
+//! as it is.
 
 use std::path::Path;
 
 use emit_rs::js::truthy;
 use serde_json::{Map, Value, json};
 
+use super::mcp::visible;
 use super::plugin::strict_format;
 use super::{ActionCall, Ctx, Format, Printed, fail, opt_str, print_json, thrown, uncolored};
 
@@ -64,12 +65,14 @@ pub(super) fn login(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if telemetry_rs::is_telemetry_enabled(&env, &dir) {
         return None;
     }
-    let catalog = crate::catalog::catalog(ctx.host, &dir, opt_str(call, "baseUrl"))?;
+    let config = super::remote::settings(ctx).ok()?;
+    let given = opt_str(call, "baseUrl");
+    let root = config.base_url(given, env("HARNESSTAP_CLOUD_URL").as_deref());
     // fetch_refused waits out the retry delays: only for an output that is printed.
     if !ctx.answers(false) {
         return None;
     }
-    let url = format!("{}/api/cli/device/code", catalog.base_url);
+    let url = format!("{}/api/cli/device/code", root.trim_end_matches('/'));
     Some(fail(&cloud_rs::fetch_refused(&url)?, &[]))
 }
 
@@ -97,54 +100,46 @@ pub(super) fn load_accounts(path: &str) -> Option<Map<String, Value>> {
     accounts.is_object().then_some(store)
 }
 
-/// Opens the store for `writeStore`, but never readable by others, not even while it is written.
-fn create_store(dir: &str, path: &str) -> std::io::Result<std::fs::File> {
-    std::fs::create_dir_all(dir)?;
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    let file = options.open(path)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = file.set_permissions(std::fs::Permissions::from_mode(0o600));
-    }
-    Ok(file)
-}
-
 /// `auth logout` (`handleCloudLogoutCommand`). As in the original, a name the store does not
 /// have is "logged out" too, and a store that does not parse is replaced.
 pub(super) fn logout(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    if !ctx.answers(uncolored()) {
+        return None;
+    }
     let dir = db_rs::paths::harnesstap_dir(ctx);
     let path = db_rs::paths::posix_join(&[&dir, "cloud-accounts.json"]);
-    let mut store = load_accounts(&path)?;
-    let name = match (opt_str(call, "account"), store.get("default_account")) {
-        (Some(name), _) => name.to_owned(),
-        (None, Some(Value::String(name))) => name.clone(),
-        (None, Some(other)) if truthy(other) => return None,
-        (None, _) => String::new(),
+    let unusable = || {
+        thrown(&format!(
+            "The cloud accounts file cannot be used: {path}. Fix it or remove it, then sign in again."
+        ))
     };
+    let Some(mut store) = load_accounts(&path) else {
+        return Some(unusable());
+    };
+    let default = store.get("default_account").and_then(Value::as_str);
+    let name = opt_str(call, "account")
+        .or(default)
+        .unwrap_or_default()
+        .to_owned();
     let mut out = Printed::styled();
     if name.is_empty() {
         out.warn("No cloud account configured.");
         return Some(out);
     }
-    let accounts = store.get_mut("accounts")?.as_object_mut()?;
     // `client.revokeRefreshToken()` sends no request, whatever tokens the account has.
-    accounts.shift_remove(&name);
+    if let Some(Value::Object(accounts)) = store.get_mut("accounts") {
+        accounts.shift_remove(&name);
+    }
     if store.get("default_account").and_then(Value::as_str) == Some(name.as_str()) {
         store.shift_remove("default_account");
     }
     let text = emit_rs::json::stringify(&Value::Object(store), "  ");
-    if text.contains('\u{FFFD}') || name.contains('\u{FFFD}') || !ctx.answers(uncolored()) {
-        return None;
+    if text.contains('\u{FFFD}') {
+        return Some(unusable());
     }
-    let mut file = create_store(&dir, &path).ok()?;
-    // The store is truncated by now: handing back would make the original replace it.
-    if let Err(error) = std::io::Write::write_all(&mut file, text.as_bytes()) {
-        return Some(thrown(&format!("Could not write {path}: {error}")));
+    if let Err(e) = cloud_rs::device_login::write_private(Path::new(&path), &text) {
+        return Some(thrown(&format!("Could not write {path}: {}", e.kind())));
     }
-    out.success(&format!("Logged out: {name}"));
+    out.success(&format!("Logged out: {}", visible(&name)));
     Some(out)
 }

@@ -146,6 +146,17 @@ pub(crate) fn in_progress(ctx: &Ctx) -> bool {
     locked(&ctx.state.switches.0).active.is_some()
 }
 
+/// The answer to a write while a switch runs.
+pub(crate) fn busy() -> Response {
+    Response::json(
+        409,
+        &json!({
+            "error": "switch_in_progress",
+            "message": "Another profile switch is already running",
+        }),
+    )
+}
+
 /// The sidecar is about to stop: the running switch, if any, ends before its next step.
 pub fn stop(ctx: &Ctx) {
     let mut inner = locked(&ctx.state.switches.0);
@@ -412,11 +423,7 @@ pub fn handle_switch(request: &Request, ctx: &Ctx) -> Response {
     };
     let registry = &ctx.state.switches;
     let Some(id) = registry.reserve() else {
-        return error(
-            409,
-            "switch_in_progress",
-            "Another profile switch is already running",
-        );
+        return busy();
     };
     let conflicts = if parsed.confirm_owned_overwrite || parsed.scope == Scope::Project {
         Ok(None)
@@ -476,7 +483,10 @@ pub fn handle_switch_cancel(request: &Request, id: &str, ctx: &Ctx) -> Response 
 
 /// `handleSwitchEvents` for a caller that cannot stream: every event so far. The server streams
 /// them with [`subscribe`] instead.
-pub fn handle_switch_events(id: &str, ctx: &Ctx) -> Response {
+pub fn handle_switch_events(request: &Request, id: &str, ctx: &Ctx) -> Response {
+    if let Some(denied) = auth::require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
     let events = std::sync::Arc::new(Mutex::new(Vec::new()));
     let sink = events.clone();
     let found = subscribe(
@@ -711,12 +721,11 @@ mod tests {
                 })
             ));
         });
-        let events = locked(&seen).clone();
-        events
+        std::mem::take(&mut *locked(&seen))
     }
 
     fn run_all(home: &Home, state: &AgentState) {
-        home.with(state, |ctx| run_pending(ctx));
+        home.with(state, run_pending);
     }
 
     fn active(home: &Home) -> Option<String> {

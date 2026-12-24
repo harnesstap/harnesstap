@@ -13,10 +13,11 @@ pub mod auth;
 pub mod body;
 pub mod boot;
 mod bootstrap;
-mod cli;
+pub mod clone;
 mod cloud_auth;
 mod cloud_signed_out;
 pub mod cors;
+mod device_login;
 mod discover_search;
 mod environments;
 mod executable_grant;
@@ -38,6 +39,7 @@ mod library_resource_files;
 mod library_resources;
 mod marketplace_catalog;
 mod marketplace_reachability;
+pub mod marketplace_refresh;
 mod marketplace_remove;
 mod marketplace_tree;
 mod marketplace_update;
@@ -45,17 +47,21 @@ mod marketplaces;
 mod migrate;
 mod notifications;
 mod open_path;
+pub mod plugin_doctor;
 mod plugin_resource_show;
+mod process;
 mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
 mod profile_cloud;
+mod profile_contents;
 mod profile_create;
 mod profile_cut;
 mod profile_default_env;
 mod profile_delete;
 mod profile_detail;
 mod profile_discard;
+mod profile_expected;
 mod profile_file_diff;
 mod profile_patch;
 mod profile_plugin_add;
@@ -70,8 +76,10 @@ mod project_use;
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;
+mod scope_path;
 mod settings_updates;
-mod stash;
+pub mod skill_discovery;
+pub mod stash;
 pub mod state;
 mod status;
 pub mod switch;
@@ -83,7 +91,7 @@ mod updates;
 
 use apm_rs::executable_trust::GrantSide;
 use db_rs::paths::Env;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 /// One request as the sidecar receives it.
 #[derive(Debug, Clone, Default)]
@@ -197,7 +205,7 @@ impl Target {
 }
 
 /// The methods the parity routes that answer 405 are ported for. They compare `request.method` as
-/// it is; HEAD (its body is dropped by the server) and any other method are handed back.
+/// it is; HEAD and any other method are unknown routes (404).
 const PARITY_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
 /// Whether `path` is absolute and `join` and `resolve` leave it as it is, a trailing slash aside.
@@ -207,16 +215,13 @@ pub(crate) fn is_normalized(path: &str) -> bool {
         && !path.split('/').any(|part| matches!(part, "." | ".."))
 }
 
-/// Whether `profile-apply.lock` exists: a switch or an apply may be running, which the original
-/// also knows from its memory (#846).
+/// Whether a switch, an apply or a stash is running, here or in another process.
 pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
-    std::path::Path::new(&db_rs::paths::harnesstap_dir(ctx.env))
-        .join("profile-apply.lock")
-        .exists()
+    fs_layer_rs::profile_apply_lock::is_held(ctx.env)
 }
 
-/// `createAgentFetchHandler`'s dispatch, for the routes ported so far. `None`: the original
-/// answers this request.
+/// `createAgentFetchHandler`'s dispatch, behind one token check. `None`: a route cannot answer
+/// this request yet (the server says so with a 501).
 ///
 /// The original sidecar runs on Bun, whose `readdirSync` lists folders in the file system's
 /// order, so every route runs with [`emit_rs::listing::ListingOrder::Disk`] (the CLI keeps
@@ -227,26 +232,61 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     })
 }
 
+/// [`handle`] for the CLI, whose commands run the same services: folders are listed sorted, as
+/// Node does.
+pub fn handle_sorted(request: &Request, ctx: &Ctx) -> Option<Response> {
+    emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Sorted, || {
+        dispatch(request, ctx)
+    })
+}
+
+/// Whether [`handle`] routes `request` by exactly its method and `path`. It routes by the
+/// upper-cased method and the resolved path, so a caller that decides something by the ones it
+/// received answers a request spelled another way itself.
+pub fn is_canonical(request: &Request, path: &str) -> bool {
+    !request.method.bytes().any(|b| b.is_ascii_lowercase())
+        && Target::parse(&request.target).is_some_and(|t| t.pathname == path)
+}
+
 fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
     let method = request.method.to_uppercase();
     if method == "OPTIONS" {
         return Some(cors::with_cors(request, Response::empty(204)));
     }
-    let target = Target::parse(&request.target)?;
-    // A body nested too deep overflows the stack where a route parses it; the original reads it.
-    if js_json_rs::nested_too_deep(&request.body) {
-        return None;
+    let target = Target::parse(&request.target);
+    let is_health = target.as_ref().is_some_and(|t| t.pathname == "/v1/health");
+    if !is_health && let Some(denied) = auth::require_agent_bearer_auth(request, ctx.token) {
+        return Some(cors::with_cors(request, denied));
     }
-    // A settings file only `JSON.parse` reads: the routes' readers would take the defaults.
-    if settings_rs::settings_held(&db_rs::paths::harnesstap_dir(ctx.env)) {
-        return None;
+    let refuse = |status, error: &str, message: &str| {
+        let body = json!({ "error": error, "message": message });
+        Some(cors::with_cors(request, Response::json(status, &body)))
+    };
+    let Some(target) = target else {
+        return refuse(400, "invalid_request", "The request address is not valid");
+    };
+    // A body nested too deep overflows the stack where a route parses it.
+    if js_json_rs::nested_too_deep(&request.body) {
+        return refuse(
+            400,
+            "invalid_request",
+            "The request body is nested too deep",
+        );
+    }
+    // The routes' readers would take the defaults, and a write would then lose the settings.
+    if !is_health && settings_rs::settings_held(&db_rs::paths::harnesstap_dir(ctx.env)) {
+        return refuse(
+            500,
+            "settings_unreadable",
+            "HarnessTap cannot read its settings file. Fix or remove config.jsonc",
+        );
     }
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
         ("GET", "/v1/status") => status::handle_status(&target, ctx)?,
         ("POST", "/v1/switch") => switch::handle_switch(request, ctx),
         ("GET", path) if switch::switch_segment(path, "events").is_some() => {
-            switch::handle_switch_events(switch::switch_segment(path, "events")?, ctx)
+            switch::handle_switch_events(request, switch::switch_segment(path, "events")?, ctx)
         }
         ("POST", path) if switch::switch_segment(path, "cancel").is_some() => {
             switch::handle_switch_cancel(request, switch::switch_segment(path, "cancel")?, ctx)
@@ -323,9 +363,10 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/profiles/cloud") => profile_cloud::handle_browse(request, ctx)?,
         ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
-        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx)?,
-        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx)?,
-        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx)?,
+        ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx),
+        ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx),
+        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_restore(request, ctx, true),
+        ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_restore(request, ctx, false),
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("POST", "/v1/profiles/preview") => {
             profile_create::handle_profile_create_preview(request, ctx)?
@@ -346,14 +387,14 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_file_diff::file_diff_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_restore_file::restore_file_segment(path).is_some() => {
             profile_restore_file::handle_profile_restore_file(
                 request,
                 profile_restore_file::restore_file_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_plugin_add::plugins_segment(path).is_some() => {
             profile_plugin_add::handle_profile_plugin_add(
@@ -377,35 +418,35 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_add_resource::add_all_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::add_segment(path).is_some() => {
             profile_add_resource::handle_profile_add_resource(
                 request,
                 profile_add_resource::add_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::commit_segment(path).is_some() => {
             profile_add_resource::handle_profile_commit_resource(
                 request,
                 profile_add_resource::commit_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_discard::discard_all_segment(path).is_some() => {
             profile_discard::handle_profile_discard_all_resources(
                 request,
                 profile_discard::discard_all_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_discard::discard_segment(path).is_some() => {
             profile_discard::handle_profile_discard_resource(
                 request,
                 profile_discard::discard_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_remove_resource::remove_resource_segment(path).is_some() => {
             profile_remove_resource::handle_profile_remove_resource(
@@ -419,7 +460,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 profile_detail::detail_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_tag::tag_segment(path).is_some() => {
             profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?
@@ -445,10 +486,16 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 ctx,
             )?
         }
-        ("GET", "/v1/cloud/auth") => cloud_auth::handle_cloud_auth_status(request, ctx)?,
-        ("POST", "/v1/cloud/auth/logout") => cloud_auth::handle_cloud_auth_logout(request, ctx)?,
-        ("GET", "/v1/github/auth") => github_auth::handle_github_auth_status(request, ctx)?,
-        ("POST", "/v1/github/auth/logout") => github_auth::handle_github_auth_logout(request, ctx)?,
+        ("GET", "/v1/cloud/auth") => cloud_auth::handle_cloud_auth_status(request, ctx),
+        ("POST", "/v1/cloud/auth/logout") => cloud_auth::handle_cloud_auth_logout(request, ctx),
+        ("POST", "/v1/cloud/auth/login") => cloud_auth::handle_login(request, ctx),
+        ("POST", "/v1/cloud/auth/login/poll") => cloud_auth::handle_login_poll(request, ctx),
+        ("POST", "/v1/cloud/auth/login/cancel") => cloud_auth::handle_login_cancel(request, ctx),
+        ("POST", "/v1/github/auth/login") => github_auth::handle_login(request, ctx),
+        ("POST", "/v1/github/auth/login/poll") => github_auth::handle_login_poll(request, ctx),
+        ("POST", "/v1/github/auth/login/cancel") => github_auth::handle_login_cancel(request, ctx),
+        ("GET", "/v1/github/auth") => github_auth::handle_github_auth_status(request, ctx),
+        ("POST", "/v1/github/auth/logout") => github_auth::handle_github_auth_logout(request, ctx),
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
         ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
         // `tryParityRoutes`: the original tries these once the routes above answered 404. A
@@ -529,40 +576,58 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         {
             notifications::handle_notifications(request, &target, ctx)?
         }
-        _ => return None,
+        _ => Response::json(404, &json!({ "error": "not_found" })),
     };
     Some(cors::with_cors(request, response))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Ctx, Request, handle};
+    use serde_json::{Value, json};
 
-    /// A settings file only `JSON.parse` reads hands every route back.
+    use crate::test_support::Home;
+    use crate::{Request, handle};
+
+    /// A settings file the routes cannot read stops all of them but the health check.
     #[test]
-    fn a_settings_file_only_json_parse_reads_hands_back() {
-        let home = std::env::temp_dir().join(format!("ht-agent-settings-{}", std::process::id()));
-        std::fs::create_dir_all(home.join(".harnesstap")).unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = move |name: &str| (name == "HOME").then(|| home_str.clone());
-        let ctx = Ctx {
-            token: "t",
-            port: 7474,
-            version: "0.0.0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let request = Request {
-            method: "GET".into(),
-            target: "/v1/health".into(),
-            headers: Vec::new(),
-            body: Vec::new(),
-        };
-        for (text, answered) in [("{}", true), ("{\"x\":\"\\ud800\"}", false)] {
-            std::fs::write(home.join(".harnesstap/config.jsonc"), text).unwrap();
-            assert_eq!(handle(&request, &ctx).is_some(), answered, "{text}");
+    fn an_unreadable_settings_file_is_a_clear_error() {
+        let home = Home::new("settings-held");
+        std::fs::create_dir_all(home.path().join(".harnesstap")).unwrap();
+        std::fs::write(
+            home.path().join(".harnesstap/config.jsonc"),
+            "{\"x\":\"\\ud800\"}",
+        )
+        .unwrap();
+        let state = Default::default();
+        let (status, body) = home.send(&state, "GET", "/v1/telemetry", &Value::Null);
+        assert_eq!(
+            (status, &body["error"]),
+            (500, &json!("settings_unreadable"))
+        );
+        assert_eq!(home.send(&state, "GET", "/v1/health", &Value::Null).0, 200);
+    }
+
+    #[test]
+    fn only_the_health_check_answers_without_the_token() {
+        let home = Home::new("token-gate");
+        let state = Default::default();
+        for (target, status) in [
+            ("/v1/health", 200),
+            ("/v1/status", 401),
+            ("/v1/profiles", 401),
+            ("/v1/project/history", 401),
+            ("/v1/switch/x/events", 401),
+            ("/v1/nothing", 401),
+        ] {
+            let request = Request {
+                method: "GET".into(),
+                target: target.into(),
+                ..Request::default()
+            };
+            let answer = home.with(&state, |ctx| handle(&request, ctx)).unwrap();
+            assert_eq!(answer.status, status, "{target}");
         }
-        std::fs::remove_dir_all(&home).unwrap();
+        let (status, body) = home.send(&state, "GET", "/v1/nothing", &Value::Null);
+        assert_eq!((status, body), (404, json!({ "error": "not_found" })));
     }
 }

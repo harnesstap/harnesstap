@@ -10,7 +10,6 @@ description = "The Desktop sidecar's routes (src/agent/), ported route by route 
 apm-bundle-rs = { path = "../apm-bundle-rs" }
 apm-import-rs = { path = "../apm-import-rs" }
 apm-rs = { path = "../apm-rs" }
-cli-rs = { path = "../cli-rs" }
 cloud-rs = { path = "../cloud-rs" }
 collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }

@@ -11,16 +11,15 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use db_rs::paths::posix_join;
+use db_rs::paths::{Env, posix_join};
 use emit_rs::js::{trim, truthy};
 use models_rs::{Clock, SystemClock};
 use node_semver_rs::Options;
 use serde_json::{Map, Value, json};
 use settings_rs::PluginMarketplaceEntry;
 
-use super::Ctx;
-use super::add::{Within, discover, real_within};
-use super::clone::{Staged, branch, commit_like, stage, stage_at};
+use crate::clone::{Staged, branch, commit_like, stage, stage_at};
+use crate::skill_discovery::{Within, discover, real_within};
 
 /// `MANIFEST_PATHS`: the flavor of the root manifest comes from the platforms.
 const MANIFESTS: [(&str, Option<&str>); 5] = [
@@ -65,7 +64,7 @@ impl Prepared {
 
     /// Drops the checkout and keeps the cached copy: what a repository holds never decides
     /// that the run is handed back.
-    pub(super) fn refuse(&mut self) {
+    pub fn refuse(&mut self) {
         self.discard();
         self.staged = None;
         self.failure = Some(UNREADABLE.into());
@@ -104,7 +103,7 @@ fn folder_name(name: &str) -> bool {
 
 /// Whether these marketplaces can be refreshed side by side, or `None`: two that share a cache
 /// folder, a name the staging folders use, or a tracked branch that reads as a commit.
-pub(super) fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
+pub fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
     for (i, entry) in marketplaces.iter().enumerate() {
         let same = |other: &PluginMarketplaceEntry| other.name.eq_ignore_ascii_case(&entry.name);
         let tracked = entry.tracked_branches.as_deref().unwrap_or_default();
@@ -122,7 +121,7 @@ pub(super) fn supported(marketplaces: &[PluginMarketplaceEntry]) -> Option<()> {
 /// `refreshMarketplaceCatalogNow({ name, force: true })` up to its first write in the cache.
 /// `None` hands back, before a checkout is read and with nothing left of this one's clone.
 pub fn prepare(
-    ctx: &Ctx,
+    env: &dyn Env,
     dir: &str,
     entry: &PluginMarketplaceEntry,
     token: Option<&str>,
@@ -137,11 +136,11 @@ pub fn prepare(
         return Some(Prepared::failed(name, message, None));
     }
     let target = posix_join(&[dir, "cache", "marketplaces", name]);
-    let staged = match stage(ctx, &entry.url, &target, token)? {
+    let staged = match stage(env, &entry.url, &target, token)? {
         Ok(staged) => staged,
         Err(message) => return Some(Prepared::failed(name, message, None)),
     };
-    match index(ctx, entry, &target, token, &staged) {
+    match index(env, entry, &target, token, &staged) {
         Some(Ok(())) => Some(Prepared {
             name: name.clone(),
             failure: None,
@@ -160,7 +159,7 @@ pub fn prepare(
 /// Builds the catalog of `staged` and writes it there, or says why it has none. `None` when
 /// the checkout has something this port does not read as the original does.
 fn index(
-    ctx: &Ctx,
+    env: &dyn Env,
     entry: &PluginMarketplaceEntry,
     target: &str,
     token: Option<&str>,
@@ -177,7 +176,7 @@ fn index(
         Ok(loaded) => loaded,
         Err(message) => return Some(Err(message.to_owned())),
     };
-    let main = branch(ctx, staged.root());
+    let main = branch(env, staged.root());
     let mut versions = Vec::new();
     branch_versions(&loaded.plugins, &main, &mut versions);
     let (mut plugins, mut warnings) = (loaded.plugins, loaded.warnings);
@@ -185,7 +184,7 @@ fn index(
     for name in tracked.iter().filter(|b| **b != main) {
         let failed = |message: &str| Some(Err(format!("Tracked branch \"{name}\": {message}")));
         let checkout = format!("{target}.branch-{}", std::process::id());
-        let other = match stage_at(ctx, &entry.url, &checkout, token, Some(name))? {
+        let other = match stage_at(env, &entry.url, &checkout, token, Some(name))? {
             Ok(other) => other,
             Err(message) => return failed(&message),
         };

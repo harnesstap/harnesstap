@@ -19,7 +19,6 @@ use plugin_model_rs::upstream::{
 };
 use plugin_model_rs::versioning::{mark_plugin_clean, mark_plugin_dirty};
 use plugin_model_rs::{CreatePluginInput, Plugin};
-use rusqlite::OptionalExtension;
 use serde_json::json;
 
 use crate::boot::{model, open_library};
@@ -249,13 +248,18 @@ fn detach_from_parent(
             .map_err(|e| e.to_string())?
             .unwrap_or_default();
         let working = conn
-            .query_row(
+            .prepare(
                 "SELECT source_version, payload, created_at FROM plugin_working_snapshots
                  WHERE plugin_id = ?",
-                [&plugin.id],
-                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
-            .optional()
+            .and_then(|mut found| {
+                found
+                    .query_map([&plugin.id], |row| {
+                        Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+                    })?
+                    .next()
+                    .transpose()
+            })
             .map_err(|e| e.to_string())?;
         let excludes = list_plugin_excludes(mctx, &plugin.id)?;
         mark_plugin_dirty(mctx, &plugin.id)?;
@@ -406,9 +410,15 @@ mod tests {
         let wrong = json!({"undo_token": "other"});
         assert_eq!(home.send(&state, "POST", UNDO, &wrong).0, 409);
         let token = json!({"undo_token": body["undo_token"]});
-        assert_eq!(home.send(&AgentState::default(), "POST", UNDO, &token).0, 409);
+        assert_eq!(
+            home.send(&AgentState::default(), "POST", UNDO, &token).0,
+            409
+        );
         let (status, body) = home.send(&state, "POST", UNDO, &token);
-        assert_eq!((status, &body["upstream"]["kind"]), (200, &json!("extends")));
+        assert_eq!(
+            (status, &body["upstream"]["kind"]),
+            (200, &json!("extends"))
+        );
         assert_eq!(without_dates(home.rows()), before);
         assert_eq!(home.send(&state, "POST", UNDO, &token).0, 409);
     }

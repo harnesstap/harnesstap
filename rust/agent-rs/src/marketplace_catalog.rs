@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, TryLockError};
 
-use cli_rs::actions::marketplace_refresh;
+use crate::marketplace_refresh;
 use db_rs::paths::{Env, posix_join};
 use serde_json::{Map, Value, json};
 use settings_rs::PluginMarketplaceEntry;
@@ -254,10 +254,8 @@ fn refresh_locked(env: &dyn Env, dir: &str, folder: &str, name: &str, force: boo
             return Refresh::failed(format!("Couldn't reach {}.", crate::git::shown(&entry.url)));
         }
     }
-    let token = fetched.then(|| crate::cli::github_token(env)).flatten();
-    let prepared = crate::cli::with(env, |ctx| {
-        marketplace_refresh::prepare(ctx, dir, &entry, token.as_deref())
-    });
+    let token = fetched.then(|| crate::process::github_token(env)).flatten();
+    let prepared = marketplace_refresh::prepare(env, dir, &entry, token.as_deref());
     let Some(prepared) = prepared else {
         return Refresh::failed("Couldn't create a folder for the marketplace.");
     };
