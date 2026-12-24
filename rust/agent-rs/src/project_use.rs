@@ -32,7 +32,7 @@ use serializers_rs::profile_apply::{
 };
 
 use crate::switch::{apply_error, cwd, lock_error, replace_options, use_unlocked};
-use crate::{Ctx, environments, stash};
+use crate::{Ctx, environments, host_pins, stash};
 
 type Done<T> = Result<T, String>;
 
@@ -198,6 +198,14 @@ pub fn execute_with(
     let plan = |options: &ProfileApplyOptions| -> Done<ProfileApply> {
         let _undone = mctx.db.conn.unchecked_transaction().map_err(text)?;
         import()?;
+        let mode = if dry_run {
+            host_pins::Mode::Plan
+        } else {
+            host_pins::Mode::Install
+        };
+        if let Some(plugin) = resolve_plugin_selector(mctx, target).map_err(text)? {
+            host_pins::prepare(ctx, mctx, &plugin.id, mode).map_err(|e| e.message().to_owned())?;
+        }
         let mut warnings = Vec::new();
         let run = dry_run_profile(mctx, target, options, &mut warnings);
         if dry_run {

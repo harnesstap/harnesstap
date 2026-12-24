@@ -10,13 +10,14 @@
 //! `list --remote-only` answers as `plugin list --remote-only` does (`plugin::remote_only`).
 //! `use` and `switch` pull a profile the library does not hold, unless `--no-pull` or `--dry-run`
 //! stops them.
-//! `use` applies a profile the library holds, unless it pins host plugins.
+//! `use` installs the marketplace and git plugins a profile pins before it applies it.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
+use agent_rs::host_pins::{self, Mode, PinError, shown};
 use apm_rs::project_config::find_project_config;
 use db_rs::paths::{db_path, harnesstap_dir};
 use emit_rs::js::{trim, truthy};
@@ -38,7 +39,7 @@ use super::harness::{ctx as model_ctx, open};
 use super::mcp::{undriven, undriven_lines};
 use super::pack::shell_quote;
 use super::plugin::{Local, filter_local, find_local, show_named, version_label};
-use super::plugin_pull::pull_profile;
+use super::plugin_pull::{Installer, pull_profile};
 use super::prompt::{self, Asked, confirm, select};
 use super::remote_list::collect;
 use super::resource::{quote_name, wizard};
@@ -891,6 +892,17 @@ pub(super) fn use_local(
         out.code = 1;
         return out;
     }
+    // What a dry run plans to install is taken back when it ends.
+    let mut _planned = None;
+    if dry_run {
+        match mctx.db.conn.unchecked_transaction() {
+            Ok(tx) => _planned = Some(tx),
+            Err(e) => return failed(out, &e.to_string(), &[]),
+        }
+    }
+    if let Err(refused) = ready_dependencies(call, ctx, mctx, &mut out, profile) {
+        return refused;
+    }
     let sigint = switch_to.map(|_| Sigint::watch());
     if switch_to.is_some() && !argv_requests_json(ctx.args) {
         out.hint(
@@ -919,6 +931,75 @@ pub(super) fn use_local(
         out.stderr.push_str(&format!("{warning}\n"));
     }
     report_use(ctx, out, run, &options, dry_run, json, pulled)
+}
+
+/// Brings what `profile` takes from a catalog, a marketplace or a git repository into the
+/// library, or says what a dry run would install. `Err`: what the run ends with.
+fn ready_dependencies(
+    call: &ActionCall,
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    out: &mut Printed,
+    profile: &Plugin,
+) -> Result<(), Printed> {
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
+    let dry_run = flag("dryRun");
+    let json = matches!(output_format(call), Ok(Format::Json));
+    if !is_profile_plugin(profile) {
+        return Ok(());
+    }
+    if !dry_run && call.opts().get("pull") != Some(&Value::Bool(false)) {
+        let mut catalog = Installer::new(ctx, mctx);
+        let pulled = catalog.dependencies(std::slice::from_ref(&profile.id));
+        for line in &catalog.left_out {
+            out.warn(&undriven(line));
+        }
+        if !json {
+            for label in &catalog.fetched {
+                out.info(&format!("Installed {}", undriven(label)));
+            }
+        }
+        if let Err(message) = pulled {
+            return Err(failed(std::mem::replace(out, Printed::styled()), &message, &[]));
+        }
+    }
+    let mode = if dry_run {
+        Mode::Plan
+    } else if flag("yes") || wizard(ctx, json) {
+        Mode::Install
+    } else {
+        Mode::Ask
+    };
+    match with_service(ctx, |ctx| host_pins::prepare(ctx, mctx, &profile.id, mode)) {
+        Ok(pins) => {
+            let verb = if dry_run {
+                "Would install"
+            } else {
+                "Installed"
+            };
+            for pin in pins.iter().filter(|_| !json) {
+                let pin = format!("{} {}", shown(&pin.reference), pin.version);
+                out.info(&format!("{verb} plugin {}", undriven(&pin)));
+            }
+            Ok(())
+        }
+        Err(e) => {
+            let hints = match &e {
+                PinError::NeedsYes(pins) => vec![
+                    format!(
+                        "Not installed yet: {}",
+                        pins.iter().map(|p| shown(p)).collect::<Vec<_>>().join(", ")
+                    ),
+                    format!(
+                        "Run ht profile use {} --yes to install them.",
+                        shell_quote(&profile.name)
+                    ),
+                ],
+                PinError::Failed(_) => Vec::new(),
+            };
+            Err(failed(std::mem::replace(out, Printed::styled()), e.message(), &hints))
+        }
+    }
 }
 
 /// What to do with the files `profile` would replace that were changed outside HarnessTap: asked

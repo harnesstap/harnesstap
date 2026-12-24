@@ -26,6 +26,7 @@ mod github_auth;
 mod harness;
 mod health;
 mod host_managed;
+pub mod host_pins;
 mod host_plugin_source;
 mod imports;
 mod inventory;

@@ -236,6 +236,23 @@ fn apply(
     apply_origin(mctx, plugin, &stamp, &version, &resources)
 }
 
+/// `importPluginFromGitHubRef` with `anyGitRemote`, for the git dependency `source` of a profile.
+pub(crate) fn from_git_dependency(
+    ctx: &Ctx,
+    mctx: &Model,
+    source: &str,
+    constraint: Option<&str>,
+) -> Result<Plugin, String> {
+    let (url, reference) =
+        github_source(source).unwrap_or_else(|_| match split_git_locator(source) {
+            OriginLocator::Git { url, git_ref } => (trim(&url).to_owned(), git_ref),
+            _ => (source.to_owned(), None),
+        });
+    from_repository(ctx, mctx, &url, constraint.or(reference.as_deref()))
+        .map(|imported| imported.plugin)
+        .map_err(|(_, message)| message)
+}
+
 /// `importPluginFromGitHub` once the URL is known.
 fn from_repository(
     ctx: &Ctx,

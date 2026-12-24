@@ -154,7 +154,12 @@ impl Synced {
 
 /// `materializeUpstreamPlugin`: the plugin `reference` at `version` as a row of its own, with the
 /// resources that came with it.
-fn materialize(mctx: &Ctx, reference: &str, name: &str, version: &str) -> Result<(), String> {
+pub(crate) fn materialize(
+    mctx: &Ctx,
+    reference: &str,
+    name: &str,
+    version: &str,
+) -> Result<(), String> {
     assert_no_marketplace_plugin_name_collision(mctx, reference)?;
     let plugin = match get_plugin_by_name(mctx, name, Some(version))? {
         Some(plugin) if get_plugin_origin(mctx, &plugin.id)? != "upstream" => {

@@ -51,7 +51,7 @@ pub(crate) struct Host<'a> {
     catalogs: &'a Refreshing,
     pub(crate) home: String,
     pub(crate) cwd: String,
-    dir: String,
+    pub(crate) dir: String,
     /// `harnesstapDirForHomeRoot(home)`.
     pub(crate) dot: String,
 }
