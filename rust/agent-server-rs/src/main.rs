@@ -83,41 +83,66 @@ async fn run(version: String) -> Result<(), String> {
     ] {
         files::write_private(&dir, name, text).map_err(|e| e.to_string())?;
     }
+    // Before the sidecar says it listens: a signal sent from then on is a clean stop.
+    let signals = Signals::listen()?;
     let sidecar = Arc::new(Sidecar::new(token, port, version, new_library || booted));
     let serving = tokio::spawn(server::serve(listener, sidecar.clone()));
     eprintln!(
         "HarnessTap agent listening on http://127.0.0.1:{port} (token: {})",
         posix_join(&[&dir, "agent-token"])
     );
-    stop_requested(parent).await?;
+    signals.stop_requested(parent).await?;
     serving.abort();
     let _ = tokio::task::spawn_blocking(move || sidecar.settle(SHUTDOWN_LIMIT)).await;
     Ok(())
 }
 
-/// SIGINT, SIGTERM, or the end of the process that started this one.
+/// What asks the sidecar to stop, listened to from the moment this is made.
 #[cfg(unix)]
-async fn stop_requested(parent: Option<Parent>) -> Result<(), String> {
-    use tokio::signal::unix::{SignalKind, signal};
-    let mut interrupt = signal(SignalKind::interrupt()).map_err(|e| e.to_string())?;
-    let mut terminate = signal(SignalKind::terminate()).map_err(|e| e.to_string())?;
-    let orphaned = async {
-        match parent {
-            Some(parent) => parent.gone().await,
-            None => std::future::pending().await,
-        }
-    };
-    tokio::select! {
-        _ = interrupt.recv() => {}
-        _ = terminate.recv() => {}
-        () = orphaned => {}
+struct Signals {
+    interrupt: tokio::signal::unix::Signal,
+    terminate: tokio::signal::unix::Signal,
+}
+
+#[cfg(unix)]
+impl Signals {
+    fn listen() -> Result<Signals, String> {
+        use tokio::signal::unix::{SignalKind, signal};
+        Ok(Signals {
+            interrupt: signal(SignalKind::interrupt()).map_err(|e| e.to_string())?,
+            terminate: signal(SignalKind::terminate()).map_err(|e| e.to_string())?,
+        })
     }
-    Ok(())
+
+    /// SIGINT, SIGTERM, or the end of the process that started this one.
+    async fn stop_requested(mut self, parent: Option<Parent>) -> Result<(), String> {
+        let orphaned = async {
+            match parent {
+                Some(parent) => parent.gone().await,
+                None => std::future::pending().await,
+            }
+        };
+        tokio::select! {
+            _ = self.interrupt.recv() => {}
+            _ = self.terminate.recv() => {}
+            () = orphaned => {}
+        }
+        Ok(())
+    }
 }
 
 #[cfg(not(unix))]
-async fn stop_requested(_: Option<Parent>) -> Result<(), String> {
-    tokio::signal::ctrl_c().await.map_err(|e| e.to_string())
+struct Signals;
+
+#[cfg(not(unix))]
+impl Signals {
+    fn listen() -> Result<Signals, String> {
+        Ok(Signals)
+    }
+
+    async fn stop_requested(self, _: Option<Parent>) -> Result<(), String> {
+        tokio::signal::ctrl_c().await.map_err(|e| e.to_string())
+    }
 }
 
 /// `installAgentParentWatch`: only a parent that keeps a pipe to our stdin is watched.
