@@ -17,13 +17,13 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
-use agent_rs::host_pins::{self, Mode, PinError, shown};
+use agent_rs::host_pins::Missing;
 use apm_rs::project_config::find_project_config;
 use db_rs::paths::{db_path, harnesstap_dir};
 use emit_rs::js::{trim, truthy};
 use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
-use plugin_model_rs::Plugin;
 use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_profile_plugins};
+use plugin_model_rs::{Plugin, resolve_plugin_selector};
 use serde_json::{Value, json};
 use serializers_rs::global_profile_drift::{
     DriftChange, GlobalDrift, MissingRow, load_global_drift, missing_harness_rows,
@@ -33,11 +33,12 @@ use serializers_rs::profile_apply::{
     ProfileApply, ProfileApplyError, ProfileApplyOptions, apply_profile, dry_run_profile,
 };
 
-use super::apply_local::apply_cancelled_message;
+use super::apply_local::{apply_cancelled_message, explain, explain_value};
 use super::config::write_name_file;
 use super::harness::{ctx as model_ctx, open};
 use super::mcp::{undriven, undriven_lines};
 use super::pack::shell_quote;
+use super::pins::{self, Consent, Refused};
 use super::plugin::{Local, filter_local, find_local, show_named, version_label};
 use super::plugin_pull::{Installer, pull_profile};
 use super::prompt::{self, Asked, confirm, select};
@@ -271,6 +272,13 @@ pub(super) fn use_in_project(
         Ok(go_on)
     };
     let mut on_conflict = |paths: &[String]| ask_conflicts(ctx, &mut out.borrow_mut(), paths);
+    let consent = Consent {
+        yes: flag("yes"),
+        json,
+    };
+    let refused = Refused::default();
+    let mut agree =
+        |missing: &[Missing]| consent.agree(ctx, &mut out.borrow_mut(), missing, &refused);
     let mut pull = |mctx: &models_rs::Ctx, selector: &str| {
         let account = opt_str(call, "account");
         match pull_profile(ctx, mctx, selector, account, opt_str(call, "baseUrl")) {
@@ -301,6 +309,7 @@ pub(super) fn use_in_project(
         } else {
             None
         },
+        agree: Some(&mut agree),
         pull: if call.opts().get("pull") == Some(&Value::Bool(false)) {
             None
         } else {
@@ -319,6 +328,11 @@ pub(super) fn use_in_project(
             return Some(out);
         }
         Err(message) => {
+            let command = format!("ht {} {}", call.path.join(" "), shell_quote(key));
+            let mut out = match refused.ending(out, &command) {
+                Ok(ended) => return Some(ended),
+                Err(out) => out,
+            };
             out.danger(&undriven_lines(&message));
             out.code = 1;
             return Some(out);
@@ -888,10 +902,6 @@ pub(super) fn use_local(
     if let Some(pulled) = pulled.filter(|_| !json) {
         out.info(&pulled_line(pulled.plugin_name, pulled.source));
     }
-    if !dry_run && !sync_before_switch(call, ctx, mctx, &profile.name, &mut out) {
-        out.code = 1;
-        return out;
-    }
     // What a dry run plans to install is taken back when it ends.
     let mut _planned = None;
     if dry_run {
@@ -900,8 +910,15 @@ pub(super) fn use_local(
             Err(e) => return failed(out, &e.to_string(), &[]),
         }
     }
-    if let Err(refused) = ready_dependencies(call, ctx, mctx, &mut out, profile) {
-        return refused;
+    if is_profile_plugin(profile) {
+        let command = format!("ht profile use {}", shell_quote(&profile.name));
+        if let Err(refused) = ready_dependencies(call, ctx, mctx, &mut out, profile, &command) {
+            return refused;
+        }
+    }
+    if !dry_run && !sync_before_switch(call, ctx, mctx, &profile.name, &mut out) {
+        out.code = 1;
+        return out;
     }
     let sigint = switch_to.map(|_| Sigint::watch());
     if switch_to.is_some() && !argv_requests_json(ctx.args) {
@@ -941,13 +958,11 @@ fn ready_dependencies(
     mctx: &models_rs::Ctx,
     out: &mut Printed,
     profile: &Plugin,
+    command: &str,
 ) -> Result<(), Printed> {
     let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let dry_run = flag("dryRun");
     let json = matches!(output_format(call), Ok(Format::Json));
-    if !is_profile_plugin(profile) {
-        return Ok(());
-    }
     if !dry_run && call.opts().get("pull") != Some(&Value::Bool(false)) {
         let mut catalog = Installer::new(ctx, mctx);
         let pulled = catalog.dependencies(std::slice::from_ref(&profile.id));
@@ -960,46 +975,142 @@ fn ready_dependencies(
             }
         }
         if let Err(message) = pulled {
-            return Err(failed(std::mem::replace(out, Printed::styled()), &message, &[]));
+            return Err(failed(
+                std::mem::replace(out, Printed::styled()),
+                &message,
+                &[],
+            ));
         }
     }
-    let mode = if dry_run {
-        Mode::Plan
-    } else if flag("yes") || wizard(ctx, json) {
-        Mode::Install
-    } else {
-        Mode::Ask
+    let consent = Consent {
+        yes: flag("yes"),
+        json,
     };
-    match with_service(ctx, |ctx| host_pins::prepare(ctx, mctx, &profile.id, mode)) {
-        Ok(pins) => {
-            let verb = if dry_run {
-                "Would install"
-            } else {
-                "Installed"
-            };
-            for pin in pins.iter().filter(|_| !json) {
-                let pin = format!("{} {}", shown(&pin.reference), pin.version);
-                out.info(&format!("{verb} plugin {}", undriven(&pin)));
-            }
-            Ok(())
-        }
-        Err(e) => {
-            let hints = match &e {
-                PinError::NeedsYes(pins) => vec![
-                    format!(
-                        "Not installed yet: {}",
-                        pins.iter().map(|p| shown(p)).collect::<Vec<_>>().join(", ")
-                    ),
-                    format!(
-                        "Run ht profile use {} --yes to install them.",
-                        shell_quote(&profile.name)
-                    ),
-                ],
-                PinError::Failed(_) => Vec::new(),
-            };
-            Err(failed(std::mem::replace(out, Printed::styled()), e.message(), &hints))
+    pins::ready(ctx, mctx, out, &profile.id, consent, dry_run, command)
+}
+
+/// `apply <plugin> --global` (`handleGlobalApplyCommand`): any plugin of the library, written into
+/// the home. Only a profile becomes the active one.
+pub(super) fn apply_home(
+    call: &ActionCall,
+    ctx: &Ctx,
+    mut out: Printed,
+    selector: &str,
+) -> Option<Printed> {
+    let host = ctx.host;
+    let env = |name: &str| host.var(name);
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
+    let json = matches!(output_format(call), Ok(Format::Json));
+    let dry_run = flag("dryRun");
+    let policy = match resolve_apply_conflict_policy(
+        opt_str(call, "onConflict"),
+        !wizard(ctx, json),
+        &env,
+        host.stdin_is_tty(),
+        host.stdout_is_tty(),
+    ) {
+        Ok(policy) => policy,
+        Err(e) => return Some(failed(out, e.message(), &[])),
+    };
+    let cwd = host.cwd()?;
+    let db = open(host)?;
+    let mctx = model_ctx(&db, &env);
+    let plugin = match resolve_plugin_selector(&mctx, selector) {
+        Ok(Some(plugin)) => plugin,
+        Ok(None) => return Some(failed(out, &format!("Plugin not found: {selector}"), &[])),
+        Err(e) => return Some(failed(out, &e.to_string(), &[])),
+    };
+    let is_profile = is_profile_plugin(&plugin);
+    let mut options = ProfileApplyOptions {
+        harness: opt_str(call, "harness"),
+        conflict_policy: match policy {
+            "replace" => ConflictPolicy::Replace,
+            "skip" => ConflictPolicy::Skip,
+            _ => ConflictPolicy::Cancel,
+        },
+        pull: Some(true),
+        any_plugin: !is_profile,
+        force_unicode: flag("force"),
+        force_remove: flag("forceRemove"),
+        pin_skill_emits: None,
+        merge_live_skill_markdown: None,
+        plan_plugin_folders: dry_run,
+        cwd: &cwd,
+    };
+    // What a dry run plans to install is taken back when it ends.
+    let mut _planned = None;
+    if dry_run {
+        match mctx.db.conn.unchecked_transaction() {
+            Ok(tx) => _planned = Some(tx),
+            Err(e) => return Some(failed(out, &e.to_string(), &[])),
         }
     }
+    let command = format!("ht apply {} --global", shell_quote(selector));
+    if let Err(refused) = ready_dependencies(call, ctx, &mctx, &mut out, &plugin, &command) {
+        return Some(refused);
+    }
+    let _lock = match ProfileApplyLock::acquire(mctx.env) {
+        Ok(lock) => lock,
+        Err(refused) => return Some(failed(out, &agent_rs::lock_error(refused), &[])),
+    };
+    if policy == "prompt" && !dry_run {
+        let check = options;
+        options.conflict_policy = asked_policy(ctx, &mctx, &mut out, &plugin.id, &check);
+    }
+    let mut warnings = Vec::new();
+    let run = apply_or_dry_run(&mctx, &plugin.id, &options, &mut warnings);
+    for warning in &warnings {
+        out.stderr.push_str(&format!("{warning}\n"));
+    }
+    let run = match run {
+        Ok(run) => run,
+        Err(ProfileApplyError::Thrown { message, hints, .. }) => {
+            return Some(failed(out, &message, &hints));
+        }
+        Err(e) => return Some(failed(out, &agent_rs::apply_error(e), &[])),
+    };
+    if is_profile {
+        if let Err(e) = record_use(ctx, &mut out, &run, dry_run) {
+            return Some(failed(out, &agent_rs::apply_error(e), &[]));
+        }
+    } else if !run.cancelled && !dry_run {
+        let message = undriven(&format!(
+            "Applied to machine home, but no active profile was recorded because {} is not a profile plugin.",
+            plugin.name
+        ));
+        let line = render_warn(&theme(), &message, None);
+        out.stderr.push_str(&format!("{line}\n"));
+    }
+    if run.cancelled {
+        out.code = 1;
+    }
+    if json {
+        let mut payload = json!({ "scope": "global" });
+        if let (Value::Object(payload), Value::Object(fields)) =
+            (&mut payload, run.to_value(dry_run))
+        {
+            payload.extend(fields);
+            payload.remove("resolution");
+        }
+        if flag("explain") {
+            payload["explain"] = explain_value(&run.resolution);
+        }
+        out.stdout.push_str(&print_json(&payload).stdout);
+        return Some(out);
+    }
+    if run.cancelled {
+        let hint = match run.conflicts.len() {
+            1 => "Use --on-conflict replace to replace it.",
+            _ => "Use --on-conflict replace to replace them.",
+        };
+        let message = apply_cancelled_message("Apply cancelled.", &run.conflicts);
+        return Some(failed(out, &message, &[hint.to_owned()]));
+    }
+    if flag("explain") {
+        explain(&mut out, &run.resolution);
+    }
+    print_payload(&mut out, &run, &options, dry_run);
+    Some(out)
 }
 
 /// What to do with the files `profile` would replace that were changed outside HarnessTap: asked
@@ -1046,7 +1157,7 @@ fn apply_or_dry_run(
 }
 
 /// `fail(message, { hints })` after what the run already printed.
-fn failed(out: Printed, message: &str, hints: &[String]) -> Printed {
+pub(super) fn failed(out: Printed, message: &str, hints: &[String]) -> Printed {
     let hints: Vec<String> = hints.iter().map(|hint| undriven_lines(hint)).collect();
     failed_as_is(out, &undriven_lines(message), &hints)
 }

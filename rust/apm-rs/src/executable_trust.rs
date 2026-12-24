@@ -96,6 +96,18 @@ pub enum TrustError {
     Held(String),
 }
 
+impl std::fmt::Display for TrustError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            TrustError::Thrown(m) | TrustError::Model(m) | TrustError::Held(m) => f.write_str(m),
+            TrustError::Policy(e) => e.fmt(f),
+            TrustError::Yaml(e) => e.fmt(f),
+            TrustError::Lock(e) => e.fmt(f),
+            TrustError::Io(e) => e.fmt(f),
+        }
+    }
+}
+
 pub type Result<T> = std::result::Result<T, TrustError>;
 
 /// `ExecTypeFlags`, in assignment order.

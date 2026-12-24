@@ -464,9 +464,13 @@ mod tests {
         };
         refused(&["none"], json!({}), "plugin_not_found");
         refused(&["tool"], json!({ "harness": "none" }), "apply_failed");
+        let gone = home.at("gone.git");
         home.write(
             "app/apm.yml",
-            "name: app\nversion: 1.0.0\ntargets: [claude]\ndependencies:\n  apm:\n    - acme/pack\n",
+            &format!(
+                "name: app\nversion: 1.0.0\ntargets: [claude]\ndependencies:\n  apm:\n    - git: file://{}\n",
+                gone.display()
+            ),
         );
         refused(&[], json!({}), "apply_failed");
         let body =

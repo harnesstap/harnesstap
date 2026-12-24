@@ -34,11 +34,43 @@ pub struct Pin {
     pub version: String,
 }
 
+/// A pin the library does not hold.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Missing {
+    pub reference: String,
+    pub constraint: String,
+    /// The marketplace that is added to the settings for it, when the profile declares one that
+    /// is not there yet.
+    pub marketplace: Option<String>,
+}
+
+impl Missing {
+    /// Whether a yes to this one is a yes to `pin`: the marketplace may have been added since.
+    fn covers(&self, pin: &Missing) -> bool {
+        self.reference == pin.reference
+            && self.constraint == pin.constraint
+            && (pin.marketplace.is_none() || self.marketplace == pin.marketplace)
+    }
+}
+
+impl std::fmt::Display for Missing {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "{}", git::shown(&self.reference))?;
+        if let Some(constraint) = wanted(&self.constraint) {
+            write!(f, " {constraint}")?;
+        }
+        match &self.marketplace {
+            Some(url) => write!(f, " (adds its marketplace {})", git::shown(url)),
+            None => Ok(()),
+        }
+    }
+}
+
 /// Why the pins could not be made ready.
 #[derive(Debug)]
 pub enum PinError {
     /// These would be installed, which was not agreed to.
-    NeedsYes(Vec<String>),
+    NeedsYes(Vec<Missing>),
     Failed(String),
 }
 
@@ -86,12 +118,12 @@ pub fn with_synced<T>(
 }
 
 /// How far to go.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub enum Mode {
+#[derive(Clone, Copy)]
+pub enum Mode<'a> {
     /// Install what is missing.
     Install,
-    /// Refuse when something is missing.
-    Ask,
+    /// Install these, and refuse when something else is missing.
+    Agreed(&'a [Missing]),
     /// A dry run: nothing is fetched. Call it in a transaction that is rolled back.
     Plan,
 }
@@ -126,38 +158,32 @@ fn held(
     Ok((there && accepts(git, constraint, version)).then(|| version.to_owned()))
 }
 
-/// `registerDeclaredMarketplaces`: the marketplaces the profile declares, under names nobody
-/// has yet.
-fn register_declared(ctx: &Ctx, host: &Host, claude: Option<&Value>) {
-    let declared = claude.and_then(|claude| claude["marketplaces"].as_object());
-    for (name, entry) in declared.into_iter().flatten() {
-        if marketplaces::visible_marketplace(&host.dir, &host.home, name).is_some()
-            || marketplace_catalog::source(&host.dir, name).is_some()
-            || marketplaces::has_dot_segment(name)
-        {
-            continue;
-        }
-        let source = &entry["source"];
-        let text = |key: &str| source[key].as_str().map(trim).filter(|t| !t.is_empty());
-        let url = match source["source"].as_str() {
-            Some("github") => text("repo").map(|repo| {
-                let repo = repo.strip_suffix(".git").unwrap_or(repo);
-                format!("https://github.com/{repo}.git")
-            }),
-            Some("git" | "url") => text("url")
-                .filter(|url| !git::is_local(url))
-                .map(str::to_owned),
-            // It only means something on the machine that has it.
-            Some("directory") => text("path")
-                .filter(|path| path.starts_with('/') && Path::new(path).is_dir())
-                .map(str::to_owned),
-            _ => None,
-        };
-        if let Some(url) = url.filter(|url| git::is_local(url) || git::check_url(url).is_ok()) {
-            // A marketplace that cannot be added shows when a plugin of it is installed.
-            let _ = marketplaces::register(ctx, &host.dir, name, &url);
-        }
+/// `registerDeclaredMarketplaces`: where the profile says the marketplace `name` is, when nobody
+/// has that name yet.
+fn declared(host: &Host, claude: Option<&Value>, name: &str) -> Option<String> {
+    let source = &claude?["marketplaces"].as_object()?.get(name)?["source"];
+    if marketplaces::visible_marketplace(&host.dir, &host.home, name).is_some()
+        || marketplace_catalog::source(&host.dir, name).is_some()
+        || marketplaces::has_dot_segment(name)
+    {
+        return None;
     }
+    let text = |key: &str| source[key].as_str().map(trim).filter(|t| !t.is_empty());
+    let url = match source["source"].as_str() {
+        Some("github") => text("repo").map(|repo| {
+            let repo = repo.strip_suffix(".git").unwrap_or(repo);
+            format!("https://github.com/{repo}.git")
+        }),
+        Some("git" | "url") => text("url")
+            .filter(|url| !git::is_local(url))
+            .map(str::to_owned),
+        // It only means something on the machine that has it.
+        Some("directory") => text("path")
+            .filter(|path| path.starts_with('/') && Path::new(path).is_dir())
+            .map(str::to_owned),
+        _ => None,
+    };
+    url.filter(|url| git::is_local(url) || git::check_url(url).is_ok())
 }
 
 /// What is known without the network of the version an install would take.
@@ -203,25 +229,17 @@ fn install(
 ) -> Result<String, String> {
     let row = ensure_plugin_resource(mctx, reference, wanted(constraint), None)?;
     if git {
+        let name = parse_dependency_ref(reference).name;
+        let wanted = wanted(constraint);
         let plugin =
-            library_plugin_import::from_git_dependency(ctx, mctx, reference, wanted(constraint))
+            library_plugin_import::from_git_dependency(ctx, mctx, reference, wanted, &name)
                 .map_err(|message| {
-                    let at = wanted(constraint)
-                        .map(|c| format!(" at {c}"))
-                        .unwrap_or_default();
+                    let at = wanted.map(|c| format!(" at {c}")).unwrap_or_default();
                     format!(
                         "Could not fetch git dependency {}{at}: {message}",
                         git::shown(reference)
                     )
                 })?;
-        let expected = parse_dependency_ref(reference).name;
-        if plugin.name != expected {
-            return Err(format!(
-                "The repository {} holds the plugin {}, not {expected}.",
-                git::shown(reference),
-                plugin.name
-            ));
-        }
         set_resolved(mctx, &row, &plugin.version)?;
         return Ok(plugin.version);
     }
@@ -271,8 +289,37 @@ pub fn install_for(
 /// Makes the pins of the plugin `root` and of all it depends on ready to resolve: the ones that
 /// were not in the library.
 pub fn prepare(ctx: &Ctx, mctx: &Model, root: &str, mode: Mode) -> Result<Vec<Pin>, PinError> {
-    let host = Host::of(ctx);
     let mut done = Vec::new();
+    round(ctx, mctx, root, mode, &mut done).map(|()| done)
+}
+
+/// [`prepare`] that installs only what `agree` says yes to: it is asked again when an installed
+/// plugin has pins of its own. `NeedsYes`: what it said no to.
+pub fn prepare_agreed(
+    ctx: &Ctx,
+    mctx: &Model,
+    root: &str,
+    agree: &mut dyn FnMut(&[Missing]) -> bool,
+) -> Result<Vec<Pin>, PinError> {
+    let mut done = Vec::new();
+    let mut agreed = Vec::new();
+    loop {
+        match round(ctx, mctx, root, Mode::Agreed(&agreed), &mut done) {
+            Ok(()) => return Ok(done),
+            Err(PinError::NeedsYes(missing)) if agree(&missing) => agreed.extend(missing),
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+fn round(
+    ctx: &Ctx,
+    mctx: &Model,
+    root: &str,
+    mode: Mode,
+    done: &mut Vec<Pin>,
+) -> Result<(), PinError> {
+    let host = Host::of(ctx);
     let mut missing = Vec::new();
     let mut queue = vec![root.to_owned()];
     let mut seen = HashSet::new();
@@ -281,7 +328,7 @@ pub fn prepare(ctx: &Ctx, mctx: &Model, root: &str, mode: Mode) -> Result<Vec<Pi
             continue;
         }
         let dependencies = list_dependencies(mctx, &id)?;
-        let mut registered = false;
+        let mut merged = None;
         for dependency in dependencies {
             let parsed = parse_dependency_ref(&dependency.reference);
             let reference = parsed.origin_ref.as_str();
@@ -306,12 +353,8 @@ pub fn prepare(ctx: &Ctx, mctx: &Model, root: &str, mode: Mode) -> Result<Vec<Pi
             }
             let version = match held(mctx, reference, constraint, git)? {
                 Some(version) => version,
-                None if mode == Mode::Ask => {
-                    missing.push(reference.to_owned());
-                    continue;
-                }
                 None => {
-                    let version = if mode == Mode::Plan {
+                    let version = if matches!(mode, Mode::Plan) {
                         let version = planned_version(&host, reference, constraint, git)
                             .ok_or_else(|| {
                                 format!(
@@ -322,9 +365,27 @@ pub fn prepare(ctx: &Ctx, mctx: &Model, root: &str, mode: Mode) -> Result<Vec<Pi
                         materialize(mctx, reference, &parsed.name, &version)?;
                         version
                     } else {
-                        if !std::mem::replace(&mut registered, true) {
-                            let merged = merge_plugins_by_id(mctx, std::slice::from_ref(&id))?;
-                            register_declared(ctx, &host, merged.claude.as_ref());
+                        if merged.is_none() {
+                            merged = Some(merge_plugins_by_id(mctx, std::slice::from_ref(&id))?);
+                        }
+                        let claude = merged.as_ref().and_then(|merged| merged.claude.as_ref());
+                        let pin = Missing {
+                            reference: reference.to_owned(),
+                            constraint: constraint.to_owned(),
+                            marketplace: (!git)
+                                .then(|| declared(&host, claude, &parsed.namespace))
+                                .flatten(),
+                        };
+                        if let Mode::Agreed(agreed) = mode
+                            && !agreed.iter().any(|agreed| agreed.covers(&pin))
+                        {
+                            if !missing.contains(&pin) {
+                                missing.push(pin);
+                            }
+                            continue;
+                        }
+                        if let Some(url) = &pin.marketplace {
+                            marketplaces::register(ctx, &host.dir, &parsed.namespace, url)?;
                         }
                         install(ctx, mctx, &host, reference, constraint, git)?
                     };
@@ -340,7 +401,7 @@ pub fn prepare(ctx: &Ctx, mctx: &Model, root: &str, mode: Mode) -> Result<Vec<Pi
         }
     }
     if missing.is_empty() {
-        Ok(done)
+        Ok(())
     } else {
         Err(PinError::NeedsYes(missing))
     }
