@@ -448,7 +448,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        # PR and merge queue runs do not wait for a macOS runner: that check runs
+        # on a Mac before a PR is queued. Every other event runs all three.
+        os: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group') && '["ubuntu-26.04", "windows-latest"]' || '["ubuntu-26.04", "macos-latest", "windows-latest"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
