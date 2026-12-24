@@ -1,3 +1,4 @@
+# Not the recorded answer: a path outside the scope is refused (ADR-033).
 [request]
 method = "POST"
 path = "/v1/profiles/work/file-diff"

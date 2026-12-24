@@ -70,8 +70,9 @@ mod project_use;
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;
+mod scope_path;
 mod settings_updates;
-mod stash;
+pub mod stash;
 pub mod state;
 mod status;
 pub mod switch;
@@ -224,6 +225,14 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
     })
 }
 
+/// [`handle`] for the CLI, whose commands run the same services: folders are listed sorted, as
+/// Node does.
+pub fn handle_sorted(request: &Request, ctx: &Ctx) -> Option<Response> {
+    emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Sorted, || {
+        dispatch(request, ctx)
+    })
+}
+
 /// Whether [`handle`] routes `request` by exactly its method and `path`. It routes by the
 /// upper-cased method and the resolved path, so a caller that decides something by the ones it
 /// received answers a request spelled another way itself.
@@ -349,8 +358,8 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx),
         ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx),
-        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_pop(request, ctx),
-        ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_apply(request, ctx),
+        ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_restore(request, ctx, true),
+        ("POST", "/v1/profiles/stash/apply") => stash::handle_stash_restore(request, ctx, false),
         ("GET", "/v1/profiles") => profiles::handle_profiles(&target, ctx)?,
         ("POST", "/v1/profiles/preview") => {
             profile_create::handle_profile_create_preview(request, ctx)?

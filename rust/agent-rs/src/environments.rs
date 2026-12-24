@@ -122,9 +122,14 @@ pub(crate) fn handle_environments(
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    // The original answers `switch_in_progress` while it applies a profile.
-    if !matches!(route, Route::List | Route::Status | Route::Show(_)) && apply_lock_held(ctx) {
-        return None;
+    if !matches!(route, Route::List | Route::Status | Route::Show(_)) {
+        if crate::switch::in_progress(ctx) {
+            return Some(crate::switch::busy());
+        }
+        // Another process applies a profile.
+        if apply_lock_held(ctx) {
+            return None;
+        }
     }
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);

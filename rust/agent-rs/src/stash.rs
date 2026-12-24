@@ -1,61 +1,69 @@
-//! `/v1/profiles/stash`, `/stash/pop` and `/stash/apply` (`src/agent/profile-stash-handlers.ts`,
-//! `src/services/profile-stash.ts`, the capture of `src/services/profile-untracked-resources.ts`):
-//! the resources in the home the active profile does not have, set aside and put back.
+//! The profile stash (`src/agent/profile-stash-handlers.ts`,
+//! `src/agent/parity-handlers/stash-apply.ts`, `src/services/profile-stash.ts`): the routes under
+//! `/v1/profiles/stash` and the services the CLI's `profile stash` and `profile use --changes`
+//! share with them.
 //!
-//! What a stash never touches: a file the profile wrote, a config file other settings live in, a
-//! file reached through a link and a file that is not text. The stash entry is written before the
-//! files are removed. A restore checks every file before it writes one, keeps a copy of what it
-//! replaces in `~/.harnesstap/trash`, and drops the entry last.
+//! Nothing is removed before its copy is in the stash file, and an entry leaves the stash file
+//! only once its files are back. A dry run writes nothing. Shared configuration files, files that
+//! are not UTF-8 text and files outside the home folder stay where they are. A stash file that
+//! does not parse is never written over (ADR-033).
 
 use std::path::Path;
 
+use db_rs::paths::{posix_join, posix_resolve};
+use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
 use fs_layer_rs::safe_removal::{
-    RemovalMode, SafeFileRemovalOptions, apply_trash_root, is_symlink_path,
+    RemovalMode, SafeFileRemovalOptions, apply_trash_root, is_shared_merged_config_path,
 };
 use js_json_rs::JsonValue;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use serializers_rs::applier::{GenerateFilesOptions, generate_files};
 use serializers_rs::base::SerializerTarget;
 use serializers_rs::materialize::{
-    assert_materialized_path_is_safe, is_cursor_host_managed_skills_path,
-    remove_global_materialized_files,
+    is_cursor_host_managed_skills_path, remove_global_materialized_files,
 };
 use serializers_rs::profile_owned_paths::{normalize_managed_path, profile_owned_paths};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
-use crate::profile_add_resource::{self as add, Thrown};
-use crate::profile_discard::{Input, is_material, is_merged_container, lock_home, plain, text};
-use crate::{Ctx, Request, Response, profile_contents};
+use crate::profile_add_resource::{
+    contents, filter_results, persist, scan_targets, untracked_scan,
+};
+use crate::profile_discard::{Input, is_material, is_merged_container, text};
+use crate::profile_restore_file::restore_file;
+use crate::scope_path::{outside, stays_inside};
+use crate::{Ctx, Request, Response};
 
-/// What went wrong with a stash.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum StashErrorKind {
-    /// Nothing to stash or restore, or a refusal (`ProfileStashError`): the caller's 400.
-    Stash,
-    /// Anything else.
-    Other,
+/// Why a stash command did nothing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Failure {
+    /// What was asked does not apply (`ProfileStashError`).
+    Refused(String),
+    Failed(String),
 }
 
-#[derive(Debug)]
-pub(crate) struct StashError {
-    pub(crate) kind: StashErrorKind,
-    pub(crate) message: String,
-}
-
-fn refusal(message: impl Into<String>) -> StashError {
-    StashError {
-        kind: StashErrorKind::Stash,
-        message: message.into(),
+impl Failure {
+    pub fn message(&self) -> &str {
+        match self {
+            Failure::Refused(message) | Failure::Failed(message) => message,
+        }
     }
 }
 
-fn other(message: impl std::fmt::Display) -> StashError {
-    StashError {
-        kind: StashErrorKind::Other,
-        message: plain(message),
-    }
+type Outcome<T> = Result<T, Failure>;
+
+fn refused<T>(message: impl Into<String>) -> Outcome<T> {
+    Err(Failure::Refused(message.into()))
+}
+
+fn failed(message: impl ToString) -> Failure {
+    Failure::Failed(message.to_string())
+}
+
+/// A shared service that could not read what it needs.
+fn unread() -> Failure {
+    failed("Could not read the library or the live files of the home folder.")
 }
 
 fn is_string(value: Option<&JsonValue>) -> bool {
@@ -63,42 +71,59 @@ fn is_string(value: Option<&JsonValue>) -> bool {
 }
 
 /// `entry.<key>` when it is an array, kept to the items `keep` accepts; `[]` otherwise.
-fn filtered(entry: &JsonValue, key: &str, keep: impl Fn(&JsonValue) -> bool) -> JsonValue {
-    JsonValue::Array(match entry.get(key) {
+fn filtered(entry: &JsonValue, key: &str, keep: impl Fn(&JsonValue) -> bool) -> Vec<JsonValue> {
+    match entry.get(key) {
         Some(JsonValue::Array(items)) => items.iter().filter(|i| keep(i)).cloned().collect(),
         _ => Vec::new(),
+    }
+}
+
+/// `buildContentsFromResources`.
+fn contents_of(resources: Vec<Value>) -> Value {
+    let mut counts: Vec<(String, usize)> = Vec::new();
+    for resource in &resources {
+        let kind = text(resource, "type");
+        match counts.iter_mut().find(|(k, _)| k == kind) {
+            Some((_, count)) => *count += 1,
+            None => counts.push((kind.to_owned(), 1)),
+        }
+    }
+    let type_counts: Map<String, Value> = counts
+        .iter()
+        .map(|(kind, count)| (kind.clone(), json!(count)))
+        .collect();
+    counts.sort();
+    let summary: Vec<String> = counts
+        .iter()
+        .map(|(kind, count)| format!("{count} {kind}{}", if *count == 1 { "" } else { "s" }))
+        .collect();
+    json!({
+        "plugins": [],
+        "stack_resource_count": resources.len(),
+        "stack_summary": (!summary.is_empty()).then(|| summary.join(", ")),
+        "type_counts": type_counts,
+        "resources": resources,
+        "plugin_pins": [],
+        "mcp_servers": [],
     })
 }
 
-fn to_value(value: &JsonValue) -> Thrown<Value> {
-    value
-        .to_value()
-        .ok_or_else(|| "The stash file holds a number that cannot be read".to_owned())
-}
-
-/// Rebuilds the contents of an entry that lacks them, from the name of its profile.
-type Rebuild<'a> = &'a dyn Fn(&str) -> Thrown<Value>;
-
-/// `hydrateStashEntry`: `None` drops the entry.
-fn hydrate(raw: &JsonValue, rebuild: Rebuild) -> Thrown<Option<Value>> {
-    let (id, name, created) = (
-        raw.get("id"),
-        raw.get("profile_name"),
-        raw.get("created_at"),
-    );
-    let (Some(JsonValue::String(id)), Some(JsonValue::String(name)), Some(JsonValue::String(at))) =
-        (id, name, created)
-    else {
-        return Ok(None);
-    };
+/// `hydrateStashEntry`. `None` drops the entry: it has no id, profile or date, or holds a number
+/// JSON cannot write. An entry without its contents reads as one with none.
+fn hydrate(raw: &JsonValue) -> Option<Value> {
+    for key in ["id", "profile_name", "created_at"] {
+        if !is_string(raw.get(key)) {
+            return None;
+        }
+    }
     // `isProfileContents`: an object whose `resources` is an array.
     let contents = match raw.get("contents") {
         Some(c @ JsonValue::Object(_))
             if matches!(c.get("resources"), Some(JsonValue::Array(_))) =>
         {
-            to_value(c)?
+            c.to_value()?
         }
-        _ => rebuild(name)?,
+        _ => contents_of(Vec::new()),
     };
     let file_changes = filtered(raw, "file_changes", |c| {
         is_string(c.get("path")) && is_string(c.get("type"))
@@ -106,274 +131,237 @@ fn hydrate(raw: &JsonValue, rebuild: Rebuild) -> Thrown<Option<Value>> {
     let stashed_files = filtered(raw, "stashed_files", |f| {
         is_string(f.get("path")) && is_string(f.get("content"))
     });
-    Ok(Some(json!({
-        "id": id,
-        "profile_name": name,
-        "created_at": at,
+    Some(json!({
+        "id": raw.get("id")?.to_value()?,
+        "profile_name": raw.get("profile_name")?.to_value()?,
+        "created_at": raw.get("created_at")?.to_value()?,
         "contents": contents,
-        "file_changes": to_value(&file_changes)?,
-        "stashed_files": to_value(&stashed_files)?,
-    })))
-}
-
-/// `buildProfileContents(name) ?? emptyProfileContents()`.
-fn rebuild_contents(ctx: &Ctx, name: &str) -> Thrown<Value> {
-    let db = open_library(ctx.env).map_err(plain)?;
-    let built = profile_contents::build(&model(&db, ctx.env), ctx, name)?;
-    Ok(built.unwrap_or_else(|| profile_contents::from_resources(Vec::new())))
-}
-
-/// `readProfileStashFile().entries`. A missing, unreadable or unparseable file, or one
-/// without an `entries` array, reads as no entries.
-fn list_entries(path: &str, rebuild: Rebuild) -> Thrown<Vec<Value>> {
-    let Ok(bytes) = std::fs::read(path) else {
-        return Ok(Vec::new());
-    };
-    let text = String::from_utf8_lossy(&bytes);
-    let Some(Ok(parsed)) = js_json_rs::parse_bounded(&text) else {
-        return Ok(Vec::new());
-    };
-    let Some(JsonValue::Array(entries)) = parsed.get("entries") else {
-        return Ok(Vec::new());
-    };
-    let hydrated: Thrown<Vec<_>> = entries.iter().map(|e| hydrate(e, rebuild)).collect();
-    Ok(hydrated?.into_iter().flatten().collect())
-}
-
-/// The entries as the file has them, for a change to it. A file that a rewrite would lose
-/// something of is refused.
-fn entries_to_change(path: &str) -> Thrown<Vec<JsonValue>> {
-    let refused = |why: &str| {
-        Err(format!(
-            "The stash file {why}, so it was left as it is: {path}"
-        ))
-    };
-    if is_symlink_path(path) {
-        return refused("is a link");
-    }
-    let bytes = match std::fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
-        Err(e) => return Err(fs_layer_rs::node_error(&e, "open", path)),
-    };
-    let Ok(text) = String::from_utf8(bytes) else {
-        return refused("is not valid text");
-    };
-    if text.trim().is_empty() {
-        return Ok(Vec::new());
-    }
-    let Some(Ok(parsed)) = js_json_rs::parse_bounded(&text) else {
-        return refused("cannot be read");
-    };
-    let Some(JsonValue::Array(entries)) = parsed.get("entries") else {
-        return refused("has no entries");
-    };
-    let broken = |s: &str| s.matches('\u{FFFD}').count();
-    let rewritten = emit_rs::json::stringify(&to_value(&JsonValue::Array(entries.clone()))?, "");
-    if broken(&rewritten) > broken(&text) {
-        return refused("holds characters that are not valid text");
-    }
-    Ok(entries.clone())
-}
-
-/// `writeProfileStashFile`, through a new file: a failure leaves the old one whole.
-fn write_entries(path: &str, entries: &[Value]) -> Thrown<()> {
-    let failed = |e: std::io::Error| fs_layer_rs::node_error(&e, "open", path);
-    let text = emit_rs::json::to_file_string(&json!({ "entries": entries }));
-    let new = format!("{path}.{}.tmp", std::process::id());
-    if let Some(dir) = Path::new(path).parent() {
-        std::fs::create_dir_all(dir).map_err(failed)?;
-    }
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create_new(true);
-    if let Ok(meta) = std::fs::metadata(path) {
-        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-        options.mode(meta.permissions().mode() & 0o777);
-    }
-    let _ = std::fs::remove_file(&new);
-    let written = options
-        .open(&new)
-        .and_then(|mut file| {
-            std::io::Write::write_all(&mut file, text.as_bytes())?;
-            file.sync_all()
-        })
-        .and_then(|()| std::fs::rename(&new, path));
-    written.map_err(|e| {
-        let _ = std::fs::remove_file(&new);
-        failed(e)
-    })
+        "file_changes": JsonValue::Array(file_changes).to_value()?,
+        "stashed_files": JsonValue::Array(stashed_files).to_value()?,
+    }))
 }
 
 fn stash_path(ctx: &Ctx) -> String {
-    db_rs::paths::posix_join(&[&db_rs::paths::harnesstap_dir(ctx.env), "profile-stash.json"])
+    posix_join(&[&db_rs::paths::harnesstap_dir(ctx.env), "profile-stash.json"])
 }
 
-/// A stash that was taken: `StashProfileResult`.
-#[derive(Debug)]
-pub(crate) struct Stashed {
-    pub(crate) entry: Value,
-    dry_run: bool,
-    removed_files: Vec<String>,
-}
-
-impl Stashed {
-    pub(crate) fn to_value(&self) -> Value {
-        json!({
-            "entry": self.entry,
-            "cleared": {
-                "dry_run": self.dry_run,
-                "profile_name": self.entry["profile_name"],
-                "removed_files": self.removed_files,
-            },
-        })
-    }
-}
-
-/// `stashProfileCommand` without its lock, which the caller holds: sets aside what the active
-/// profile does not have. A dry run changes nothing.
-pub(crate) fn stash_profile(
-    ctx: &Ctx,
-    mctx: &models_rs::Ctx,
-    harness: Option<&str>,
-    dry_run: bool,
-) -> Result<Stashed, StashError> {
-    // `getActiveProfileName` reads the built-in `empty` as no profile.
-    let name = plugin_model_rs::profile::active_profile_name(ctx.env)
-        .ok_or_else(|| other("The active profile cannot be read"))?
-        .ok_or_else(|| {
-            refusal("No active profile to stash. Set one with profile use <name> first.")
-        })?;
-    let stash = stash_path(ctx);
-    let old = if dry_run {
-        Vec::new()
-    } else {
-        entries_to_change(&stash).map_err(other)?
+/// The raw entries of the stash file, for a command that rewrites it. No file: no entries.
+fn read_raw(path: &str) -> Outcome<Vec<JsonValue>> {
+    let unreadable = || {
+        failed(format!(
+            "The stash file does not read as a list of entries: {path}. Fix it or move it away, then try again."
+        ))
     };
-    let home = add::home_root(ctx).map_err(other)?;
-
-    // The library writes of a dry run, and of a capture that fails, are rolled back.
-    let tx = mctx.db.conn.unchecked_transaction().map_err(other)?;
-    let (resources, files) = capture(ctx, mctx, &name, harness, &home).map_err(refusal)?;
-    if resources.is_empty() || files.is_empty() {
-        return Err(refusal("No untracked resources to stash."));
-    }
-    let paths: Vec<String> = files.iter().map(|f| text(f, "path").to_owned()).collect();
-    let changes: Vec<Value> = files
-        .iter()
-        .map(|f| json!({ "path": f["path"], "type": "added", "platform": f["platform"] }))
-        .collect();
-    let entry = json!({
-        "id": if dry_run { "dry-run".to_owned() } else { mctx.ids.ulid() },
-        "profile_name": name,
-        "created_at": mctx.clock.now_iso(),
-        "contents": profile_contents::from_resources(resources),
-        "file_changes": changes,
-        "stashed_files": files,
-    });
-    if dry_run {
-        return Ok(Stashed {
-            entry,
-            dry_run,
-            removed_files: paths,
-        });
-    }
-    tx.commit().map_err(other)?;
-
-    let mut entries = vec![entry.clone()];
-    for raw in &old {
-        entries.push(to_value(raw).map_err(other)?);
-    }
-    write_entries(&stash, &entries).map_err(other)?;
-    let options = SafeFileRemovalOptions {
-        mode: RemovalMode::Listed,
-        ..Default::default()
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(failed(fs_layer_rs::node_error(&e, "open", path))),
     };
-    let removal = remove_global_materialized_files(mctx, &home, &paths, &options);
-    let removed_files: Vec<String> = paths
-        .iter()
-        .filter(|p| std::fs::symlink_metadata(format!("{home}/{p}")).is_err())
-        .cloned()
-        .collect();
-    if removed_files.is_empty() {
-        // Nothing left the home, so nothing is stashed.
-        let old = entries.split_off(1);
-        write_entries(&stash, &old).map_err(other)?;
-        return Err(match removal {
-            Err(e) => other(e),
-            Ok(done) => other(
-                done.skipped
-                    .first()
-                    .map_or("The files could not be removed", |s| s.message.as_str()),
-            ),
-        });
+    let text = String::from_utf8(bytes).map_err(|_| unreadable())?;
+    match js_json_rs::parse_bounded(&text) {
+        Some(Ok(parsed)) => match parsed.get("entries") {
+            Some(JsonValue::Array(entries)) => Ok(entries.clone()),
+            _ => Err(unreadable()),
+        },
+        _ => Err(unreadable()),
     }
-    Ok(Stashed {
-        entry,
-        dry_run,
-        removed_files,
+}
+
+/// Replaces the stash file in one step, so a write that fails leaves it as it was.
+fn write_raw(path: &str, entries: Vec<Value>) -> Outcome<()> {
+    let text = emit_rs::json::to_file_string(&json!({ "entries": entries }));
+    // The file a link points to, not the link.
+    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+    let mut aside = target.clone().into_os_string();
+    aside.push(format!(".{}", std::process::id()));
+    let written = (|| {
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+        std::fs::write(&aside, text)?;
+        if let Ok(meta) = std::fs::metadata(&target) {
+            std::fs::set_permissions(&aside, meta.permissions())?;
+        }
+        std::fs::rename(&aside, &target)
+    })();
+    written.map_err(|e| {
+        let _ = std::fs::remove_file(&aside);
+        failed(fs_layer_rs::node_error(&e, "open", path))
     })
 }
 
-/// `captureUntrackedResourcesForStash`: the resources and `{ path, content, platform }` of their
-/// files, as they are on disk.
-fn capture(
-    ctx: &Ctx,
+/// The entries as they are in the file. One JSON cannot write back is an error, not a loss.
+fn kept(entries: &[JsonValue]) -> Outcome<Vec<Value>> {
+    entries
+        .iter()
+        .map(|e| {
+            e.to_value()
+                .ok_or_else(|| failed("The stash file holds a number that cannot be written back."))
+        })
+        .collect()
+}
+
+fn push_entry(ctx: &Ctx, entry: &Value) -> Outcome<()> {
+    let path = stash_path(ctx);
+    let mut entries = kept(&read_raw(&path)?)?;
+    entries.insert(0, entry.clone());
+    write_raw(&path, entries)
+}
+
+fn lock(ctx: &Ctx) -> Outcome<ProfileApplyLock> {
+    ProfileApplyLock::acquire(ctx.env).map_err(|e| match e {
+        LockRefused::Busy(message) => failed(message),
+        LockRefused::Io(e) => failed(e),
+    })
+}
+
+fn home_root(ctx: &Ctx) -> Outcome<String> {
+    let home = crate::health::resolve_home_root_in(ctx.env);
+    if home.starts_with('/') {
+        Ok(home)
+    } else {
+        Err(failed(format!(
+            "The home folder is not an absolute path: {home}"
+        )))
+    }
+}
+
+/// `resolveStashableActiveProfile`; its `empty` branch is unreachable, as `getActiveProfileName`
+/// already reads `empty` as no profile.
+fn active_profile(ctx: &Ctx, mctx: &models_rs::Ctx) -> Outcome<(String, plugin_model_rs::Plugin)> {
+    let Some(name) =
+        crate::library_resource_detail::active_profile_name(ctx.env).ok_or_else(unread)?
+    else {
+        return refused("No active profile to stash. Set one with profile use <name> first.");
+    };
+    match plugin_model_rs::resolve_plugin_selector(mctx, &name).map_err(failed)? {
+        Some(plugin) if plugin_model_rs::profile::is_profile_plugin(&plugin) => Ok((name, plugin)),
+        _ => refused(format!("Profile not found: {name}")),
+    }
+}
+
+/// `readHomeFile`: the UTF-8 text of a file inside the home folder.
+fn read_home_file(home: &str, path: &str) -> Option<String> {
+    let full = posix_resolve(home, path);
+    if !stays_inside(home, &full) {
+        return None;
+    }
+    String::from_utf8(std::fs::read(full).ok()?).ok()
+}
+
+fn stash_entry(
     mctx: &models_rs::Ctx,
     name: &str,
-    harness: Option<&str>,
-    home: &str,
-) -> Thrown<(Vec<Value>, Vec<Value>)> {
-    let profile = plugin_model_rs::resolve_plugin_selector(mctx, name)
-        .map_err(plain)?
-        .filter(plugin_model_rs::profile::is_profile_plugin)
-        .ok_or_else(|| format!("Profile not found: {name}"))?;
-    let harnesses = add::scan_targets(mctx, harness, home)?;
+    contents: Value,
+    files: &[Value],
+    dry_run: bool,
+) -> Value {
+    let changes: Vec<Value> = files
+        .iter()
+        .map(|file| {
+            let mut change = json!({ "path": file["path"], "type": "added" });
+            if let Some(platform) = file.get("platform") {
+                change["platform"] = platform.clone();
+            }
+            change
+        })
+        .collect();
+    json!({
+        "id": if dry_run { "dry-run".to_owned() } else { mctx.ids.ulid() },
+        "profile_name": name,
+        "created_at": mctx.clock.now_iso(),
+        "contents": contents,
+        "file_changes": changes,
+        "stashed_files": files,
+    })
+}
+
+fn stash_result(entry: Value, name: &str, removed: &[String], dry_run: bool) -> Value {
+    json!({
+        "entry": entry,
+        "cleared": { "dry_run": dry_run, "profile_name": name, "removed_files": removed },
+    })
+}
+
+/// `listProfileStashEntries`: a file that is missing or does not parse reads as no entries.
+pub fn entries(ctx: &Ctx) -> Vec<Value> {
+    read_raw(&stash_path(ctx))
+        .unwrap_or_default()
+        .iter()
+        .filter_map(hydrate)
+        .collect()
+}
+
+/// `stashProfileCommand`: the live resources the active profile does not have go to the stash
+/// file, then their files are removed (backed up first, as every removal is).
+pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
+    const NOTHING: &str = "No untracked resources to stash.";
+    let _lock = lock(ctx)?;
+    let db = open_library(ctx.env).map_err(failed)?;
+    let mctx = model(&db, ctx.env);
+    let (name, profile) = active_profile(ctx, &mctx)?;
+    let home = home_root(ctx)?;
     let input = Input {
-        selector: name.to_owned(),
+        selector: name.clone(),
         project: false,
         project_path: None,
-        harness: harness.map(str::to_owned),
+        harness: harness.filter(|h| !h.is_empty()).map(str::to_owned),
     };
-    let tracked = add::tracked_map(mctx, &profile)?;
-    let scanned = add::scan(&input, mctx, home, harness)?;
-    let untracked = add::not_staged(&input, mctx, home, scanned, &tracked, add::Mode::Untracked)?;
-    let untracked = add::filter_results(untracked, |resource| {
-        let source = text(resource, "source");
-        !is_merged_container(text(resource, "type"), source, home)
+    let harnesses =
+        scan_targets(&mctx, input.harness.as_deref(), &home).map_err(Failure::Refused)?;
+    let (origin, tracked, scanned) =
+        untracked_scan(&input, ctx, &mctx, &profile).map_err(Failure::Refused)?;
+    // A resource the profile has is never stashed, and one inside a shared file has no file of
+    // its own to take away.
+    let results = filter_results(scanned, |r| {
+        let key = format!("{}:{}", text(r, "type"), text(r, "name"));
+        let source = text(r, "source");
+        !tracked.iter().any(|(k, _)| *k == key)
+            && !is_merged_container(text(r, "type"), source, &home)
+            && !is_shared_merged_config_path(&normalize_managed_path(source, Some(&home)))
             && !is_cursor_host_managed_skills_path(source)
-            && !add::is_shared_config_path(&normalize_managed_path(source, Some(home)))
     });
-    if untracked.is_empty() {
-        return Ok((Vec::new(), Vec::new()));
+    if results.is_empty() {
+        return refused(NOTHING);
     }
-    let resolved: Vec<_> = add::persist(mctx, &untracked, home)?
+    let tx = db.conn.unchecked_transaction().map_err(failed)?;
+    let material: Vec<_> = persist(&mctx, &results, &origin)
+        .map_err(failed)?
         .into_iter()
         .filter(|r| is_material(&r.resource_type))
         .collect();
-    let values = resolved
+    let owned = profile_owned_paths(&mctx, &name, &home, &harnesses, SerializerTarget::Global)
+        .map_err(failed)?;
+    let values: Vec<Value> = material
         .iter()
-        .map(|r| serde_json::to_value(r).map_err(plain))
-        .collect::<Thrown<Vec<Value>>>()?;
-    let options = GenerateFilesOptions {
-        target: Some(SerializerTarget::Global),
-        cwd: Some(home),
-        ..Default::default()
-    };
-    let generated = generate_files(mctx, &values, &harnesses, home, &options).map_err(plain)?;
-    let owned = profile_owned_paths(mctx, name, home, &harnesses, SerializerTarget::Global)
-        .map_err(plain)?;
+        .map(serde_json::to_value)
+        .collect::<Result<_, _>>()
+        .map_err(failed)?;
+    let cwd = std::env::current_dir().ok();
+    let generated = generate_files(
+        &mctx,
+        &values,
+        &harnesses,
+        &home,
+        &GenerateFilesOptions {
+            target: Some(SerializerTarget::Global),
+            cwd: cwd.as_deref().and_then(Path::to_str),
+            ..Default::default()
+        },
+    )
+    .map_err(failed)?;
     let mut files: Vec<Value> = Vec::new();
     for result in &generated {
-        for file in &result.files {
-            let path = normalize_managed_path(text(file, "path"), Some(home));
-            if files.iter().any(|f| f["path"] == *path)
-                || owned.contains(&path)
-                || is_cursor_host_managed_skills_path(&path)
-                || add::is_shared_config_path(&path)
+        for path in result.files.iter().map(|f| text(f, "path")) {
+            let normalized = normalize_managed_path(path, Some(&home));
+            if files.iter().any(|f| f["path"] == path)
+                || is_cursor_host_managed_skills_path(path)
+                || is_shared_merged_config_path(&normalized)
+                || owned.contains(&normalized)
             {
                 continue;
             }
-            if let Some(content) = plain_text_file(home, &path) {
+            if let Some(content) = read_home_file(&home, path) {
                 files.push(json!({
                     "path": path,
                     "content": content,
@@ -382,109 +370,149 @@ fn capture(
             }
         }
     }
-    let resources = resolved
-        .into_iter()
-        .map(|r| add::contents(mctx, ctx, r))
-        .collect::<Thrown<Vec<Value>>>()?;
-    Ok((resources, files))
-}
-
-/// The text of a file that is at `path` in the home itself, not behind a link: removing one that
-/// is would remove the file of another harness, or of the profile.
-fn plain_text_file(home: &str, path: &str) -> Option<String> {
-    let full = assert_materialized_path_is_safe(home, path).ok()?;
-    let real_home = std::fs::canonicalize(home).ok()?;
-    if std::fs::canonicalize(&full).ok()? != real_home.join(path)
-        || !std::fs::symlink_metadata(&full).ok()?.is_file()
-    {
-        return None;
+    if files.is_empty() {
+        return refused(NOTHING);
     }
-    String::from_utf8(std::fs::read(&full).ok()?).ok()
+    let resources = material
+        .into_iter()
+        .map(|r| contents(&mctx, ctx, r))
+        .collect::<Result<Vec<Value>, String>>()
+        .map_err(failed)?;
+    let entry = stash_entry(&mctx, &name, contents_of(resources), &files, dry_run);
+    let paths: Vec<String> = files.iter().map(|f| text(f, "path").to_owned()).collect();
+    if dry_run {
+        // Dropping the transaction leaves the library as it was.
+        return Ok(stash_result(entry, &name, &paths, true));
+    }
+    push_entry(ctx, &entry)?;
+    tx.commit().map_err(failed)?;
+    let options = SafeFileRemovalOptions {
+        mode: RemovalMode::Listed,
+        ..Default::default()
+    };
+    let removal =
+        remove_global_materialized_files(&mctx, &home, &paths, &options).map_err(failed)?;
+    Ok(stash_result(entry, &name, &removal.removed, false))
 }
 
-/// `popProfileStashCommand`, or `applyProfileStashCommand` when `remove` is false. The caller
-/// holds the lock.
-fn restore(ctx: &Ctx, mctx: &models_rs::Ctx, remove: bool) -> Result<Value, StashError> {
-    let stash = stash_path(ctx);
-    let mut raw = entries_to_change(&stash).map_err(refusal)?;
-    let rebuild = |name: &str| rebuild_contents(ctx, name);
-    let mut found = None;
-    for (at, entry) in raw.iter().enumerate() {
-        if let Some(entry) = hydrate(entry, &rebuild).map_err(other)? {
-            found = Some((at, entry));
-            break;
+/// `stashManagedDriftChanges`: the changed files go to the stash file, then those whose last
+/// applied content is known get it back. No path is ever removed.
+pub fn stash_changes(ctx: &Ctx, changes: &[String]) -> Outcome<Value> {
+    let _lock = lock(ctx)?;
+    let db = open_library(ctx.env).map_err(failed)?;
+    let mctx = model(&db, ctx.env);
+    let (name, profile) = active_profile(ctx, &mctx)?;
+    let home = home_root(ctx)?;
+    let files: Vec<Value> = changes
+        .iter()
+        .filter_map(|path| Some(json!({ "path": path, "content": read_home_file(&home, path)? })))
+        .collect();
+    if files.is_empty() {
+        return refused("No unsaved changes to stash.");
+    }
+    let snapshot = models_rs::global_apply_snapshot::get_latest_global_apply_snapshot_for_profile(
+        &mctx, &name,
+    )
+    .map_err(failed)?;
+    let applied = match snapshot.as_ref().and_then(|s| Some((s, s.state.as_ref()?))) {
+        Some((snapshot, state)) => {
+            fs_layer_rs::capture::flatten_live_restore_files(&mctx, state, Some(&snapshot.id))
+                .map_err(failed)?
+        }
+        None => Vec::new(),
+    };
+    let mut previous = Vec::new();
+    for path in files.iter().map(|f| text(f, "path")) {
+        if let Some(file) = applied.iter().find(|a| a.path == path) {
+            previous.push((
+                posix_resolve(&home, path),
+                file.bytes(&mctx).map_err(failed)?,
+            ));
         }
     }
-    let Some((at, entry)) = found else {
-        return Err(refusal("No stashed profile to restore."));
-    };
-    raw.remove(at);
-    let left = raw.iter().map(to_value).collect::<Thrown<Vec<_>>>();
-    let left = left.map_err(other)?;
+    let resources = crate::profile_add_resource::stack_resources(&mctx, &profile)
+        .map_err(Failure::Refused)?
+        .into_iter()
+        .filter(|r| is_material(&r.resource_type))
+        .map(|r| contents(&mctx, ctx, r))
+        .collect::<Result<Vec<Value>, String>>()
+        .map_err(failed)?;
+    let entry = stash_entry(&mctx, &name, contents_of(resources), &files, false);
+    push_entry(ctx, &entry)?;
+    for (full, bytes) in previous {
+        std::fs::write(&full, bytes)
+            .map_err(|e| failed(fs_layer_rs::node_error(&e, "open", &full)))?;
+    }
+    Ok(stash_result(entry, &name, &[], false))
+}
 
-    let home = add::home_root(ctx).map_err(other)?;
+/// Whether writing `path` (with its missing folders) plainly succeeds: an existing target is a
+/// writable file, else the nearest existing folder above it is a writable folder.
+fn plainly_writable(path: &Path) -> bool {
+    if let Ok(meta) = std::fs::metadata(path) {
+        return meta.is_file() && !meta.permissions().readonly();
+    }
+    let mut dir = path.parent();
+    while let Some(d) = dir {
+        if let Ok(meta) = std::fs::metadata(d) {
+            return meta.is_dir() && !meta.permissions().readonly();
+        }
+        dir = d.parent();
+    }
+    false
+}
+
+/// `popProfileStashCommand` (`remove`) and `applyProfileStashCommand`: the files of the newest
+/// entry come back, and a pop then drops the entry. Nothing is written unless every path can be.
+pub fn restore(ctx: &Ctx, remove: bool, dry_run: bool) -> Outcome<Value> {
+    let _lock = lock(ctx)?;
+    let stash = stash_path(ctx);
+    let raw = read_raw(&stash)?;
+    let Some((at, entry)) = raw
+        .iter()
+        .enumerate()
+        .find_map(|(i, e)| Some((i, hydrate(e)?)))
+    else {
+        return refused("No stashed profile to restore.");
+    };
+    let home = home_root(ctx)?;
     let mut targets = Vec::new();
     for file in entry["stashed_files"].as_array().into_iter().flatten() {
-        let (path, content) = (text(file, "path"), text(file, "content"));
-        let full = assert_materialized_path_is_safe(&home, path).map_err(|e| refusal(plain(e)))?;
-        if !plainly_writable(Path::new(&full)) {
-            return Err(refusal(format!(
-                "Cannot restore {path}: it is a link, a folder or cannot be written"
-            )));
+        let path = text(file, "path");
+        let full = posix_resolve(&home, path);
+        if full == posix_resolve("/", &home) || !stays_inside(&home, &full) {
+            return refused(outside(path));
         }
-        targets.push((path, full, content));
+        if !plainly_writable(Path::new(&full)) {
+            return Err(failed(format!("Cannot write the stashed file: {path}")));
+        }
+        targets.push((path.to_owned(), full, text(file, "content").to_owned()));
     }
-    let backup = format!("{}/{}", apply_trash_root(mctx), mctx.ids.ulid());
-    for (path, full, content) in &targets {
-        restore_file(&backup, path, Path::new(full), content.as_bytes())
-            .map_err(|e| other(fs_layer_rs::node_error(&e, "open", full)))?;
+    let mut rest = kept(&raw)?;
+    rest.remove(at);
+    if !dry_run {
+        let db = open_library(ctx.env).map_err(failed)?;
+        let mctx = model(&db, ctx.env);
+        let backup = format!("{}/{}", apply_trash_root(&mctx), mctx.ids.ulid());
+        for (path, full, content) in &targets {
+            restore_file(&backup, path, Path::new(full), content.as_bytes())
+                .map_err(|e| failed(fs_layer_rs::node_error(&e, "open", path)))?;
+        }
+        if remove {
+            write_raw(&stash, rest)?;
+        }
     }
-    if remove {
-        write_entries(&stash, &left).map_err(other)?;
-    }
-    let restored: Vec<&str> = targets.iter().map(|(path, _, _)| *path).collect();
+    let restored: Vec<&str> = targets.iter().map(|(p, _, _)| p.as_str()).collect();
     Ok(json!({
         "entry": entry,
         "restored": {
-            "dry_run": false,
+            "dry_run": dry_run,
             "profile_name": entry["profile_name"],
             "restored_files": restored,
             "cancelled": false,
         },
-        "removed": remove,
+        "removed": remove && !dry_run,
     }))
-}
-
-/// Writes one file back, with a copy of a different one it replaces.
-pub(crate) fn restore_file(
-    backup: &str,
-    path: &str,
-    full: &Path,
-    content: &[u8],
-) -> std::io::Result<()> {
-    if full.exists() {
-        if std::fs::read(full)? == content {
-            return Ok(());
-        }
-        let kept = Path::new(backup).join(path);
-        std::fs::create_dir_all(kept.parent().unwrap_or(Path::new(backup)))?;
-        std::fs::copy(full, kept)?;
-    } else if let Some(parent) = full.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
-    std::fs::write(full, content)
-}
-
-/// Whether writing `path` plainly succeeds: an existing target is a writable file, else the
-/// nearest existing folder above it is a writable folder. A link is neither.
-pub(crate) fn plainly_writable(path: &Path) -> bool {
-    if let Ok(meta) = std::fs::symlink_metadata(path) {
-        return meta.is_file() && !meta.permissions().readonly();
-    }
-    path.ancestors()
-        .skip(1)
-        .find_map(|dir| std::fs::metadata(dir).ok())
-        .is_some_and(|meta| meta.is_dir() && !meta.permissions().readonly())
 }
 
 fn answer(status: u16, body: &Value) -> Response {
@@ -493,14 +521,16 @@ fn answer(status: u16, body: &Value) -> Response {
     response
 }
 
-fn failed(error: &StashError) -> Response {
-    let status = match error.kind {
-        StashErrorKind::Stash => 400,
-        StashErrorKind::Other => 500,
+fn respond(outcome: Outcome<Value>) -> Response {
+    let status = match &outcome {
+        Ok(result) => return answer(200, result),
+        Err(Failure::Refused(_)) => 400,
+        Err(Failure::Failed(_)) => 500,
     };
+    let message = outcome.as_ref().err().map(Failure::message);
     answer(
         status,
-        &json!({ "error": "stash_failed", "message": error.message }),
+        &json!({ "error": "stash_failed", "message": message }),
     )
 }
 
@@ -508,233 +538,273 @@ pub(crate) fn handle_stash_list(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return denied;
     }
-    match list_entries(&stash_path(ctx), &|name| rebuild_contents(ctx, name)) {
-        Ok(entries) => answer(200, &json!({ "entries": entries })),
-        Err(message) => failed(&other(message)),
-    }
+    answer(200, &json!({ "entries": entries(ctx) }))
 }
 
-/// What the three changing routes share: the token, a running switch, `invalid_json` (a body is
-/// read unless `content-length` is `0`), then `work` with the `harness` under the lock.
-fn change(
-    request: &Request,
-    ctx: &Ctx,
-    work: impl FnOnce(&models_rs::Ctx, Option<&str>) -> Result<Value, StashError>,
-) -> Response {
+/// The shared prologue: the token, a running switch, `invalid_json` (a body is read unless
+/// `content-length` is `0`). Gives the body's `harness`.
+fn prologue(request: &Request, ctx: &Ctx) -> Result<Option<String>, Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return denied;
+        return Err(denied);
     }
     if crate::switch::in_progress(ctx) {
-        return switch_in_progress();
+        return Err(crate::switch::busy());
     }
-    let body = if request.header("content-length") == Some("0") {
-        JsonValue::Object(Vec::new())
-    } else {
-        match request_json(request) {
-            Some(body) => body,
-            None => return answer(400, &json!({ "error": "invalid_json" })),
-        }
-    };
-    let harness = match body.get("harness") {
-        Some(JsonValue::String(harness)) if !harness.is_empty() => Some(harness.as_str()),
-        _ => None,
-    };
-    let run = || {
-        let _lock = lock_home(ctx).map_err(other)?;
-        let db = open_library(ctx.env).map_err(other)?;
-        work(&model(&db, ctx.env), harness)
-    };
-    match run() {
-        Ok(done) => answer(200, &done),
-        Err(e) => failed(&e),
+    if request.header("content-length") == Some("0") {
+        return Ok(None);
     }
-}
-
-/// The answer of a route that writes what a running switch writes.
-pub(crate) fn switch_in_progress() -> Response {
-    answer(
-        409,
-        &json!({
-            "error": "switch_in_progress",
-            "message": "Another profile switch is already running",
+    match request_json(request) {
+        Some(body) => Ok(match body.get("harness") {
+            Some(JsonValue::String(harness)) => Some(harness.to_string()),
+            _ => None,
         }),
-    )
+        None => Err(answer(400, &json!({ "error": "invalid_json" }))),
+    }
 }
 
+/// `POST /v1/profiles/stash` (`handleProfileStashPush`).
 pub(crate) fn handle_stash_push(request: &Request, ctx: &Ctx) -> Response {
-    change(request, ctx, |mctx, harness| {
-        stash_profile(ctx, mctx, harness, false).map(|stashed| stashed.to_value())
-    })
+    match prologue(request, ctx) {
+        Ok(harness) => respond(push(ctx, harness.as_deref(), false)),
+        Err(response) => response,
+    }
 }
 
-pub(crate) fn handle_stash_pop(request: &Request, ctx: &Ctx) -> Response {
-    change(request, ctx, |mctx, _| restore(ctx, mctx, true))
-}
-
-pub(crate) fn handle_stash_apply(request: &Request, ctx: &Ctx) -> Response {
-    change(request, ctx, |mctx, _| restore(ctx, mctx, false))
+/// `POST /v1/profiles/stash/pop` (`handleProfileStashPop`) and, with `remove` false,
+/// `POST /v1/profiles/stash/apply`.
+pub(crate) fn handle_stash_restore(request: &Request, ctx: &Ctx, remove: bool) -> Response {
+    match prologue(request, ctx) {
+        Ok(_) => respond(restore(ctx, remove, false)),
+        Err(response) => response,
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::Home;
 
     const ENTRY: &str = r#""id":"i","profile_name":"p","created_at":"c""#;
+
+    struct Home {
+        root: std::path::PathBuf,
+        state: crate::state::AgentState,
+    }
+
+    impl Home {
+        fn new(name: &str) -> Home {
+            let root =
+                std::env::temp_dir().join(format!("agent-rs-stash-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&root);
+            std::fs::create_dir_all(root.join("home/.claude/dir")).unwrap();
+            // The scan needs the real path of the home folder.
+            let root = std::fs::canonicalize(&root).unwrap();
+            let home = Home {
+                root,
+                state: Default::default(),
+            };
+            home.with(|ctx| crate::boot::boot(ctx.env).map(|_| ()).unwrap());
+            home
+        }
+
+        fn at(&self, path: &str) -> std::path::PathBuf {
+            self.root.join("home").join(path)
+        }
+
+        fn write(&self, path: &str, text: impl AsRef<[u8]>) {
+            let path = self.at(path);
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, text).unwrap();
+        }
+
+        fn read(&self, path: &str) -> Option<String> {
+            std::fs::read_to_string(self.at(path)).ok()
+        }
+
+        fn with<T>(&self, run: impl FnOnce(&Ctx) -> T) -> T {
+            let home = self
+                .at("")
+                .to_string_lossy()
+                .trim_end_matches('/')
+                .to_owned();
+            let env = |name: &str| (name == "HOME").then(|| home.clone());
+            run(&Ctx {
+                token: "t",
+                port: 0,
+                version: "0",
+                first_run: false,
+                state: &self.state,
+                env: &env,
+            })
+        }
+    }
+
+    impl Drop for Home {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+
     const STASH: &str = ".harnesstap/profile-stash.json";
-    const SKILL: &str = ".claude/skills/alpha/SKILL.md";
-    const SKILL_TEXT: &str = "---\nname: alpha\n---\n\nMine.\n";
-    const PUSH: &str = "/v1/profiles/stash";
-    const POP: &str = "/v1/profiles/stash/pop";
-    const APPLY: &str = "/v1/profiles/stash/apply";
-
-    fn home(name: &str) -> Home {
-        let home = Home::new(name);
-        home.profile("01JDT000000000000000000001", "work", true);
-        home
-    }
-
-    fn stash_of(files: &Value) -> String {
-        format!(
-            r#"{{"entries":[{{{ENTRY},"contents":{{"resources":[]}},"stashed_files":{files}}}]}}"#
-        )
-    }
+    const LOCK: &str = ".harnesstap/profile-apply.lock";
+    const SKILL: &str = "---\nname: mine\ndescription: d\n---\n\nBody\n";
 
     #[test]
-    fn a_list_reads_what_it_can() {
-        let home = home("stash-list");
-        for text in ["null", "[]", r#"{"entries":{}}"#, "{", "\"s\""] {
-            home.write(STASH, text);
+    fn an_entry_without_contents_has_none() {
+        for contents in [
+            "",
+            r#","contents":{}"#,
+            r#","contents":{"resources":{}}"#,
+            r#","contents":[]"#,
+        ] {
+            let raw = js_json_rs::parse_bounded(&format!("{{{ENTRY}{contents}}}"))
+                .unwrap()
+                .unwrap();
             assert_eq!(
-                home.json("GET", PUSH, ""),
-                (200, json!({"entries": []})),
-                "{text}"
+                hydrate(&raw).unwrap()["contents"],
+                contents_of(Vec::new()),
+                "{contents}"
             );
         }
-        // An entry without contents gets those of its profile, or empty ones.
-        home.write(
-            STASH,
-            &format!(r#"{{"entries":[{{"id":1}},{{{ENTRY},"contents":[]}}]}}"#),
-        );
-        let (_, body) = home.json("GET", PUSH, "");
-        assert_eq!(body["entries"].as_array().unwrap().len(), 1);
-        assert_eq!(body["entries"][0]["contents"]["stack_resource_count"], 0);
-        home.write(
-            STASH,
-            &format!(r#"{{"entries":[{{{ENTRY},"contents":{{"resources":[1e999]}}}}]}}"#),
-        );
-        assert_eq!(home.held("GET", PUSH, ""), Some(500));
     }
 
     #[test]
-    fn a_stash_leaves_and_comes_back() {
-        let home = home("stash-round");
-        home.write(SKILL, SKILL_TEXT);
-        let mcp = r#"{"mcpServers":{"one":{"command":"a"}}}"#;
-        home.write(".claude.json", mcp);
-        let kept = r#"{"id":7,"kept":true}"#;
-        home.write(STASH, &format!(r#"{{"entries":[{kept}]}}"#));
+    fn contents_are_counted_and_summed_up_by_type() {
+        let of = |kind: &str| json!({ "type": kind });
+        let contents = contents_of(vec![of("skill"), of("agent"), of("skill")]);
+        assert_eq!(contents["stack_summary"], "1 agent, 2 skills");
+        assert_eq!(contents["type_counts"], json!({ "skill": 2, "agent": 1 }));
+        assert_eq!(contents_of(Vec::new())["stack_summary"], Value::Null);
+    }
 
-        let (status, body) = home.json("POST", PUSH, "{}");
-        assert_eq!(status, 200, "{body}");
-        assert_eq!(body["cleared"]["removed_files"], json!([SKILL]));
-        assert_eq!(body["entry"]["stashed_files"][0]["content"], SKILL_TEXT);
+    #[test]
+    fn an_odd_stash_file_lists_nothing_and_is_never_written_over() {
+        let home = Home::new("odd");
+        home.write(".claude/skills/mine/SKILL.md", SKILL);
+        let deep = "[".repeat(200_000);
+        for text in ["null", "[]", r#"{"entries":{}}"#, "\"s\"", "{", &deep] {
+            home.write(STASH, text);
+            home.with(|ctx| {
+                assert_eq!(entries(ctx), Vec::<Value>::new());
+                assert!(matches!(push(ctx, None, false), Err(Failure::Failed(_))));
+                assert!(matches!(restore(ctx, true, false), Err(Failure::Failed(_))));
+            });
+            assert_eq!(home.read(STASH).as_deref(), Some(text));
+        }
+        assert!(home.read(".claude/skills/mine/SKILL.md").is_some());
+        assert!(!home.at(LOCK).exists());
+    }
+
+    #[test]
+    fn a_push_takes_the_untracked_files_away_and_a_pop_brings_them_back() {
+        let home = Home::new("round");
+        let settings = r#"{"env":{"A":"b"}}"#;
+        home.write(".claude/skills/mine/SKILL.md", SKILL);
+        home.write(".claude/settings.json", settings);
+        // An entry this version does not read is kept as it is.
+        home.write(STASH, r#"{"entries":[{"later":true}]}"#);
+
+        let would = home.with(|ctx| push(ctx, None, true)).unwrap();
+        assert_eq!(would["entry"]["id"], "dry-run");
+        assert!(home.read(".claude/skills/mine/SKILL.md").is_some());
         assert_eq!(
-            body["entry"]["contents"]["type_counts"],
-            json!({"skill": 1})
+            home.read(STASH).as_deref(),
+            Some(r#"{"entries":[{"later":true}]}"#)
         );
-        assert!(home.read(SKILL).is_none());
-        assert_eq!(home.read(".claude.json").as_deref(), Some(mcp));
-        assert_eq!(home.held("POST", PUSH, "{}"), Some(400));
 
-        // A file made meanwhile is kept aside, not lost.
-        home.write(SKILL, "other");
-        let (status, body) = home.json("POST", APPLY, "{}");
-        assert_eq!((status, &body["removed"]), (200, &json!(false)), "{body}");
-        assert_eq!(home.read(SKILL).as_deref(), Some(SKILL_TEXT));
-        let trash = std::fs::read_dir(home.dot().join("trash")).unwrap();
-        let copies: Vec<String> = trash
-            .filter_map(|d| std::fs::read_to_string(d.unwrap().path().join(SKILL)).ok())
-            .collect();
-        assert!(copies.contains(&"other".to_owned()), "{copies:?}");
+        let pushed = home.with(|ctx| push(ctx, None, false)).unwrap();
+        assert_eq!(
+            pushed["cleared"]["removed_files"],
+            would["cleared"]["removed_files"]
+        );
+        assert_eq!(pushed["entry"]["contents"]["stack_summary"], "1 skill");
+        assert_eq!(home.read(".claude/skills/mine/SKILL.md"), None);
+        assert_eq!(
+            home.read(".claude/settings.json").as_deref(),
+            Some(settings)
+        );
+        assert!(matches!(
+            home.with(|ctx| push(ctx, None, false)),
+            Err(Failure::Refused(_))
+        ));
 
-        let (status, body) = home.json("POST", POP, "{}");
-        assert_eq!((status, &body["removed"]), (200, &json!(true)));
+        let kept = home.read(STASH);
+        let shown = home.with(|ctx| restore(ctx, true, true)).unwrap();
+        assert_eq!(shown["removed"], false);
+        assert_eq!(home.read(STASH), kept);
+        assert_eq!(home.read(".claude/skills/mine/SKILL.md"), None);
+
+        let applied = home.with(|ctx| restore(ctx, false, false)).unwrap();
+        assert_eq!(applied["removed"], false);
+        assert_eq!(home.read(STASH), kept);
+        assert_eq!(
+            home.read(".claude/skills/mine/SKILL.md").as_deref(),
+            Some(SKILL)
+        );
+
+        let popped = home.with(|ctx| restore(ctx, true, false)).unwrap();
+        assert_eq!(popped["entry"], pushed["entry"]);
+        assert_eq!(
+            home.read(".claude/skills/mine/SKILL.md").as_deref(),
+            Some(SKILL)
+        );
         let left: Value = serde_json::from_str(&home.read(STASH).unwrap()).unwrap();
-        assert_eq!(left["entries"].to_string(), format!("[{kept}]"));
-        assert_eq!(home.held("POST", POP, "{}"), Some(400));
+        assert_eq!(left, json!({ "entries": [{ "later": true }] }));
+        assert!(!home.at(LOCK).exists());
     }
 
-    #[cfg(unix)]
     #[test]
-    fn a_stash_leaves_links_and_files_that_are_not_text() {
-        let home = home("stash-links");
-        home.write("notes/SKILL.md", SKILL_TEXT);
-        std::fs::create_dir_all(home.at(".claude/skills")).unwrap();
-        std::os::unix::fs::symlink(home.at("notes"), home.at(".claude/skills/alpha")).unwrap();
-        assert_eq!(home.call("POST", PUSH, "{}"), Some(400));
-        assert_eq!(home.read("notes/SKILL.md").as_deref(), Some(SKILL_TEXT));
-        assert!(home.read(STASH).is_none());
+    fn changed_files_are_stashed_and_never_removed() {
+        let home = Home::new("changes");
+        home.write(".claude/CLAUDE.md", "mine\n");
+        home.write(".claude/image.bin", [0xff, 0xfe]);
+        let paths = |list: &[&str]| list.iter().map(|p| (*p).to_owned()).collect::<Vec<_>>();
+        home.with(|ctx| {
+            for none in [&["../x", ".claude/missing", ".claude/image.bin"][..], &[]] {
+                assert!(matches!(
+                    stash_changes(ctx, &paths(none)),
+                    Err(Failure::Refused(_))
+                ));
+            }
+            let stashed = stash_changes(ctx, &paths(&[".claude/CLAUDE.md"])).unwrap();
+            assert_eq!(stashed["entry"]["stashed_files"][0]["content"], "mine\n");
+        });
+        assert_eq!(home.read(".claude/CLAUDE.md").as_deref(), Some("mine\n"));
     }
 
     #[test]
     fn a_refused_restore_touches_nothing() {
-        let home = home("stash-refused");
-        std::fs::create_dir_all(home.at(".claude/dir")).unwrap();
+        let home = Home::new("refused");
+        std::fs::create_dir(home.root.join("outside")).unwrap();
         #[cfg(unix)]
-        std::os::unix::fs::symlink("/nowhere/at/all", home.at(".claude/link.md")).unwrap();
-        let good = json!({"path": ".claude/ok.md", "content": "x"});
-        for path in [
-            "../escape",
-            "/tmp/agent-rs-outside",
-            ".claude/dir",
-            ".claude/link.md",
-            "",
-        ] {
-            let files = json!([good, {"path": path, "content": "x"}]);
-            home.write(STASH, &stash_of(&files));
-            for route in [POP, APPLY] {
-                assert_eq!(home.held("POST", route, "{}"), Some(400), "{path}");
-            }
-        }
-        // A stash file that cannot be read whole is never rewritten.
-        home.write(SKILL, SKILL_TEXT);
-        let lone = stash_of(&json!([good])).replace("\"x\"", "\"\\ud800\"");
-        for text in ["{", "[]", lone.as_str()] {
-            home.write(STASH, text);
-            assert_eq!(home.held("POST", POP, "{}"), Some(400), "{text}");
-            assert_eq!(home.held("POST", PUSH, "{}"), Some(500), "{text}");
-        }
-        std::fs::remove_file(home.at(STASH)).unwrap();
-        home.write(
-            ".harnesstap/profile-apply.lock",
-            &format!("{}\n", std::process::id()),
-        );
-        assert_eq!(home.held("POST", PUSH, "{}"), Some(500));
-        assert_eq!(home.held("POST", PUSH, "{"), Some(400));
-        std::fs::remove_file(home.at(".harnesstap/profile-apply.lock")).unwrap();
-        std::fs::remove_file(home.at(".harnesstap/active-profile.json")).unwrap();
-        assert_eq!(
-            home.json("POST", PUSH, "{}").1["message"],
-            "No active profile to stash. Set one with profile use <name> first."
-        );
-    }
-
-    #[test]
-    fn a_dry_run_changes_nothing() {
-        let home = home("stash-dry");
-        home.write(SKILL, SKILL_TEXT);
-        let rows = home.rows();
-        home.with(&Default::default(), |ctx| {
-            let db = open_library(ctx.env).unwrap();
-            let stashed = stash_profile(ctx, &model(&db, ctx.env), None, true).unwrap();
-            assert_eq!(
-                stashed.to_value()["cleared"]["removed_files"],
-                json!([SKILL])
+        std::os::unix::fs::symlink(home.root.join("outside"), home.at(".claude/link")).unwrap();
+        let outside = home.root.join("outside/x").to_string_lossy().into_owned();
+        for path in ["../escape", &outside, "", ".claude/link/x", ".claude/dir"] {
+            let text = format!(
+                r#"{{"entries":[{{{ENTRY},"stashed_files":[{{"path":".claude/ok.md","content":"x"}},{{"path":{},"content":"x"}}]}}]}}"#,
+                Value::from(path),
             );
-        });
-        assert_eq!(home.rows(), rows);
-        assert_eq!(home.read(SKILL).as_deref(), Some(SKILL_TEXT));
-        assert!(home.read(STASH).is_none());
+            home.write(STASH, &text);
+            assert!(
+                home.with(|ctx| restore(ctx, true, false)).is_err(),
+                "{path}"
+            );
+            assert_eq!(home.read(STASH).as_deref(), Some(text.as_str()));
+        }
+        assert!(!home.root.join("escape").exists() && !home.root.join("outside/x").exists());
+        assert!(!home.at(".claude/ok.md").exists() && !home.at(LOCK).exists());
+
+        // Another process holds the lock.
+        home.write(LOCK, "1\n");
+        for path in ["/v1/profiles/stash", "/v1/profiles/stash/pop"] {
+            let request = Request {
+                method: "POST".into(),
+                target: path.into(),
+                headers: vec![("Authorization".into(), "Bearer t".into())],
+                body: b"{}".to_vec(),
+            };
+            let response = home.with(|ctx| crate::handle(&request, ctx)).unwrap();
+            assert_eq!(response.status, 500, "{path}");
+        }
+        assert_eq!(home.read(LOCK).as_deref(), Some("1\n"));
     }
 }

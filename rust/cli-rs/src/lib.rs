@@ -48,6 +48,11 @@ pub trait Host {
     fn stdin_is_tty(&self) -> bool {
         true
     }
+    /// Whether a question can be put to the person at this terminal. Off by default: a host that
+    /// only looks like a terminal has nobody to answer.
+    fn prompts(&self) -> bool {
+        false
+    }
     /// `process.cwd()`; `None` sends actions that resolve paths to the original.
     fn cwd(&self) -> Option<String> {
         None

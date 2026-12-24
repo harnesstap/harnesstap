@@ -18,7 +18,7 @@ use crate::boot::{model, open_library};
 use crate::profile_discard::{lock_home, plain};
 use crate::profile_expected::collect;
 use crate::profile_file_diff::{Parsed, failed, not_managed, parse_request};
-use crate::stash::{plainly_writable, restore_file};
+use crate::scope_path::{outside, stays_inside};
 use crate::{Ctx, Request, Response};
 
 /// `^/v1/profiles/([^/]+)/restore-file$`: the still-encoded name.
@@ -61,6 +61,9 @@ fn restore(parsed: &Parsed, ctx: &Ctx) -> Result<Value, String> {
         })
         .ok_or_else(|| not_managed(&parsed.path))?;
     let relative = normalize_managed_path(&path_of(file), Some(&root));
+    if !stays_inside(&root, &db_rs::paths::posix_resolve(&root, &relative)) {
+        return Err(outside(&parsed.path));
+    }
     let absolute = assert_materialized_path_is_safe(&root, &relative).map_err(plain)?;
     if !plainly_writable(Path::new(&absolute)) {
         return Err(format!(
@@ -76,6 +79,38 @@ fn restore(parsed: &Parsed, ctx: &Ctx) -> Result<Value, String> {
     )
     .map_err(|e| fs_layer_rs::node_error(&e, "open", &absolute))?;
     Ok(json!({"path": relative, "absolute_path": absolute}))
+}
+
+/// Writes one file back, with a copy of a different one it replaces.
+pub(crate) fn restore_file(
+    backup: &str,
+    path: &str,
+    full: &Path,
+    content: &[u8],
+) -> std::io::Result<()> {
+    if full.exists() {
+        if std::fs::read(full)? == content {
+            return Ok(());
+        }
+        let kept = Path::new(backup).join(path);
+        std::fs::create_dir_all(kept.parent().unwrap_or(Path::new(backup)))?;
+        std::fs::copy(full, kept)?;
+    } else if let Some(parent) = full.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::write(full, content)
+}
+
+/// Whether writing `path` plainly succeeds: an existing target is a writable file, else the
+/// nearest existing folder above it is a writable folder. A link is neither.
+fn plainly_writable(path: &Path) -> bool {
+    if let Ok(meta) = std::fs::symlink_metadata(path) {
+        return meta.is_file() && !meta.permissions().readonly();
+    }
+    path.ancestors()
+        .skip(1)
+        .find_map(|dir| std::fs::metadata(dir).ok())
+        .is_some_and(|meta| meta.is_dir() && !meta.permissions().readonly())
 }
 
 #[cfg(test)]

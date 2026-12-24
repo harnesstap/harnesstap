@@ -26,6 +26,7 @@ mod completion;
 mod config;
 mod create;
 mod device_prompt;
+mod directories;
 mod doctor;
 mod environment;
 mod environment_write;
@@ -56,11 +57,15 @@ mod plugin_pull;
 mod plugin_validate;
 mod plugin_write;
 mod profile;
+mod profile_copy;
+mod profile_live;
+mod prompt;
 mod remote;
 mod remote_list;
 pub(crate) mod resource;
 mod resource_show;
 mod scan;
+mod sidecar;
 mod status;
 mod table;
 mod targets;
@@ -251,6 +256,30 @@ fn answer(
         ["resource", "scope"] => {
             with_selector_notices(true, || resource::scope(call, &Ctx { host, args, shown }))
         }
+        ["resource", "directories", "list"] => directories::list(call, &Ctx { host, args, shown }),
+        ["resource", "directories", "add"] => directories::add(call, &Ctx { host, args, shown }),
+        ["resource", "directories", "remove"] => {
+            directories::remove(call, &Ctx { host, args, shown })
+        }
+        ["resource", "directories", "rescan"] => {
+            directories::rescan(call, &Ctx { host, args, shown })
+        }
+        ["profile", "add-resource"] => with_selector_notices(true, || {
+            profile_live::add_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "commit-resource"] => with_selector_notices(true, || {
+            profile_live::commit_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "remove-resource"] => with_selector_notices(true, || {
+            profile_live::remove_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "add-all-resources"] => {
+            profile_live::add_all_resources(call, &Ctx { host, args, shown })
+        }
+        ["profile", "restore-file"] => profile_live::restore_file(call, &Ctx { host, args, shown }),
+        ["profile", "file-diff"] => profile_live::file_diff(call, &Ctx { host, args, shown }),
+        ["profile", "duplicate"] => profile_copy::duplicate(call, &Ctx { host, args, shown }),
+        ["profile", "detach"] => profile_copy::detach(call, &Ctx { host, args, shown }),
         ["__complete"] => completion::complete(call, &Ctx { host, args, shown }),
         ["init", "completion"] => Some(completion::script(call)),
         ["init"] => init::init(call, &Ctx { host, args, shown }),

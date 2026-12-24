@@ -26,6 +26,9 @@ impl Host for ProcessHost {
     fn stdin_is_tty(&self) -> bool {
         std::io::stdin().is_terminal()
     }
+    fn prompts(&self) -> bool {
+        std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
+    }
     fn cwd(&self) -> Option<String> {
         std::env::current_dir()
             .ok()

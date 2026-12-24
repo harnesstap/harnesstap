@@ -154,6 +154,9 @@ fn diff(parsed: &Parsed, ctx: &Ctx) -> Result<Value, String> {
             Some(live) if !one_to_one && Path::new(live).exists() => live.clone(),
             _ => serializers_rs::js::join(&[&root, &relative]),
         };
+        if crate::scope_path::leaves(&root, &absolute) {
+            return Err(crate::scope_path::outside(&parsed.path));
+        }
         let current = read_live_file(&absolute);
         let (content, current) = match resource {
             Some((kind, name)) => {

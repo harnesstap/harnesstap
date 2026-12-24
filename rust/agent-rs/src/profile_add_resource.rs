@@ -201,39 +201,13 @@ fn commit_path(input: &Input, ctx: &Ctx, path: &str) -> Thrown<Vec<Value>> {
     if let Some((kind, name)) = resource_key_from_managed_path(path, "") {
         return commit_and_mirror(input, ctx, kind, &name, path).map(|resource| vec![resource]);
     }
-    if is_source_bound_commit_path(path) {
+    if serializers_rs::materialize::is_source_bound_commit_path(path) {
         return in_transaction(ctx, |mctx| commit_aggregate(input, ctx, mctx, path));
     }
     Err(format!("Cannot map path to a resource for commit: {path}"))
 }
 
-/// `isSourceBoundCommitPath`: a shared config, instruction or plugin registry file.
-fn is_source_bound_commit_path(path: &str) -> bool {
-    const INSTRUCTIONS: &[&str] = &[
-        "claude.md",
-        "agents.md",
-        "agents.local.md",
-        "agent.md",
-        "gemini.md",
-        "amazonq.md",
-        "conventions.md",
-        "jules.md",
-        ".windsurfrules",
-        ".cursorrules",
-        ".goosehints",
-        ".rules",
-        "copilot-instructions.md",
-    ];
-    let normalized = normalize_managed_path(path, None);
-    let base = normalized.rsplit('/').next().unwrap_or("").to_lowercase();
-    is_shared_config_path(path)
-        || INSTRUCTIONS.contains(&base.as_str())
-        || is_platform_path(&normalized, |paths| {
-            vec![paths.instructions, paths.legacy_instructions]
-        })
-}
-
-/// The config files of [`is_source_bound_commit_path`]: they hold the settings of more than one
+/// The shared config files a commit takes as a whole: they hold the settings of more than one
 /// resource, and the user's own.
 pub(crate) fn is_shared_config_path(path: &str) -> bool {
     use serializers_rs::materialize::{
@@ -280,9 +254,24 @@ fn commit_aggregate(
     let committable = |kind: &str| is_material(kind) || kind == "plugin";
     let profile = profile_for(input, mctx)?;
     let origin = origin_for(input, ctx)?;
+    let leaves = |path: &str| {
+        let relative = normalize_managed_path(path, Some(&origin));
+        crate::scope_path::leaves(&origin, &db_rs::paths::posix_resolve(&origin, &relative))
+    };
+    if leaves(path) {
+        return Err(crate::scope_path::outside(path));
+    }
     let matching = filter_results(scan(input, mctx, &origin, None)?, |r| {
         source_matches_managed_path(r.get("source").and_then(Value::as_str), path, &origin)
     });
+    if let Some(source) = matching
+        .iter()
+        .flat_map(|r| &r.resources)
+        .map(|r| text(r, "source"))
+        .find(|source| leaves(source))
+    {
+        return Err(crate::scope_path::outside(source));
+    }
     // A file that is there but gives nothing back may only be broken: the profile keeps what it
     // has rather than losing it.
     if matching.is_empty() {
@@ -639,9 +628,9 @@ pub(crate) fn scan_targets(
 }
 
 /// The origin, the profile's tracked resources and what `resolveUntrackedScanResults` keeps.
-type Untracked = (String, Vec<(String, Resource)>, Vec<ScanResult>);
+pub(crate) type Untracked = (String, Vec<(String, Resource)>, Vec<ScanResult>);
 
-fn untracked_scan(
+pub(crate) fn untracked_scan(
     input: &Input,
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
