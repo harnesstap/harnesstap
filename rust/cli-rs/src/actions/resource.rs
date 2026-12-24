@@ -21,8 +21,9 @@ use super::harness::{ctx as model_ctx, open};
 use super::mcp::visible;
 use super::profile::failed;
 use super::sidecar::with_service;
-use super::table::printable;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::{
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
+};
 use crate::commander::ActionCall;
 use serializers_rs::resource_display::{display_name, duplicate_plugin_names, human_name};
 
@@ -115,7 +116,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             include_composition: false,
         },
     )
-    .ok()?;
+    .noted()?;
     let mut rows = to_rows(listed)?;
     // sortResourcesByUpdatedAt: Date.parse, newest first, stable.
     rows.sort_by_key(|r| std::cmp::Reverse(r.updated_ms));
@@ -123,7 +124,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let items = rows
             .iter()
             .map(|r| {
-                let mut value = serde_json::to_value(&r.resource).ok()?;
+                let mut value = serde_json::to_value(&r.resource).noted()?;
                 value
                     .as_object_mut()?
                     .insert("display_name".into(), Value::String(r.display_name.clone()));
@@ -186,12 +187,16 @@ pub(super) fn wizard(ctx: &Ctx, json: bool) -> bool {
         .var("CI")
         .map(|v| trim(&v).to_lowercase())
         .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
-    (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
+    let asks = (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
         || (host.stdin_is_tty() && host.stdout_is_tty()))
         && !ci
         && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
         && !ctx.args.iter().any(|a| a == "--no-interactive")
-        && !json
+        && !json;
+    if asks {
+        super::note_missing_values();
+    }
+    asks
 }
 
 /// `resource delete`. Hands back the wizard; deletes only when Rust prints the outcome.
@@ -228,7 +233,7 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             &["Run ht resource list to see your resources."],
         )
     };
-    match resolve_resource(&mctx, selector, ResolveMode::Display).ok()? {
+    match resolve_resource(&mctx, selector, ResolveMode::Display).noted()? {
         ResourceLookup::NotFound => Some(not_found()),
         ResourceLookup::Ambiguous { matches } => {
             let mut out = fail(
@@ -252,7 +257,7 @@ pub(super) fn delete(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if !ctx.answers(uncolored()) {
                 return None;
             }
-            if !delete_resource(&mctx, &resource.id).ok()? {
+            if !delete_resource(&mctx, &resource.id).noted()? {
                 return Some(not_found());
             }
             let mut out = Printed::styled();
@@ -291,7 +296,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
     let error = |message: String| Some(fail(&message, &[]));
-    let resource = match resolve_resource(&mctx, selector, ResolveMode::Display).ok()? {
+    let resource = match resolve_resource(&mctx, selector, ResolveMode::Display).noted()? {
         ResourceLookup::NotFound => {
             return error(format!("Error: \"{selector}\" isn't in your library."));
         }
@@ -312,7 +317,7 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return error("Error: Pass at least one harness id.".into());
     }
     let added = serde_json::json!({ "kind": "subset", "harnesses": ids });
-    let plugins = plugin_model_rs::list_plugins_attaching_resource(&mctx, &resource.id).ok()?;
+    let plugins = plugin_model_rs::list_plugins_attaching_resource(&mctx, &resource.id).noted()?;
     if plugins.is_empty() {
         return error(format!(
             "Error: \"{}\" isn't attached to a profile or plugin.",
@@ -323,8 +328,8 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     for plugin in &plugins {
         let current =
             plugin_model_rs::get_plugin_resource_harness_scope(&mctx, &plugin.id, &resource.id)
-                .ok()?;
-        let union = harness_scope_rs::port::union_harness_scopes(current, added.clone()).ok()?;
+                .noted()?;
+        let union = harness_scope_rs::port::union_harness_scopes(current, added.clone()).noted()?;
         scopes.push((plugin.id.as_str(), union));
     }
     let last = scopes.last()?.1.clone();
@@ -350,12 +355,12 @@ pub(super) fn scope(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if !ctx.answers(out.themed) {
         return None;
     }
-    let tx = db.conn.unchecked_transaction().ok()?;
+    let tx = db.conn.unchecked_transaction().noted()?;
     for (plugin_id, scope) in &scopes {
         plugin_model_rs::set_plugin_resource_harness_scope(&mctx, plugin_id, &resource.id, scope)
-            .ok()?;
+            .noted()?;
     }
-    tx.commit().ok()?;
+    tx.commit().noted()?;
     Some(out)
 }
 
@@ -490,12 +495,12 @@ fn render_section(
             if show_id {
                 cells.push(shorten_id(&row.resource.id));
             }
-            cells.push(format!("  {}", row.human_name));
-            cells.push(list_namespace(&row.resource));
+            cells.push(format!("  {}", super::mcp::visible(&row.human_name)));
+            cells.push(super::mcp::visible(&list_namespace(&row.resource)));
             cells.push(clock.relative(row.updated_ms));
-            cells.iter().all(|c| printable(c)).then_some(cells)
+            cells
         })
-        .collect::<Option<Vec<_>>>()?;
+        .collect();
     let mut text = ui_rs::render_table(
         &theme,
         &TableOptions {
@@ -617,10 +622,10 @@ impl Clock {
         Some(Clock {
             now_ms: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
-                .ok()?
+                .noted()?
                 .as_millis()
                 .try_into()
-                .ok()?,
+                .noted()?,
             utc: matches!(host.var("TZ").as_deref(), Some("" | "UTC" | "Etc/UTC")),
         })
     }
@@ -633,7 +638,7 @@ impl Clock {
         let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
         let local = || {
             rusqlite::Connection::open_in_memory()
-                .ok()?
+                .noted()?
                 .query_row(
                     "SELECT strftime('%Y-%m-%d %H:%M:%S', ?1, 'unixepoch', 'localtime')",
                     [ms.div_euclid(1000)],

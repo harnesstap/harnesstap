@@ -111,7 +111,7 @@ pub fn enabled_plugins_from_raw(raw: Option<&str>) -> Result<Map<String, Value>,
                 .any(|m| message.contains(m))
             {
                 return Err(held(format!(
-                    "would read settings JSON that JSON.parse may read where serde_json fails ({message})"
+                    "would read settings JSON HarnessTap cannot read ({message})"
                 )));
             }
             return Ok(Map::new());

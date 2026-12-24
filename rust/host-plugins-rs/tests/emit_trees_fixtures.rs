@@ -259,7 +259,7 @@ fn holds_where_the_original_may_differ() {
     // The record lookup reads the file first and holds there.
     assert!(
         run(&[pin(version.clone())], Vec::new()).is_err_and(|e| e.starts_with("Held: would read ")
-            && e.ends_with("installed_plugins.json, which only JSON.parse reads"))
+            && e.ends_with("installed_plugins.json, which holds JSON HarnessTap cannot read"))
     );
     fs::remove_file(&installed).unwrap();
 

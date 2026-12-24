@@ -149,7 +149,7 @@ fn run(ctx: &Ctx, mctx: &models_rs::Ctx, plan: &RevertPlan) -> Result<RevertResu
         execute_revert(mctx, plan, &options).map_err(|e| {
             let what = e
                 .strip_prefix("Held: ")
-                .map(|e| format!("HarnessTap cannot do this yet: {e}"));
+                .map(|e| format!("This cannot be done: {e}"));
             failed("revert_failed", what.unwrap_or(e))
         })
     };

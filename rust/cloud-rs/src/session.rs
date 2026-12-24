@@ -185,6 +185,26 @@ impl<'a> Session<'a> {
         })
     }
 
+    /// `duplicateCatalogPlugin`: the server copies the profile `source` (org, catalog, slug) to
+    /// a catalog and publishes it. `None`: this server cannot.
+    pub fn duplicate(&mut self, source: [&str; 3], body: &Value) -> Result<Option<Value>, Failure> {
+        let [org, catalog, slug] = source.map(encode_uri_component);
+        let path = format!("/api/catalogs/{org}/{catalog}/plugins/{slug}/duplicate");
+        let answer = self.request(Method::Post, &path, Some(body))?;
+        if answer.ok() {
+            let told = answer.json().filter(|v| v["selector"].is_string());
+            return Ok(Some(told.ok_or_else(|| unreadable("answer"))?));
+        }
+        // A server without the endpoint gives no error code; a hidden source comes with one.
+        let coded = answer
+            .json()
+            .is_some_and(|b| b["error"]["code"].is_string() || b["error"].is_string());
+        if matches!(answer.status, 404 | 405 | 501) && !coded {
+            return Ok(None);
+        }
+        Err(refused("duplicate failed", answer))
+    }
+
     fn org_id(&mut self, slug: &str) -> Result<String, String> {
         let orgs = self.orgs()?;
         let org = orgs.iter().find(|org| org["slug"] == slug);

@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::mcp::{drives_terminal, shell_safe, undriven_lines, visible};
 use super::scan::library;
-use super::{Ctx, Printed, fail, opt_str};
+use super::{Ctx, Noted, Printed, fail, opt_str};
 use crate::commander::ActionCall;
 
 const HINTS: [&str; 2] = ["ht apply", "ht install"];
@@ -82,10 +82,10 @@ pub(super) fn hostile_names(ctx: &Ctx) -> Option<Printed> {
                  UNION ALL SELECT profile_name, '' FROM global_apply_snapshots
                  UNION ALL SELECT name, metadata FROM resources WHERE type = 'plugin'",
             )
-            .ok()?;
-        let mut rows = stmt.query([]).ok()?;
-        while let Some(row) = rows.next().ok()? {
-            let (name, other): (String, String) = (row.get(0).ok()?, row.get(1).ok()?);
+            .noted()?;
+        let mut rows = stmt.query([]).noted()?;
+        while let Some(row) = rows.next().noted()? {
+            let (name, other): (String, String) = (row.get(0).noted()?, row.get(1).noted()?);
             if drives_terminal(&name)
                 || drives_terminal(&other)
                 || serde_json::from_str(&other).is_ok_and(|v| hostile(&v))

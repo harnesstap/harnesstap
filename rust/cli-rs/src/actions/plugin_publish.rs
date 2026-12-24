@@ -195,7 +195,7 @@ pub fn publish_to(
 }
 
 /// `go` with the session of the account `target` is published with.
-fn with_session<T>(
+pub(super) fn with_session<T>(
     ctx: &Ctx,
     account: Option<&str>,
     go: impl FnOnce(Option<Session>) -> Result<T, Failure>,
@@ -213,8 +213,16 @@ fn account_of<'a>(call: &'a ActionCall, target: &'a RegisteredCatalog) -> Option
 
 /// Why a publish failed, as text of ours: what the server says is cut short.
 fn failure_text(plugin: &Plugin, failure: Failure, taken: &str) -> String {
-    let failure = match failure {
-        Failure::Refused { status: 409, .. } => return taken.to_owned(),
+    if matches!(failure, Failure::Refused { status: 409, .. }) {
+        return taken.to_owned();
+    }
+    let failure = cloud_failure(failure);
+    let text = cloud_publish_error_message(plugin, &failure);
+    cut(&text.unwrap_or_else(|| failure.message().to_owned()))
+}
+
+pub(super) fn cloud_failure(failure: Failure) -> CloudFailure {
+    match failure {
         Failure::Message(message) => CloudFailure::Other(message),
         Failure::Refused {
             action,
@@ -227,12 +235,14 @@ fn failure_text(plugin: &Plugin, failure: Failure, taken: &str) -> String {
             body.as_ref(),
             request_id.as_deref(),
         ))),
-    };
-    let text = cloud_publish_error_message(plugin, &failure);
-    let text = text.unwrap_or_else(|| failure.message().to_owned());
+    }
+}
+
+/// `text`, which may quote the server, cut short.
+pub(super) fn cut(text: &str) -> String {
     match text.char_indices().nth(MAX_SERVER_TEXT) {
         Some((end, _)) => format!("{}...", &text[..end]),
-        None => text,
+        None => text.to_owned(),
     }
 }
 

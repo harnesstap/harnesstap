@@ -230,9 +230,32 @@ struct Counts {
     context_held: usize,
     reports: usize,
     writes: usize,
+    /// Among them, manifests whose comments the original drops.
+    write_comments: usize,
     write_errors: usize,
     write_held: usize,
     write_yaml: usize,
+}
+
+/// The manifest written holds what the original wrote, and every comment it had before.
+fn same_manifest_with_comments(before: &Value, got: &str, want: &str, at: &str) {
+    let parse = |text: &str| -> Value { serde_json::from_str(text).unwrap() };
+    let (got, want) = (parse(got), parse(want));
+    for key in ["jsonc", "json"] {
+        assert_eq!(got[key], want[key], "{at}");
+    }
+    let (got, want) = (got["apm"].as_str().unwrap(), want["apm"].as_str().unwrap());
+    let manifest = |text: &str| yaml_rs::parse(text).unwrap();
+    assert_eq!(manifest(got), manifest(want), "{at}");
+    let before = before["apm"].as_str().unwrap();
+    let comments: Vec<&str> = before
+        .lines()
+        .filter_map(|line| line.find("# ").map(|i| line[i..].trim_end()))
+        .collect();
+    assert!(!comments.is_empty(), "{at}: no comment in {before:?}");
+    for comment in comments {
+        assert!(got.contains(comment), "{at}: {comment:?} lost in {got:?}");
+    }
 }
 
 #[test]
@@ -425,12 +448,13 @@ fn trees_match_the_recording() {
                         "{}: wrote where the original failed",
                         at(target)
                     );
-                    assert_eq!(
-                        Value::from(norm(&after.to_string())),
-                        Value::from(result["after"].to_string()),
-                        "{}",
-                        at(target)
-                    );
+                    let (got, want) = (norm(&after.to_string()), result["after"].to_string());
+                    if got != want {
+                        // The original drops the comments of `apm.yml`; they stay here.
+                        assert_eq!(target, "project", "{}", at(target));
+                        same_manifest_with_comments(&before, &got, &want, &at(target));
+                        n.write_comments += 1;
+                    }
                     n.writes += 1;
                 }
             }
@@ -446,9 +470,10 @@ fn trees_match_the_recording() {
             context_yaml: 30,
             context_held: 15,
             reports: 358,
-            writes: 393,
+            writes: 428,
+            write_comments: 35,
             write_errors: 61,
-            write_held: 315,
+            write_held: 280,
             write_yaml: 31,
         }
     );
@@ -490,4 +515,23 @@ fn hand_written_cases() {
         "{\n  \"executables\": {\n    \"allow\": {\n      \"a/b\": {\n        \"hooks\": true\n      },\n      \"c/d\": {\n        \"bin\": true,\n        \"hooks\": true\n      }\n    }\n  }\n}\n"
     );
     let _ = fs::remove_dir_all(&base);
+}
+
+/// The comments of `apm.yml` stay when a grant is written.
+#[test]
+fn a_project_grant_keeps_the_comments() {
+    let root = std::env::temp_dir().join(format!("apm-grant-comments-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    let path = root.join("apm.yml");
+    std::fs::write(&path, "# Ours.\nname: demo # the name\nversion: 1.0.0\n").unwrap();
+    let refs = ["acme/tools".to_owned()];
+    let root_s = root.to_string_lossy().into_owned();
+    trust::write_project_executable_grant(&root_s, trust::GrantSide::Allow, &refs, None).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(
+        text.starts_with("# Ours.\nname: demo # the name\nversion: 1.0.0\n"),
+        "{text}"
+    );
+    assert!(text.contains("acme/tools"), "{text}");
+    std::fs::remove_dir_all(&root).unwrap();
 }

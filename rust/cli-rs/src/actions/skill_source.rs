@@ -19,7 +19,7 @@ use emit_rs::js::trim;
 
 use super::add::{classify, unreachable};
 use super::mcp::undriven_lines;
-use super::{Ctx, Printed, thrown};
+use super::{Ctx, Noted, Printed, thrown};
 
 /// `ResolvedRemoteSource`.
 #[derive(Debug, PartialEq)]
@@ -60,7 +60,7 @@ fn local(ctx: &Ctx, given: &str) -> Option<String> {
     } else {
         format!("{}/{given}", ctx.resolve(".")?)
     };
-    fs::canonicalize(path).ok()?.to_str().map(str::to_owned)
+    fs::canonicalize(path).noted()?.to_str().map(str::to_owned)
 }
 
 fn resolve(ctx: &Ctx, source: &str) -> Result<Source, String> {
@@ -156,8 +156,8 @@ pub(super) struct Checkout {
 
 impl Checkout {
     fn identity(&self) -> Option<(u64, SystemTime)> {
-        let folder = fs::symlink_metadata(self.staged.root()).ok()?;
-        Some((folder.ino(), folder.created().ok()?))
+        let folder = fs::symlink_metadata(self.staged.root()).noted()?;
+        Some((folder.ino(), folder.created().noted()?))
     }
 
     fn is_own(&self) -> bool {

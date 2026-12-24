@@ -114,7 +114,6 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
         SyncError::NoHarnesses => (400, "no_registered_harnesses"),
         SyncError::NeedTwoHarnesses => (400, "need_two_harnesses"),
         SyncError::Failed(_) => (500, "harness_sync_failed"),
-        SyncError::Held => return None,
     };
     Some(error(status, code, refused.message()))
 }

@@ -65,6 +65,11 @@ pub trait Host {
     fn answer(&self, _question: &str) -> Option<String> {
         None
     }
+    /// Whether a secret kept in the system's keychain may be read. Off by default: reading one is
+    /// for the program a person runs.
+    fn reads_keychain(&self) -> bool {
+        false
+    }
     /// `process.cwd()`; `None` sends actions that resolve paths to the original.
     fn cwd(&self) -> Option<String> {
         None
@@ -460,6 +465,17 @@ fn run_or_hand_back(host: &mut dyn Host, program: &str, args: &[String], version
         host.telemetry_prologue(args);
     }
     outcome
+}
+
+/// What a run that ended as [`Outcome::Original`] prints without the original: the error it met.
+pub fn unanswered() -> Outcome {
+    let (order, stdout, stderr) = actions::unanswered().into_parts();
+    Outcome::Acted {
+        stdout,
+        stderr,
+        code: 1,
+        order,
+    }
 }
 
 /// `runHarnesstapCli` from the profile shorthand on: the parse and the action.

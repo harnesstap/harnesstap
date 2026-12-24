@@ -26,14 +26,15 @@ use super::config::{read_name_file, write_name_file};
 use super::harness::ctx as model_ctx;
 use super::resource::wizard;
 use super::scan::library;
-use super::table::{printable, render_table};
+use super::table::render_table;
 use ui_rs::{render_kv, render_subheader};
 
-use super::{Ctx, Format, Printed, opt_str, output_format, print_json, theme, thrown, uncolored};
+use super::{
+    Ctx, Format, Noted, Printed, opt_str, output_format, print_json, theme, thrown, uncolored,
+};
 use crate::commander::ActionCall;
 
 const GLOBAL_DEFAULT_PROFILE_NAME: &str = "global default";
-const LEGACY_DEFAULT_PROFILE_NAME: &str = "default";
 const PROFILE_PLUGIN_TAG: &str = "profile";
 
 /// `printResourceTrackedDirectoriesTable`; `None` for text whose width this port does not
@@ -55,9 +56,6 @@ fn tracked_table(entries: &[Tracked]) -> Option<String> {
             ]
         })
         .collect();
-    if !rows.iter().flatten().all(|c| printable(c)) {
-        return None;
-    }
     let n = entries.len();
     let summary = format!("{n} tracked director{}", if n == 1 { "y" } else { "ies" });
     Some(render_table(
@@ -96,16 +94,13 @@ struct Pointers {
     profile: bool,
 }
 
-/// `seedDefaultProfileFromLibrary`. `None` hands back (the legacy rename is not ported);
-/// `Some(true)` when the active profile pointer is to be set.
+/// `seedDefaultProfileFromLibrary`. `Some(true)` when the active profile pointer is to be set.
 fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Option<bool> {
-    let plugins = plugin_model_rs::list_plugins(model).ok()?;
+    super::config::rename_legacy_profile(model, &db_rs::paths::harnesstap_dir(model.env))
+        .noted()?;
+    let plugins = plugin_model_rs::list_plugins(model).noted()?;
     let is_profile = |p: &plugin_model_rs::Plugin| p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG);
     let named = |n: &str| plugins.iter().find(|p| p.name == n && is_profile(p));
-    if named(GLOBAL_DEFAULT_PROFILE_NAME).is_none() && named(LEGACY_DEFAULT_PROFILE_NAME).is_some()
-    {
-        return None;
-    }
     let (plugin, created) = match named(GLOBAL_DEFAULT_PROFILE_NAME) {
         Some(p) => (p.clone(), false),
         None if plugins.iter().any(is_profile) => return Some(false),
@@ -116,24 +111,24 @@ fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Option<
                 tags: Some(vec![PROFILE_PLUGIN_TAG.to_owned()]),
                 ..Default::default()
             };
-            (plugin_model_rs::create_plugin(model, &input).ok()?, true)
+            (plugin_model_rs::create_plugin(model, &input).noted()?, true)
         }
     };
-    let attached = plugin_model_rs::get_plugin_resources(model, &plugin.id).ok()?;
+    let attached = plugin_model_rs::get_plugin_resources(model, &plugin.id).noted()?;
     if !attached
         .iter()
         .any(|a| a.resource.resource_type != "plugin")
     {
-        for resource in list_resources(model, &ListFilters::default()).ok()? {
+        for resource in list_resources(model, &ListFilters::default()).noted()? {
             if resource.resource_type == "plugin" {
                 continue;
             }
             let scope = harness_scope_rs::port::disk_capture_harness_scope(
-                serde_json::to_value(&resource).ok()?,
+                serde_json::to_value(&resource).noted()?,
             )
-            .ok()?;
+            .noted()?;
             plugin_model_rs::add_resource_to_plugin(model, &plugin.id, &resource.id, Some(&scope))
-                .ok()?;
+                .noted()?;
         }
     }
     Some(created || !active_profile)
@@ -186,12 +181,12 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     library(ctx, |db: &Db| {
         let model = model_ctx(db, &env);
         // Rolled back when dropped: on a hold, an error or a hand-back.
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = db.conn.unchecked_transaction().noted()?;
         let (out, pointers) = (|| {
             let mut pointers = Pointers::default();
             // ensureDefaultEnvironment
             if models_rs::environment::list_environments(&model)
-                .ok()?
+                .noted()?
                 .is_empty()
             {
                 models_rs::environment::create_environment(
@@ -199,12 +194,12 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     "default",
                     Some("Default environment"),
                 )
-                .ok()?;
+                .noted()?;
                 pointers.environment = environment_name.is_none();
             }
             // scanAndPersistHomeDefaults
-            let detected = detect_home_platforms(&home_root).ok()?;
-            let (results, warnings) = scan_home_defaults(&model, None, &home_root).ok()?;
+            let detected = detect_home_platforms(&home_root).noted()?;
+            let (results, warnings) = scan_home_defaults(&model, None, &home_root).noted()?;
             let scanned: Vec<ScanResult> = results
                 .iter()
                 .map(|r| ScanResult {
@@ -221,8 +216,8 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     origin_ref: Some(&home_root),
                 },
             )
-            .ok()?;
-            reconcile_local_snapshot_scan(&model, &home_root, &scanned, "").ok()?;
+            .noted()?;
+            reconcile_local_snapshot_scan(&model, &home_root, &scanned, "").noted()?;
             if seed {
                 let active = profile_name.as_ref().is_some_and(|n| trim(n) != "empty");
                 pointers.profile = seed_default_profile(&model, active)?;
@@ -243,7 +238,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 }
             };
             let json_out = matches!(format, Format::Json);
-            let current = get_harness_preference(&model).ok()?;
+            let current = get_harness_preference(&model).noted()?;
             let current_names = current.as_ref().map(|c| c.registered_harnesses.as_slice());
             if !json_out && had_store {
                 out.warn("~/.harnesstap already exists. Harness preferences stay unchanged unless you pass --harnesses, --main, or --aliases.");
@@ -272,7 +267,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     current: current_names,
                     detected: &detected_ids,
                 }) {
-                    Ok(registered) => Some(set_harness_preference(&model, &registered).ok()?),
+                    Ok(registered) => Some(set_harness_preference(&model, &registered).noted()?),
                     Err(message) => {
                         out.stderr.push_str(&thrown(&message).stderr);
                         out.code = 1;
@@ -287,7 +282,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 let home_defaults: Vec<Value> = results
                     .iter()
                     .map(|r| {
-                        let mut value = serde_json::to_value(r).ok()?;
+                        let mut value = serde_json::to_value(r).noted()?;
                         let imported = persisted
                             .imported_counts
                             .iter()
@@ -305,7 +300,7 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     "database_path": db_path,
                 });
                 if let Some(saved) = &saved {
-                    payload["harness_preference"] = serde_json::to_value(saved).ok()?;
+                    payload["harness_preference"] = serde_json::to_value(saved).noted()?;
                 }
                 let printed = print_json(&payload);
                 out.stdout.push_str(&printed.stdout);
@@ -353,12 +348,12 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         })()?;
         // The outcome is printed: the pointer files, then the rows.
         if pointers.environment {
-            write_name_file(&dir, "active-environment.json", "default").ok()?;
+            write_name_file(&dir, "active-environment.json", "default").noted()?;
         }
         if pointers.profile {
-            write_name_file(&dir, "active-profile.json", GLOBAL_DEFAULT_PROFILE_NAME).ok()?;
+            write_name_file(&dir, "active-profile.json", GLOBAL_DEFAULT_PROFILE_NAME).noted()?;
         }
-        tx.commit().ok()?;
+        tx.commit().noted()?;
         Some(out)
     })
 }

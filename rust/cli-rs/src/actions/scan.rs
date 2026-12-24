@@ -3,9 +3,8 @@
 //! `scanProjectWithPluginSource` with `persistMergedProjectScan`, then the project link.
 //!
 //! Every database write runs in one transaction, committed only once the output is built: a
-//! hold or any error the port does not word rolls it back and hands the run back. Handed back
-//! as well, unless a plugin source leads out of its folder (ADR-028): a TTY (spinner, conflict prompt), `--global` installs of a plugin
-//! source, and a project to move from its path to its git origin (`migratePathProjectToOrigin`).
+//! hold or an error rolls it back. `--global` no longer installs a plugin source: it names the
+//! command that does (ADR-033).
 
 use std::collections::HashSet;
 use std::fs;
@@ -23,7 +22,8 @@ use models_rs::resource::ConflictPolicy;
 use serde_json::{Map, Value, json};
 use serializers_rs::plugin_source::{refusal, scan_plugin_source};
 use serializers_rs::scan_persist::{
-    PersistScanOptions, persist_merged_project_scan, persist_plugin_source_scan_results,
+    PersistScanOptions, ScanConflict, persist_merged_project_scan,
+    persist_plugin_source_scan_results,
 };
 use serializers_rs::scanner::{
     ScanResult, drop_harness_skills_duplicating_plugin_source, has_shared_project_resource_files,
@@ -33,9 +33,11 @@ use serializers_rs::scanner::{
 use super::audit::count;
 use super::harness::{ctx as model_ctx, open};
 use super::mcp::visible;
+use super::pack::shell_quote;
+use super::prompt::{self, Asked};
 use super::targets::resolve_user_path;
 use super::{
-    Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, thrown, uncolored,
 };
 use crate::commander::ActionCall;
 use ui_rs::Token;
@@ -137,7 +139,7 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(&format!("Directory not found: {arg}."), &[]));
     }
     let has_harness_signals =
-        !detect_platforms(&root).is_empty() || has_shared_project_resource_files(&root).ok()?;
+        !detect_platforms(&root).is_empty() || has_shared_project_resource_files(&root).noted()?;
     let plugin_source = !has_harness_signals && is_plugin_source_path(&root);
     let error = if plugin_source && harness.is_some() && !global {
         Some("--harness without --global is not supported when scanning a plugin source")
@@ -150,22 +152,20 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         open(host)?;
         return Some(thrown(message));
     }
-    // `ui` lines are themed: a colored run Rust cannot style stays with the original.
-    let warns_global = plugin_source && dry_run && global;
-    if (!json || warns_global) && !ctx.answers(uncolored()) {
-        return None;
-    }
-    // A real scan shows its progress, in JSON too.
-    if !dry_run && !ctx.draws_progress() {
-        return None;
-    }
     if plugin_source {
         if dry_run {
             return plugin_dry_run(ctx, &root, json, global);
         }
-        // Installing into the harnesses' global folders is not ported.
         if global {
-            return None;
+            let target =
+                harness.map_or_else(String::new, |h| format!(" --harness {}", shell_quote(h)));
+            return Some(fail(
+                "A scan does not install into your global harness folders.",
+                &[&format!(
+                    "Run ht apply {} --global{target} to install it.",
+                    shell_quote(arg)
+                )],
+            ));
         }
         return persist_plugin_source(ctx, &root, json);
     }
@@ -184,8 +184,8 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     library(ctx, |db| {
         let model = model_ctx(db, &env);
         if dry_run {
-            let (raw, plugin) = scan_project_with_plugin_source(&model, &root, harness).ok()?;
-            let harness = drop_harness_skills_duplicating_plugin_source(raw, &plugin).ok()?;
+            let (raw, plugin) = scan_project_with_plugin_source(&model, &root, harness).noted()?;
+            let harness = drop_harness_skills_duplicating_plugin_source(raw, &plugin).noted()?;
             if json {
                 return Some(print_json(
                     &json!({ "dry_run": true, "harness": values(&harness)?, "plugin": plugin }),
@@ -196,8 +196,6 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             plugin_lines(&mut out, &plugin, true)?;
             return Some(out);
         }
-        // `resolveScanConflictPolicy`, whose "prompt" is a conflict handed back below.
-        let prompts = host.stdin_is_tty() && host.stdout_is_tty();
         let policy = if flag("overwrite") {
             ConflictPolicy::Overwrite
         } else if flag("skipExisting") {
@@ -210,23 +208,35 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         if let Some(identity) = &identity {
             let _ = move_to_origin(&model, identity);
         }
-        // Rolled back when dropped: on a hold, an error or a hand-back.
-        let tx = db.conn.unchecked_transaction().ok()?;
-        let merged = persist_merged_project_scan(
-            &model,
-            &root,
-            harness,
-            PersistScanOptions {
-                conflict_policy: Some(policy),
-                namespace: Some(namespace),
-                origin_ref: Some(&root),
-            },
-        )
-        .ok()?;
-        let persisted = &merged.harness;
-        if !persisted.conflicts.is_empty() && prompts && matches!(policy, ConflictPolicy::Fail) {
-            return None;
+        let persist = |policy| {
+            persist_merged_project_scan(
+                &model,
+                &root,
+                harness,
+                PersistScanOptions {
+                    conflict_policy: Some(policy),
+                    namespace: Some(namespace),
+                    origin_ref: Some(&root),
+                },
+            )
+        };
+        // Rolled back when dropped: on a hold or an error.
+        let mut tx = db.conn.unchecked_transaction().noted()?;
+        let mut merged = persist(policy).noted()?;
+        if !json && !merged.harness.conflicts.is_empty() && matches!(policy, ConflictPolicy::Fail) {
+            match conflict_choice(ctx, &merged.harness.conflicts) {
+                None => {}
+                Some(None) => {
+                    return Some(thrown("Scan cancelled due to resource conflicts."));
+                }
+                Some(Some(policy)) => {
+                    tx.rollback().noted()?;
+                    tx = db.conn.unchecked_transaction().noted()?;
+                    merged = persist(policy).noted()?;
+                }
+            }
         }
+        let persisted = &merged.harness;
         let printed = if !persisted.conflicts.is_empty() {
             thrown(&format!(
                 "{}. Use --overwrite or --skip-existing.",
@@ -256,8 +266,8 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             );
             plugin_lines(&mut out, &merged.scan_plugin, false)?;
             let identity = identity.as_ref()?;
-            let existing = find_project_for_root(&model, identity).ok()?;
-            let name = ensure_project_for_root(&model, identity).ok()?.name;
+            let existing = find_project_for_root(&model, identity).noted()?;
+            let name = ensure_project_for_root(&model, identity).noted()?.name;
             match existing {
                 None => {
                     out.log("");
@@ -271,9 +281,34 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
             out
         };
-        tx.commit().ok()?;
+        tx.commit().noted()?;
         Some(Printed::after_progress(ctx, "Scanning...", printed))
     })
+}
+
+/// What to do with resources the library holds with other content: `None` when nobody can be
+/// asked, `Some(None)` when the scan is cancelled.
+fn conflict_choice(ctx: &Ctx, conflicts: &[ScanConflict]) -> Option<Option<ConflictPolicy>> {
+    let names: Vec<String> = conflicts
+        .iter()
+        .map(|c| visible(&format!("{} {}", c.existing.resource_type, c.existing.name)))
+        .collect();
+    let question = format!(
+        "The library has another version of {}. How should HarnessTap handle these conflicts?",
+        names.join(", ")
+    );
+    let choices = [
+        "Replace library copies",
+        "Keep existing library copies",
+        "Cancel scan",
+    ];
+    Some(
+        match prompt::select(ctx, &question, &choices.map(String::from))? {
+            Asked::Answer(0) => Some(ConflictPolicy::Overwrite),
+            Asked::Answer(1) => Some(ConflictPolicy::Skip),
+            _ => None,
+        },
+    )
 }
 
 /// Paths under `dir` (and `dir`), without following links.
@@ -326,7 +361,7 @@ pub(super) fn library(ctx: &Ctx, work: impl FnOnce(&Db) -> Option<Printed>) -> O
 
 /// `scan --dry-run` of a plugin source: `scanPluginSource`, nothing stored.
 fn plugin_dry_run(ctx: &Ctx, root: &str, json: bool, global: bool) -> Option<Printed> {
-    let imports = scan_plugin_source(root, &SystemClock).ok()?;
+    let imports = scan_plugin_source(root, &SystemClock).noted()?;
     open(ctx.host)?;
     let mut out = Printed::styled();
     if global {
@@ -344,11 +379,12 @@ fn plugin_dry_run(ctx: &Ctx, root: &str, json: bool, global: bool) -> Option<Pri
 
 /// `scanAndPersistPluginSource` and its output.
 fn persist_plugin_source(ctx: &Ctx, root: &str, json: bool) -> Option<Printed> {
-    let imports = scan_plugin_source(root, &SystemClock).ok()?;
+    let imports = scan_plugin_source(root, &SystemClock).noted()?;
     let env = |name: &str| ctx.host.var(name);
     library(ctx, |db| {
-        let tx = db.conn.unchecked_transaction().ok()?;
-        let persisted = persist_plugin_source_scan_results(&model_ctx(db, &env), &imports).ok()?;
+        let tx = db.conn.unchecked_transaction().noted()?;
+        let persisted =
+            persist_plugin_source_scan_results(&model_ctx(db, &env), &imports).noted()?;
         let printed = if json {
             print_json(&json!({
                 "imports": imports,
@@ -360,7 +396,7 @@ fn persist_plugin_source(ctx: &Ctx, root: &str, json: bool) -> Option<Printed> {
             plugin_lines(&mut out, &imports, false)?;
             out
         };
-        tx.commit().ok()?;
+        tx.commit().noted()?;
         Some(Printed::after_progress(ctx, "Scanning...", printed))
     })
 }

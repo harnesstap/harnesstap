@@ -19,7 +19,9 @@ use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Value, json};
 
 use super::table::render_table;
-use super::{Format, Printed, Shown, fail, opt_str, output_format, print_json, thrown, uncolored};
+use super::{
+    Format, Noted, Printed, Shown, fail, opt_str, output_format, print_json, thrown, uncolored,
+};
 use crate::Host;
 use crate::commander::ActionCall;
 
@@ -90,7 +92,7 @@ pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Optio
         Ok(m) => m,
         Err(e) => return super::config::faithful(&e).then(|| thrown(&e.message)),
     };
-    let db = db_rs::connection::open(&env).ok()?;
+    let db = db_rs::connection::open(&env).noted()?;
     let ctx = Ctx {
         db: &db,
         env: &env,

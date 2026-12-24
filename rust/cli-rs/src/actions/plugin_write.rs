@@ -19,7 +19,7 @@ use super::plugin::{first_arg, strict_format, version_label};
 use super::prompt::{Asked, confirm, left};
 use super::resource::wizard;
 use super::scan::library;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 /// `ui.theme.accent(formatPluginLabel(plugin))`.
@@ -129,7 +129,7 @@ pub(super) fn cut(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Err(message) => return Some(fail(&undriven(&message), &[])),
         };
         let out = match format {
-            Format::Json => print_json(&serde_json::to_value(&cut).ok()?),
+            Format::Json => print_json(&serde_json::to_value(&cut).noted()?),
             Format::Human => {
                 let mut out = Printed::styled();
                 out.success(&format!("Cut plugin {}", label(&cut)));
@@ -254,7 +254,7 @@ pub(super) fn rollback(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
         };
         let out = match format {
-            Format::Json => print_json(&serde_json::to_value(&rolled).ok()?),
+            Format::Json => print_json(&serde_json::to_value(&rolled).noted()?),
             Format::Human => {
                 let mut out = Printed::styled();
                 out.success(&format!(

@@ -35,7 +35,7 @@ fn parse(text: &str, what: &str) -> JsResult<Option<Value>> {
     match serde_json::from_str(text) {
         Ok(value) => Ok(Some(value)),
         Err(_) if js_json_rs::only_json_parse_reads(text) => Err(held(format!(
-            "would read {what}, which only JSON.parse reads"
+            "would read {what}, which holds JSON HarnessTap cannot read"
         ))),
         Err(_) => Ok(None),
     }

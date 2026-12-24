@@ -1,0 +1,4 @@
+[
+  "[lib] [\"plugin\", \"show\", \"\"]\n  want (1) \"\" \"Error: missing required argument 'name'.\\nRun ht plugin show --help to see the options.\\n\"\n  got  (1) \"\" \"Error: Pass a plugin name.\\nRun ht plugin list to see your plugins.\\n\"",
+  "[lib] [\"plugin\", \"show\"]\n  want (1) \"\" \"Error: missing required argument 'name'.\\nRun ht plugin show --help to see the options.\\n\"\n  got  (1) \"\" \"Error: Pass a plugin name.\\nRun ht plugin list to see your plugins.\\n\""
+]

@@ -367,3 +367,101 @@ fn vendor_extensions_hold_what_the_library_holds() {
         assert!(body.contains(path), "{path}: {body}");
     }
 }
+
+const DUPLICATE: &str = "POST /api/catalogs/acme/default/plugins/base/duplicate";
+
+#[test]
+fn a_profile_is_duplicated_in_the_cloud() {
+    let made = json!({
+        "selector": "acme/tools/mine", "version": "1.0.0", "mode": "extends",
+        "publishedVersion": { "upstream": { "ref": "acme/base@2.0.0" } },
+    });
+    let stub = cloud(&json!([]), &json!({ DUPLICATE: [body(&made)] }));
+    let (mut home, seen) = signed_in(&json!([solo(&json!({}))]), &stub);
+    let before = held(&home);
+    let args = [
+        "profile",
+        "duplicate",
+        "acme/base",
+        "mine",
+        "--to",
+        "acme/tools",
+    ];
+    let run = cli(&mut home, &args).expect("answered");
+    assert_eq!(run.2, 0, "{run:?}");
+    assert!(
+        run.0
+            .contains("Published acme/tools/mine 1.0.0, kept in sync with acme/base@2.0.0")
+    );
+    assert_eq!(requests(&seen), [DUPLICATE]);
+    let asked = json!({
+        "mode": "extends", "name": "mine", "targetOrg": "acme", "targetCatalog": "tools",
+    });
+    assert_eq!(sent(&seen, DUPLICATE), asked);
+    assert_eq!(held(&home), before);
+}
+
+#[test]
+fn a_refused_cloud_duplicate_says_why() {
+    let coded = |status: u16, code: &str| refusal(status, &json!({ "error": { "code": code } }));
+    for (source, answer, said, asked) in [
+        (
+            "acme/base",
+            coded(409, "duplicate_slug"),
+            "already has a profile",
+            1,
+        ),
+        (
+            "acme/base",
+            coded(404, "not_found"),
+            "Cloud cannot find acme/default/base",
+            1,
+        ),
+        (
+            "acme/base",
+            coded(403, "forbidden"),
+            "cannot publish there",
+            1,
+        ),
+        (
+            "acme/base",
+            refusal(404, &json!({})),
+            "cannot duplicate profiles yet",
+            1,
+        ),
+        (
+            "acme/base",
+            refusal(
+                500,
+                &json!({ "error": { "code": "c", "message": "no\u{1b}[2J" } }),
+            ),
+            "no\\u{1b}[2J",
+            1,
+        ),
+        ("solo", json!({}), "is not in a catalog", 0),
+    ] {
+        let stub = cloud(&json!([]), &json!({ DUPLICATE: [answer] }));
+        let (mut home, seen) = signed_in(&json!([solo(&json!({}))]), &stub);
+        let args = ["profile", "duplicate", source, "mine", "--to", "acme/tools"];
+        let run = cli(&mut home, &args).expect("answered");
+        assert_eq!(run.2, 1, "{run:?}");
+        assert!(
+            run.1.contains(said) && !run.1.contains('\u{1b}'),
+            "{said}: {run:?}"
+        );
+        assert_eq!(requests(&seen).len(), asked, "{said}");
+    }
+    let (mut home, seen) = signed_in(&json!([solo(&json!({}))]), &cloud(&json!([]), &json!({})));
+    std::fs::remove_file(home.dir.join(".harnesstap/cloud-accounts.json")).unwrap();
+    let args = [
+        "profile",
+        "duplicate",
+        "acme/base",
+        "mine",
+        "--to",
+        "acme/tools",
+    ];
+    let run = cli(&mut home, &args).expect("answered");
+    assert!(run.2 == 1 && run.1.contains("ht auth login"), "{run:?}");
+    assert!(requests(&seen).is_empty());
+}

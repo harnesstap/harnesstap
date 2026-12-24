@@ -29,6 +29,9 @@ impl Host for ProcessHost {
     fn prompts(&self) -> bool {
         std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
     }
+    fn reads_keychain(&self) -> bool {
+        cfg!(target_os = "macos")
+    }
     fn cwd(&self) -> Option<String> {
         std::env::current_dir()
             .ok()

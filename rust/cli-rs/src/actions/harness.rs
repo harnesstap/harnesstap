@@ -16,10 +16,12 @@ use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
 use super::table::render_table;
-use super::{Format, Printed, Shown, fail, output_format, print_json, theme, thrown, uncolored};
+use super::{
+    Format, Noted, Printed, Shown, fail, output_format, print_json, theme, thrown, uncolored,
+};
 use crate::Host;
 use crate::commander::ActionCall;
-use serializers_rs::harness_union_sync::{SyncError, SyncRequest, sync_configured};
+use serializers_rs::harness_union_sync::{SyncRequest, sync_configured};
 use ui_rs::{Token, icons, render_panel};
 
 /// `DEDICATED_SERIALIZER_PLATFORM_IDS` (`src/services/platform-serializers.ts`).
@@ -71,8 +73,8 @@ fn opt<'a>(opts: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
 /// the driver's own.
 pub(super) fn open(host: &dyn Host) -> Option<Db> {
     let env = |name: &str| host.var(name);
-    let db = db_rs::connection::open(&env).ok()?;
-    db_rs::schema::initialize_schema(&db.conn, Default::default()).ok()?;
+    let db = db_rs::connection::open(&env).noted()?;
+    db_rs::schema::initialize_schema(&db.conn, Default::default()).noted()?;
     Some(db)
 }
 
@@ -156,7 +158,7 @@ pub(super) fn set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
     let opts = call.opts();
     let harnesses = parse_harness_list(opt(opts, "harnesses"));
     let aliases = parse_harness_list(opt(opts, "aliases"));
-    let current = get_harness_preference(&ctx).ok()?;
+    let current = get_harness_preference(&ctx).noted()?;
     let selection = resolve_harness_selection(&SelectionInput {
         harnesses: harnesses.as_deref(),
         main: opt(opts, "main"),
@@ -168,7 +170,7 @@ pub(super) fn set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
         Ok(registered) => registered,
         Err(message) => return Some(thrown(&message)),
     };
-    let saved = set_harness_preference(&ctx, &registered).ok()?;
+    let saved = set_harness_preference(&ctx, &registered).noted()?;
     Some(success(
         "Set harness preference",
         &saved.registered_harnesses,
@@ -194,10 +196,10 @@ pub(super) fn status(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option
         Err(printed) => return Some(printed),
     };
     let env = |name: &str| host.var(name);
-    let preference = get_harness_preference(&ctx(&db, &env)).ok()?;
+    let preference = get_harness_preference(&ctx(&db, &env)).noted()?;
     if let Format::Json = format {
         let value = match &preference {
-            Some(p) => serde_json::to_value(p).ok()?,
+            Some(p) => serde_json::to_value(p).noted()?,
             None => json!({ "registered_harnesses": [] }),
         };
         return Some(print_json(&value));
@@ -266,7 +268,6 @@ pub(super) fn sync(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
         before.push_str(&format!("{}\n", stderr.join("\n")));
     }
     let mut out = match (&answer, format) {
-        (Err(SyncError::Held), _) => return None,
         (Err(e), _) => fail(e.message(), &["ht harness set --harnesses <slugs>"]),
         (Ok(payload), Format::Json) => print_json(payload),
         (Ok(payload), Format::Human) => sync_summary(payload, dry_run),
@@ -340,11 +341,11 @@ pub(super) fn project_set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let ctx = ctx(&db, &env);
-    let project = ensure_project_for_root(&ctx, &identity).ok()?;
+    let project = ensure_project_for_root(&ctx, &identity).noted()?;
     let opts = call.opts();
     let harnesses = parse_harness_list(opt(opts, "harnesses"));
     let aliases = parse_harness_list(opt(opts, "aliases"));
-    let current = get_project_harness_config(&ctx, &project.id).ok()?;
+    let current = get_project_harness_config(&ctx, &project.id).noted()?;
     let detected: Vec<String> = harness_rs::scanner::detect_platforms(&root)
         .into_iter()
         .map(str::to_owned)
@@ -378,7 +379,7 @@ pub(super) fn project_set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed
             cursor_skill_mode: None,
         },
     )
-    .ok()?;
+    .noted()?;
     Some(success(
         "Set project harness preference",
         &saved.registered_harnesses,
@@ -399,14 +400,14 @@ pub(super) fn project_status(call: &ActionCall, host: &dyn Host, shown: Shown) -
     let db = open(host)?;
     let env = |name: &str| host.var(name);
     let ctx = ctx(&db, &env);
-    let project = find_project_for_root(&ctx, &identity).ok()?;
+    let project = find_project_for_root(&ctx, &identity).noted()?;
     let config = match project {
-        Some(p) => get_project_harness_config(&ctx, &p.id).ok()?,
+        Some(p) => get_project_harness_config(&ctx, &p.id).noted()?,
         None => None,
     };
     if let Format::Json = format {
         let value = match &config {
-            Some(c) => serde_json::to_value(c).ok()?,
+            Some(c) => serde_json::to_value(c).noted()?,
             None => {
                 json!({ "registered_harnesses": [], "materialization_strategy": "symlink-preferred" })
             }

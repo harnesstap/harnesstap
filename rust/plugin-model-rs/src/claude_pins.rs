@@ -238,7 +238,7 @@ fn read_json_file(path: &Path) -> Result<Option<Value>> {
     let text = String::from_utf8_lossy(&bytes);
     if js_json_rs::only_json_parse_reads(&text) {
         return Err(format!(
-            "Held: would read {}, which only JSON.parse reads",
+            "Held: would read {}, which holds JSON HarnessTap cannot read",
             path.display()
         ));
     }

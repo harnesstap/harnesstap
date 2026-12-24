@@ -459,7 +459,7 @@ fn hold_on_only_json_parse_reads(
     root: &str,
     dry_run: bool,
 ) -> Result<()> {
-    let held = |path: &str| format!("Held: revert would read {path}, which only JSON.parse reads");
+    let held = |path: &str| format!("Held: {path} holds JSON HarnessTap cannot read");
     let odd = |text: Option<String>| text.is_some_and(|t| js_json_rs::only_json_parse_reads(&t));
     for file in plan.restore_files.iter().filter(|f| read_as_json(&f.path)) {
         if odd(Some(file.content(ctx)?)) || odd(read_live(root, &file.path)) {

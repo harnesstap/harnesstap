@@ -170,7 +170,7 @@ struct Meta<'a> {
 
 fn held(name: &str, field: &str) -> SpecMcpError {
     SpecMcpError::Held(format!(
-        "MCP server \"{name}\": `{field}` has a type the port does not model"
+        "MCP server \"{name}\": `{field}` has a type HarnessTap cannot read"
     ))
 }
 

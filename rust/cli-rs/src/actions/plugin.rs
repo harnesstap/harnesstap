@@ -34,19 +34,15 @@ use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
 use super::table::{render_styled, render_table};
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
+use super::{
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
+};
 use crate::Host;
 use crate::apply_resolve::ApplyError;
 use crate::commander::ActionCall;
 
 /// `CLI_HINTS.pluginList`.
 const SHOW_HINT: &str = "Run ht plugin list to see your plugins.";
-
-/// Text whose width this port measures like `renderTable`: printable ASCII and the profile
-/// mark `◎` (one column for cli-table3, one UTF-16 unit for the widths).
-pub(super) fn narrow(s: &str) -> bool {
-    s.chars().all(|c| matches!(c, ' '..='~' | '◎'))
-}
 
 /// `formatCount`.
 pub(super) fn count(n: usize, noun: &str) -> String {
@@ -158,7 +154,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         remote => remote.and_then(Result::ok),
     };
     if json {
-        let local = serde_json::to_value(&plugins).ok()?;
+        let local = serde_json::to_value(&plugins).noted()?;
         return Some(print_json(&match remote {
             None => local,
             Some(remote) => json!({
@@ -295,13 +291,13 @@ pub(super) fn find_local(
     selector: &str,
     prefer_profiles: bool,
 ) -> Option<Local> {
-    if let Some(exact) = resolve_plugin_selector(mctx, selector).ok()? {
+    if let Some(exact) = resolve_plugin_selector(mctx, selector).noted()? {
         return Some(Local::Found(Box::new(exact)));
     }
     let Ok(parsed) = parse_plugin_selector(selector) else {
         return Some(Local::Missing);
     };
-    let all = list_plugins(mctx).ok()?;
+    let all = list_plugins(mctx).noted()?;
     let (candidates, version): (Vec<Plugin>, Option<String>) = match parsed {
         ParsedPluginSelector::Published {
             org,
@@ -429,19 +425,17 @@ fn default_environment(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Option<
     else {
         return Some(None);
     };
-    let env = models_rs::environment::get_environment(mctx, id).ok()?;
+    let env = models_rs::environment::get_environment(mctx, id).noted()?;
     Some(Some(env.map_or_else(|| id.to_owned(), |e| e.name)))
 }
 
 /// `plugin show <name>`.
 pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
-    // Without a name (or an empty one) the original may prompt for one.
-    let name = call
-        .args
-        .first()
-        .and_then(Value::as_str)
-        .filter(|n| !n.is_empty())?;
+    let name = call.args.first().and_then(Value::as_str).unwrap_or("");
+    if name.is_empty() {
+        return Some(fail("Pass a plugin name.", &[SHOW_HINT]));
+    }
     let json = matches!(strict_format(call)?, Format::Json);
     if !json && !ctx.answers(uncolored()) {
         return None;
@@ -505,13 +499,13 @@ fn show_json(
     active: Option<bool>,
 ) -> Option<Printed> {
     let resources: Vec<_> = get_plugin_resources(mctx, &plugin.id)
-        .ok()?
+        .noted()?
         .into_iter()
         .filter(|r| r.resource.resource_type != "plugin")
         .collect();
     let pins: Vec<Value> =
         plugin_model_rs::composition::list_attached_plugin_pins(mctx, &plugin.id)
-            .ok()?
+            .noted()?
             .into_iter()
             .enumerate()
             .map(|(i, pin)| {
@@ -524,7 +518,7 @@ fn show_json(
                 })
             })
             .collect();
-    let dependencies = list_plugin_dependencies(mctx, &plugin.id).ok()?;
+    let dependencies = list_plugin_dependencies(mctx, &plugin.id).noted()?;
     let configured = if exact {
         configured(mctx, name, plugin)?
     } else {
@@ -541,19 +535,23 @@ fn show_json(
         out.insert("claude".into(), claude.clone());
     }
     if let Some(upstream) = &plugin.upstream {
-        out.insert("upstream".into(), serde_json::to_value(upstream).ok()?);
+        out.insert("upstream".into(), serde_json::to_value(upstream).noted()?);
         if upstream.kind == "extends" {
-            let excludes = plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).ok()?;
+            let excludes =
+                plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).noted()?;
             out.insert("excludes".into(), json!(excludes));
         }
     }
     out.insert("created_at".into(), json!(plugin.created_at));
     out.insert("updated_at".into(), json!(plugin.updated_at));
-    out.insert("resources".into(), serde_json::to_value(&resources).ok()?);
+    out.insert(
+        "resources".into(),
+        serde_json::to_value(&resources).noted()?,
+    );
     out.insert("plugin_pins".into(), Value::Array(pins));
     out.insert(
         "dependencies".into(),
-        serde_json::to_value(&dependencies).ok()?,
+        serde_json::to_value(&dependencies).noted()?,
     );
     if let Some(c) = configured {
         out.insert(
@@ -582,12 +580,12 @@ fn render_show(
     active: Option<bool>,
 ) -> Option<String> {
     let resources: Vec<_> = get_plugin_resources(mctx, &plugin.id)
-        .ok()?
+        .noted()?
         .into_iter()
         .map(|r| r.resource)
         .filter(|r| r.resource_type != "plugin")
         .collect();
-    let dependencies = list_dependencies(mctx, &plugin.id).ok()?;
+    let dependencies = list_dependencies(mctx, &plugin.id).noted()?;
     let configured = configured(mctx, selector, plugin)?;
     let clock = Clock::now(host)?;
     let updated = parse_iso_ms(&plugin.updated_at)?;
@@ -626,7 +624,8 @@ fn render_show(
         if upstream.kind == "fork" {
             rows.push(("Forked from", label));
         } else {
-            let hidden = plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).ok()?;
+            let hidden =
+                plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).noted()?;
             let inherited = match plugin_model_rs::extends::list_composed_items(mctx, &plugin.id) {
                 Ok(items) => {
                     let n = items.iter().filter(|i| i.source == "parent").count();
@@ -681,9 +680,6 @@ fn render_show(
         .iter()
         .map(|r| [&shorten_id(&r.id), &r.resource_type, &r.name].map(|cell| undriven(cell)))
         .collect();
-    if cells.iter().flatten().any(|c| !narrow(c)) {
-        return None;
-    }
     let empty = "No resources in this plugin.";
     let kind = |v: &str| theme.style_resource_type(v);
     let table = if show_id {
@@ -721,9 +717,6 @@ fn render_show(
                 Some([&d.name, &constraint, &source].map(|cell| undriven(cell)))
             })
             .collect::<Option<Vec<[String; 3]>>>()?;
-        if rows.iter().flatten().any(|c| !narrow(c)) {
-            return None;
-        }
         lines.push(render_subheader(&theme, "DEPENDENCIES"));
         let table = render_table(
             [("NAME", 22), ("CONSTRAINT", 12), ("SOURCE", 14)],
@@ -881,7 +874,7 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 None,
             );
         };
-        let value = serde_json::to_value(decision).ok()?;
+        let value = serde_json::to_value(decision).noted()?;
         if json {
             let mut printed = json!({ "kind": "resource" });
             let fields = printed.as_object_mut()?;
@@ -918,7 +911,7 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             |e: &lockfile_rs::LockEntry| e.name == plugin.name && e.version == plugin.version;
         lock.plugins.iter().any(same)
     });
-    let value = serde_json::to_value(plugin).ok()?;
+    let value = serde_json::to_value(plugin).noted()?;
     if json {
         let constraint = |record: &Value| json!({ "requirer": record["requirer"], "constraint": record["constraint"] });
         let constraints: Vec<Value> = value["constraints"]

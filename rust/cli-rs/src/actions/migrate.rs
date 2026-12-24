@@ -25,7 +25,7 @@ use super::mcp::{shell_safe, undriven, visible};
 use super::profile::failed;
 use super::resource::wizard;
 use super::scan::library;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, thrown};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 const ENVIRONMENT_SCOPE: &str = "Environments are no longer exported on their own: they are machine-local secret references. Use --workspace to back them up with everything else.";
@@ -50,11 +50,11 @@ fn scope_error(call: &ActionCall) -> Option<&'static str> {
 /// The database as the original opens it; `legacy`: `allowLegacyRead` (export).
 fn open(ctx: &Ctx, legacy: bool) -> Option<db_rs::connection::Db> {
     let env = |name: &str| ctx.host.var(name);
-    let db = db_rs::connection::open(&env).ok()?;
+    let db = db_rs::connection::open(&env).noted()?;
     let options = db_rs::schema::InitializeSchemaOptions {
         allow_legacy_read: legacy,
     };
-    db_rs::schema::initialize_schema(&db.conn, options).ok()?;
+    db_rs::schema::initialize_schema(&db.conn, options).noted()?;
     Some(db)
 }
 
@@ -240,17 +240,17 @@ pub(super) fn resolve_order(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let dry_run = call.opts().get("dryRun") == Some(&Value::Bool(true));
     let env = |name: &str| ctx.host.var(name);
     library(ctx, |db| {
-        let tx = db.conn.unchecked_transaction().ok()?;
-        let report = migrate_order_to_overrides(&model_ctx(db, &env), dry_run).ok()?;
+        let tx = db.conn.unchecked_transaction().noted()?;
+        let report = migrate_order_to_overrides(&model_ctx(db, &env), dry_run).noted()?;
         let out = if json {
-            print_json(&serde_json::to_value(&report).ok()?)
+            print_json(&serde_json::to_value(&report).noted()?)
         } else {
             resolve_order_lines(&report, dry_run)
         };
         if !ctx.answers(out.themed) {
             return None;
         }
-        tx.commit().ok()?;
+        tx.commit().noted()?;
         Some(out)
     })
 }

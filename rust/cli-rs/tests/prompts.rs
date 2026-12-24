@@ -285,3 +285,85 @@ fn a_doctor_without_a_name_asks_which_plugin() {
     let (text, _) = home.asked(&["plugin", "doctor"], &answers);
     assert!(text.contains("tools"), "{text}");
 }
+
+#[test]
+fn a_scan_asks_before_it_replaces_a_stored_resource() {
+    let mut home = Home::new("conflict");
+    let skill = Path::new(&home.dir).join(".claude/skills/hello/SKILL.md");
+    let edited = "---\nname: hello\ndescription: Says it louder\n---\nSay it.\n";
+    std::fs::write(&skill, edited).unwrap();
+    let held = |home: &mut Home| home.ok(&["resource", "show", "skill:hello"]);
+    let before = held(&mut home);
+    let ask = "The library has another version of skill hello. How should HarnessTap handle these conflicts?";
+    for (answer, changed) in [
+        ("Cancel scan", false),
+        ("Keep existing library copies", false),
+        ("Replace library copies", true),
+    ] {
+        let (text, _) = home.asked(&["scan"], &[(ask, answer)]);
+        assert_eq!(held(&mut home) != before, changed, "{answer} {text}");
+    }
+    assert!(held(&mut home).contains("Says it louder"));
+}
+
+#[test]
+fn a_detached_profile_keeps_what_it_showed_of_its_parent() {
+    let mut home = Home::new("detach");
+    let both = ["skill:hello", "skill:bye"];
+    let edit = [
+        "plugin", "edit", "tools", "--add", both[0], "--add", both[1],
+    ];
+    home.ok(&edit);
+    home.ok(&["profile", "duplicate", "tools", "mine", "--inherit"]);
+    home.ok(&["plugin", "edit", "mine", "--hide", both[1]]);
+    let detached = home.json(&["profile", "detach", "mine"]);
+    assert_eq!(detached["materialized"], 1, "{detached}");
+    assert_eq!(detached["upstream"]["kind"], "fork");
+    // What the parent does next no longer shows.
+    home.ok(&["plugin", "edit", "tools", "--remove", both[0]]);
+    let mine = home.contents("mine");
+    assert!(mine.contains("hello") && !mine.contains("bye"), "{mine}");
+    home.answers = None;
+    let (text, code) = home.run(&["profile", "detach", "mine"]);
+    assert!(code == 1 && text.contains("nothing to detach"), "{text}");
+}
+
+#[test]
+fn a_config_makes_the_default_profile_out_of_the_one_there_is() {
+    let pointer = |home: &Home| {
+        std::fs::read_to_string(Path::new(&home.dir).join(".harnesstap/active-profile.json"))
+    };
+    // The earlier name of the default profile, active.
+    let mut home = Home::new("rename");
+    home.ok(&["profile", "create", "default"]);
+    let file = Path::new(&home.dir).join(".harnesstap/active-profile.json");
+    std::fs::write(file, r#"{"name":"default"}"#).unwrap();
+    home.ok(&["config", "init"]);
+    assert!(pointer(&home).unwrap().contains("\"global default\""));
+    let profiles = home.json(&["profile", "list"]).to_string();
+    assert!(!profiles.contains("\"default\""), "{profiles}");
+    // A plugin with that name becomes the profile and keeps its resources.
+    let mut home = Home::new("tagged");
+    home.ok(&["plugin", "create", "global default"]);
+    let edit = ["plugin", "edit", "global default", "--add", "skill:hello"];
+    home.ok(&edit);
+    home.ok(&["config", "init"]);
+    let profiles = home.json(&["profile", "list"]).to_string();
+    assert!(profiles.contains("global default"), "{profiles}");
+    assert!(home.contents("global default").contains("hello"));
+}
+
+#[test]
+fn a_table_shows_control_characters_and_keeps_its_columns() {
+    let mut home = Home::new("table");
+    home.ok(&[
+        "plugin",
+        "create",
+        "wide",
+        "--description",
+        "日本 \u{1b}[2Jend",
+    ]);
+    let text = home.ok(&["plugin", "list"]);
+    assert!(!text.contains('\u{1b}'), "{text:?}");
+    assert!(text.contains("日本 \\u{1b}[2Jend"), "{text}");
+}

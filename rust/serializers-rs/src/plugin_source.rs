@@ -214,7 +214,7 @@ fn parse_json(text: &str, path: &str) -> JsResult<Option<Value>> {
             .any(|m| message.contains(m))
             {
                 Err(held(format!(
-                    "scanPluginSource would read {path}, which JSON.parse may read where serde_json fails ({message})"
+                    "{path} holds JSON HarnessTap cannot read ({message})"
                 )))
             } else {
                 Ok(None)
@@ -719,7 +719,7 @@ fn parse_resource_frontmatter(file_path: &str, content: &str) -> JsResult<(JsVal
         Ok(parsed) => parsed,
         Err(FrontmatterError::Unsupported(what)) => {
             return Err(held(format!(
-                "scanPluginSource would read the frontmatter of {file_path}, which this port does not reproduce ({what})"
+                "the frontmatter of {file_path} cannot be read ({what})"
             )));
         }
         Err(_) => {
@@ -888,7 +888,7 @@ fn scan_agents(tree: &Tree, root_path: &str, meta: &Meta) -> JsResult<Vec<Value>
         .map_err(|e| {
             if e.name == "Unsupported" {
                 held(format!(
-                    "scanPluginSource would read the agent {agent_path}, which this port does not reproduce ({})",
+                    "the agent {agent_path} cannot be read ({})",
                     e.message
                 ))
             } else {
@@ -1314,7 +1314,7 @@ fn scan_plugin_root_at(
     let imported_at = clock.now_iso();
     if root.kind == "agent-plugin" {
         return Err(held(format!(
-            "scanPluginSource would load the Agent Plugins package at {} with loadSpecPackage (agent-plugins/spec-load.ts), which is not ported",
+            "{} is an Agent Plugins package, which cannot be read this way",
             root.root_path
         )));
     }

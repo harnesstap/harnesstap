@@ -31,9 +31,9 @@ use ui_rs::{Column, TableOptions, Token, render_panel, render_subheader};
 use super::harness::{ctx as model_ctx, open};
 use super::pack::shell_quote;
 use super::resource::wizard;
-use super::table::{print, printable, render_table};
+use super::table::{print, render_table};
 use super::{
-    Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, theme, uncolored,
+    Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme, uncolored,
 };
 use crate::commander::ActionCall;
 
@@ -94,18 +94,18 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
     let mut rows = Vec::new();
-    for environment in list_environments(&mctx).ok()? {
+    for environment in list_environments(&mctx).noted()? {
         if search.is_some_and(|s| !matches_search(&environment, s)) {
             continue;
         }
         let values = get_environment_resources(&mctx, &environment.id)
-            .ok()?
+            .noted()?
             .len();
         let secrets = get_environment_secret_refs(&mctx, &environment.id)
-            .ok()?
+            .noted()?
             .len();
         let refs = list_environment_references(&mctx, &environment.id)
-            .ok()?
+            .noted()?
             .plugins
             .len();
         rows.push((environment, values, secrets, refs));
@@ -133,16 +133,13 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         .iter()
         .map(|(environment, values, secrets, refs)| {
             vec![
-                format!("  {}", environment.name),
+                format!("  {}", super::mcp::visible(&environment.name)),
                 values.to_string(),
                 secrets.to_string(),
                 refs.to_string(),
             ]
         })
         .collect();
-    if !cells.iter().flatten().all(|c| printable(c)) {
-        return None;
-    }
     let column = |header, width| Column {
         header,
         width,
@@ -179,7 +176,7 @@ fn values(mctx: &models_rs::Ctx, environment_id: &str) -> Option<Values> {
         permissions: Vec::new(),
     };
     let text = |m: &Value, key: &str| m.get(key).and_then(Value::as_str).map(str::to_owned);
-    for row in get_environment_resources(mctx, environment_id).ok()? {
+    for row in get_environment_resources(mctx, environment_id).noted()? {
         let r = row.resource;
         let m = &r.metadata;
         match r.resource_type.as_str() {
@@ -229,11 +226,11 @@ pub(super) fn payload(mctx: &models_rs::Ctx, environment: Environment) -> Option
     let mut values = values(mctx, &environment.id)?;
     values.env_vars = js_ordered(&values.env_vars);
     let secret_refs: Map<String, Value> = get_environment_secret_refs(mctx, &environment.id)
-        .ok()?
+        .noted()?
         .into_iter()
         .map(|r| (r.key, json!({ "provider": r.provider, "ref": r.reference })))
         .collect();
-    let references = list_environment_references(mctx, &environment.id).ok()?;
+    let references = list_environment_references(mctx, &environment.id).noted()?;
     Some(Payload {
         environment,
         values,
@@ -334,7 +331,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |name: &str| host.var(name);
     let mctx = model_ctx(&db, &env);
     let EnvironmentLookup::Found { environment } =
-        resolve_environment_selector(&mctx, name).ok()?
+        resolve_environment_selector(&mctx, name).noted()?
     else {
         return not_found(ctx, name);
     };
@@ -343,7 +340,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         None => None,
         Some(selector) => match requirement_gaps(&mctx, &payload, selector)? {
             Ok(gaps) => Some(gaps),
-            Err(message) if reworded(&message) => return None,
             Err(message) => return Some(fail(&message, &[])),
         },
     };
@@ -364,7 +360,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 
 /// The refusal of a missing `name` where a prompt cannot ask for it.
 pub(super) fn missing_name(mctx: &models_rs::Ctx, scripting: bool) -> Option<Printed> {
-    let any = scripting || !list_environments(mctx).ok()?.is_empty();
+    let any = scripting || !list_environments(mctx).noted()?.is_empty();
     Some(fail(
         if any {
             "error: missing required argument 'name'"
@@ -411,7 +407,6 @@ pub(super) fn render_show(
             ("Secret refs", &counts[3]),
         ],
     ));
-    let mut cells: Vec<String> = Vec::new();
     // renderSubheader, then the table.
     let section = |out: &mut Printed, title: &str, table: String| {
         out.log(&render_subheader(&theme(), title));
@@ -422,7 +417,6 @@ pub(super) fn render_show(
             .iter()
             .map(|(k, v)| [k.clone(), v.as_str().unwrap_or_default().to_owned()])
             .collect();
-        cells.extend(rows.iter().flatten().cloned());
         section(
             &mut out,
             "ENV VARS",
@@ -441,7 +435,6 @@ pub(super) fn render_show(
                 ]
             })
             .collect();
-        cells.extend(rows.iter().flatten().cloned());
         section(
             &mut out,
             "MODEL CONFIGS",
@@ -454,7 +447,6 @@ pub(super) fn render_show(
         );
     }
     if !values.permissions.is_empty() {
-        cells.extend(values.permissions.iter().flatten().cloned());
         section(
             &mut out,
             "PERMISSIONS",
@@ -474,7 +466,6 @@ pub(super) fn render_show(
                 [key.clone(), field("provider"), field("ref")]
             })
             .collect();
-        cells.extend(rows.iter().flatten().cloned());
         section(
             &mut out,
             "SECRET REFS",
@@ -489,12 +480,11 @@ pub(super) fn render_show(
     if !references.plugins.is_empty() {
         let mut rows: Vec<[String; 1]> = Vec::new();
         for r in &references.plugins {
-            rows.push([match get_plugin_by_id(mctx, &r.id).ok()? {
+            rows.push([match get_plugin_by_id(mctx, &r.id).noted()? {
                 Some(p) => format!("{}@{}", p.name, p.version),
                 None => r.name.clone(),
             }]);
         }
-        cells.extend(rows.iter().flatten().cloned());
         section(
             &mut out,
             "REFERENCES",
@@ -512,7 +502,6 @@ pub(super) fn render_show(
                 ]
             })
             .collect();
-        cells.extend(rows.iter().flatten().cloned());
         section(
             &mut out,
             "REQUIREMENT GAPS",
@@ -523,9 +512,6 @@ pub(super) fn render_show(
                 "No requirement gaps found.",
             ),
         );
-    }
-    if !cells.iter().all(|c| printable(c)) {
-        return None;
     }
     Some(out)
 }
@@ -567,8 +553,11 @@ pub(super) fn local_environment_path(ctx: &Ctx) -> Option<String> {
     ]))
 }
 
-/// `environment status`. Hands back a session it cannot name, keychain secret refs and held
-/// values.
+/// What a host that does not read the keychain says of a secret kept there.
+const KEYCHAIN_OFF: &str =
+    "Secret ref could not be resolved: keychain provider is only supported on macOS";
+
+/// `environment status`.
 pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let format = match output_format(call) {
@@ -587,16 +576,12 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Some(Value::Array(items)) => items.iter().map(Value::as_str).collect::<Option<_>>()?,
         Some(_) => return None,
     };
-    if selectors.iter().any(|selector| reworded(selector)) {
-        return None;
-    }
     let dir = harnesstap_dir(ctx);
     let set = |name: &str| host.var(name).filter(|v| !v.is_empty());
     let local = match set("HARNESSTAP_LOCAL_ENVIRONMENT") {
         Some(name) => Some(name),
         None => match local_environment_path(ctx) {
             Some(path) => read_active_name(&path)?,
-            None if Path::new(&posix_join(&[&dir, "sessions"])).exists() => return None,
             None => None,
         },
     };
@@ -611,29 +596,34 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         Err(message) => return Some(fail(&message, &[])),
     };
     let home = match &effective {
-        Some(name) => match get_environment_by_name(&mctx, name).ok()? {
-            Some(environment) => Some(fragment_from_environment_id(&mctx, &environment.id).ok()?),
+        Some(name) => match get_environment_by_name(&mctx, name).noted()? {
+            Some(environment) => {
+                Some(fragment_from_environment_id(&mctx, &environment.id).noted()?)
+            }
             None => None,
         },
         None => None,
     };
-    let defaults = load_plugin_default_fragments(&mctx, &plugin_ids).ok()?;
+    let defaults = load_plugin_default_fragments(&mctx, &plugin_ids).noted()?;
     let resolved = resolve_environment_cascade(home.as_ref(), &defaults);
 
     // resolveSecretRefsBestEffort
     let mut expected = resolved.vars.clone();
     let mut warnings: Vec<(String, String)> = Vec::new();
     for (key, secret_ref) in ordered_entries(&resolved.secret_refs) {
-        if secret_ref.get("provider").and_then(Value::as_str) == Some("keychain") {
-            return None;
-        }
-        match resolve_secret_ref(&mctx, secret_ref) {
+        let keychain = secret_ref.get("provider").and_then(Value::as_str) == Some("keychain");
+        let value = if keychain && !host.reads_keychain() {
+            Err(KEYCHAIN_OFF.to_owned())
+        } else {
+            resolve_secret_ref(&mctx, secret_ref)
+        };
+        match value {
             Ok(value) => {
                 expected.insert(key.clone(), value.into());
             }
-            Err(e) if e.starts_with(HELD_PREFIX) => return None,
             Err(e) => {
-                let message = e.strip_prefix("Error: ").unwrap_or(&e).to_owned();
+                let e = e.strip_prefix(HELD_PREFIX).unwrap_or(&e);
+                let message = e.strip_prefix("Error: ").unwrap_or(e).to_owned();
                 warnings.push((key.clone(), message));
             }
         }
@@ -662,11 +652,11 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let mut plugin_defaults = Vec::new();
         for id in &plugin_ids {
             let environment_id = get_plugin_by_id(&mctx, id)
-                .ok()?
+                .noted()?
                 .and_then(|p| p.default_environment_id);
             let name = match environment_id {
                 Some(environment_id) => get_environment(&mctx, &environment_id)
-                    .ok()?
+                    .noted()?
                     .map(|e| e.name),
                 None => None,
             };
@@ -732,9 +722,6 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ]
         })
         .collect();
-    if !rows.iter().flatten().all(|c| printable(c)) {
-        return None;
-    }
     out.stdout.push_str(&render_table(
         [("KEY", 24), ("KIND", 10), ("EXPECTED", 28), ("ACTUAL", 28)],
         &rows,
@@ -749,17 +736,13 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `resolveEnvironmentOrThrow(selector)` when it throws, through `failCaught`; `None` when
-/// it finds the environment, or when `failCaught` would reword the message (checked before
-/// the database is opened).
+/// it finds the environment.
 pub(super) fn not_found(ctx: &Ctx, selector: &str) -> Option<Printed> {
     let message = format!("Environment not found: {selector}");
-    if reworded(&message) {
-        return None;
-    }
     let host = ctx.host;
     let db = open(host)?;
     let env = |name: &str| host.var(name);
-    match resolve_environment_selector(&model_ctx(&db, &env), selector).ok()? {
+    match resolve_environment_selector(&model_ctx(&db, &env), selector).noted()? {
         EnvironmentLookup::Found { .. } => None,
         EnvironmentLookup::NotFound => Some(fail(&message, &[])),
         EnvironmentLookup::Ambiguous { matches } => {

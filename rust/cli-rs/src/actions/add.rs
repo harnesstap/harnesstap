@@ -21,7 +21,7 @@ use super::mcp::{undriven, undriven_lines};
 use super::prompt::{Asked, confirm, left, multi_select, select, text, text_or};
 use super::resource::wizard;
 use super::skill_source::{self, Package};
-use super::{Ctx, Printed, fail, print_json, theme, thrown};
+use super::{Ctx, Noted, Printed, fail, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 /// `parseCommaSeparatedList` of an option.
@@ -167,7 +167,7 @@ fn ask(
     if request.harnesses.is_none() {
         let platforms = platforms_rs::get_all_platforms();
         let registered = get_harness_preference(model)
-            .ok()?
+            .noted()?
             .map(|p| normalize_registered_harnesses(&p.registered_harnesses))
             .unwrap_or_default();
         let labels: Vec<String> = platforms
@@ -209,7 +209,7 @@ fn ask(
                 request.create = Some(answer!(text_or(ctx, "New plugin name", default)));
             }
             _ => {
-                let plugins = plugin_model_rs::list_plugins(model).ok()?;
+                let plugins = plugin_model_rs::list_plugins(model).noted()?;
                 request.plugin = Some(if plugins.is_empty() {
                     answer!(text(ctx, "Existing plugin name"))
                 } else {

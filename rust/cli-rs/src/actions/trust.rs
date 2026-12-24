@@ -2,30 +2,27 @@
 //! (`src/cli/commands/policy.ts`), on `apm_rs::executable_trust`.
 //!
 //! Every outcome, refusals included, is decided before anything is written; the plugin
-//! database is opened (which creates it) only when the lock lists plugins, and nothing is
-//! opened or written unless Rust prints the outcome. Handed back to the original: what the
-//! service holds (a lossy rewrite of `apm.yml` or the user config, `__proto__` refs, a policy
-//! yaml-rs cannot read), YAML parser and file system messages, and database errors (a missing database among them).
+//! database is opened (which creates it) only when the lock lists plugins. What the service
+//! does not rewrite (`__proto__` refs, a user config with comments) is an error.
 
 use apm_rs::executable_trust::{
     self as trust, EXEC_TYPES, ExecutableTrustContext, GrantSide, PackageTrustReport, TrustError,
 };
-use lockfile_rs::LockError;
 use models_rs::{Ctx as ModelCtx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
+use super::mcp::undriven_lines;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, thrown, uncolored};
 use crate::commander::ActionCall;
 
-/// What the original prints for an error the service returns, or `None` to hand back.
-fn failure(e: TrustError) -> Option<Printed> {
-    match e {
-        TrustError::Thrown(m) | TrustError::Lock(LockError::Invalid(m)) => Some(thrown(&m)),
-        TrustError::Policy(p) if matches!(p.name, "Error" | "PolicyError") => {
-            Some(thrown(&p.message))
-        }
-        _ => None,
-    }
+/// What an error the service returns prints.
+fn failure(e: &TrustError) -> Option<Printed> {
+    Some(thrown(&undriven_lines(&match e {
+        TrustError::Policy(p) => p.message.clone(),
+        TrustError::Held(reason) => format!("This cannot be done: {reason}"),
+        TrustError::Io(e) => format!("A file cannot be read or written: {e}"),
+        other => other.to_string(),
+    })))
 }
 
 fn flag(call: &ActionCall, key: &str) -> bool {
@@ -53,8 +50,8 @@ fn load(
     root: &str,
 ) -> Result<(ExecutableTrustContext, Vec<PackageTrustReport>), Option<Printed>> {
     let context = trust::build_executable_trust_context(root, &db_rs::paths::harnesstap_dir(ctx))
-        .map_err(failure)?;
-    let lock = trust::read_lockfile(root).map_err(failure)?;
+        .map_err(|e| failure(&e))?;
+    let lock = trust::read_lockfile(root).map_err(|e| failure(&e))?;
     let cwd = ctx.host.cwd().ok_or(None)?;
     let reports = match &lock {
         Some(l) if !l.plugins.is_empty() => {
@@ -75,7 +72,7 @@ fn load(
         }
         _ => trust::installed_trust_reports(&context, lock.as_ref(), None, &cwd),
     }
-    .map_err(failure)?;
+    .map_err(|e| failure(&e))?;
     Ok((context, reports))
 }
 
@@ -115,7 +112,7 @@ fn write_grant(
         trust::write_project_executable_grant(root, side, refs, None)
     };
     if let Err(e) = written {
-        return failure(e);
+        return failure(&e);
     }
     if let Format::Json = format {
         return Some(print_json(&json!({
@@ -321,7 +318,7 @@ pub(super) fn explain(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     };
     let report = match report_for_ref(package_ref, installed, &context) {
         Ok(r) => r,
-        Err(e) => return failure(e),
+        Err(e) => return failure(&e),
     };
 
     if !human {

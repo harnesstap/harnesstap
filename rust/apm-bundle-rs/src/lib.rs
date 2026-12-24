@@ -159,7 +159,7 @@ fn js_key_order<T>(entries: Vec<(String, T)>) -> Vec<(String, T)> {
 
 fn proto_held(key: &str) -> BundleError {
     BundleError::Held(format!(
-        "a bundle path named __proto__ sets the file map's prototype in the original: {key}"
+        "the bundle has a path HarnessTap does not accept: {key}"
     ))
 }
 
@@ -192,7 +192,7 @@ fn js_string_or_held(value: &JsonValue) -> R<String> {
     }
     if throws(value) {
         return Err(BundleError::Held(
-            "String() of an object with its own toString key throws in the original".into(),
+            "the bundle has a value that is not text".into(),
         ));
     }
     Ok(js_string(value))
@@ -392,9 +392,9 @@ fn bundle_file_map(files: &[(String, Vec<u8>)]) -> R<Option<Vec<(String, String)
     let text = utf8_lossy(lock_bytes);
     let parsed = yaml_rs::parse(&text).map_err(|e| match e {
         yaml_rs::YamlError::Parse { message, .. } => BundleError::Yaml(message),
-        yaml_rs::YamlError::Unsupported(m) => {
-            BundleError::Held(format!("unsupported YAML in {PACK_LOCKFILE_NAME}: {m}"))
-        }
+        yaml_rs::YamlError::Unsupported(m) => BundleError::Held(format!(
+            "YAML HarnessTap cannot read in {PACK_LOCKFILE_NAME}: {m}"
+        )),
     })?;
     let Some(bundle_files) = parsed
         .as_object()
@@ -411,7 +411,7 @@ fn bundle_file_map(files: &[(String, Vec<u8>)]) -> R<Option<Vec<(String, String)
             // yaml-rs reads `.inf`, `.nan` and an overflowing number as null too, and the
             // original prints those as `infinity`/`nan` in its mismatch message.
             return Err(BundleError::Held(format!(
-                "pack.bundle_files hash for {path} reads as null, which may be a YAML non-finite number"
+                "pack.bundle_files has no usable hash for {path}"
             )));
         }
         listed.push((path.clone(), emit_rs::js::to_string(hash)));
@@ -426,7 +426,7 @@ pub fn verify_packed_bundle_bytes(files: &[(String, Vec<u8>)]) -> R<()> {
     };
     let held = |path: &str| {
         BundleError::Held(format!(
-            "bundle path {path} names an Object.prototype member, which the original's lookups inherit"
+            "the bundle has a path HarnessTap does not accept: {path}"
         ))
     };
     for path in listed

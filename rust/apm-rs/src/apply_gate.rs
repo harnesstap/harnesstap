@@ -321,12 +321,8 @@ pub fn apply_executable_trust_gate(
             kept.push(index);
             continue;
         };
-        let key = resolve_rs::resource_resolution::resolution_key(resource).map_err(|_| {
-            TrustError::Held(format!(
-                "resource {} has null metadata, which the original's resolution key throws on",
-                resource.name
-            ))
-        })?;
+        let key = resolve_rs::resource_resolution::resolution_key(resource)
+            .map_err(|_| TrustError::Held(format!("resource {} has no metadata", resource.name)))?;
         let Some(winner) = resolution
             .decisions
             .iter()

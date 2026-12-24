@@ -12,7 +12,7 @@ use super::plugin::first_arg;
 use super::remote::{settings, with_run};
 use super::resource::wizard;
 use super::scan::library;
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme};
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::catalog_config::{
     CatalogConfig, DEFAULT_ORG, OPEN_ORGS, RegisteredCatalog, parse_publish_selector,
     parse_with_account, plugin_selector, scope_label, slug,
@@ -88,12 +88,12 @@ fn shown(catalog: &RegisteredCatalog) -> String {
 /// The registered publish catalogs, as `--add` takes them, with whether the plugin `name` is
 /// published there now, and whether it names its catalogs itself (`false`: all of them).
 pub(super) fn choices(ctx: &Ctx, name: &str) -> Option<(Vec<(String, bool)>, bool)> {
-    let registered = settings(ctx).ok()?.settings.registered;
+    let registered = settings(ctx).noted()?.settings.registered;
     let host = ctx.host;
     let env = |n: &str| host.var(n);
     let db = super::harness::open(host)?;
-    let allowed = match get_plugin(&model_ctx(&db, &env), name).ok()? {
-        Some(plugin) => targets(&db, &plugin.id).ok()?,
+    let allowed = match get_plugin(&model_ctx(&db, &env), name).noted()? {
+        Some(plugin) => targets(&db, &plugin.id).noted()?,
         None => Vec::new(),
     };
     let held = |c: &RegisteredCatalog| {

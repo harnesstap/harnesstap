@@ -53,6 +53,14 @@ pub enum ApplyError {
     Held(String),
 }
 
+impl std::fmt::Display for ApplyError {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        match self {
+            ApplyError::Held(message) | ApplyError::Thrown { message, .. } => f.write_str(message),
+        }
+    }
+}
+
 impl ApplyError {
     pub fn message(&self) -> &str {
         match self {
@@ -551,7 +559,7 @@ pub fn resolve_apply_harness_targets(
         }
         Err(e) => {
             return Err(ApplyError::Held(format!(
-                "Held: reading the project manifest failed in a way the original may word differently: {}",
+                "Held: could not read the project manifest: {}",
                 e.message
             )));
         }
@@ -635,7 +643,7 @@ pub fn resolve_plugin_install_scope(project_root: &str, has_git_origin: bool) ->
 /// What an error of the ported services says: `Held: what` names something not done here.
 pub fn told(message: &str) -> String {
     match message.strip_prefix("Held: ") {
-        Some(what) => format!("HarnessTap cannot do this yet: {what}"),
+        Some(what) => format!("This cannot be done: {what}"),
         None => message.to_owned(),
     }
 }

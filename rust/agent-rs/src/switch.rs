@@ -254,7 +254,7 @@ pub fn apply_error(e: ProfileApplyError) -> String {
             let what = message
                 .strip_prefix(serializers_rs::HELD_PREFIX)
                 .unwrap_or(&message);
-            format!("HarnessTap cannot do this yet: {what}")
+            format!("This cannot be done: {what}")
         }
     }
 }

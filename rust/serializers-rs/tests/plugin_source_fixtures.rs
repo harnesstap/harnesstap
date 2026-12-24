@@ -80,9 +80,9 @@ fn call(f: &str, source: &str, clock: &Fixed) -> Result<Value, String> {
 fn held_kind(error: &str) -> &'static str {
     if is_refused(error) {
         "a read out of the tree"
-    } else if error.contains("loadSpecPackage") {
+    } else if error.contains("is an Agent Plugins package") {
         "an Agent Plugins package"
-    } else if error.contains("JSON.parse") {
+    } else if error.contains("holds JSON") {
         "JSON"
     } else {
         "frontmatter or an agent"

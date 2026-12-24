@@ -13,7 +13,7 @@ use serde_json::{Map, Value, json};
 
 use super::harness::open;
 use super::mcp::visible;
-use super::{Ctx, Format, Printed, output_format, print_json, thrown, uncolored};
+use super::{Ctx, Format, Noted, Printed, output_format, print_json, thrown, uncolored};
 use crate::commander::ActionCall;
 
 /// The table's columns, in the order `SELECT *` gives them.
@@ -104,7 +104,7 @@ fn local_time(db: &Db, ctx: &Ctx, iso: &str) -> Option<String> {
             false
         }
     };
-    let year: u32 = iso.get(..4)?.parse().ok()?;
+    let year: u32 = iso.get(..4)?.parse().noted()?;
     if !utc && !(1971..2037).contains(&year) {
         return None;
     }
@@ -115,7 +115,7 @@ fn local_time(db: &Db, ctx: &Ctx, iso: &str) -> Option<String> {
     let (back, shown): (String, String) = db
         .conn
         .query_row(&sql, [iso], |row| Ok((row.get(0)?, row.get(1)?)))
-        .ok()?;
+        .noted()?;
     (back == iso).then_some(shown)
 }
 
@@ -268,7 +268,7 @@ fn parse_age(value: &str) -> Option<f64> {
     if amount.is_empty() || !amount.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    let amount: f64 = amount.parse().ok()?;
+    let amount: f64 = amount.parse().noted()?;
     (amount.is_finite() && amount > 0.0).then_some(amount * hours * 3_600_000.0)
 }
 
@@ -301,7 +301,7 @@ pub(super) fn prune(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     };
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
-        .ok()?
+        .noted()?
         .as_millis() as f64;
     // What `Date` holds; past it `toISOString` throws.
     if now - age < -8.64e15 {

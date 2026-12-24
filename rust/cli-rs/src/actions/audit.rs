@@ -15,7 +15,8 @@ use lockfile_rs::{DeployedHashIssue, IssueKind};
 use models_rs::{Ctx as ModelCtx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
-use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json};
+use super::mcp::visible;
+use super::{Ctx, Format, Noted, Printed, fail, opt_str, output_format, print_json};
 use crate::commander::ActionCall;
 
 /// `formatCount`.
@@ -254,7 +255,7 @@ pub(super) fn audit(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             .is_ok_and(|l| l.is_some_and(|l| !l.plugins.is_empty()));
     let env = |name: &str| ctx.host.var(name);
     let db = if plugins && std::path::Path::new(&db_rs::paths::db_path(ctx)).exists() {
-        Some(db_rs::connection::open(&env).ok()?)
+        Some(db_rs::connection::open(&env).noted()?)
     } else {
         None
     };
@@ -272,7 +273,7 @@ pub(super) fn audit(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
             return Some(p);
         }
         Err(AuditError::Thrown(m)) => return Some(fail(&m, &[])),
-        Err(AuditError::Held(_)) => return None,
+        Err(AuditError::Held(m)) => return Some(fail(&m, &[])),
     };
     let printed = match format {
         Format::Json => json_result(&result),
@@ -281,16 +282,16 @@ pub(super) fn audit(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     if result.writes.is_empty() {
         return Some(printed);
     }
-    if !ctx.answers(printed.themed) {
-        return None;
-    }
     // ponytail: a write that fails after the open check leaves the earlier ones written.
     let opens = |path: &str| std::fs::OpenOptions::new().write(true).open(path).is_ok();
-    if !result.writes.iter().all(|(path, _)| opens(path)) {
-        return None;
+    if let Some((path, _)) = result.writes.iter().find(|(path, _)| !opens(path)) {
+        return Some(fail(
+            &format!("Could not write {}. Nothing was changed.", visible(path)),
+            &[],
+        ));
     }
     for (path, text) in &result.writes {
-        std::fs::write(path, text).ok()?;
+        std::fs::write(path, text).noted()?;
     }
     Some(printed)
 }

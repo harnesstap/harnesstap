@@ -31,7 +31,6 @@ use plugin_model_rs::profile::{active_profile_name, is_profile_plugin};
 use plugin_model_rs::resolve::resolve_composition;
 use plugin_model_rs::{get_plugin_by_id, get_plugin_resources, resolve_plugin_selector};
 use serde_json::{Map, Value, json};
-use serializers_rs::HELD_PREFIX;
 use serializers_rs::environment_cascade::{
     load_home_environment_fragment, load_plugin_default_fragments, resolve_environment_cascade,
 };
@@ -47,9 +46,9 @@ use super::lock::{hostile_names, in_hint, refusal, unreadable};
 use super::mcp::visible;
 use super::resource::{Clock, parse_iso_ms};
 use super::scan::library;
-use super::table::{printable, render_table};
+use super::table::render_table;
 use super::targets::resolve_user_path;
-use super::{Ctx, Format, Printed, fail, output_format, print_json, theme, uncolored};
+use super::{Ctx, Format, Noted, Printed, fail, output_format, print_json, theme, uncolored};
 use crate::apply_resolve::{PluginConstraintPin, validate_plugin_pins_against_inventory};
 use crate::commander::ActionCall;
 use ui_rs::{Token, render_kv, render_panel, render_subheader};
@@ -153,19 +152,15 @@ fn compare(on_disk: &[Resource], in_library: &[Resource]) -> (&'static str, usiz
 
 /// `assessProjectScanStatus(root)`.
 fn assess(model: &models_rs::Ctx, root: &str) -> Option<ScanStatus> {
-    let raw = scan_project(model, root, None).ok()?;
+    let raw = scan_project(model, root, None).noted()?;
     let plugin_source = has_plugin_source_layout(root);
     let plugin = if plugin_source {
-        // The original reads any failure as no plugin; a hold is not one it knows.
-        match scan_plugin_source_for_merge(root, &SystemClock) {
-            Ok(plugin) => plugin,
-            Err(e) if e.starts_with(HELD_PREFIX) => return None,
-            Err(_) => Vec::new(),
-        }
+        // Any failure reads as no plugin.
+        scan_plugin_source_for_merge(root, &SystemClock).unwrap_or_default()
     } else {
         Vec::new()
     };
-    let harness = drop_harness_skills_duplicating_plugin_source(raw, &plugin).ok()?;
+    let harness = drop_harness_skills_duplicating_plugin_source(raw, &plugin).noted()?;
     let harness_on_disk = flatten(harness.iter().flat_map(|r| &r.resources), root, "project")?;
     let plugin_on_disk = flatten(
         plugin.iter().flat_map(|p| {
@@ -177,7 +172,7 @@ fn assess(model: &models_rs::Ctx, root: &str) -> Option<ScanStatus> {
         root,
         "",
     )?;
-    let in_library = list_resources_by_origin_ref(model, root, None).ok()?;
+    let in_library = list_resources_by_origin_ref(model, root, None).noted()?;
     let (mut status, mut new_count, changed_count, removed_count) =
         compare(&harness_on_disk, &in_library);
     let harness_count = harness_on_disk.len();
@@ -268,7 +263,7 @@ impl Drift {
 /// `detectProjectDriftFromLatest`, with the number of snapshots. `None` where the original would
 /// throw on a snapshot state that is not shaped as one.
 fn drift(model: &models_rs::Ctx, root: &str, project_id: &str) -> Option<(Drift, usize)> {
-    let snapshots = list_snapshots(model, project_id).ok()?;
+    let snapshots = list_snapshots(model, project_id).noted()?;
     let mut changes = Vec::new();
     if let Some(latest) = snapshots.first() {
         let platforms = match latest.state.get("platform_files") {
@@ -313,14 +308,14 @@ fn profile_section(model: &models_rs::Ctx, env: &dyn db_rs::paths::Env) -> Optio
         warning: Some(warning),
         ..Profile::default()
     };
-    Some(match resolve_plugin_selector(model, &active).ok()? {
+    Some(match resolve_plugin_selector(model, &active).noted()? {
         None => warned(format!("missing plugin \"{active}\""), active),
         Some(p) if !is_profile_plugin(&p) => warned(
             format!("plugin \"{}\" is not tagged as a profile", p.name),
             active,
         ),
         Some(p) => {
-            let merged = merge_plugins_for_apply(model, std::slice::from_ref(&p.id)).ok()?;
+            let merged = merge_plugins_for_apply(model, std::slice::from_ref(&p.id)).noted()?;
             Profile {
                 active: Some(format!("{}@{}", p.name, p.version)),
                 stack: Some(material(
@@ -360,7 +355,7 @@ fn resolved_section(
     if plugin_ids.is_empty() {
         return Some(Default::default());
     }
-    let merged = merge_plugins_for_apply(model, plugin_ids).ok()?;
+    let merged = merge_plugins_for_apply(model, plugin_ids).noted()?;
     let total = material(
         merged
             .resources
@@ -370,7 +365,7 @@ fn resolved_section(
     // `new Map`: a later pin of the same ref takes the first one's place.
     let mut pins: Vec<PluginConstraintPin> = Vec::new();
     for id in plugin_ids {
-        for pin in list_attached_plugin_pins(model, id).ok()? {
+        for pin in list_attached_plugin_pins(model, id).noted()? {
             let constraint = pin.version_constraint.as_str()?.to_owned();
             match pins.iter_mut().find(|p| p.reference == pin.reference) {
                 Some(slot) => slot.version_constraint = constraint,
@@ -381,7 +376,7 @@ fn resolved_section(
             }
         }
     }
-    let issues = validate_plugin_pins_against_inventory(model, &pins).ok()?;
+    let issues = validate_plugin_pins_against_inventory(model, &pins).noted()?;
     let pins = pins
         .into_iter()
         .map(|pin| {
@@ -411,7 +406,7 @@ fn lock_section(model: &models_rs::Ctx, root: &str) -> Option<Result<Option<Lock
     };
     Some(Ok(Some(
         match resolve_composition(model, std::slice::from_ref(&lock.root), None) {
-            Ok(result) => lockfile_rs::compare_lock_to_resolution(&lock, &result).ok()?,
+            Ok(result) => lockfile_rs::compare_lock_to_resolution(&lock, &result).noted()?,
             Err(_) => LockDrift {
                 drift: true,
                 changes: Vec::new(),
@@ -438,7 +433,7 @@ fn updates(model: &models_rs::Ctx) -> Option<Updates> {
             "SELECT plugin_name, ref, local_version, latest_in_range, latest_major, status, dismissed_version
        FROM upstream_checks WHERE status IN ('update', 'major') ORDER BY plugin_name, ref",
         )
-        .ok()?;
+        .noted()?;
     let rows: Vec<[String; 7]> = stmt
         .query_map([], |r| {
             let mut row: [String; 7] = Default::default();
@@ -447,9 +442,9 @@ fn updates(model: &models_rs::Ctx) -> Option<Updates> {
             }
             Ok(row)
         })
-        .ok()?
+        .noted()?
         .collect::<Result<_, _>>()
-        .ok()?;
+        .noted()?;
     // Dismissed versions are left out.
     let pending = |status: &'static str, latest: usize| {
         rows.iter()
@@ -531,12 +526,12 @@ fn payload(
         Identity::Path { .. } => (None, None),
     };
     let rows = match project {
-        Some(p) => get_project_plugins(model, &p.id).ok()?,
+        Some(p) => get_project_plugins(model, &p.id).noted()?,
         None => Vec::new(),
     };
     let plugin_ids: Vec<String> = rows.iter().map(|r| r.plugin_id.clone()).collect();
-    let home = load_home_environment_fragment(model).ok()?;
-    let defaults = load_plugin_default_fragments(model, &plugin_ids).ok()?;
+    let home = load_home_environment_fragment(model).noted()?;
+    let defaults = load_plugin_default_fragments(model, &plugin_ids).noted()?;
     let cascade = resolve_environment_cascade(home.as_ref(), &defaults);
     let active_environment = db_rs::paths::posix_join(&[
         &db_rs::paths::harnesstap_dir(env),
@@ -558,10 +553,10 @@ fn payload(
 
     let mut applied = Vec::new();
     for row in rows {
-        let Some(plugin) = get_plugin_by_id(model, &row.plugin_id).ok()? else {
+        let Some(plugin) = get_plugin_by_id(model, &row.plugin_id).noted()? else {
             continue;
         };
-        let resources = get_plugin_resources(model, &plugin.id).ok()?;
+        let resources = get_plugin_resources(model, &plugin.id).noted()?;
         applied.push(Applied {
             resources: material(resources.iter().map(|r| r.resource.resource_type.as_str())),
             platforms: row
@@ -750,9 +745,6 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
                 [&pin.reference, constraint, pin.status].map(visible)
             })
             .collect();
-        if !rows.iter().flatten().all(|c| printable(c)) {
-            return None;
-        }
         out.stdout.push_str(&render_table(
             [("REF", 28), ("CONSTRAINT", 16), ("STATUS", 14)],
             &rows,
@@ -834,12 +826,12 @@ fn json(payload: &Payload) -> Option<Printed> {
         },
         "project_resources": {
             "on_disk": {
-                "resources": serde_json::to_value(&scan.on_disk).ok()?,
+                "resources": serde_json::to_value(&scan.on_disk).noted()?,
                 "harness_resource_count": scan.harness_count,
                 "plugin_source": scan.plugin_source,
                 "platforms": platforms,
             },
-            "in_library": { "resources": serde_json::to_value(&scan.in_library).ok()? },
+            "in_library": { "resources": serde_json::to_value(&scan.in_library).noted()? },
             "comparison": {
                 "status": scan.status,
                 "new_count": scan.new_count,
@@ -852,7 +844,7 @@ fn json(payload: &Payload) -> Option<Printed> {
         out["profile"]["warning"] = json!(warning);
     }
     if let Some(lock) = &payload.lock {
-        out["lock"] = serde_json::to_value(lock).ok()?;
+        out["lock"] = serde_json::to_value(lock).noted()?;
     }
     out["updates"] = json!({
         "count": payload.updates.count,
@@ -875,7 +867,7 @@ fn check_tracked(payload: &Payload, json_out: bool) -> Option<Printed> {
     if json_out {
         let mut report = drift.to_value(has_drift);
         if let Some(lock) = lock {
-            report["lock"] = serde_json::to_value(lock).ok()?;
+            report["lock"] = serde_json::to_value(lock).noted()?;
         }
         let mut out = print_json(&report);
         out.code = u8::from(has_drift);
@@ -951,7 +943,7 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
-        let tracked = find_project_for_root(&model, &identity).ok()?;
+        let tracked = find_project_for_root(&model, &identity).noted()?;
         if check {
             if let Some(project) = &tracked {
                 let payload = match payload(&model, &env, &root, &identity, Some(project))? {
@@ -975,7 +967,7 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         let project = match tracked {
             Some(project) => Some(project),
-            None => get_project_by_local_path(&model, &cwd, &root).ok()?,
+            None => get_project_by_local_path(&model, &cwd, &root).noted()?,
         };
         let payload = match payload(&model, &env, &root, &identity, project.as_ref())? {
             Ok(payload) => payload,
