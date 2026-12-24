@@ -1,0 +1,1 @@
+{"environment":{"id":"[..]","name":"prod","description":"  New  ","created_at":"[..]","updated_at":"[..]"},"values":{"env_vars":{"constructor":"inherited"},"model_configs":[],"permissions":[]},"secret_refs":{"toString":{"provider":"env","ref":"HT_SET_VAR"}},"references":{"plugins":[]}}

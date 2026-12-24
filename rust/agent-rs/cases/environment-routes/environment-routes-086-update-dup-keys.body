@@ -1,0 +1,1 @@
+{"environment":{"id":"[..]","name":"dev","description":"","created_at":"[..]","updated_at":"[..]"},"values":{"env_vars":{"A":"6","B":"5"},"model_configs":[],"permissions":[]},"secret_refs":{},"references":{"plugins":[]}}

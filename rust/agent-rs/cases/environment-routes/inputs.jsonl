@@ -1,0 +1,99 @@
+{"name": "environment-routes-001-state-before", "method": "GET", "path": "/__replay/state?at=before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-002-no-token-list", "method": "GET", "path": "/v1/environments/list"}
+{"name": "environment-routes-003-no-token-list-slash", "method": "GET", "path": "/v1/environments/"}
+{"name": "environment-routes-004-no-token-status", "method": "GET", "path": "/v1/environments/status"}
+{"name": "environment-routes-005-no-token-show", "method": "GET", "path": "/v1/environments/prod"}
+{"name": "environment-routes-006-no-token-create", "method": "POST", "path": "/v1/environments"}
+{"name": "environment-routes-007-no-token-update", "method": "PUT", "path": "/v1/environments/prod"}
+{"name": "environment-routes-008-no-token-delete", "method": "DELETE", "path": "/v1/environments/prod"}
+{"name": "environment-routes-009-no-token-use", "method": "POST", "path": "/v1/environments/prod/use"}
+{"name": "environment-routes-010-list", "method": "GET", "path": "/v1/environments/list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-011-list-slash", "method": "GET", "path": "/v1/environments/", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-012-list-short", "method": "GET", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-013-status-none", "method": "GET", "path": "/v1/environments/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-014-show-prod", "method": "GET", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-015-show-dev", "method": "GET", "path": "/v1/environments/dev", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-016-show-insync", "method": "GET", "path": "/v1/environments/insync", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-017-show-empty", "method": "GET", "path": "/v1/environments/empty", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-018-show-cafe", "method": "GET", "path": "/v1/environments/caf%C3%A9", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-019-show-by-id", "method": "GET", "path": "/v1/environments/01JENVPRD00000000000000000", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-020-show-by-prefix", "method": "GET", "path": "/v1/environments/01JENVPR", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-021-show-ambiguous", "method": "GET", "path": "/v1/environments/01JENV", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-022-show-missing", "method": "GET", "path": "/v1/environments/nope", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-023-show-missing-encoded", "method": "GET", "path": "/v1/environments/a%2Fb%20c", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-024-show-referenced", "method": "GET", "path": "/v1/environments/referenced", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-025-show-case", "method": "GET", "path": "/v1/environments/PROD", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-026-show-percent", "method": "GET", "path": "/v1/environments/%25", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-027-create-no-body", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-028-create-blank-body", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "  \n"}
+{"name": "environment-routes-029-create-not-json", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "environment-routes-030-create-array", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "environment-routes-031-create-null", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "environment-routes-032-create-string", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "\"x\""}
+{"name": "environment-routes-033-create-no-name", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"mode\": \"blank\"}"}
+{"name": "environment-routes-034-create-blank-name", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"  \", \"mode\": \"blank\"}"}
+{"name": "environment-routes-035-create-number-name", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": 3, \"mode\": \"blank\"}"}
+{"name": "environment-routes-036-create-no-mode", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\"}"}
+{"name": "environment-routes-037-create-bad-mode", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"x\"}"}
+{"name": "environment-routes-038-create-exists", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \" prod \", \"mode\": \"blank\"}"}
+{"name": "environment-routes-039-create-exists-project", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"prod\", \"mode\": \"from-project\"}"}
+{"name": "environment-routes-040-create-project-no-path", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"from-project\"}"}
+{"name": "environment-routes-041-create-project-relative", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"from-project\", \"projectPath\": \" ./x\"}"}
+{"name": "environment-routes-042-create-project-number", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"from-project\", \"projectPath\": 4}"}
+{"name": "environment-routes-043-create-plugin-none", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"from-plugin\"}"}
+{"name": "environment-routes-044-create-plugin-empty", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"from-plugin\", \"plugins\": []}"}
+{"name": "environment-routes-045-create-plugin-blank", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"from-plugin\", \"plugins\": [\" \", 3]}"}
+{"name": "environment-routes-046-create-plugin-string", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"n\", \"mode\": \"from-plugin\", \"plugins\": \"one\"}"}
+{"name": "environment-routes-047-state-after-refusals", "method": "GET", "path": "/__replay/state?at=after-refusals", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-048-create-blank", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \" fresh \", \"mode\": \"blank\", \"description\": \"  Some words  \"}"}
+{"name": "environment-routes-049-create-again", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"fresh\", \"mode\": \"blank\"}"}
+{"name": "environment-routes-050-create-slash", "method": "POST", "path": "/v1/environments/", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"slash\", \"mode\": \"blank\", \"description\": \"  \", \"useAfterCreate\": \"true\"}"}
+{"name": "environment-routes-051-state-after-create", "method": "GET", "path": "/__replay/state?at=after-create", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-052-create-use", "method": "POST", "path": "/v1/environments", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"quo\\\"t\\u00e9\\n\", \"mode\": \"blank\", \"description\": 5, \"useAfterCreate\": true}"}
+{"name": "environment-routes-053-state-after-create-use", "method": "GET", "path": "/__replay/state?at=after-create-use", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-054-status-new", "method": "GET", "path": "/v1/environments/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-055-list-active", "method": "GET", "path": "/v1/environments/list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-056-use-missing-local", "method": "POST", "path": "/v1/environments/nope/use", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"local\": true}"}
+{"name": "environment-routes-057-use-not-json", "method": "POST", "path": "/v1/environments/prod/use", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "environment-routes-058-use-array", "method": "POST", "path": "/v1/environments/prod/use", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "environment-routes-059-use-dev", "method": "POST", "path": "/v1/environments/dev/use", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-060-use-prefix", "method": "POST", "path": "/v1/environments/01JENVPR/use", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"local\": false}"}
+{"name": "environment-routes-061-state-after-use", "method": "GET", "path": "/__replay/state?at=after-use", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-062-status-prod", "method": "GET", "path": "/v1/environments/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-063-update-not-json", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "environment-routes-064-update-array", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[1]"}
+{"name": "environment-routes-065-update-vars-array", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"env_vars\": []}"}
+{"name": "environment-routes-066-update-vars-null", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"env_vars\": null}"}
+{"name": "environment-routes-067-update-secrets-string", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"secret_refs\": \"x\"}"}
+{"name": "environment-routes-068-update-secret-no-ref", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"secret_refs\": {\"A\": {\"provider\": \"env\"}}}"}
+{"name": "environment-routes-069-update-secret-string", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"secret_refs\": {\"A\": \"x\"}}"}
+{"name": "environment-routes-070-update-secret-bad-provider", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"secret_refs\": {\"A\": {\"provider\": \"vault\", \"ref\": \"x\"}}}"}
+{"name": "environment-routes-071-update-secret-no-provider", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"secret_refs\": {\"A\": {\"ref\": \"x\"}}}"}
+{"name": "environment-routes-072-update-models-object", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"model_configs\": {}}"}
+{"name": "environment-routes-073-update-model-no-model", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"model_configs\": [{\"name\": \"x\"}]}"}
+{"name": "environment-routes-074-update-model-null", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"model_configs\": [null]}"}
+{"name": "environment-routes-075-update-permissions-object", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"permissions\": {}}"}
+{"name": "environment-routes-076-update-permission-no-pattern", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"permissions\": [{\"action\": \"allow\"}]}"}
+{"name": "environment-routes-077-update-permission-bad-action", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"permissions\": [{\"action\": \"maybe\", \"pattern\": \"x\"}]}"}
+{"name": "environment-routes-078-update-permission-no-action", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"permissions\": [{\"pattern\": \"x\"}]}"}
+{"name": "environment-routes-079-update-missing-not-json", "method": "PUT", "path": "/v1/environments/nope", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "environment-routes-080-state-after-update-refusals", "method": "GET", "path": "/__replay/state?at=after-update-refusals", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-081-update-all", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\": \"  New  \", \"env_vars\": {\"LOG_LEVEL\": \"debug\", \"NEW\": \"\\u00e9\", \"7\": \"seven\", \"SKIP\": 3, \"3\": \"\"}, \"secret_refs\": {\"FROM_ENV\": {\"provider\": \"file\", \"ref\": \"/nonexistent/other\"}, \"ADDED\": {\"provider\": \"env\", \"ref\": \"HT_SET_VAR\", \"extra\": 1}}, \"model_configs\": [{\"name\": \" \", \"model\": \"m-one\", \"provider\": \"\"}, {\"name\": \" padded \", \"model\": \"m-two\", \"provider\": \"acme\"}, {\"model\": \"m-last\", \"provider\": 3}], \"permissions\": [{\"action\": \"allow\", \"pattern\": \"Bash(ls:*)\"}, {\"name\": \"no-rm\", \"action\": \"ask\", \"pattern\": \"Bash(rm:*)\"}, {\"name\": \" \", \"action\": \"deny\", \"pattern\": \"Read\"}]}"}
+{"name": "environment-routes-082-state-after-update-all", "method": "GET", "path": "/__replay/state?at=after-update-all", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-083-show-updated", "method": "GET", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-084-update-wipe", "method": "PUT", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-085-state-after-wipe", "method": "GET", "path": "/__replay/state?at=after-wipe", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-086-update-dup-keys", "method": "PUT", "path": "/v1/environments/dev", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"env_vars\":{\"A\":\"1\",\"B\":\"2\",\"A\":\"3\"},\"env_vars\":{\"A\":\"4\",\"B\":\"5\",\"A\":\"6\"},\"description\":null}"}
+{"name": "environment-routes-087-update-by-prefix", "method": "PUT", "path": "/v1/environments/01JENVEMP", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"description\": \"\"}"}
+{"name": "environment-routes-088-state-after-more-updates", "method": "GET", "path": "/__replay/state?at=after-more-updates", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-089-delete-referenced", "method": "DELETE", "path": "/v1/environments/referenced", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-090-delete-referenced-not-json", "method": "DELETE", "path": "/v1/environments/referenced", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "environment-routes-091-delete-referenced-false", "method": "DELETE", "path": "/v1/environments/referenced?force=1", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"force\": \"true\"}"}
+{"name": "environment-routes-092-state-after-delete-refusals", "method": "GET", "path": "/__replay/state?at=after-delete-refusals", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-093-delete-force-body", "method": "DELETE", "path": "/v1/environments/referenced", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"force\": true}"}
+{"name": "environment-routes-094-delete-not-json", "method": "DELETE", "path": "/v1/environments/empty", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "environment-routes-095-delete-force-query", "method": "DELETE", "path": "/v1/environments/insync?force=true", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-096-delete-active", "method": "DELETE", "path": "/v1/environments/prod", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-097-state-after-delete", "method": "GET", "path": "/__replay/state?at=after-delete", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-098-status-deleted", "method": "GET", "path": "/v1/environments/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-099-list-end", "method": "GET", "path": "/v1/environments/list", "headers": {"Authorization": "Bearer ht-replay-token"}}

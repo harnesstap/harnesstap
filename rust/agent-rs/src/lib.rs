@@ -229,6 +229,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             discover_search::handle_discover_search(request, &target, ctx)?
         }
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        (method, path) if environments::owns(method, path) => {
+            environments::handle_environments(request, &target, ctx)?
+        }
         ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
         ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx)?,
         ("GET", "/v1/marketplaces/detect") => {
