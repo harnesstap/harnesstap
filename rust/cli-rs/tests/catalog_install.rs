@@ -413,3 +413,38 @@ fn a_package_url_that_cannot_be_used_leaves_nothing() {
     assert!(out.2 == 1 && !out.1.contains("hidden"), "{out:?}");
     assert_eq!(requests(&seen).len(), 4);
 }
+
+#[test]
+fn a_package_that_is_not_what_it_says_is_refused() {
+    let text = |content: &str| json!({ "encoding": "utf8", "content": content });
+    let lock = "pack:\n  bundle_files:\n    plugin.json: 0000\n    skills/a/SKILL.md: 0000\n";
+    let odd = json!({ "mcpServers": { "s": { "command": "run", "cwd": "./a\\..\\.." } } });
+    let changed = json!({ "skills/a/SKILL.md": text(&format!("{SKILL}More.\n")) });
+    let stub = json!({
+        "GET /solo": package("solo", json!({}), json!({})),
+        "GET /other": package("solo", json!({}), changed),
+        "GET /hash": package("hash", json!({}), json!({ "apm.lock.yaml": text(lock) })),
+        "GET /part": package("part", json!({}), json!({ "mcp.json": text(&odd.to_string()) })),
+    });
+    let (mut home, _seen) = connected(&json!([]), &stub);
+    let root = home.root.clone();
+    let apply = |home: &mut Home, path: &str| {
+        let url = format!("{root}/{path}");
+        cli(home, &["apply", &url, "--harness", "claude-code"]).expect("answered")
+    };
+    for _ in 0..2 {
+        let out = apply(&mut home, "solo");
+        assert_eq!(out.2, 0, "{out:?}");
+    }
+    let before = skills(&home.dir);
+    for (path, said) in [
+        ("other", "already in the library with other content"),
+        ("hash", "Bundle hash mismatch"),
+        ("part", "does not import"),
+    ] {
+        let out = apply(&mut home, path);
+        assert!(out.2 == 1 && out.1.contains(said), "{path}: {out:?}");
+    }
+    assert_eq!(plugins(&home).as_array().unwrap().len(), 1);
+    assert_eq!(skills(&home.dir), before);
+}

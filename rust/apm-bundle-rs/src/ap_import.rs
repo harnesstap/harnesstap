@@ -49,6 +49,8 @@ use std::path::Path;
 /// `ImportApPackageOptions`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ImportApPackageOptions<'a> {
+    /// Refuses a package with a part that would be left out, here or in an embedded one.
+    pub whole: bool,
     /// `as`: the local plugin name, instead of the package's source name.
     pub rename: Option<&'a str>,
     /// `authored` by default; the catalog installer passes `catalog`.
@@ -584,6 +586,11 @@ pub fn import_ap_package_files(
         e => e,
     })?;
     let stricter = package.stricter();
+    if stricter && options.whole {
+        return Err(refused(
+            "it holds a part HarnessTap does not import".to_owned(),
+        ));
+    }
     write_package(ctx, &mut package, options).map_err(|e| match e {
         BundleError::Held(reason) if stricter => refused(reason),
         e => e,

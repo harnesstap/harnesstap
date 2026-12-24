@@ -2,8 +2,7 @@
 //! `src/cli/commands/plugin.ts`); `--from` goes to `plugin_from_source`. `profile create` is in
 //! `profile_create.rs`.
 //! `plugin from-project <name>` (`handlePluginFromProjectCommand`, `createPluginFromProject` in
-//! `services/plugin-from-project.ts`): a new plugin, and the refusal of an existing one;
-//! the conflict prompt and the name wizard hand back.
+//! `services/plugin-from-project.ts`): a new plugin, and the refusal of an existing one.
 
 use emit_rs::js::{trim, truthy};
 use models_rs::resource::ConflictPolicy;
@@ -146,6 +145,12 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
     from_project(call, ctx).or_else(|| super::scan::source_refusal(ctx, opt_str(call, "project")?))
 }
 
+/// Why the project could not be read.
+fn unread(ctx: &Ctx, call: &ActionCall, error: &str) -> Printed {
+    let refusal = opt_str(call, "project").and_then(|p| super::scan::source_refusal(ctx, p));
+    refusal.unwrap_or_else(|| thrown(error.strip_prefix("Error: ").unwrap_or(error)))
+}
+
 fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let name = call.args.first().and_then(Value::as_str);
@@ -179,10 +184,10 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
         if let Some(existing) = get_plugin(&mctx, name).ok()? {
-            // `previewPluginFromProject`; its prompt is not ported.
+            // `previewPluginFromProject`; a plugin that is there is changed with `plugin edit`.
             let (harness, plugin) = match scan_project_with_plugin_source(&mctx, &root, harness) {
                 Ok(scan) => scan,
-                Err(error) => return answer(ctx, unknown_harness(harness, &error)?),
+                Err(error) => return answer(ctx, unread(ctx, call, &error)),
             };
             let mut scanned: Vec<&Value> = harness.iter().flat_map(|r| &r.resources).collect();
             for result in &plugin {
@@ -214,7 +219,10 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 "Plugin \"{name}\" already exists with {}.",
                 parts.join(" and ")
             );
-            let edit = format!("ht plugin edit {}", super::plugin_write::quoted_name(name));
+            let edit = format!(
+                "Change it with ht plugin edit {}",
+                super::plugin_write::quoted_name(name)
+            );
             return answer(ctx, fail(&message, &[&edit]));
         }
         // The success line is `ui` only: a colored run Rust cannot style hands back unwritten.
@@ -234,7 +242,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         );
         let resources = match persisted {
             Ok(persisted) => persisted.resources,
-            Err(error) => return unknown_harness(harness, &error.to_string()),
+            Err(error) => return Some(unread(ctx, call, &error.to_string())),
         };
         let description = opt_str(call, "description")
             .map_or_else(|| format!("Inferred from {root}"), str::to_owned);
@@ -259,12 +267,6 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         tx.commit().ok()?;
         Some(out)
     })
-}
-
-/// What a scan for a `--harness` the registry lacks throws; other scan errors hand back.
-fn unknown_harness(harness: Option<&str>, error: &str) -> Option<Printed> {
-    let message = format!("{} platform not found in registry", harness?);
-    (error == format!("Error: {message}")).then(|| thrown(&message))
 }
 
 /// The output, when Rust prints it; `None` rolls back and removes a database this run made.

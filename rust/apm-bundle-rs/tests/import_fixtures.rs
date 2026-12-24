@@ -270,6 +270,7 @@ fn imports_match_the_original() {
                 }
                 "import" => {
                     let options = ImportApPackageOptions {
+                        whole: false,
                         rename: step["opts"]["as"].as_str(),
                         origin: step["opts"]["origin"].as_str(),
                         skip_install: step["opts"]["installPackage"] == false,
