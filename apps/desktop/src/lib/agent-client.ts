@@ -233,6 +233,7 @@ export async function connectAgent(options?: {
 
 export async function fetchProfiles(
   baseUrl: string,
+  token: string | null,
   projectPath?: string,
   init?: { signal?: AbortSignal },
 ): Promise<ProfileSummary[]> {
@@ -241,8 +242,10 @@ export async function fetchProfiles(
     params.set("projectPath", projectPath);
   }
   const query = params.toString();
-  const response = await fetch(
-    `${baseUrl}/v1/profiles${query ? `?${query}` : ""}`,
+  const response = await agentFetch(
+    baseUrl,
+    token,
+    `/v1/profiles${query ? `?${query}` : ""}`,
     { signal: init?.signal },
   );
   if (!response.ok) {
@@ -1116,6 +1119,7 @@ export async function detachProfileComposition(
 
 export async function fetchStatus(
   baseUrl: string,
+  token: string | null,
   depth: GlobalProfileStatusDepth,
   projectPath?: string,
   init?: { signal?: AbortSignal },
@@ -1124,7 +1128,7 @@ export async function fetchStatus(
   if (projectPath) {
     params.set("projectPath", projectPath);
   }
-  const response = await fetch(`${baseUrl}/v1/status?${params.toString()}`, {
+  const response = await agentFetch(baseUrl, token, `/v1/status?${params.toString()}`, {
     signal: init?.signal,
   });
   if (!response.ok) {
@@ -1434,67 +1438,108 @@ function isFinalEvent(event: AgentSwitchStreamEvent): event is AgentSwitchFinalE
   return "type" in event && event.type === "result";
 }
 
-/** Backoff between EventSource reconnect attempts before the stream is given up. */
+/** Backoff between reconnect attempts before the stream is given up. */
 export const SWITCH_EVENTS_RETRY_DELAYS_MS: readonly number[] = [500, 1500];
 
+/** Hands over the data of each server-sent event until the stream ends. */
+async function readEventStream(
+  body: ReadableStream<Uint8Array>,
+  onData: (data: string) => void,
+): Promise<void> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let pending = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return;
+    }
+    pending += decoder.decode(value, { stream: true });
+    const blocks = pending.split("\n\n");
+    pending = blocks.pop() ?? "";
+    for (const block of blocks) {
+      const data = block
+        .split("\n")
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice("data:".length).trimStart())
+        .join("\n");
+      if (data) {
+        onData(data);
+      }
+    }
+  }
+}
+
+/** Follows a switch with `fetch`: an `EventSource` cannot send the agent token. */
 export function subscribeSwitchEvents(
   baseUrl: string,
+  token: string | null,
   switchId: string,
   onEvent: (event: ProfileSwitchStepEvent) => void,
   onComplete: (final: AgentSwitchFinalEvent) => void,
   onError: (message: string) => void,
 ): () => void {
-  let source: EventSource | null = null;
+  const controller = new AbortController();
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let attempt = 0;
   let settled = false;
 
-  const open = () => {
-    source = new EventSource(`${baseUrl}/v1/switch/${switchId}/events`);
-    source.onmessage = (message) => {
-      try {
-        const parsed = JSON.parse(message.data) as AgentSwitchStreamEvent;
-        if (isFinalEvent(parsed)) {
-          settled = true;
-          source?.close();
-          onComplete(
-            parsed.error ? { ...parsed, error: desktopAgentText(parsed.error) } : parsed,
-          );
-          return;
-        }
-        onEvent(parsed);
-      } catch {
-        // ignore malformed events
-      }
-    };
-    source.onerror = () => {
-      source?.close();
-      if (settled) {
-        return;
-      }
-      const delay = SWITCH_EVENTS_RETRY_DELAYS_MS[attempt];
-      if (delay === undefined) {
-        settled = true;
-        onError("Lost connection to switch progress stream");
-        return;
-      }
-      attempt += 1;
-      retryTimer = setTimeout(() => {
-        retryTimer = null;
-        if (!settled) {
-          open();
-        }
-      }, delay);
-    };
+  const receive = (data: string) => {
+    if (settled) {
+      return;
+    }
+    let parsed: AgentSwitchStreamEvent;
+    try {
+      parsed = JSON.parse(data) as AgentSwitchStreamEvent;
+    } catch {
+      return; // ignore malformed events
+    }
+    if (isFinalEvent(parsed)) {
+      settled = true;
+      onComplete(
+        parsed.error ? { ...parsed, error: desktopAgentText(parsed.error) } : parsed,
+      );
+      controller.abort();
+      return;
+    }
+    onEvent(parsed);
   };
 
-  open();
+  const open = async () => {
+    try {
+      const response = await agentFetch(baseUrl, token, `/v1/switch/${switchId}/events`, {
+        headers: { accept: "text/event-stream" },
+        signal: controller.signal,
+      });
+      if (response.ok && response.body) {
+        await readEventStream(response.body, receive);
+      }
+    } catch {
+      // a dropped connection is retried below
+    }
+    if (settled) {
+      return;
+    }
+    const delay = SWITCH_EVENTS_RETRY_DELAYS_MS[attempt];
+    if (delay === undefined) {
+      settled = true;
+      onError("Lost connection to switch progress stream");
+      return;
+    }
+    attempt += 1;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      void open();
+    }, delay);
+  };
+
+  void open();
   return () => {
     settled = true;
     if (retryTimer !== null) {
       clearTimeout(retryTimer);
     }
-    source?.close();
+    controller.abort();
   };
 }
 

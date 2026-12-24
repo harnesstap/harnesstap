@@ -47,8 +47,23 @@
   },
   "home": [
     "d .harnesstap",
+    "d .harnesstap/trash",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]",
+    "d .harnesstap/trash/[ULID]/.claude",
+    "d .harnesstap/trash/[ULID]/.codex",
+    "d .harnesstap/trash/[ULID]/.cursor",
+    "d .harnesstap/trash/[ULID]/.cursor",
     "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
-    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/trash/[ULID]/.claude/settings.json 644 074c500c13a01913fbc937c3f183479e44e2bf4b68465637ba7604998308870f",
+    "f .harnesstap/trash/[ULID]/.codex/config.toml 644 316e3633be185e0cf820f0b74b43da5505293ea02f77e60ffcc800860b451818",
+    "f .harnesstap/trash/[ULID]/.cursor/mcp.json 644 065e93504b646fe1b184f2d98b88807ecd33e279fe3b48f968f7c000033421d0",
+    "f .harnesstap/trash/[ULID]/.cursor/mcp.json 644 8e93801a45f361c0cfd51fa4cf4eed7743186e30ff51d0cb087da60a551bf7a1",
+    "f .harnesstap/trash/[ULID]/.mcp.json 644 34ff7761fe55525f5ca937f18c704ba17fa411ad7d97a9480a4b1ab246550c3e"
   ],
   "projects": [
     "d broken",

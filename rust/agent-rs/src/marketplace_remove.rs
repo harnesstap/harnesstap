@@ -73,9 +73,9 @@ mod tests {
             r#"{"x":"\ud800","plugins":{"marketplaces":[{"name":"a","url":"/a"}]}}"#,
         )
         .unwrap();
-        assert_eq!(home.held("DELETE", path, ""), None);
-        assert_eq!(home.held("delete", path, ""), None);
-        assert_eq!(home.held("PATCH", path, "{}"), None);
+        assert_eq!(home.held("DELETE", path, ""), Some(500));
+        assert_eq!(home.held("delete", path, ""), Some(500));
+        assert_eq!(home.held("PATCH", path, "{}"), Some(500));
         assert!(!home.library().exists());
     }
 }

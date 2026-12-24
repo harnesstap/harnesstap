@@ -349,12 +349,12 @@ export function ResourcesPanel({
     );
     void (async () => {
       try {
-        const homeSummaries = await fetchProfiles(baseUrl);
+        const homeSummaries = await fetchProfiles(baseUrl, token);
         const listings: Array<{ path: string; profiles: ProfileSummary[] }> = [];
         for (const path of projectPaths) {
           listings.push({
             path,
-            profiles: await fetchProfiles(baseUrl, path),
+            profiles: await fetchProfiles(baseUrl, token, path),
           });
         }
         const profiles = libraryInUseProfilesFromSummaries([

@@ -2,6 +2,9 @@
 method = "GET"
 path = "/v1/profiles"
 
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
 [response]
 status = 200
 

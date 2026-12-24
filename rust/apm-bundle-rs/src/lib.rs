@@ -22,6 +22,7 @@ mod ap_mcp;
 pub mod ap_package;
 pub mod migrate_export;
 pub mod pack;
+pub mod publish_gate;
 
 use apm_rs::path_containment::{PathEscapeError, assert_contained_path, posix_resolve};
 use apm_rs::zip_archive::{ZipError, read_zip_archive};

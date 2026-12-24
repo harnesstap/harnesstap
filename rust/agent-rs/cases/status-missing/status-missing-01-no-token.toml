@@ -3,7 +3,7 @@ method = "GET"
 path = "/v1/status"
 
 [response]
-status = 200
+status = 401
 
 [response.headers]
 content-type = "application/json;charset=utf-8"

@@ -200,6 +200,14 @@ async fn respond(request: hyper::Request<Incoming>, path: &str, sidecar: Arc<Sid
             "The HarnessTap agent only answers requests to this computer",
         ));
     }
+    // The choices below read the same method and path as the routes do.
+    if !agent_rs::is_canonical(&request, path) {
+        return whole(error(
+            400,
+            "invalid_request",
+            "The request path is not valid",
+        ));
+    }
     match Limited::new(body, BODY_LIMIT).collect().await {
         Ok(body) => request.body = body.to_bytes().to_vec(),
         Err(e) => {

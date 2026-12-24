@@ -25,6 +25,8 @@ mod clone;
 mod completion;
 mod config;
 mod create;
+mod device_prompt;
+mod directories;
 mod doctor;
 mod environment;
 mod environment_write;
@@ -50,12 +52,20 @@ mod plugin_edit;
 mod plugin_editor;
 mod plugin_from_source;
 mod plugin_origin;
+mod plugin_publish;
+mod plugin_pull;
 mod plugin_validate;
 mod plugin_write;
 mod profile;
+mod profile_copy;
+mod profile_live;
+mod prompt;
+mod remote;
+mod remote_list;
 pub(crate) mod resource;
 mod resource_show;
 mod scan;
+mod sidecar;
 mod status;
 mod table;
 mod targets;
@@ -246,6 +256,30 @@ fn answer(
         ["resource", "scope"] => {
             with_selector_notices(true, || resource::scope(call, &Ctx { host, args, shown }))
         }
+        ["resource", "directories", "list"] => directories::list(call, &Ctx { host, args, shown }),
+        ["resource", "directories", "add"] => directories::add(call, &Ctx { host, args, shown }),
+        ["resource", "directories", "remove"] => {
+            directories::remove(call, &Ctx { host, args, shown })
+        }
+        ["resource", "directories", "rescan"] => {
+            directories::rescan(call, &Ctx { host, args, shown })
+        }
+        ["profile", "add-resource"] => with_selector_notices(true, || {
+            profile_live::add_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "commit-resource"] => with_selector_notices(true, || {
+            profile_live::commit_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "remove-resource"] => with_selector_notices(true, || {
+            profile_live::remove_resource(call, &Ctx { host, args, shown })
+        }),
+        ["profile", "add-all-resources"] => {
+            profile_live::add_all_resources(call, &Ctx { host, args, shown })
+        }
+        ["profile", "restore-file"] => profile_live::restore_file(call, &Ctx { host, args, shown }),
+        ["profile", "file-diff"] => profile_live::file_diff(call, &Ctx { host, args, shown }),
+        ["profile", "duplicate"] => profile_copy::duplicate(call, &Ctx { host, args, shown }),
+        ["profile", "detach"] => profile_copy::detach(call, &Ctx { host, args, shown }),
         ["__complete"] => completion::complete(call, &Ctx { host, args, shown }),
         ["init", "completion"] => Some(completion::script(call)),
         ["init"] => init::init(call, &Ctx { host, args, shown }),
@@ -261,7 +295,7 @@ fn answer(
         ["plugin", "add"] => plugin_add::add(call, &Ctx { host, args, shown }),
         ["plugin", "editor"] => plugin_editor::editor(call, &Ctx { host, args, shown }),
         ["plugin", "edit"] => plugin_edit::edit(call, &Ctx { host, args, shown }),
-        ["plugin", "publish"] => plugin::publish(call, &Ctx { host, args, shown }),
+        ["plugin", "publish"] => plugin_publish::publish(call, &Ctx { host, args, shown }),
         ["plugin", "delete"] => plugin_write::delete(call, &Ctx { host, args, shown }),
         ["plugin", "cut"] => plugin_write::cut(call, &Ctx { host, args, shown }),
         ["plugin", "fork"] => plugin_write::fork(call, &Ctx { host, args, shown }),
@@ -271,7 +305,8 @@ fn answer(
         ["plugin", "validate-package"] => {
             plugin_validate::validate_package(call, &Ctx { host, args, shown })
         }
-        ["profile", "publish"] => profile::publish(call, &Ctx { host, args, shown }),
+        ["plugin", "publish", "plan"] => plugin_publish::plan(call, &Ctx { host, args, shown }),
+        ["profile", "publish"] => plugin_publish::publish_profile(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
         ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
         ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),
@@ -291,11 +326,13 @@ fn answer(
         ["profile", "preview"] => profile::preview(call, &Ctx { host, args, shown }),
         ["profile", "stash"] => profile::stash(call, &Ctx { host, args, shown }),
         ["profile", "use"] => profile::use_profile(call, &Ctx { host, args, shown }),
-        ["plugin" | "profile", "pull"] => plugin::pull(call, &Ctx { host, args, shown }),
+        ["plugin" | "profile", "pull"] => plugin_pull::pull(call, &Ctx { host, args, shown }),
         ["plugin", "auto-update"] => plugin_catalog::auto_update(call, &Ctx { host, args, shown }),
         ["plugin", "catalog"] => plugin_catalog::bare(&Ctx { host, args, shown }),
         ["plugin", "catalog", "list"] => plugin_catalog::list(call, &Ctx { host, args, shown }),
-        ["plugin", "catalog", "connect"] => plugin_catalog::connect(call),
+        ["plugin", "catalog", "connect"] => {
+            plugin_catalog::connect(call, &Ctx { host, args, shown })
+        }
         ["plugin", "catalog", "disconnect"] => {
             plugin_catalog::disconnect(call, &Ctx { host, args, shown })
         }
@@ -326,6 +363,7 @@ fn answer(
         ["auth", "status"] => auth::status(call, &Ctx { host, args, shown }),
         ["auth", "logout"] => auth::logout(call, &Ctx { host, args, shown }),
         ["auth", "orgs"] => auth::orgs(call, &Ctx { host, args, shown }),
+        ["github", "login"] => github::login(&Ctx { host, args, shown }),
         ["github", "status"] => github::status(call, &Ctx { host, args, shown }),
         ["github", "logout"] => github::logout(&Ctx { host, args, shown }),
         ["notifications"] | ["notifications", "list"] => {

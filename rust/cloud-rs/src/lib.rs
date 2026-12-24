@@ -13,9 +13,10 @@
 //! [`client`] sends the requests of the network commands, whatever the method and the status.
 
 pub mod account;
-pub mod account_api;
 pub mod catalog;
 pub mod client;
+pub mod device_login;
+pub mod session;
 
 use std::thread::sleep;
 use std::time::Duration;

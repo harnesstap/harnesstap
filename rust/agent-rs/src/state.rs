@@ -9,6 +9,10 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 pub struct AgentState {
     /// The profile switches: the running one, and the last finished ones.
     pub(crate) switches: crate::switch::Registry,
+    pub(crate) cloud_login: crate::device_login::Login,
+    pub(crate) github_login: crate::device_login::Login,
+    /// GitHub's servers.
+    pub(crate) github: cloud_rs::device_login::Github,
 }
 
 /// The lock of a state field. A request that panicked while holding it left a whole value (every
