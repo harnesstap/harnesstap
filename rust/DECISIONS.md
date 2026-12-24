@@ -217,4 +217,17 @@ Status: accepted (2026-12-23). Relaxes ADR-003 for the cases it names.
 Context: The port has matched the original's output byte for byte, in every state recorded. The last commands meet rare states where the original prints something odd, and matching them delays the switch more than it helps anyone.
 Decision: Files a user commits, the lockfile, exit codes, `--format json` keys and the refusals that protect files stay as in ADR-003. For a rare case where the original's human output is odd, Rust gives a correct answer or a clear error, writes nothing in case of doubt, and the difference is listed here.
 Consequences: The differences decided before are in ADR-020 to ADR-032. The others:
-- (none yet; each pull request that adds one lists it here)
+- A command stops at the first plugin the catalog cannot give, and does not ask for the next ones.
+- A failed lookup keeps its own reason, also when the reason or the name holds words such as `fatal:`.
+- A base URL that no request can be sent to (not a URL, another scheme, credentials in it) is refused at once: "Not a URL a request can be sent to". There are no retries.
+- A request to this machine never goes through a proxy.
+- A catalog row whose organization, catalog, name or version is missing or is not a plain name is left out. An optional field of the wrong type is ignored. Rows with an unreadable date come last.
+- Control and invisible characters in names and server text are shown escaped.
+- Several plugins of the same name are an error that lists them, on a terminal too.
+- `pull` stops at 200 dependencies and a catalog list at 100 pages. `--as` renames only the plugin asked for, and is refused when the name is taken.
+- `apply` names the dependencies it fetched.
+- `profile use` and `profile switch` of a profile they just pulled end with an error when Rust cannot apply it yet: the profile is in the library, and the next run applies it.
+- `publish` checks the package before it cuts a version: a package that is refused leaves the plugin as it was. `publish plan` follows its own `--format` and `--account`. An empty slug is refused.
+- `update` leaves a resource that another plugin holds as it is, and does not ask whether to keep plugins up to date.
+- An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
+- Network commands send no telemetry event of their own.

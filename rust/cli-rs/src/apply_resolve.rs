@@ -28,7 +28,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 
 use crate::plugin_apply_source::{
-    ResolvedApplyPluginSource, SourceError, resolve_apply_plugin_source,
+    Installs, ResolvedApplyPluginSource, SourceError, resolve_apply_plugin_source,
 };
 
 /// What the original throws (by error name and message, with a `PluginResolveError`'s hints), or
@@ -67,9 +67,7 @@ impl From<SourceError> for ApplyError {
                 message,
                 hints,
             },
-            SourceError::Thrown(message) | SourceError::Refused(message) => {
-                ApplyError::error(message)
-            }
+            SourceError::Thrown(message) => ApplyError::error(message),
             SourceError::Held(message) => ApplyError::Held(message),
         }
     }
@@ -117,44 +115,25 @@ fn export_error(path: &str, cwd: &str) -> Option<ApplyError> {
     }
 }
 
-/// `resolveApplyRootSelectors`. The original resolves every selector at once
-/// (`Promise.all`): a selector that goes to the network may still install while another one's
-/// error is reported, and with two errors the one reported depends on how many `await`s each
-/// took, so both cases are held. `cwd` (`process.cwd()`) answers a plugin export path the
-/// original fails to read; without it every plugin export is held.
+/// `resolveApplyRootSelectors`, one selector after the other: the first error ends it. `cwd`
+/// (`process.cwd()`) answers a plugin export path the original fails to read; without it every
+/// plugin export is held.
 pub fn resolve_apply_root_selectors(
     ctx: &Ctx,
     plugin_names: &[String],
     can_prompt: bool,
-    catalog: Option<&crate::catalog::Catalog>,
+    mut catalog: Option<&mut dyn Installs>,
     cwd: Option<&str>,
 ) -> Result<RootSelectors, ApplyError> {
     let mut sources = Vec::new();
-    let mut errors = Vec::new();
     for selector in plugin_names {
-        // After an error other than a refused lookup a second one is held, so another lookup
-        // is not sent.
-        let catalog =
-            catalog.filter(|_| errors.iter().all(|e| matches!(e, SourceError::Refused(_))));
-        match resolve_apply_plugin_source(ctx, selector, can_prompt, catalog) {
-            Ok(source) => sources.push(source),
-            Err(SourceError::Held(message)) => return Err(ApplyError::Held(message)),
-            Err(e) => errors.push(e),
-        }
-    }
-    match errors.len() {
-        0 => {}
-        1 => return Err(errors.remove(0).into()),
-        // Refused lookups wait out the same retry timers, so the first selector's rejects first.
-        _ if errors.iter().all(|e| matches!(e, SourceError::Refused(_))) => {
-            return Err(errors.remove(0).into());
-        }
-        _ => {
-            return Err(ApplyError::Held(
-                "Held: two apply selectors fail, and which error the original reports depends on timing"
-                    .into(),
-            ));
-        }
+        let catalog: Option<&mut dyn Installs> = match &mut catalog {
+            Some(catalog) => Some(&mut **catalog),
+            None => None,
+        };
+        sources.push(resolve_apply_plugin_source(
+            ctx, selector, can_prompt, catalog,
+        )?);
     }
     let mut roots = RootSelectors::default();
     for source in &sources {
