@@ -23,6 +23,7 @@ mod executable_grant;
 mod github_auth;
 mod harness;
 mod health;
+mod host_managed;
 mod inventory;
 mod library;
 mod library_inventory;
@@ -44,6 +45,7 @@ mod migrate;
 mod notifications;
 mod open_path;
 mod plugin_resource_show;
+mod preview_changes;
 mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
@@ -554,13 +556,13 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,
         ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx)?,
         ("GET", "/v1/project/history") if request.method == "GET" => {
-            project_history::handle_history(&target, ctx)?
+            project_history::handle_history(&target, ctx)
         }
         ("POST", "/v1/project/revert") if request.method == "POST" => {
-            project_history::handle_project_revert(request, ctx)?
+            project_history::handle_project_revert(request, ctx)
         }
         ("POST", "/v1/revert") if request.method == "POST" => {
-            project_history::handle_revert(request, ctx)?
+            project_history::handle_revert(request, ctx)
         }
         (_, "/v1/settings/updates") if PARITY_METHODS.contains(&request.method.as_str()) => {
             settings_updates::handle_settings_updates(request, ctx)?

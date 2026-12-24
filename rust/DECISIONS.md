@@ -219,6 +219,12 @@ Decision: Files a user commits, the lockfile, exit codes, `--format json` keys a
 Consequences: The differences decided before are in ADR-020 to ADR-032. The others:
 - Live file routes (file diff, restore, commit of a whole file): a path that leaves the home or project folder, links followed, is refused. A restore writes the bytes of a file kept as base64.
 - Profile stash: an entry is saved before any file is removed, and is dropped only once its files are back. The stash file is readable by its owner only, and a file comes back with the permissions it had. Shared configuration files, files that are not UTF-8 text and files outside the home folder stay in place. `--dry-run` writes nothing, `stash pop` included. A pop leaves the other entries as they are in the file. A stash file that does not parse is an error for the commands that would rewrite it; `stash list` shows nothing. `profile use --changes stash` gives each changed file the content of the last apply, shared configuration files excepted.
+- Restoring a stashed file over a different one keeps a copy of the replaced file in the trash. `profile use --changes stash` also removes a file the user edited once its content is in the stash.
+- `marketplace add` saves a marketplace only after its catalog was read, compares names without case and keeps the built-in name for one repository. A local folder with a bare `.git` is kept.
+- `--verbose` shows no stack, and Node's warning on `NO_COLOR` with `FORCE_COLOR` is not printed. A settings file that does not parse is an error.
+- On a terminal, `list` commands, `plugin search` and `marketplace show` print their table; there is no interactive browser.
+- A command refused for its options creates no database.
+- The apply lock of a process that is gone is taken over.
 - `profile use --changes save` and `stash` stop before the switch when a changed file could not be saved or stashed. An option typed after `profile stash pop`, `apply` or `list` counts for that command.
 - A command stops at the first plugin the catalog cannot give, and does not ask for the next ones.
 - A failed lookup keeps its own reason, also when the reason or the name holds words such as `fatal:`.

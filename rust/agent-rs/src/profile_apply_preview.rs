@@ -1,35 +1,30 @@
 //! `POST /v1/profiles/apply-preview` (`handleProfileApplyPreview` in
 //! `src/agent/profile-apply-preview-handlers.ts`, `previewProfileApply` in
-//! `src/services/profile-apply-preview.ts`): what applying a profile would change.
-//!
-//! Answered: every body check, a profile that is missing or not tagged `profile` (home and
-//! project scope), and `empty` in a project when its plugin row is not tagged `profile` and the
-//! project has no stored snapshot: no expected files, so empty file changes and removals.
-//!
-//! Held (`None`, the original answers): a profile tagged `profile` (`buildProfileContents`,
-//! `detectNotStagedProfileResources` and the apply dry runs are not ported; the not-staged scan
-//! also writes live library refs through `ensureLiveLibraryRef`), `empty` in the home scope
-//! (`clearGlobalProfileApply`), an `empty` row tagged `profile`, what
-//! `project_root_without_expected_files` holds (a relative project path, a project folder with
-//! a git `origin` or a stored snapshot), a profile or project path holding U+FFFD, a Cursor skill
-//! folder or `SKILL.md` that is not UTF-8, and a library that cannot be read.
+//! `src/services/profile-apply-preview.ts`): what applying a profile would change. Nothing is
+//! written: a resource on disk the library does not know is described without recording it.
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
+use models_rs::resource::{AttachedResource, Resource, find_resource_by_key};
 use serde_json::{Map, Value, json};
+use serializers_rs::harness_live_status::{
+    DeclaredMcp, declared_mcp_from_files, harness_live_status, harnesses_value,
+};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
-use crate::inventory::scan_cursor_host_managed_skills;
+use crate::host_managed::host_managed;
+use crate::preview_changes::{
+    by_type_and_name, changes, owned_resources, removals, removals_value,
+};
+use crate::profile_add_resource::{self as add, Mode, Thrown};
+use crate::profile_detail::{contents_resource_now, registered_harness_ids};
+use crate::profile_discard::{Input, plain};
+use crate::profile_expected::{Expected, collect};
 use crate::profile_file_diff::Parsed;
 use crate::{Ctx, Request, Response};
-
-/// `CLEARED_GLOBAL_PROFILE_NAME`.
-const CLEARED_GLOBAL_PROFILE_NAME: &str = "empty";
-/// `PROFILE_PLUGIN_TAG`.
-const PROFILE_PLUGIN_TAG: &str = "profile";
 
 fn bad_request(error: &str, message: Option<&str>) -> Response {
     match message {
@@ -98,144 +93,267 @@ pub(crate) fn handle_profile_apply_preview(request: &Request, ctx: &Ctx) -> Opti
         Ok(parsed) => parsed,
         Err(response) => return Some(response),
     };
-    // A lone surrogate the original would echo back.
-    if parsed.profile.contains('\u{FFFD}') {
-        return None;
+    let relative = |p: &String| !p.starts_with('/');
+    if parsed.project && parsed.project_path.as_ref().is_some_and(relative) {
+        return Some(bad_request(
+            "invalid_project_path",
+            Some("projectPath must be an absolute path"),
+        ));
     }
-    let profile = parsed.profile.as_str();
-    let is_empty_builtin = profile == CLEARED_GLOBAL_PROFILE_NAME;
-    // `collectHomeExpectedManagedFiles`: the `empty` dry run is held.
-    if !parsed.project && is_empty_builtin {
-        return None;
-    }
-    let db = open_library(ctx.env).ok()?;
-    let mctx = model(&db, ctx.env);
-    let plugin = plugin_model_rs::resolve_plugin_selector(&mctx, profile).ok()?;
-    let tagged = plugin
-        .as_ref()
-        .is_some_and(|p| p.tags.iter().any(|t| t == PROFILE_PLUGIN_TAG));
-    // `buildProfileContents` and the not-staged scan of a tagged profile are not ported.
-    if tagged {
-        return None;
-    }
-    let (warning, recovery) = match &plugin {
-        None => (Some(format!("missing plugin \"{profile}\"")), None),
-        Some(p) if !is_empty_builtin => (
-            Some(format!("plugin \"{}\" is not tagged as a profile", p.name)),
-            Some(json!([{
-                "id": "tag-as-profile",
-                "label": format!("Tag {} as a profile", p.name),
-                "pluginName": p.name,
-            }])),
+    Some(match preview(&parsed, ctx) {
+        Ok(body) => Response::json(200, &body),
+        Err(message) => Response::json(
+            500,
+            &json!({ "error": "apply_preview_failed", "message": message }),
         ),
-        // An untagged `empty` row in a project.
-        Some(_) => (None, None),
-    };
-    let home = resolve_home_root_in(ctx.env);
-    let root = if parsed.project {
-        crate::profile_expected::collect(&parsed, ctx, &mctx)
-            .ok()?
-            .root
-    } else {
-        home.clone()
-    };
-    let contents = if is_empty_builtin {
-        json!({
-            "plugins": [],
-            "stack_resource_count": 0,
-            "stack_summary": null,
-            "type_counts": {},
-            "resources": [],
-            "plugin_pins": [],
-            "mcp_servers": [],
-        })
-    } else {
-        Value::Null
-    };
-    let active = plugin_model_rs::profile::active_profile_name(ctx.env)?;
-    let not_set_up = parsed.harness.is_none()
-        && crate::profile_detail::registered_harness_ids(&mctx)?.is_empty();
+    })
+}
 
-    let mut files = Map::new();
-    files.insert("expected_count".into(), json!(0));
-    files.insert("changes".into(), json!([]));
-    files.insert("root_path".into(), json!(root));
-    // `previewFilesResult` (the project scope) adds `owned_resources`; the home warning path
-    // builds `files` by hand without it.
-    if parsed.project {
-        files.insert("owned_resources".into(), json!([]));
-    }
+/// `previewProfileApply`.
+fn preview(parsed: &Parsed, ctx: &Ctx) -> Thrown<Value> {
+    let db = open_library(ctx.env).map_err(plain)?;
+    let mctx = &model(&db, ctx.env);
+    let home = resolve_home_root_in(ctx.env);
+    let profile = parsed.profile.as_str();
+    let unread = || "The library cannot be read".to_owned();
+
+    let expected = collect(parsed, ctx, mctx)?;
+    let contents = crate::profile_contents::build(mctx, ctx, profile)?.unwrap_or_default();
+    let not_staged = not_staged(
+        mctx,
+        ctx,
+        &Input {
+            selector: profile.to_owned(),
+            project: parsed.project,
+            project_path: parsed.project_path.clone(),
+            harness: parsed.harness.clone(),
+        },
+    )?;
+    let active = plugin_model_rs::profile::active_profile_name(ctx.env).flatten();
+    let not_set_up =
+        parsed.harness.is_none() && registered_harness_ids(mctx).ok_or_else(unread)?.is_empty();
+
     let mut out = Map::new();
+    let scope = if parsed.project { "project" } else { "home" };
     out.insert("profile".into(), json!(profile));
-    out.insert(
-        "scope".into(),
-        json!(if parsed.project { "project" } else { "home" }),
-    );
-    out.insert("contents".into(), contents);
-    out.insert("not_staged".into(), json!([]));
-    out.insert("untracked_resources".into(), json!([]));
+    out.insert("scope".into(), json!(scope));
+    out.insert("contents".into(), contents.clone());
+    out.insert("not_staged".into(), json!(not_staged));
+    out.insert("untracked_resources".into(), json!(not_staged));
+    if !parsed.project
+        && let Some(harnesses) = harnesses(mctx, &home, profile, &expected)?
+    {
+        out.insert("harnesses".into(), harnesses);
+    }
+    let groups = removals(mctx, &expected);
+    let mut files = Map::new();
+    files.insert("expected_count".into(), json!(expected.files.len()));
+    files.insert("changes".into(), changes(mctx, &home, &expected, &groups)?);
+    files.insert("root_path".into(), json!(expected.root));
+    if parsed.project || expected.warning.is_none() {
+        files.insert("owned_resources".into(), owned_resources(&expected.files));
+    }
     out.insert("files".into(), Value::Object(files));
-    out.insert(
-        "removals".into(),
-        json!({"owned_unmodified": [], "owned_modified": [], "unmanaged": []}),
-    );
+    out.insert("removals".into(), removals_value(&groups));
     out.insert(
         "relative_to_active".into(),
         json!(active.as_deref() == Some(profile)),
     );
     if !parsed.project {
-        out.insert("host_managed".into(), host_managed(&home)?);
+        out.insert("host_managed".into(), host_managed(&home, &contents)?);
     }
-    if let Some(warning) = warning {
+    if let Some(warning) = expected.warning {
         out.insert("warning".into(), json!(warning));
     }
-    if let Some(recovery) = recovery {
+    if let Some(recovery) = expected.recovery_actions {
         out.insert("recovery_actions".into(), recovery);
     }
     if not_set_up {
         out.insert("not_set_up".into(), json!(true));
     }
-    Some(Response::json(200, &Value::Object(out)))
+    Ok(Value::Object(out))
 }
 
-/// `buildHostManagedStatus` with no profile skills (`contents` has no resources in every
-/// answered branch), so the only collisions are user skills of the same name.
-fn host_managed(home: &str) -> Option<Value> {
-    let cursor = platforms_rs::get_platform("cursor");
-    let configured = cursor
-        .and_then(|p| p.host_managed_paths)
-        .and_then(|h| h.skills)
-        .unwrap_or("~/.cursor/skills-cursor/");
-    let user_configured = cursor
-        .and_then(|p| p.global_paths.skills)
-        .unwrap_or("~/.cursor/skills/");
-    let skills = scan_cursor_host_managed_skills(home, configured).ok()?;
-    let user_root = serializers_rs::scanner::resolve_configured_path(home, user_configured);
-    let user_display = user_configured.strip_suffix('/').unwrap_or(user_configured);
-    let collisions: Vec<Value> = skills
+/// The plugins and MCP servers each harness has or lacks. `None` for a profile that is missing.
+fn harnesses(
+    mctx: &models_rs::Ctx,
+    home: &str,
+    profile: &str,
+    expected: &Expected,
+) -> Thrown<Option<Value>> {
+    let empty = profile == serializers_rs::profile_apply::CLEARED_GLOBAL_PROFILE_NAME;
+    let (pins, declared) = match &expected.plugin_ids {
+        None if expected.warning.is_some() || !empty => return Ok(None),
+        None => Default::default(),
+        Some(ids) => {
+            let merged =
+                plugin_model_rs::apply_merge::merge_plugins_for_apply(mctx, ids).map_err(plain)?;
+            let declared = match &expected.apply {
+                Some(run) => declared_mcp_from_files(&run.harnesses, &expected.files),
+                None => declared_by_name(&merged.resources),
+            };
+            (merged.plugin_pins, declared)
+        }
+    };
+    let rows = harness_live_status(mctx, home, &pins, None, &declared)?;
+    Ok(Some(harnesses_value(&rows)))
+}
+
+/// `declaredMcpNamesFromMergedPlugins`: without an apply to compare with, only the names.
+pub(crate) fn declared_by_name(
+    resources: &[AttachedResource],
+) -> std::collections::HashMap<String, DeclaredMcp> {
+    let names: Vec<String> = resources
         .iter()
-        .filter(|skill| {
-            std::path::Path::new(&serializers_rs::js::join(&[
-                &user_root,
-                &skill.name,
-                "SKILL.md",
-            ]))
-            .exists()
-        })
-        .map(|skill| {
-            json!({
-                "name": skill.name,
-                "host_source": skill.source,
-                "user_source": format!("{user_display}/{}/SKILL.md", skill.name),
-                "overlap": "user_skill",
-            })
-        })
+        .filter(|r| r.resource.resource_type == "mcp_server")
+        .map(|r| r.resource.name.clone())
         .collect();
-    let skills: Vec<Value> = skills
-        .iter()
-        .map(|skill| {
-            json!({"name": skill.name, "source": skill.source, "description": skill.description})
+    serializers_rs::harness_live_status::PANEL_HARNESSES
+        .map(|harness| {
+            let declared = DeclaredMcp {
+                names: names.clone(),
+                configs: None,
+            };
+            (harness.to_owned(), declared)
         })
-        .collect();
-    Some(json!({"cursor": {"skills": skills, "collisions": collisions}}))
+        .into()
+}
+
+/// `detectNotStagedProfileResources`: what is on disk and not in the profile, or not as the
+/// profile has it. Empty without such a profile.
+pub(crate) fn not_staged(mctx: &models_rs::Ctx, ctx: &Ctx, input: &Input) -> Thrown<Vec<Value>> {
+    let Some(profile) = plugin_model_rs::resolve_plugin_selector(mctx, &input.selector)
+        .map_err(plain)?
+        .filter(plugin_model_rs::profile::is_profile_plugin)
+    else {
+        return Ok(Vec::new());
+    };
+    let tracked = add::tracked_map(mctx, &profile)?;
+    let origin = add::origin_for(input, ctx)?;
+    let scanned = add::scan(input, mctx, &origin, input.harness.as_deref())?;
+    let results = add::not_staged(input, mctx, &origin, scanned, &tracked, Mode::NotStaged)?;
+    let registered =
+        registered_harness_ids(mctx).ok_or_else(|| "The library cannot be read".to_owned())?;
+    let mut seen = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for live in results.iter().flat_map(|r| &r.resources) {
+        let key = add::resource_key(live);
+        if !seen.insert(key.clone()) {
+            continue;
+        }
+        let kind = if tracked.iter().any(|(k, _)| *k == key) {
+            "update"
+        } else {
+            "add"
+        };
+        let row = library_row(mctx, live, &origin)?;
+        let mut view = contents_resource_now(mctx, ctx, &AttachedResource::from(row), &registered);
+        view["not_staged_kind"] = json!(kind);
+        out.push(view);
+    }
+    out.sort_by(by_type_and_name);
+    Ok(out)
+}
+
+/// The library's row for a resource on disk, or the one importing it would make, without an id.
+fn library_row(mctx: &models_rs::Ctx, live: &Value, origin: &str) -> Thrown<Resource> {
+    let text = |key: &str| live[key].as_str().unwrap_or_default().to_owned();
+    let (kind, name, namespace) = (text("type"), text("name"), text("namespace"));
+    if let Some(row) = find_resource_by_key(mctx, &kind, &name, &namespace).map_err(plain)? {
+        return Ok(row);
+    }
+    Ok(Resource {
+        id: String::new(),
+        resource_type: kind,
+        name,
+        description: text("description"),
+        content: String::new(),
+        metadata: live["metadata"].clone(),
+        source: text("source"),
+        namespace,
+        origin_kind: "manual".to_owned(),
+        origin_ref: origin.to_owned(),
+        content_hash: String::new(),
+        content_blob_ref: String::new(),
+        created_at: String::new(),
+        updated_at: String::new(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A fresh folder this test creates (and so may remove), booted as the sidecar boots.
+    struct Home(std::path::PathBuf);
+
+    impl Home {
+        fn new(name: &str) -> Home {
+            let root = std::env::temp_dir()
+                .join(format!("ht-agent-preview-{name}-{}", std::process::id()));
+            std::fs::create_dir(&root).unwrap();
+            let home = Home(root);
+            crate::boot::boot(&|n: &str| home.var(n)).unwrap();
+            home
+        }
+
+        fn var(&self, name: &str) -> Option<String> {
+            (name == "HOME").then(|| self.0.join("home").to_string_lossy().into_owned())
+        }
+
+        fn post(&self, body: Value) -> (u16, Value) {
+            let env = |n: &str| self.var(n);
+            let ctx = Ctx {
+                token: "t",
+                port: 7474,
+                version: "0.0.0",
+                first_run: false,
+                state: &Default::default(),
+                env: &env,
+            };
+            let request = Request {
+                method: "POST".into(),
+                target: "/v1/profiles/apply-preview".into(),
+                headers: [("authorization".to_owned(), "Bearer t".to_owned())].into(),
+                body: body.to_string().into_bytes(),
+            };
+            let response = handle_profile_apply_preview(&request, &ctx).unwrap();
+            (
+                response.status,
+                serde_json::from_slice(&response.body).unwrap(),
+            )
+        }
+    }
+
+    impl Drop for Home {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn a_skill_the_profile_lacks_is_listed_and_not_recorded() {
+        let home = Home::new("skill");
+        let skill = home.0.join("home/.claude/skills/mine");
+        std::fs::create_dir_all(&skill).unwrap();
+        std::fs::write(
+            skill.join("SKILL.md"),
+            "---\nname: mine\ndescription: d\n---\ntext\n",
+        )
+        .unwrap();
+        for _ in 0..2 {
+            let (status, body) = home.post(json!({"profile": "global default", "scope": "home"}));
+            assert_eq!(status, 200, "{body}");
+            assert_eq!(body["not_staged"][0]["name"], "mine");
+            assert_eq!(body["not_staged"][0]["not_staged_kind"], "add");
+            assert_eq!(body["not_staged"][0]["id"], "", "nothing was recorded");
+        }
+    }
+
+    #[test]
+    fn a_relative_project_path_is_refused() {
+        let home = Home::new("relative");
+        let body = json!({"profile": "x", "scope": "project", "projectPath": "a/b"});
+        assert_eq!(home.post(body).0, 400);
+    }
 }

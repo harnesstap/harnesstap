@@ -207,42 +207,6 @@ fn commit_path(input: &Input, ctx: &Ctx, path: &str) -> Thrown<Vec<Value>> {
     Err(format!("Cannot map path to a resource for commit: {path}"))
 }
 
-/// The shared config files a commit takes as a whole: they hold the settings of more than one
-/// resource, and the user's own.
-pub(crate) fn is_shared_config_path(path: &str) -> bool {
-    use serializers_rs::materialize::{
-        is_mcp_config_managed_path, is_plugin_registry_managed_path,
-    };
-    is_mcp_config_managed_path(path)
-        || is_plugin_registry_managed_path(path)
-        || fs_layer_rs::merged_host_config::is_mergeable_host_config_path(path)
-        || is_platform_path(&normalize_managed_path(path, None), |paths| {
-            let alternates = paths.path_alternates.as_ref().and_then(|a| a.settings);
-            [paths.mcp, paths.settings, paths.hooks, paths.permissions]
-                .into_iter()
-                .chain(alternates.unwrap_or_default().iter().map(|p| Some(*p)))
-                .collect()
-        })
-}
-
-/// Whether a harness keeps one of the files `of` names at `normalized`.
-fn is_platform_path(
-    normalized: &str,
-    of: impl Fn(&platforms_rs::PlatformPaths) -> Vec<Option<&'static str>>,
-) -> bool {
-    platforms_rs::get_all_platforms().iter().any(|platform| {
-        [&platform.project_paths, &platform.global_paths]
-            .into_iter()
-            .flat_map(&of)
-            .flatten()
-            .any(|known| {
-                !known.is_empty()
-                    && !known.ends_with('/')
-                    && normalize_managed_path(known, None) == normalized
-            })
-    })
-}
-
 /// `commitAggregateConfigFromLive`: the file is the source of truth for the resources bound to
 /// it, so the profile loses those it no longer holds.
 fn commit_aggregate(

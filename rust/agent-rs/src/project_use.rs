@@ -13,7 +13,7 @@ use apm_rs::project_config::{
     ProfileSource, ProjectConfig, ProjectProfileEntry, find_project_config, get_profile_entry,
     resolve_profile_environment,
 };
-use db_rs::paths::harnesstap_dir;
+use db_rs::paths::{harnesstap_dir, posix_join};
 use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
 use models_rs::environment as env_model;
 use models_rs::resource::{ConflictPolicy, UpsertResourceInput, UpsertResult, upsert_resource};
@@ -23,9 +23,10 @@ use plugin_model_rs::{
 };
 use serde_json::{Map, Value, json};
 use serializers_rs::global_profile_drift::load_global_drift;
+use serializers_rs::profile_apply::{CLEARED_GLOBAL_PROFILE_NAME, clear_global_profile_apply};
 
 use crate::switch::{apply_error, cwd, lock_error, replace_options, use_unlocked};
-use crate::{Ctx, environments};
+use crate::{Ctx, environments, stash};
 
 type Done<T> = Result<T, String>;
 
@@ -41,8 +42,8 @@ pub(crate) fn execute(
     project: &str,
     harness: Option<&str>,
 ) -> Done<Value> {
-    if profile == "empty" {
-        return Err("Switching a project to the empty profile is not supported yet".to_owned());
+    if profile == CLEARED_GLOBAL_PROFILE_NAME {
+        return leave_profile(ctx, mctx, harness);
     }
     let resolved = find_project_config(Path::new(project))
         .map_err(|e| e.message)?
@@ -109,6 +110,45 @@ pub(crate) fn execute(
     let mut out = head(false, &expected);
     if let Value::Object(applied) = run.to_value(false) {
         out.extend(applied);
+    }
+    Ok(Value::Object(out))
+}
+
+/// The built-in `empty` profile: what the active profile does not hold goes to the stash, then the
+/// files HarnessTap applied are taken away. Nothing to stash is no reason to stop.
+fn leave_profile(ctx: &Ctx, mctx: &models_rs::Ctx, harness: Option<&str>) -> Done<Value> {
+    let cwd = cwd();
+    let options = replace_options(harness, false, &cwd);
+    // What it refuses comes before the stash takes any file away.
+    clear_global_profile_apply(mctx, &options, true, &mut Vec::new()).map_err(apply_error)?;
+    let stashed = match stash::push(ctx, harness, false) {
+        Ok(stashed) => Some(stashed["entry"].clone()),
+        Err(stash::Failure::Refused(_)) => None,
+        Err(stash::Failure::Failed(message)) => return Err(message),
+    };
+    let _lock = ProfileApplyLock::acquire(ctx.env).map_err(lock_error)?;
+    let mut warnings = Vec::new();
+    let cleared = clear_global_profile_apply(mctx, &options, false, &mut warnings);
+    for warning in &warnings {
+        eprintln!("{warning}");
+    }
+    let cleared = cleared.map_err(apply_error)?;
+    let path = posix_join(&[&harnesstap_dir(ctx.env), "active-profile.json"]);
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
+        _ => {}
+    }
+    let mut out = Map::new();
+    out.insert("skipped".to_owned(), json!(false));
+    let key = stashed.as_ref().map(|entry| entry["profile_name"].clone());
+    out.insert("profile_key".to_owned(), key.unwrap_or(json!("empty")));
+    out.insert("plugin_name".to_owned(), json!(CLEARED_GLOBAL_PROFILE_NAME));
+    out.insert("stashed".to_owned(), json!(stashed.is_some()));
+    if let Some(entry) = &stashed {
+        out.insert("stash_id".to_owned(), entry["id"].clone());
+    }
+    if let Value::Object(cleared) = cleared.to_value() {
+        out.extend(cleared);
     }
     Ok(Value::Object(out))
 }
@@ -292,4 +332,49 @@ pub(crate) fn trust_fields(ctx: &Ctx, mctx: &models_rs::Ctx, project: &str) -> D
         "parked": parked,
         "execStatuses": statuses,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::Home;
+
+    #[test]
+    fn the_empty_profile_stashes_what_is_loose_and_clears_the_active_one() {
+        let home = Home::new("project-use-empty");
+        home.profile("01HZZZZZZZZZZZZZZZZZZZZZZA", "work", true);
+        let skill = ".claude/skills/mine/SKILL.md";
+        let text = "---\nname: mine\ndescription: d\n---\ntext\n";
+        home.write(skill, text);
+        let leave = || {
+            home.with(&Default::default(), |ctx| {
+                let db = crate::boot::open_library(ctx.env).unwrap();
+                let mctx = crate::boot::model(&db, ctx.env);
+                execute(ctx, &mctx, "empty", "/no-such-project", None)
+            })
+        };
+        assert!(leave().is_err(), "set up for no harness");
+        assert_eq!(
+            home.read(skill).as_deref(),
+            Some(text),
+            "nothing was stashed"
+        );
+        home.sql(
+            r#"INSERT INTO harness_preferences (scope, registered_harnesses, updated_at)
+               VALUES ('default', '["claude-code"]', 'now');"#,
+        );
+        let first = leave().unwrap();
+        assert_eq!(first["stashed"], true, "{first}");
+        assert_eq!(first["profile_key"], "work");
+        assert_eq!(first["plugin_name"], "empty");
+        assert_eq!(home.read(skill), None);
+        assert_eq!(home.read(".harnesstap/active-profile.json"), None);
+        let stash = home.read(".harnesstap/profile-stash.json").unwrap();
+        assert!(stash.contains(skill), "{stash}");
+        // No active profile any more: nothing to stash, and still an answer.
+        let again = leave().unwrap();
+        assert_eq!(again["stashed"], false);
+        assert_eq!(again["profile_key"], "empty");
+        assert!(again.get("stash_id").is_none());
+    }
 }
