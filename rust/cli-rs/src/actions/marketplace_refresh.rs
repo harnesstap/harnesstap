@@ -50,7 +50,7 @@ pub(super) struct Prepared {
 }
 
 /// What a checkout this port cannot read as the original does is refused with.
-const UNREADABLE: &str =
+pub(super) const UNREADABLE: &str =
     "The marketplace has content that cannot be read. Its cached copy is kept.";
 
 impl Prepared {

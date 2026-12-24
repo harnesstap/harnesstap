@@ -36,6 +36,7 @@ mod history;
 mod init;
 mod lock;
 mod marketplace;
+mod marketplace_edit;
 mod marketplace_refresh;
 pub(crate) mod mcp;
 mod migrate;
@@ -315,6 +316,8 @@ fn answer(
         ["environment", "list"] => environment::list(call, &Ctx { host, args, shown }),
         ["environment", "show"] => environment::show(call, &Ctx { host, args, shown }),
         ["environment", "status"] => environment::status(call, &Ctx { host, args, shown }),
+        ["marketplace", "add"] => marketplace_edit::add(call, &Ctx { host, args, shown }),
+        ["marketplace", "remove"] => marketplace_edit::remove(call, &Ctx { host, args, shown }),
         ["marketplace", "list"] => marketplace::list(call, &Ctx { host, args, shown }),
         ["marketplace", "show"] => marketplace::show(call, &Ctx { host, args, shown }),
         ["profile", "list"] => profile::list(call, &Ctx { host, args, shown }),

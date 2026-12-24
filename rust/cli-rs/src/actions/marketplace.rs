@@ -47,7 +47,7 @@ pub(super) fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String,
     ]))
 }
 
-fn stored_catalog_at(path: &str) -> Option<Option<Map<String, Value>>> {
+pub(super) fn stored_catalog_at(path: &str) -> Option<Option<Map<String, Value>>> {
     let Ok(bytes) = std::fs::read(path) else {
         return Some(None);
     };
