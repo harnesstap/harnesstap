@@ -295,5 +295,11 @@ and signed in):
 - Two refusals are worded differently: a version download for a plugin with no
   marketplace, and an app update when the latest release cannot be read.
 
+Other differences:
+- The apply preview records a file the library does not know, as the original does. A status
+  only counts such files and records nothing.
+- In a project laid out as a plugin source, the preview lists the harness files, not the
+  package's own resources.
+
 Consequences: the Desktop app already sends the token on every call. Packaging and
 launching `ht-agent` is a separate change.

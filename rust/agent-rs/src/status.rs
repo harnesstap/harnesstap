@@ -25,7 +25,7 @@ use crate::health::resolve_home_root_in;
 use crate::host_managed::host_managed;
 use crate::preview_changes::affected_resources;
 use crate::profile_add_resource::Thrown;
-use crate::profile_apply_preview::{declared_by_name, not_staged};
+use crate::profile_apply_preview::{declared_by_name, not_staged_files};
 use crate::profile_discard::{Input, bad_request, plain};
 use crate::profile_expected::project_for_root;
 use crate::{Ctx, Response, Target, switch};
@@ -256,7 +256,7 @@ fn status(ctx: &Ctx, full: bool, harness: Option<&str>, project: Option<&str>) -
             project_path: None,
             harness: harness.map(str::to_owned),
         };
-        if let Ok(rows) = not_staged(mctx, ctx, &input) {
+        if let Ok((_, rows)) = not_staged_files(mctx, ctx, &input) {
             out.insert("untracked_resource_count".into(), json!(rows.len()));
             out.insert("not_staged_count".into(), json!(rows.len()));
         }
