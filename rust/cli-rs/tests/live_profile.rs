@@ -415,3 +415,127 @@ fn untracked_resources_are_stashed() {
         "{refusal}"
     );
 }
+
+#[test]
+fn a_profile_is_created_from_each_source_and_a_preview_writes_nothing() {
+    let mut home = with_profile("create");
+    home.ok(&["plugin", "create", "kit"]);
+    home.write(
+        "work/.claude/skills/there/SKILL.md",
+        &TEXT.replace("hello", "there"),
+    );
+
+    let names = |home: &mut Home| home.ok(&["profile", "list", "--format", "json"]);
+    let before = names(&mut home);
+    for source in [
+        &[
+            "--compose",
+            "--plugins",
+            "kit",
+            "--resources",
+            "skill:hello",
+        ][..],
+        &["--from-home"],
+        &["--from-project", "work"],
+    ] {
+        for look in ["--preview", "--dry-run"] {
+            let shown = home.ok(&[&["profile", "create", "next"], source, &[look]].concat());
+            assert!(shown.contains("Would create profile next from"), "{shown}");
+        }
+    }
+    assert_eq!(names(&mut home), before);
+
+    let composed = home.json(&[
+        "profile",
+        "create",
+        "composed",
+        "--compose",
+        "--plugins",
+        "kit",
+        "--resources",
+        "skill:hello",
+    ]);
+    assert_eq!(composed["profile"]["name"], "composed");
+    let shown = home.ok(&["profile", "create", "there", "--from-project", "work"]);
+    assert!(
+        shown.contains("Created profile there • 1 imported"),
+        "{shown}"
+    );
+    assert!(
+        shown.contains("Switch to it with ht profile use there"),
+        "{shown}"
+    );
+
+    for (args, why) in [
+        (&["bad", "--compose"][..], "at least one plugin or resource"),
+        (
+            &["bad", "--compose", "--plugins", "nope"],
+            "Plugin not found: nope",
+        ),
+        (&["bad", "--from-home", "--compose"], "Pass only one of"),
+        (
+            &["bad", "--from-home", "--on-conflict", "prompt"],
+            "Use skip or replace.",
+        ),
+        (&["bad", "--harness", "nope"], "nope"),
+        (&["bad", "--use", "--on-conflict-use", "nope"], "nope"),
+        (&["a/b"], "isn't a valid profile name"),
+        (&["empty"], "reserved profile name"),
+    ] {
+        let refusal = home.refused(&[&["profile", "create"], args].concat());
+        assert!(refusal.contains(why), "{args:?}: {refusal}");
+    }
+    assert!(!names(&mut home).contains("\"bad\""));
+}
+
+#[test]
+fn a_created_profile_is_applied_then_deleted() {
+    let mut home = with_profile("create-use");
+    home.write(
+        "pack/skills/extra/SKILL.md",
+        &TEXT.replace("hello", "extra"),
+    );
+    let create = ["profile", "create", "packed", "--from", "./pack", "--all"];
+
+    let shown = home.ok(&[&create[..], &["--dry-run"]].concat());
+    assert!(
+        shown.contains("would create profile packed with 1 skill"),
+        "{shown}"
+    );
+    assert!(
+        home.refused(&["profile", "show", "packed"])
+            .contains("packed")
+    );
+
+    let applied = home.json(&[&create[..], &["--use"]].concat());
+    assert_eq!(applied["apply"]["profile_name"], "packed", "{applied}");
+    assert!(
+        home.read(".claude/skills/extra/SKILL.md")
+            .contains("Say extra.")
+    );
+    let shown = home.ok(&["profile", "create", "packed"]);
+    assert!(shown.contains("already active and in sync"), "{shown}");
+
+    // A change of the active profile is not overwritten.
+    home.write(
+        ".claude/skills/extra/SKILL.md",
+        &TEXT.replace("Say hello.", "Mine."),
+    );
+    let refusal = home.refused(&["profile", "create", "other", "--use"]);
+    assert!(refusal.contains("unsaved change"), "{refusal}");
+    assert!(!refusal.contains("--changes"), "{refusal}");
+    assert!(home.read(".claude/skills/extra/SKILL.md").contains("Mine."));
+
+    let shown = home.ok(&["profile", "delete", "packed"]);
+    assert!(shown.contains("Demoted profile packed"), "{shown}");
+    assert!(shown.contains("Cleared active profile pointer."), "{shown}");
+    assert!(shown.contains("ht plugin delete packed"), "{shown}");
+    assert!(home.ok(&["plugin", "list"]).contains("packed"));
+    assert!(
+        home.refused(&["profile", "delete", "packed"])
+            .contains("not tagged as a profile")
+    );
+    let deleted = home.json(&["profile", "delete", "other", "--plugin"]);
+    assert_eq!(deleted["plugin_deleted"], true);
+    assert!(!home.ok(&["plugin", "list"]).contains("other"));
+}

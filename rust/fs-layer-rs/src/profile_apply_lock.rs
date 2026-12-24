@@ -18,9 +18,28 @@ pub enum LockRefused {
 
 impl ProfileApplyLock {
     pub fn acquire(env: &dyn Env) -> Result<Self, LockRefused> {
-        let dir = harnesstap_dir(env);
-        std::fs::create_dir_all(&dir).map_err(LockRefused::Io)?;
-        let path = lock_path(env);
+        Self::take(env, lock_path(env), |path| {
+            format!(
+                "Another profile apply or switch is in progress ({path}). Wait for it to finish, or remove the lock file if no other HarnessTap process is running."
+            )
+        })
+    }
+
+    /// `withUpstreamUpdateLock` (`src/services/upstream-update-lock.ts`), without its wait: the
+    /// file one update of plugins at a time holds.
+    pub fn acquire_plugin_update(env: &dyn Env) -> Result<Self, LockRefused> {
+        let path = posix_join(&[&harnesstap_dir(env), "upstream-update.lock"]);
+        Self::take(env, path, |path| {
+            format!("Another plugin update is in progress ({path}). Try again when it finishes.")
+        })
+    }
+
+    fn take(
+        env: &dyn Env,
+        path: String,
+        busy: impl Fn(&str) -> String,
+    ) -> Result<Self, LockRefused> {
+        std::fs::create_dir_all(harnesstap_dir(env)).map_err(LockRefused::Io)?;
         let mut file = match create(&path) {
             Err(e) if e.kind() == ErrorKind::AlreadyExists && remove_abandoned(&path) => {
                 create(&path)
@@ -28,9 +47,7 @@ impl ProfileApplyLock {
             other => other,
         }
         .map_err(|e| match e.kind() {
-            ErrorKind::AlreadyExists => LockRefused::Busy(format!(
-                "Another profile apply or switch is in progress ({path}). Wait for it to finish, or remove the lock file if no other HarnessTap process is running."
-            )),
+            ErrorKind::AlreadyExists => LockRefused::Busy(busy(&path)),
             _ => LockRefused::Io(e),
         })?;
         let lock = ProfileApplyLock(path);

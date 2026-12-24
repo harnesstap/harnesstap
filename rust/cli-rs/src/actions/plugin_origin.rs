@@ -6,7 +6,7 @@
 use std::io::{ErrorKind, Write};
 use std::time::{Duration, Instant};
 
-use apm_bundle_rs::ap_package::parse_ap_package_files;
+use apm_bundle_rs::ap_package::{ParsedApPackage, parse_ap_package_files};
 use apm_bundle_rs::parse_ap_envelope;
 use cloud_rs::catalog::{Catalog, Latest, Query};
 use emit_rs::js::truthy;
@@ -69,10 +69,20 @@ fn available(row: &UpstreamCheckRow) -> String {
 }
 
 /// What a catalog said: the rows of its origins, and an answer per link.
-type Answers = (Vec<OriginCheckRow>, Vec<(CatalogQuery, UpstreamLatest)>);
+pub type Answers = (Vec<OriginCheckRow>, Vec<(CatalogQuery, UpstreamLatest)>);
 
 /// The rows of `asks`, once the origins found current are stored.
-fn ask_origins(
+pub fn ask_origins(
+    ctx: &Ctx,
+    catalog: &mut Catalog,
+    db: &db_rs::connection::Db,
+    mctx: &models_rs::Ctx,
+    asks: &[OriginAsk],
+) -> Result<Vec<OriginCheckRow>, String> {
+    ask_each(catalog, &mut Remotes::new(ctx), db, mctx, asks, false)
+}
+
+fn ask_each(
     catalog: &mut Catalog,
     remotes: &mut Remotes,
     db: &db_rs::connection::Db,
@@ -119,9 +129,36 @@ fn ask_origins(
     Ok(rows)
 }
 
+/// `updatePluginOrigins` after its check: one row per row of `checks` and per ask.
+pub fn update_origins(
+    ctx: &Ctx,
+    (catalog, config): (&mut Catalog, &CatalogConfig),
+    db: &db_rs::connection::Db,
+    mctx: &models_rs::Ctx,
+    mut checks: Vec<OriginCheckRow>,
+    asks: &[OriginAsk],
+    force: bool,
+) -> Result<Vec<OriginUpdateRow>, String> {
+    let mut remotes = Remotes::new(ctx);
+    checks.extend(ask_each(catalog, &mut remotes, db, mctx, asks, force)?);
+    let mut rows = Vec::new();
+    for check in &checks {
+        rows.push(match update_step(mctx, check, force)? {
+            UpdateStep::Done(row) => row,
+            UpdateStep::Apply(plugin) => {
+                let latest = check.origin_version.as_deref().unwrap_or_default();
+                // The scope message has lines of its own.
+                apply(catalog, config, &mut remotes, mctx, &plugin, latest)
+                    .unwrap_or_else(|message| apply_failure_row(&plugin, &undriven_lines(&message)))
+            }
+        });
+    }
+    Ok(rows)
+}
+
 /// Asks about `asks`, then about the links of `name`, which the stored origins add
 /// to.
-fn ask_catalog(
+pub fn ask_catalog(
     ctx: &Ctx,
     db: &db_rs::connection::Db,
     mctx: &models_rs::Ctx,
@@ -131,7 +168,7 @@ fn ask_catalog(
     let dir = db_rs::paths::harnesstap_dir(ctx);
     let at = |name: &str| db_rs::paths::posix_join(&[&dir, name]);
     with_catalog(ctx, None, None, |catalog, _| {
-        let rows = ask_origins(catalog, &mut Remotes::new(ctx), db, mctx, asks, false)?;
+        let rows = ask_origins(ctx, catalog, db, mctx, asks)?;
         let queries = catalog_queries(mctx, name)?;
         if queries.is_empty() {
             return Ok((rows, Vec::new()));
@@ -337,6 +374,19 @@ impl Drop for UpdateLock {
     }
 }
 
+/// A version of a catalog's plugin, downloaded and checked whole.
+pub fn read_package(
+    catalog: &mut Catalog,
+    config: &CatalogConfig,
+    [org, c, slug]: [&str; 3],
+    version: &str,
+) -> Result<ParsedApPackage, String> {
+    let in_scope = config.in_scope(org, c, slug);
+    let package = catalog.download([org, c, slug], version, in_scope)?;
+    let files = parse_ap_envelope(&package.text, &package.url).map_err(|e| e.message())?;
+    parse_ap_package_files(&files).map_err(|e| e.message())
+}
+
 /// `applyCheckedPluginOrigin`. For a catalog the package is read and checked whole, then stored.
 fn apply(
     catalog: &mut Catalog,
@@ -357,10 +407,7 @@ fn apply(
     else {
         return remotes.apply(mctx, plugin, &locator);
     };
-    let in_scope = config.in_scope(org, c, slug);
-    let package = catalog.download([org, c, slug], latest, in_scope)?;
-    let files = parse_ap_envelope(&package.text, &package.url).map_err(|e| e.message())?;
-    let parsed = parse_ap_package_files(&files).map_err(|e| e.message())?;
+    let parsed = read_package(catalog, config, [org, c, slug], latest)?;
     let (version, resources) = (&parsed.version, &parsed.resources);
     let stamp = StampOrigin {
         locator: format_origin_locator(&locator),
@@ -420,25 +467,15 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let rows = if asked {
             let force = set("force");
             let updated = with_catalog(ctx, None, None, |catalog, config| {
-                let mut remotes = Remotes::new(ctx);
-                let mut checks = plan.rows;
-                let asks = &plan.asks;
-                checks.extend(ask_origins(catalog, &mut remotes, db, &mctx, asks, force)?);
-                let mut rows = Vec::new();
-                for check in &checks {
-                    rows.push(match update_step(&mctx, check, force)? {
-                        UpdateStep::Done(row) => row,
-                        UpdateStep::Apply(plugin) => {
-                            let latest = check.origin_version.as_deref().unwrap_or_default();
-                            // The scope message has lines of its own.
-                            apply(catalog, config, &mut remotes, &mctx, &plugin, latest)
-                                .unwrap_or_else(|message| {
-                                    apply_failure_row(&plugin, &undriven_lines(&message))
-                                })
-                        }
-                    });
-                }
-                Ok(rows)
+                update_origins(
+                    ctx,
+                    (catalog, config),
+                    db,
+                    &mctx,
+                    plan.rows,
+                    &plan.asks,
+                    force,
+                )
             });
             match updated {
                 Ok(rows) => rows,

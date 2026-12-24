@@ -13,9 +13,10 @@
 
 use agent_rs::clone::without_user;
 use emit_rs::js::{trim, truthy};
+use plugin_model_rs::profile::{PROFILE_PLUGIN_TAG, is_profile_plugin};
 use plugin_model_rs::{
-    CreatePluginInput, create_plugin, delete_plugin, get_plugin, get_plugin_by_name,
-    get_plugin_resources,
+    CreatePluginInput, Plugin, create_plugin, delete_plugin, get_plugin, get_plugin_by_name,
+    get_plugin_resources, set_plugin_tags,
 };
 use serde_json::{Value, json};
 use ui_rs::Token;
@@ -119,31 +120,54 @@ fn options(call: &ActionCall) -> Result<Options, String> {
 /// `DEFAULT_EXCLUDED_SKILL_CATEGORIES`.
 const LEFT_OUT: &str = "dbt-migration";
 
+/// What `--from` made, or what its dry run would make.
+pub(super) struct Created {
+    /// The plugin, or none in a dry run that would make one.
+    pub(super) plugin: Option<Plugin>,
+    pub(super) name: String,
+    pub(super) version: String,
+    /// The source without a password.
+    source: String,
+    pub(super) namespace: String,
+    discovered: Vec<String>,
+    pub(super) attached: Vec<String>,
+    installed: Vec<String>,
+    conflict: &'static str,
+    snapshot: String,
+}
+
 /// `plugin create <name> --from <source>` past the name checks.
 pub(super) fn plugin_create_from(call: &ActionCall, ctx: &Ctx, json: bool) -> Option<Printed> {
-    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
-    let source = call.opts().get("from").and_then(Value::as_str)?;
-    let named = flag("all") || list(call, "skill").is_some();
-    let asks = !flag("yes") && (flag("interactive") || !named) && wizard(ctx, json);
-    if !ctx.answers(!json) || (asks && !ctx.host.prompts()) {
-        return None;
-    }
+    let dry_run = call.opts().get("dryRun").is_some_and(truthy);
     super::scan::library(ctx, |db| {
-        let mut options = match options(call) {
-            Ok(options) => options,
-            Err(message) => return Some(thrown(&message)),
-        };
-        let package = match skill_source::open(ctx, source) {
-            Ok(package) => package,
-            Err(out) => return Some(out),
-        };
-        if asks && let Err(out) = ask(call, ctx, db, &package, &mut options)? {
-            return Some(out);
-        }
-        let shown = without_user(source);
-        let created = create(call, ctx, db, json, &shown, &options, &package);
-        Some(created.unwrap_or_else(|message| thrown(&undriven_lines(&message))))
+        Some(match from_source(call, ctx, db, json) {
+            Ok(created) => report(&created, dry_run, json),
+            Err(out) => out,
+        })
     })
+}
+
+/// Makes the plugin of a `create <name> --from <source>`. `Err`: what a run that ends there prints.
+pub(super) fn from_source(
+    call: &ActionCall,
+    ctx: &Ctx,
+    db: &Db,
+    json: bool,
+) -> Result<Created, Printed> {
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
+    let source = call.opts().get("from").and_then(Value::as_str);
+    let source = source.unwrap_or_default();
+    let named = flag("all") || list(call, "skill").is_some();
+    let asks =
+        !flag("yes") && (flag("interactive") || !named) && wizard(ctx, json) && ctx.host.prompts();
+    let mut options = options(call).map_err(|message| thrown(&message))?;
+    let package = skill_source::open(ctx, source)?;
+    if asks {
+        ask(call, ctx, db, &package, &mut options).unwrap_or_else(|| Err(left()))?;
+    }
+    let shown = without_user(source);
+    create(call, ctx, db, &shown, &options, &package)
+        .map_err(|message| thrown(&undriven_lines(&message)))
 }
 
 /// The name and version of the plugin to make.
@@ -198,18 +222,18 @@ fn ask(
     Some(Ok(()))
 }
 
-/// `createPluginFromSource` and what the command prints.
+/// `createPluginFromSource`. A `profile create` tags the plugin as a profile.
 fn create(
     call: &ActionCall,
     ctx: &Ctx,
     db: &Db,
-    json: bool,
     source: &str,
     options: &Options,
     package: &Package,
-) -> Result<Printed, String> {
+) -> Result<Created, String> {
     let opt = |key: &str| call.opts().get(key).filter(|v| !v.is_null());
     let flag = |key: &str| opt(key).is_some_and(truthy);
+    let profile = flag("profile") || call.path[0] == "profile";
     let text = |key: &str| opt(key).and_then(Value::as_str);
     let (name, version) = named(call);
     let mut tags: Vec<String> = text("tags")
@@ -221,8 +245,8 @@ fn create(
                 .collect()
         })
         .unwrap_or_default();
-    if flag("profile") {
-        tags.push("profile".into());
+    if profile {
+        tags.push(PROFILE_PLUGIN_TAG.into());
     }
     let description = text("description");
     let namespace = package.namespace.as_str();
@@ -248,34 +272,28 @@ fn create(
             ));
         }
     };
-    let accent = |text: &str| theme().style(Token::Accent, text);
-
+    let owned = |names: &[&str]| -> Vec<String> { names.iter().map(|n| (*n).to_owned()).collect() };
+    let mut created = Created {
+        plugin: None,
+        name: name.to_owned(),
+        version: version.to_owned(),
+        source: source.to_owned(),
+        namespace: namespace.to_owned(),
+        discovered: owned(&discovered),
+        attached: owned(&names),
+        installed: match options.install {
+            true => owned(&names),
+            false => Vec::new(),
+        },
+        conflict,
+        snapshot: String::new(),
+    };
     if flag("dryRun") {
-        let (shown, shown_version) = existing
-            .as_ref()
-            .map_or((name, version), |p| (p.name.as_str(), p.version.as_str()));
-        let installed: &[&str] = if options.install { &names } else { &[] };
-        if json {
-            return Ok(print_json(&json!({
-                "plugin": shown,
-                "version": shown_version,
-                "source": source,
-                "namespace": namespace,
-                "discovered": discovered,
-                "attached": names,
-                "installed": installed,
-                "conflict_policy": conflict,
-                "snapshot_id": "",
-            })));
+        if let Some(found) = existing {
+            (created.name, created.version) = (found.name.clone(), found.version.clone());
+            created.plugin = Some(found);
         }
-        let mut out = Printed::ui();
-        out.success(&format!(
-            "Dry run → would configure plugin {} with {} from {}",
-            accent(&format!("{shown}@{shown_version}")),
-            count(names.len(), "skill"),
-            undriven(namespace)
-        ));
-        return Ok(out);
+        return Ok(created);
     }
 
     // Read before anything is written: the import, then the install plan.
@@ -318,6 +336,11 @@ fn create(
             new_plugin(Some(kept))?
         }
     };
+    if profile && !is_profile_plugin(&plugin) {
+        let mut tags = plugin.tags.clone();
+        tags.push(PROFILE_PLUGIN_TAG.into());
+        set_plugin_tags(&model, &plugin.id, &tags)?;
+    }
     let import = match import {
         Ok(import) => import,
         // What the original throws past a write: the rows so far stay.
@@ -359,8 +382,7 @@ fn create(
         )?;
         links = Some(plan);
     }
-    let installed: &[&str] = if links.is_some() { &names } else { &[] };
-    let plugin = get_plugin(&model, &plugin.name)?
+    let plugin = get_plugin(&model, &plugin.id)?
         .ok_or_else(|| format!("Plugin not found: {}", plugin.name))?;
     let made = links.as_ref().map(|plan| plan.make()).transpose()?;
     if let Err(message) = tx.commit().map_err(|e| e.to_string()) {
@@ -370,40 +392,58 @@ fn create(
         return Err(message);
     }
 
+    (created.name, created.version) = (plugin.name.clone(), plugin.version.clone());
+    created.plugin = Some(plugin);
+    created.attached = owned(&attached);
+    created.snapshot = snapshot.id;
+    Ok(created)
+}
+
+/// What `plugin create --from` prints.
+fn report(created: &Created, dry_run: bool, json: bool) -> Printed {
     if json {
-        return Ok(print_json(&json!({
-            "plugin": plugin.name,
-            "version": plugin.version,
-            "source": source,
-            "namespace": namespace,
-            "discovered": discovered,
-            "attached": attached,
-            "installed": installed,
-            "conflict_policy": conflict,
-            "snapshot_id": snapshot.id,
-        })));
+        return print_json(&json!({
+            "plugin": created.name,
+            "version": created.version,
+            "source": created.source,
+            "namespace": created.namespace,
+            "discovered": created.discovered,
+            "attached": created.attached,
+            "installed": created.installed,
+            "conflict_policy": created.conflict,
+            "snapshot_id": created.snapshot,
+        }));
     }
-    let action = match conflict {
+    let label = theme().style(
+        Token::Accent,
+        &format!("{}@{}", created.name, created.version),
+    );
+    let skills = count(created.attached.len(), "skill");
+    let namespace = undriven(&created.namespace);
+    let mut out = Printed::ui();
+    if dry_run {
+        out.success(&format!(
+            "Dry run → would configure plugin {label} with {skills} from {namespace}"
+        ));
+        return out;
+    }
+    let action = match created.conflict {
         "merge" => "Updated",
         "overwrite" => "Replaced",
         _ => "Created",
     };
-    let mut out = Printed::ui();
     out.success(&format!(
-        "{action} plugin {} · {} attached from {}",
-        accent(&format!("{}@{}", plugin.name, plugin.version)),
-        count(attached.len(), "skill"),
-        undriven(namespace)
+        "{action} plugin {label} · {skills} attached from {namespace}"
     ));
     out.log("");
-    let joined = undriven(&attached.join(", "));
+    let joined = undriven(&created.attached.join(", "));
     out.kv("Attached", if joined.is_empty() { "-" } else { &joined });
-    if !installed.is_empty() {
-        out.kv("Installed", &undriven(&installed.join(", ")));
+    if !created.installed.is_empty() {
+        out.kv("Installed", &undriven(&created.installed.join(", ")));
     }
     out.kv(
         "Run",
-        &format!("ht plugin show {}", shell_quote(&plugin.name)),
+        &format!("ht plugin show {}", shell_quote(&created.name)),
     );
-    Ok(out)
+    out
 }

@@ -18,7 +18,7 @@ use crate::commander::ActionCall;
 pub mod add;
 mod add_install;
 mod apply;
-mod apply_local;
+pub mod apply_local;
 mod ask;
 mod audit;
 mod auth;
@@ -46,24 +46,25 @@ mod open;
 mod pack;
 mod plugin;
 mod plugin_add;
-mod plugin_catalog;
+pub mod plugin_catalog;
 mod plugin_check;
 mod plugin_edit;
 mod plugin_editor;
 mod plugin_from_source;
-mod plugin_origin;
+pub mod plugin_origin;
 mod plugin_origin_git;
-mod plugin_publish;
-mod plugin_pull;
+pub mod plugin_publish;
+pub mod plugin_pull;
 mod plugin_validate;
 mod plugin_write;
 mod profile;
 mod profile_copy;
+mod profile_create;
 mod profile_live;
 mod profile_preview;
 mod profile_stash;
 mod prompt;
-mod remote;
+pub mod remote;
 mod remote_list;
 pub(crate) mod resource;
 mod resource_show;
@@ -325,8 +326,8 @@ fn answer(
         ["profile", "publish"] => plugin_publish::publish_profile(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
         ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
-        ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),
-        ["profile", "delete"] => create::profile_delete(call, &Ctx { host, args, shown }),
+        ["profile", "create"] => profile_create::profile_create(call, &Ctx { host, args, shown }),
+        ["profile", "delete"] => profile_create::profile_delete(call, &Ctx { host, args, shown }),
         ["history"] => history::history(call, &Ctx { host, args, shown }),
         ["revert"] => history::revert(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),
