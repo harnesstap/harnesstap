@@ -1,0 +1,83 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [
+      "[\"[ULID]\",\"[ULID]\",0]",
+      "[\"[ULID]\",\"[ULID]\",10]",
+      "[\"[ULID]\",\"[ULID]\",1]",
+      "[\"[ULID]\",\"[ULID]\",2]",
+      "[\"[ULID]\",\"[ULID]\",3]",
+      "[\"[ULID]\",\"[ULID]\",4]",
+      "[\"[ULID]\",\"[ULID]\",5]",
+      "[\"[ULID]\",\"[ULID]\",6]",
+      "[\"[ULID]\",\"[ULID]\",7]",
+      "[\"[ULID]\",\"[ULID]\",8]",
+      "[\"[ULID]\",\"[ULID]\",9]"
+    ],
+    "environment_secret_refs": [
+      "[\"[ULID]\",\"FROM_ENV\",\"env\",\"HT_SET_VAR\"]",
+      "[\"[ULID]\",\"FROM_FILE\",\"file\",\"/nonexistent/ht-fake-value\"]",
+      "[\"[ULID]\",\"FROM_NOWHERE\",\"env\",\"HT_UNSET_VAR\"]",
+      "[\"[ULID]\",\"toString\",\"env\",\"HT_SET_VAR\"]"
+    ],
+    "environments": [
+      "[\"01JENVONE00000000000000000\",\"twin one\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"café\",\"Déjà vu\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"dev\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"empty\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"fresh\",\"Some words\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"insync\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"prod\",\"Production\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"referenced\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"slash\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"p-one\",\"one\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",\"[ULID]\",\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"p-two\",\"two\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",\"[ULID]\",\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"env_var\",\"10\",\"\",\"\",\"{\\\"key\\\": \\\"10\\\", \\\"value\\\": \\\"ten\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"env_var\",\"API_BASE\",\"\",\"\",\"{\\\"key\\\": \\\"API_BASE\\\", \\\"value\\\": \\\"http://localhost:1/v1\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"env_var\",\"HT_SET_VAR\",\"\",\"\",\"{\\\"key\\\": \\\"HT_SET_VAR\\\", \\\"value\\\": \\\"other\\\"}\",\"environment:dev\",\"dev\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"env_var\",\"HT_SET_VAR\",\"\",\"\",\"{\\\"key\\\": \\\"HT_SET_VAR\\\", \\\"value\\\": \\\"set\\\"}\",\"environment:insync\",\"insync\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"env_var\",\"LOG_LEVEL\",\"\",\"\",\"{\\\"key\\\": \\\"LOG_LEVEL\\\", \\\"value\\\": \\\"warn\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"env_var\",\"ONLY\",\"\",\"\",\"{\\\"key\\\": \\\"ONLY\\\", \\\"value\\\": \\\"x\\\"}\",\"environment:referenced\",\"referenced\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"env_var\",\"constructor\",\"\",\"\",\"{\\\"key\\\": \\\"constructor\\\", \\\"value\\\": \\\"inherited\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"model_config\",\"Fast\",\"\",\"\",\"{\\\"model\\\": \\\"m-small\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"model_config\",\"default\",\"\",\"\",\"{\\\"model\\\": \\\"m-large\\\", \\\"provider\\\": \\\"acme\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"permission\",\"allow-Bash(ls:*)\",\"\",\"\",\"{\\\"action\\\": \\\"allow\\\", \\\"pattern\\\": \\\"Bash(ls:*)\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"permission\",\"no-rm\",\"\",\"\",\"{\\\"action\\\": \\\"deny\\\", \\\"pattern\\\": \\\"Bash(rm:*)\\\"}\",\"environment:prod\",\"prod\",\"manual\",\"environment:[ULID]\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50"
+  ]
+}

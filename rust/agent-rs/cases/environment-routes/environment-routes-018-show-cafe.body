@@ -1,0 +1,1 @@
+{"environment":{"id":"[..]","name":"café","description":"Déjà vu","created_at":"[..]","updated_at":"[..]"},"values":{"env_vars":{},"model_configs":[],"permissions":[]},"secret_refs":{},"references":{"plugins":[]},"has_detected_drift":false}

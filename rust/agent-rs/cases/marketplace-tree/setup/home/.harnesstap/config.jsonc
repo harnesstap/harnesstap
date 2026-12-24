@@ -1,0 +1,28 @@
+{
+ "plugins": {
+  "marketplaceRefreshMaxAgeMinutes": 1e+21,
+  "marketplaces": [
+   {
+    "name": "team",
+    "url": "https://github.com/acme/team",
+    "platforms": [
+     "claude-code"
+    ]
+   },
+   {
+    "name": "bare",
+    "url": "https://github.com/acme/bare",
+    "platforms": [
+     "claude-code"
+    ]
+   },
+   {
+    "name": "goose",
+    "url": "https://github.com/acme/goose",
+    "platforms": [
+     "goose"
+    ]
+   }
+  ]
+ }
+}

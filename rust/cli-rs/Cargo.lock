@@ -1343,6 +1343,7 @@ dependencies = [
  "platforms-rs",
  "plugin-model-rs",
  "regex",
+ "rusqlite",
  "serde",
  "serde_json",
  "serializer-services-rs",

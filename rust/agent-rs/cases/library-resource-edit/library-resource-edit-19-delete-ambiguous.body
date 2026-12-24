@@ -1,0 +1,1 @@
+{"error":"ambiguous","message":"Ambiguous resource name: twin","matches":[{"id":"[..]","type":"skill","name":"twin","namespace":"a"},{"id":"[..]","type":"skill","name":"twin","namespace":"b"}]}

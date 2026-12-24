@@ -84,7 +84,7 @@ pub(crate) fn handle_library_resource_delete_plan(
 }
 
 /// `planResourceDiskDeletion` for a resource that is not a `plugin`.
-fn plan_resource_disk_deletion(
+pub(crate) fn plan_resource_disk_deletion(
     mctx: &models_rs::Ctx,
     resource: &Resource,
     home: &str,

@@ -1143,7 +1143,7 @@ pub fn set_plugin_resource_order<S: AsRef<str>>(
 }
 
 /// `db.transaction(fn)()`: a savepoint, so it nests like better-sqlite3's.
-pub(crate) fn transaction<T>(ctx: &Ctx, f: impl FnOnce() -> Result<T>) -> Result<T> {
+pub fn transaction<T>(ctx: &Ctx, f: impl FnOnce() -> Result<T>) -> Result<T> {
     ctx.db.exec("SAVEPOINT ht_tx")?;
     match f() {
         Ok(v) => {

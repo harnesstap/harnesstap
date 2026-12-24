@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/library/plugins/child/excludes"
+body = '{"entries": ["rule:n0", "rule:n1", "rule:n2", "rule:n3", "rule:n4", "rule:n5", "rule:n6", "rule:n7", "rule:n8", "rule:n9", "rule:n10", "rule:n11", "rule:n12", "rule:n13", "rule:n14", "rule:n15", "rule:n16", "rule:n17", "rule:n18", "rule:n19", "rule:n20", "rule:n21", "rule:n22", "rule:n23", "rule:n24", "rule:n25", "rule:n26", "rule:n27", "rule:n28", "rule:n29", "rule:n30", "rule:n31", "rule:n32", "rule:n33", "rule:n34", "rule:n35", "rule:n36", "rule:n37", "rule:n38", "rule:n39", "rule:n40", "rule:n41", "rule:n42", "rule:n43", "rule:n44", "rule:n45", "rule:n46", "rule:n47", "rule:n48", "rule:n49", "rule:n50", "rule:n51", "rule:n52", "rule:n53", "rule:n54", "rule:n55", "rule:n56", "rule:n57", "rule:n58", "rule:n59", "rule:n60", "rule:n61", "rule:n62", "rule:n63", "rule:n64", "rule:n65", "rule:n66", "rule:n67", "rule:n68", "rule:n69", "rule:n70", "rule:n71", "rule:n72", "rule:n73", "rule:n74", "rule:n75", "rule:n76", "rule:n77", "rule:n78", "rule:n79", "rule:n80", "rule:n81", "rule:n82", "rule:n83", "rule:n84", "rule:n85", "rule:n86", "rule:n87", "rule:n88", "rule:n89", "rule:n90", "rule:n91", "rule:n92", "rule:n93", "rule:n94", "rule:n95", "rule:n96", "rule:n97", "rule:n98", "rule:n99", "rule:n100", "rule:n101", "rule:n102", "rule:n103", "rule:n104", "rule:n105", "rule:n106", "rule:n107", "rule:n108", "rule:n109", "rule:n110", "rule:n111", "rule:n112", "rule:n113", "rule:n114", "rule:n115", "rule:n116", "rule:n117", "rule:n118", "rule:n119", "rule:n120", "rule:n121", "rule:n122", "rule:n123", "rule:n124", "rule:n125", "rule:n126", "rule:n127", "rule:n128", "rule:n129", "rule:n130", "rule:n131", "rule:n132", "rule:n133", "rule:n134", "rule:n135", "rule:n136", "rule:n137", "rule:n138", "rule:n139", "rule:n140", "rule:n141", "rule:n142", "rule:n143", "rule:n144", "rule:n145", "rule:n146", "rule:n147", "rule:n148", "rule:n149", "rule:n150", "rule:n151", "rule:n152", "rule:n153", "rule:n154", "rule:n155", "rule:n156", "rule:n157", "rule:n158", "rule:n159", "rule:n160", "rule:n161", "rule:n162", "rule:n163", "rule:n164", "rule:n165", "rule:n166", "rule:n167", "rule:n168", "rule:n169", "rule:n170", "rule:n171", "rule:n172", "rule:n173", "rule:n174", "rule:n175", "rule:n176", "rule:n177", "rule:n178", "rule:n179", "rule:n180", "rule:n181", "rule:n182", "rule:n183", "rule:n184", "rule:n185", "rule:n186", "rule:n187", "rule:n188", "rule:n189", "rule:n190", "rule:n191", "rule:n192", "rule:n193", "rule:n194", "rule:n195", "rule:n196", "rule:n197", "rule:n198", "rule:n199", "rule:n200"]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

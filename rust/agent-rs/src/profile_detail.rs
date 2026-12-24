@@ -88,32 +88,8 @@ pub(crate) fn profile_detail(mctx: &models_rs::Ctx, ctx: &Ctx, profile: &Plugin)
     let active = crate::library_resource_detail::active_profile_name(ctx.env)?
         .is_some_and(|name| name == profile.name);
     let attached = plugin_model_rs::get_plugin_resources(mctx, &profile.id).ok()?;
-    let dependencies: Vec<Value> = plugin_model_rs::list_plugin_dependencies(mctx, &profile.id)
-        .ok()?
-        .into_iter()
-        .map(|dep| {
-            json!({
-                "dependency_name": dep.dependency_name,
-                "version_constraint": dep.version_constraint,
-                "order": dep.order,
-                "resource_id": plugin_ref_resource_id(&attached, &dep.dependency_name),
-            })
-        })
-        .collect();
-    let registered = registered_harness_ids(mctx)?;
-    // The original resolves relative sources against its own working folder.
-    let cwd = std::env::current_dir()
-        .ok()?
-        .into_os_string()
-        .into_string()
-        .ok()?;
-    let home = resolve_home_root_in(ctx.env);
-    let mut resources = Vec::new();
-    for resource in attached.iter().filter(|r| is_editable_direct(r)) {
-        let path =
-            resolve_existing_resource_filesystem_path(mctx, &resource.resource, None, &home, &cwd)?;
-        resources.push(contents_resource(resource, path, &registered));
-    }
+    let dependencies = dependency_views(mctx, &profile.id, &attached)?;
+    let resources = direct_resource_views(mctx, ctx, &attached)?;
     let mut out = Map::new();
     out.insert(
         "profile".into(),
@@ -130,8 +106,63 @@ pub(crate) fn profile_detail(mctx: &models_rs::Ctx, ctx: &Ctx, profile: &Plugin)
     out.insert("active".into(), json!(active));
     out.insert("dependencies".into(), json!(dependencies));
     out.insert("resources".into(), json!(resources));
+    if let Some(upstream) = &profile.upstream {
+        out.insert("upstream".into(), serde_json::to_value(upstream).ok()?);
+    }
     extends_detail(mctx, profile, &mut out)?;
     Some(Value::Object(out))
+}
+
+/// A plugin's `dependencies`, each with the attached local plugin row it names.
+pub(crate) fn dependency_views(
+    mctx: &models_rs::Ctx,
+    plugin_id: &str,
+    attached: &[AttachedResource],
+) -> Option<Vec<Value>> {
+    let dependencies = plugin_model_rs::list_plugin_dependencies(mctx, plugin_id).ok()?;
+    Some(
+        dependencies
+            .into_iter()
+            .map(|dep| {
+                json!({
+                    "dependency_name": dep.dependency_name,
+                    "version_constraint": dep.version_constraint,
+                    "order": dep.order,
+                    "resource_id": plugin_ref_resource_id(attached, &dep.dependency_name),
+                })
+            })
+            .collect(),
+    )
+}
+
+/// `editableDirectResources(attached).map(toContentsResource)`.
+pub(crate) fn direct_resource_views(
+    mctx: &models_rs::Ctx,
+    ctx: &Ctx,
+    attached: &[AttachedResource],
+) -> Option<Vec<Value>> {
+    let registered = registered_harness_ids(mctx)?;
+    // The original resolves relative sources against its own working folder.
+    let cwd = std::env::current_dir()
+        .ok()?
+        .into_os_string()
+        .into_string()
+        .ok()?;
+    let home = resolve_home_root_in(ctx.env);
+    attached
+        .iter()
+        .filter(|r| is_editable_direct(r))
+        .map(|resource| {
+            let path = resolve_existing_resource_filesystem_path(
+                mctx,
+                &resource.resource,
+                None,
+                &home,
+                &cwd,
+            )?;
+            Some(contents_resource(resource, path, &registered))
+        })
+        .collect()
 }
 
 /// `metadata.source_kind`, when a string.
@@ -240,17 +271,14 @@ fn subset_harnesses(scope: Option<&Value>) -> Option<Vec<String>> {
     )
 }
 
-/// `extendsDetail(plugin)`: `upstream`, then for `extends` the hidden list and inherited items.
-fn extends_detail(
+/// `extendsDetail(plugin, { withUpstream: false })`: for `extends`, the hidden list and
+/// inherited items.
+pub(crate) fn extends_detail(
     mctx: &models_rs::Ctx,
     plugin: &Plugin,
     out: &mut Map<String, Value>,
 ) -> Option<()> {
-    let Some(upstream) = &plugin.upstream else {
-        return Some(());
-    };
-    out.insert("upstream".into(), serde_json::to_value(upstream).ok()?);
-    if upstream.kind != "extends" {
+    if plugin.upstream.as_ref().is_none_or(|u| u.kind != "extends") {
         return Some(());
     }
     let excludes = plugin_model_rs::extends::list_plugin_excludes(mctx, &plugin.id).ok()?;

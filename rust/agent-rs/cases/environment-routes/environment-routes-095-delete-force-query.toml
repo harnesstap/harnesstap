@@ -1,0 +1,12 @@
+[request]
+method = "DELETE"
+path = "/v1/environments/insync?force=true"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

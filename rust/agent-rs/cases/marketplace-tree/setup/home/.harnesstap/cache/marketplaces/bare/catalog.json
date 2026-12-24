@@ -1,0 +1,11 @@
+{
+ "indexVersion": 2,
+ "plugins": [
+  {
+   "name": "p"
+  },
+  {
+   "name": "q"
+  }
+ ]
+}

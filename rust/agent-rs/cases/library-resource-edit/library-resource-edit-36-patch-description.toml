@@ -1,0 +1,14 @@
+[request]
+method = "PATCH"
+path = "/v1/library/resources/%20rule:lonely%20"
+body = '{"description": "d"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+Content-Type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

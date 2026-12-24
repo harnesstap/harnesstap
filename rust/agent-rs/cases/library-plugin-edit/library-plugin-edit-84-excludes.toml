@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/library/plugins/child/excludes"
+body = '{"entries": ["skill:ps1"]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

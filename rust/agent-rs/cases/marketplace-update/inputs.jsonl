@@ -1,0 +1,40 @@
+{"name": "marketplace-update-01-no-token", "method": "PATCH", "path": "/v1/marketplaces/one"}
+{"name": "marketplace-update-02-blank-name", "method": "PATCH", "path": "/v1/marketplaces/%20", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "marketplace-update-03-bad-name", "method": "PATCH", "path": "/v1/marketplaces/%ff", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "marketplace-update-04-no-body", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-update-05-bad-json", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{"}
+{"name": "marketplace-update-06-array", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "marketplace-update-07-null", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "marketplace-update-08-name-type", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": 1, \"url\": 1}"}
+{"name": "marketplace-update-09-name-null", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": null}"}
+{"name": "marketplace-update-10-url-type", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": [], \"platforms\": []}"}
+{"name": "marketplace-update-11-platforms-empty", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": []}"}
+{"name": "marketplace-update-12-platforms-type", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": \"cursor\"}"}
+{"name": "marketplace-update-13-platforms-item", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": [\"cursor\", \"codex\"]}"}
+{"name": "marketplace-update-14-platforms-number", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": [1], \"trackedBranches\": 1}"}
+{"name": "marketplace-update-15-branches-type", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"trackedBranches\": \"x\"}"}
+{"name": "marketplace-update-16-branches-item", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"trackedBranches\": [\"x\", 1]}"}
+{"name": "marketplace-update-17-unknown", "method": "PATCH", "path": "/v1/marketplaces/nope", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"\"}"}
+{"name": "marketplace-update-18-unknown-detect", "method": "PATCH", "path": "/v1/marketplaces/detect", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "marketplace-update-19-blank-new-name", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \" \"}"}
+{"name": "marketplace-update-20-blank-new-url", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \" \"}"}
+{"name": "marketplace-update-21-git-only-url", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \".git\"}"}
+{"name": "marketplace-update-22-name-conflict", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \" goose \", \"url\": \"/tmp/second\"}"}
+{"name": "marketplace-update-23-url-conflict", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"https://github.com/example/ete\"}"}
+{"name": "marketplace-update-24-url-conflict-local", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"/tmp/second.git\"}"}
+{"name": "marketplace-update-25-url-conflict-as-name", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"/tmp/nc\"}"}
+{"name": "marketplace-update-26-state-refused", "method": "GET", "path": "/__replay/state?at=refused", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-update-27-nothing", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "marketplace-update-28-state-nothing", "method": "GET", "path": "/__replay/state?at=nothing", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-update-29-same", "method": "PATCH", "path": "/v1/marketplaces/%20one%20", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"one \", \"url\": \" https://github.com/example/one.git \", \"trackedBranches\": [\"main\", \"dev\", \"dev\", \"\"]}"}
+{"name": "marketplace-update-30-platforms", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": [\"cursor\", \"claude-code\", \"cursor\"], \"other\": 1}"}
+{"name": "marketplace-update-31-accents", "method": "PATCH", "path": "/v1/marketplaces/%C3%A9t%C3%A9", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": [\"copilot-cli\"]}"}
+{"name": "marketplace-update-32-space", "method": "PATCH", "path": "/v1/marketplaces/with%20space", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": [\"cursor\"], \"trackedBranches\": []}"}
+{"name": "marketplace-update-33-twice", "method": "PATCH", "path": "/v1/marketplaces/twice", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": [\"cursor\"]}"}
+{"name": "marketplace-update-34-state-platforms", "method": "GET", "path": "/__replay/state?at=platforms", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "marketplace-update-35-goose-url", "method": "PATCH", "path": "/v1/marketplaces/goose", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"url\": \"https://github.com/example/goose2.git\"}"}
+{"name": "marketplace-update-36-goose-branches", "method": "PATCH", "path": "/v1/marketplaces/goose", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"trackedBranches\": [\"b\", \" a \"]}"}
+{"name": "marketplace-update-37-goose-rename", "method": "PATCH", "path": "/v1/marketplaces/goose", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"name\": \"oie\"}"}
+{"name": "marketplace-update-38-goose-old-name", "method": "PATCH", "path": "/v1/marketplaces/goose", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "marketplace-update-39-to-goose", "method": "PATCH", "path": "/v1/marketplaces/one", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"platforms\": [\"goose\"], \"name\": \"uno\", \"url\": \"~/x/../uno.git\", \"trackedBranches\": []}"}
+{"name": "marketplace-update-40-state-goose", "method": "GET", "path": "/__replay/state?at=goose", "headers": {"Authorization": "Bearer ht-replay-token"}}

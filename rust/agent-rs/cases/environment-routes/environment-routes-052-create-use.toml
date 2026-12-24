@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/environments"
+body = '{"name": "quo\"t\u00e9\n", "mode": "blank", "description": 5, "useAfterCreate": true}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

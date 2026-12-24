@@ -1,0 +1,14 @@
+[request]
+method = "DELETE"
+path = "/v1/library/resources/01JDP000000000000000000006"
+body = '{"mode": "library_and_disk", "force": "yes"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+Content-Type = "application/json"
+
+[response]
+status = 409
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

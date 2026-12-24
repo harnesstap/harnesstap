@@ -1,0 +1,56 @@
+{
+ "indexVersion": 2,
+ "plugins": [
+  {
+   "name": "alpha"
+  },
+  {
+   "name": "by-path"
+  },
+  {
+   "name": "byurl"
+  },
+  {
+   "name": "urllocal"
+  },
+  {
+   "name": "gh"
+  },
+  {
+   "name": "gone"
+  },
+  {
+   "name": "up"
+  },
+  {
+   "name": "abs"
+  },
+  {
+   "name": "nosrc"
+  },
+  {
+   "name": "nosrc-dir"
+  },
+  {
+   "name": "listed-only"
+  },
+  {
+   "name": "nested"
+  },
+  {
+   "name": "unlisted"
+  },
+  {
+   "name": "dot"
+  },
+  {
+   "name": "dirkind"
+  },
+  {
+   "name": "baddir"
+  },
+  {
+   "name": "42"
+  }
+ ]
+}

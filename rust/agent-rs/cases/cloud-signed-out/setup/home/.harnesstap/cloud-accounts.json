@@ -1,0 +1,33 @@
+{
+  "extra": {
+    "keep": true
+  },
+  "default_account": "default",
+  "accounts": {
+    "2": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "scopes": []
+    },
+    "default": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "userEmail": "user@example.com",
+      "orgSlug": "acme",
+      "scopes": [
+        "read"
+      ],
+      "accessToken": "",
+      "refreshToken": null,
+      "accessTokenExpiresAt": 1
+    },
+    "other": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "scopes": [],
+      "accessToken": "fake-other-token",
+      "n": 1.5e+21
+    },
+    "1": {
+      "cloudBaseUrl": "x",
+      "scopes": []
+    }
+  }
+}

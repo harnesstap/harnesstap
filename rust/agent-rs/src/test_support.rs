@@ -83,7 +83,7 @@ impl Home {
         status
     }
 
-    /// The rows the routes under test write. `None` without a library.
+    /// Every row of the library. `None` without a library.
     pub fn rows(&self) -> Option<Vec<String>> {
         let library = self.library();
         if !library.exists() {
@@ -91,7 +91,17 @@ impl Home {
         }
         let db = rusqlite::Connection::open(library).unwrap();
         let mut out = Vec::new();
-        for table in ["notifications", "plugins", "plugin_working_snapshots"] {
+        let tables: Vec<String> = db
+            .prepare(
+                "SELECT name FROM sqlite_master
+                 WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+            )
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        for table in tables {
             let mut statement = db.prepare(&format!("SELECT * FROM {table}")).unwrap();
             let columns = statement.column_count();
             let mut rows = statement.query([]).unwrap();

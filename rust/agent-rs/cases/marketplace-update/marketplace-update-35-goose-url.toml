@@ -1,0 +1,13 @@
+[request]
+method = "PATCH"
+path = "/v1/marketplaces/goose"
+body = '{"url": "https://github.com/example/goose2.git"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

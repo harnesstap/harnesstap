@@ -1,0 +1,18 @@
+{"name": "updates-01-no-token", "method": "GET", "path": "/v1/updates", "headers": {}}
+{"name": "updates-02-list", "method": "GET", "path": "/v1/updates", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "updates-03-query", "method": "GET", "path": "/v1/updates?x=1", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "updates-04-dismiss-no-token", "method": "POST", "path": "/v1/updates/lib/dismiss", "headers": {}}
+{"name": "updates-05-dismiss-unknown", "method": "POST", "path": "/v1/updates/nope/dismiss", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "updates-06-dismiss-current", "method": "POST", "path": "/v1/updates/work/dismiss", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "updates-07-dismiss-bad-json", "method": "POST", "path": "/v1/updates/lib/dismiss", "body": "{", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-08-dismiss-array", "method": "POST", "path": "/v1/updates/lib/dismiss", "body": "[]", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-09-dismiss-null", "method": "POST", "path": "/v1/updates/lib/dismiss", "body": "null", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-10-dismiss-version-null", "method": "POST", "path": "/v1/updates/lib/dismiss", "body": "{\"version\": null}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-11-dismiss-version-number", "method": "POST", "path": "/v1/updates/lib/dismiss", "body": "{\"version\": 2}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-12-dismiss-version-blank", "method": "POST", "path": "/v1/updates/lib/dismiss", "body": "{\"version\": \" \"}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-13-dismiss-version", "method": "POST", "path": "/v1/updates/lib/dismiss", "body": "{\"version\": \" 1.2.0 \"}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-14-dismiss-lib", "method": "POST", "path": "/v1/updates/lib/dismiss", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "updates-15-dismiss-major", "method": "POST", "path": "/v1/updates/forked/dismiss", "body": "  ", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-16-dismiss-encoded", "method": "POST", "path": "/v1/updates/sp%20ace/dismiss", "body": "{}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-17-dismiss-older", "method": "POST", "path": "/v1/updates/gone/dismiss", "body": "{\"version\": \"1.4.0\"}", "headers": {"Authorization": "Bearer ht-replay-token", "Content-Type": "application/json"}}
+{"name": "updates-18-list-after", "method": "GET", "path": "/v1/updates", "headers": {"Authorization": "Bearer ht-replay-token"}}

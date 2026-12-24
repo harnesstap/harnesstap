@@ -1,0 +1,12 @@
+[request]
+method = "POST"
+path = "/v1/profiles/a%20b/publish/plan"
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

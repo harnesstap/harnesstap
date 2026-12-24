@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/environments/dev"
+body = '{"env_vars":{"A":"1","B":"2","A":"3"},"env_vars":{"A":"4","B":"5","A":"6"},"description":null}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"
