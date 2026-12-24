@@ -5,15 +5,20 @@
 //! `--include-plugins`). A plugin the library holds, a resource scope, a workspace export
 //! `migrate_export` holds (plugins or environments among them), an import file that exists, the
 //! wizard and an invalid `--format` (thrown past the action) hand back.
+//!
+//! `migrate resolve-order` (`plugin_model_rs::order_migration`): its overrides are one
+//! transaction, committed once the output is known to be printed.
 
 use std::io::ErrorKind;
 
 use emit_rs::js::truthy;
 use plugin_model_rs::get_plugin;
+use plugin_model_rs::order_migration::{OrderMigrationReport, migrate_order_to_overrides};
 use serde_json::Value;
 use ui_rs::icons;
 
 use super::harness::ctx as model_ctx;
+use super::mcp::{shell_safe, visible};
 use super::resource::wizard;
 use super::scan::library;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, reworded, thrown};
@@ -201,4 +206,93 @@ pub(super) fn import(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     open(ctx, false)?;
     Some(out)
+}
+
+/// `migrate resolve-order` (`handleMigrateResolveOrderCommand`).
+pub(super) fn resolve_order(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let json = matches!(output_format(call).ok()?, Format::Json);
+    let dry_run = call.opts().get("dryRun") == Some(&Value::Bool(true));
+    let env = |name: &str| ctx.host.var(name);
+    library(ctx, |db| {
+        let tx = db.conn.unchecked_transaction().ok()?;
+        let report = migrate_order_to_overrides(&model_ctx(db, &env), dry_run).ok()?;
+        let out = if json {
+            print_json(&serde_json::to_value(&report).ok()?)
+        } else {
+            resolve_order_lines(&report, dry_run)
+        };
+        if !ctx.answers(out.themed) {
+            return None;
+        }
+        tx.commit().ok()?;
+        Some(out)
+    })
+}
+
+/// `printMigrateResolveOrderHuman`.
+fn resolve_order_lines(report: &OrderMigrationReport, dry_run: bool) -> Printed {
+    let suffix = if dry_run {
+        format!(" {} dry-run", icons::BULLET)
+    } else {
+        String::new()
+    };
+    let verdict = match (
+        report.overrides_written.len(),
+        report.projects_with_snapshot,
+    ) {
+        (0, 0) => "No apply snapshots to compare. No overrides to write".to_owned(),
+        (0, _) => "Last applied winners already match current resolution. No overrides to write"
+            .to_owned(),
+        (overrides, projects) => format!(
+            "{} {} across {}",
+            if dry_run { "Would write" } else { "Wrote" },
+            super::audit::count(overrides, "override"),
+            super::audit::count(projects, "project"),
+        ),
+    };
+    let mut out = Printed::styled();
+    out.success(&format!("{verdict}{suffix}"));
+    for warning in &report.warnings {
+        // A plugin name that needs quotes gets no command to paste.
+        let whole = warning
+            .explain
+            .as_ref()
+            .is_none_or(|(_, plugin)| shell_safe(plugin));
+        let text = if whole {
+            warning.to_string()
+        } else {
+            warning.about.clone()
+        };
+        out.warn(&visible(&text));
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use plugin_model_rs::order_migration::OrderWarning;
+
+    #[test]
+    fn suggests_no_command_for_a_name_that_needs_quotes() {
+        let shown = |project: &str, plugin: &str| {
+            let report = OrderMigrationReport {
+                warnings: vec![OrderWarning {
+                    about: format!("{project}: {plugin} no longer resolves"),
+                    explain: Some(("; run", plugin.to_owned())),
+                }],
+                ..Default::default()
+            };
+            let out = resolve_order_lines(&report, true);
+            format!("{}{}", out.stdout.text, out.stderr.text)
+        };
+        let plain = shown("proj", "demo");
+        assert!(
+            plain.contains("run `ht plugin apply demo --explain`"),
+            "{plain}"
+        );
+        let hostile = shown("pr\u{1b}[2Joj", "a;b");
+        assert!(hostile.contains("pr\\u{1b}[2Joj: a;b no longer resolves"));
+        assert!(!hostile.contains("plugin apply"));
+    }
 }

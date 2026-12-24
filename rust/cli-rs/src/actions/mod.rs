@@ -199,6 +199,7 @@ fn answer(
         ["mirror"] => mirror::mirror(call, &Ctx { host, args, shown }),
         ["migrate", "export"] => migrate::export(call, &Ctx { host, args, shown }),
         ["migrate", "import"] => migrate::import(call, &Ctx { host, args, shown }),
+        ["migrate", "resolve-order"] => migrate::resolve_order(call, &Ctx { host, args, shown }),
         ["resource", "sync"] => {
             with_selector_notices(false, || resource::sync(call, &Ctx { host, args, shown }))
         }

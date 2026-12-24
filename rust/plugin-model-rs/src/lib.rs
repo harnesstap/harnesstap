@@ -25,6 +25,7 @@ pub mod dependency;
 pub mod extends;
 pub mod git_constraint;
 pub mod name;
+pub mod order_migration;
 pub mod origin;
 pub mod origin_locator;
 pub mod profile;

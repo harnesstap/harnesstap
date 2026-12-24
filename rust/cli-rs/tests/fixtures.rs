@@ -2529,6 +2529,17 @@ fn mirror_runs_match_the_original() {
     assert_eq!(counts, (140, 38));
 }
 
+/// `tests/fixtures/order-runs.json` (`make-status-fixtures.mjs --order-only`): `migrate
+/// resolve-order` with and without saved snapshots, with the rows each run left.
+#[test]
+fn order_runs_match_the_original() {
+    let counts = replay_colored_state_runs(
+        include_str!("fixtures/order-runs.json"),
+        "/tmp/ht-cli-order-rs",
+    );
+    assert_eq!(counts, (99, 33));
+}
+
 /// A name, what to change in the project, and the arguments to run with.
 type Change<'a> = (&'a str, &'a dyn Fn(&str), &'a [&'a str]);
 

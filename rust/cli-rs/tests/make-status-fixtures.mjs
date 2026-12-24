@@ -369,7 +369,65 @@ if (mirrorOnly) {
   for (const tree of ["codex", "cursor", "surfaces"]) add(tree, "set", [...main, ...from]);
   for (const tree of ["unicode", "inner", "origin", "merged"]) add(tree, "set", main);
 }
-const oneFile = coloredOnly ? "status-colored-runs.json" : trackedOnly ? "status-tracked-runs.json" : revertOnly ? "revert-runs.json" : mirrorOnly ? "mirror-runs.json" : null;
+// `--order-only` (tests/fixtures/order-runs.json, same format as `--revert-only`): `migrate
+// resolve-order` where two plugins provide `skill:review` and the last snapshot holds either.
+const orderOnly = process.argv.includes("--order-only");
+if (orderOnly) {
+  const base = [
+    ["scan"], ["plugin", "create", "dep"], ["plugin", "create", "root"], ["plugin", "edit", "dep", "--add", "command:ship"],
+    ["plugin", "edit", "root", "--add", "skill:review"], ["plugin", "edit", "root", "--add", "agent:helper"],
+    ["plugin", "edit", "root", "--add", "plugin:dep"],
+  ];
+  // Only an apply that changes files saves a snapshot, and it holds the plugin then applied.
+  const applied = [
+    ...base, ["plugin", "create", "two"], ["plugin", "edit", "two", "--add", "agent:helper"],
+    ["apply", "two", "--harness", "claude-code"], ["apply", "root", "--harness", "claude-code,cursor"],
+  ];
+  // `dep` gets its own copy of the two resources of `root`: both are contested.
+  const both = `CREATE TEMP TABLE copied AS SELECT * FROM resources WHERE name IN ('review', 'helper');
+    UPDATE copied SET id = substr(id, 1, 23) || 'A0T', namespace = 'alt';
+    INSERT INTO resources SELECT * FROM copied;
+    INSERT INTO plugin_resources (plugin_id, resource_id, "order", harness_scope) SELECT (SELECT id FROM plugins WHERE name = 'dep'), id, rowid, 'all' FROM copied;
+    DROP TABLE copied;`;
+  // The last plugin of the saved list is taken for the root: `dep`, unless only `root` stays.
+  const rooted = `${both} UPDATE snapshots SET state = json_remove(state, '$.plugins[1]');`;
+  const id = (name, namespace) => `(SELECT id FROM resources WHERE name = '${name}' AND namespace ${namespace === "alt" ? "=" : "<>"} 'alt')`;
+  const swap = (name) => `UPDATE snapshots SET state = replace(state, ${id(name, "project")}, ${id(name, "alt")});`;
+  const other = "INSERT INTO projects (id, git_origin, name, local_path, created_at) SELECT 'other', 'example.invalid/other', 'other', '/nowhere', '2020-01-01T00:00:00.000Z' FROM projects LIMIT 1;";
+  const overrides = (text) => `UPDATE plugins SET overrides = '${text}' WHERE name = 'root';`;
+  const alone = "DELETE FROM plugin_resources WHERE plugin_id = (SELECT id FROM plugins WHERE name = 'root');";
+  for (const key of Object.keys(states)) delete states[key];
+  Object.assign(states, {
+    db: { setup: [["resource", "list"]] },
+    scanned: { setup: [["scan"]] },
+    contested: { setup: base, sql: both },
+    contestedTwo: { setup: base, sql: `${both} ${other}` },
+    dependencyLast: { setup: applied, sql: both },
+    aligned: { setup: applied, sql: rooted },
+    swapped: { setup: applied, sql: `${rooted} ${swap("review")}` },
+    swappedBoth: { setup: applied, sql: `${rooted} ${swap("review")} ${swap("helper")} ${other}` },
+    overridden: { setup: applied, sql: `${rooted} ${swap("review")} ${overrides('{"versions":{"b":"1"},"resources":{"agent:helper":"dep"},"more":1}')}` },
+    settled: { setup: applied, sql: `${rooted} ${swap("review")} ${overrides('{"versions":{},"resources":{"skill:review":"dep"}}')}` },
+    nullOverrides: { setup: applied, sql: `${rooted} ${swap("review")} ${overrides('{"versions":null}')}` },
+    oddOverrides: { setup: applied, sql: `${rooted} ${swap("review")} ${overrides('{"versions":[1]}')}` },
+    detached: { setup: applied, sql: `${rooted} ${swap("review")} ${alone}` },
+    gone: { setup: applied, sql: `${rooted} PRAGMA foreign_keys = OFF; DELETE FROM plugins WHERE name = 'root';` },
+    noDependency: { setup: applied, sql: `${rooted} PRAGMA foreign_keys = OFF; DELETE FROM plugins WHERE name = 'dep'; ${other}` },
+    stateless: { setup: applied, sql: `${both} UPDATE snapshots SET state = '{}';` },
+    noPlugins: { setup: applied, sql: `${both} UPDATE snapshots SET state = '{"plugins":[],"resources":[]}'; ${other}` },
+  });
+  cases.length = 0;
+  const colored = { NO_COLOR: null, FORCE_COLOR: "3" };
+  const command = ["migrate", "resolve-order"];
+  for (const state of Object.keys(states)) {
+    for (const flags of [[], ["--dry-run"]]) {
+      cases.push({ tree: "claude", state, args: [...command, ...flags], color: {} }, { tree: "claude", state, args: [...command, ...flags], color: colored });
+      cases.push({ tree: "claude", state, args: [...command, ...flags, "--format", "json"], color: {} });
+    }
+  }
+  cases.push({ tree: "claude", state: "swapped", args: [...command, "--format", "xml"], color: {} });
+}
+const oneFile = coloredOnly ? "status-colored-runs.json" : trackedOnly ? "status-tracked-runs.json" : revertOnly ? "revert-runs.json" : mirrorOnly ? "mirror-runs.json" : orderOnly ? "order-runs.json" : null;
 const befores = {};
 const results = new Array(cases.length);
 rmSync(BASE, { recursive: true, force: true });
@@ -453,7 +511,7 @@ async function worker() {
   }
 }
 const groups = Object.values(Object.groupBy(cases.keys(), (i) => `${cases[i].tree}/${cases[i].state}`));
-await Promise.all(Array.from({ length: 8 }, trackedOnly ? () => sharedWorker(groups) : revertOnly || mirrorOnly ? () => copyWorker(groups) : worker));
+await Promise.all(Array.from({ length: 8 }, trackedOnly ? () => sharedWorker(groups) : revertOnly || mirrorOnly || orderOnly ? () => copyWorker(groups) : worker));
 rmSync(BASE, { recursive: true, force: true });
 if (oneFile) {
   if (!results.some((r) => r.stdout.includes("\x1b["))) throw new Error("no colored output recorded");
