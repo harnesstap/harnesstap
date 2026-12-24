@@ -238,5 +238,12 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - `profile use` and `profile switch` of a profile they just pulled end with an error when Rust cannot apply it yet: the profile is in the library, and the next run applies it.
 - `publish` checks the package before it cuts a version: a package that is refused leaves the plugin as it was. `publish plan` follows its own `--format` and `--account`. An empty slug is refused.
 - `update` leaves a resource that another plugin holds as it is, and does not ask whether to keep plugins up to date.
+- `plugin check` and `plugin update` fetch a git origin once for each version it pins, and a marketplace without a stored commit is fetched again. Their tables show text other than printable ASCII escaped.
+- A checkout replaces the cached one as it is: a `catalog.json` left by an earlier version goes. Only the refresh of a marketplace keeps the catalog it had.
+- `plugin update` waits up to 5 minutes for another update. A lock whose process is gone is cleared.
 - An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
 - Network commands send no telemetry event of their own.
+- A stored marketplace catalog of an earlier index version is listed as it is and not rewritten. An entry that is no object is left out, and a field that is no text is printed as text. Attaching a plugin of such a catalog, or of one that cannot be read, asks for a refresh first.
+- `marketplace show --refresh` and `plugin search --refresh` refuse a tracked branch whose name reads as a commit, and two marketplaces that share a cache folder.
+- The MCP Registry's unreadable JSON is one clear error. A next page whose cursor a shell would read is left to `--format json`. `--limit` that is no whole number is refused.
+- A refused URL is shown without its user and password.

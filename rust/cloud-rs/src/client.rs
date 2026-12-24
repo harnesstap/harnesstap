@@ -59,6 +59,7 @@ pub struct Request<'a> {
     pub form: Option<&'a [(&'a str, &'a str)]>,
     /// A server that is not HarnessTap's: it is not told the versions of this CLI.
     pub third_party: bool,
+    pub user_agent: &'a str,
     /// A POST that changes nothing on the server.
     pub reads_only: bool,
     /// `If-None-Match`.
@@ -78,6 +79,8 @@ impl<'a> Request<'a> {
             json: None,
             form: None,
             third_party: false,
+            // What undici's fetch says.
+            user_agent: "node",
             reads_only: method == Method::Get,
             etag: None,
             limit: MAX_BODY_BYTES,
@@ -100,9 +103,17 @@ impl Answer {
         matches!(self.status, 200..=299)
     }
 
-    /// `response.json()`; `None` when it is not JSON.
+    /// The status with its standard text (`404 Not Found`).
+    pub fn status_line(&self) -> String {
+        let status = ureq::http::StatusCode::from_u16(self.status);
+        status.map_or_else(|_| self.status.to_string(), |status| status.to_string())
+    }
+
+    /// `response.json()`, past a BOM and with U+FFFD for what is not UTF-8; `None` when it is
+    /// not JSON.
     pub fn json(&self) -> Option<Value> {
-        serde_json::from_slice(&self.body).ok()
+        let text = String::from_utf8_lossy(&self.body);
+        serde_json::from_str(text.strip_prefix('\u{FEFF}').unwrap_or(&text)).ok()
     }
 }
 
@@ -127,7 +138,10 @@ pub fn send(
             && url.username().is_empty()
             && url.password().is_none()
     }) else {
-        return failed(format!("Not a URL a request can be sent to: {shown}"));
+        return failed(format!(
+            "Not a URL a request can be sent to: {}",
+            without_credentials(shown)
+        ));
     };
     url.set_fragment(None);
     if let Some(token) = &request.token
@@ -171,6 +185,20 @@ pub fn send(
         return failed(too_old(&answer, cli_version));
     }
     Ok(answer)
+}
+
+/// `url` as an error shows it: without a user or password. `url` need not be a URL, so all that
+/// stands before the last `@` is dropped, whatever the parser would make of it.
+fn without_credentials(url: &str) -> String {
+    match url.rsplit_once('@') {
+        Some((before, rest)) => match before.split_once("://") {
+            Some((scheme, _)) if scheme.bytes().all(|b| b.is_ascii_alphanumeric()) => {
+                format!("{scheme}://{rest}")
+            }
+            _ => rest.to_owned(),
+        },
+        None => url.to_owned(),
+    }
 }
 
 fn is_loopback(url: &Url) -> bool {
@@ -290,7 +318,7 @@ fn once(
         .header("accept", request.accept.unwrap_or("*/*"))
         .header("accept-language", "*")
         .header("sec-fetch-mode", "cors")
-        .header("user-agent", "node");
+        .header("user-agent", request.user_agent);
     if !request.third_party {
         // `cloudRequestHeaders`.
         out = out
@@ -594,8 +622,36 @@ mod tests {
     }
 
     #[test]
+    fn a_refused_url_is_shown_without_its_credentials() {
+        for (url, shown) in [
+            ("https://me:secret@h.example/x", "https://h.example/x"),
+            ("https://secret@h.example/x", "https://h.example/x"),
+            ("http://me:se/cret@h.example/x", "http://h.example/x"),
+            ("http://me:se@cret@h.example/x", "http://h.example/x"),
+            ("http:/me:secret@h.example/x", "h.example/x"),
+            ("me:secret@h.example/x", "h.example/x"),
+            ("not a url", "not a url"),
+        ] {
+            let error = message(&Request::new(Method::Get, url));
+            assert_eq!(
+                error,
+                format!("Not a URL a request can be sent to: {shown}")
+            );
+        }
+    }
+
+    #[test]
     fn refuses_an_answer_too_large_cut_short_or_encoded() {
+        let mut zipped = flate2::write::GzEncoder::new(Vec::new(), Default::default());
+        std::io::Write::write_all(&mut zipped, b"12345678901").unwrap();
+        let zipped = zipped.finish().unwrap();
+        let gzip = "Content-Encoding: gzip\r\n";
         for (name, response, want) in [
+            (
+                "once decoded",
+                http("200 OK", gzip, zipped.len(), &zipped),
+                "too large",
+            ),
             (
                 "length",
                 http("200 OK", "", 11, b"12345678901"),
@@ -629,6 +685,31 @@ mod tests {
             ..Request::new(Method::Get, &url)
         };
         assert_eq!(go(&request).unwrap().body.len(), 10, "at the limit");
+    }
+
+    #[test]
+    fn reads_json_as_the_original_does() {
+        let json = |body: &[u8]| {
+            let answer = Answer {
+                status: 200,
+                etag: None,
+                request_id: None,
+                body: body.to_vec(),
+            };
+            answer.json().map(|value| value.to_string())
+        };
+        assert_eq!(
+            json(b"\xef\xbb\xbf{\"b\":1,\"a\":2}").as_deref(),
+            Some(r#"{"b":1,"a":2}"#)
+        );
+        assert_eq!(json(b"\"\xff\"").as_deref(), Some("\"\u{FFFD}\""));
+        // `JSON.parse` rounds correctly; `serde_json` does only with `float_roundtrip`.
+        assert_eq!(
+            json(b"927.31285092534963243").as_deref(),
+            Some("927.3128509253496")
+        );
+        assert_eq!(json(b"<html>"), None);
+        assert_eq!(json(b""), None);
     }
 
     #[test]

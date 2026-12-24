@@ -231,21 +231,13 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         Some(fail(&unreachable, &[&why, NOTHING_SAVED]))
     };
-    if marketplace_refresh::supported(std::slice::from_ref(&entry)).is_none() {
-        return refused("The marketplace name or one of its branches cannot be used.");
-    }
-    let token = clone::github_token(ctx)?;
-    let Some(prepared) = marketplace_refresh::prepare(ctx, &dir, &entry, token.as_deref()) else {
-        return refused("The marketplace could not be cloned.");
-    };
+    let token = clone::github_token(ctx);
+    let prepared = marketplace_refresh::prepare(ctx, &dir, &entry, token.as_deref());
     if let Some(message) = &prepared.failure {
         prepared.discard();
         return refused(message);
     }
-    let catalog = prepared
-        .catalog()
-        .and_then(|path| stored_catalog_at(&path))
-        .flatten();
+    let catalog = prepared.catalog().and_then(|path| stored_catalog_at(&path));
     let Some(catalog) = catalog else {
         prepared.discard();
         return refused(marketplace_refresh::UNREADABLE);

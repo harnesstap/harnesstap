@@ -116,11 +116,7 @@ fn lists_plugin(home: &str, dir: &str, marketplace: &str, plugin: &str) -> Optio
             }
         }
     }
-    let catalog = plugins_of(stored_catalog(dir, marketplace)?.as_ref());
-    // `plugin.name` throws on null.
-    if catalog.iter().any(Value::is_null) {
-        return None;
-    }
+    let catalog = plugins_of(stored_catalog(dir, marketplace).as_ref());
     readable |= !catalog.is_empty();
     if catalog.iter().any(named) {
         return Some(Some(true));

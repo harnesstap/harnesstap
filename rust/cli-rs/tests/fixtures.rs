@@ -13,7 +13,7 @@
 //! and `scope`, `profile`, `marketplace`, `harness`, `status` and `scan`, and
 //! `scenario-colored-runs.json` for `help scenario`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -44,7 +44,7 @@ impl Host for Sandbox {
             "HARNESSTAP_MCP_REGISTRY_URL" => "http://127.0.0.1:9",
             // run-sandboxed.sh: a clone of github.com goes to a proxy nothing listens on.
             "HTTP_PROXY" | "HTTPS_PROXY" | "http_proxy" | "https_proxy" => "http://127.0.0.1:9",
-            // Without it `cloud_rs::get_json` would send the runs on other base URLs.
+            // The runs on other base URLs go to that proxy too.
             "NODE_USE_ENV_PROXY" => "1",
             // The recordings ran without gh; an installed gh keeps its state out of HOME.
             "XDG_STATE_HOME" => "/tmp/ht-cli-rs-sandbox/state",
@@ -3283,13 +3283,21 @@ fn colored_profile_runs_match_the_original() {
 
 /// `tests/fixtures/marketplace-colored-runs.json` (`make-marketplace-fixtures.mjs
 /// --colored-only`): every marketplace run without extra variables under the color settings.
+/// Catalogs from before `indexVersion` 2 are not rewritten, and the `odd` ones are left to
+/// `marketplace_runs_match_the_original` (ADR-033).
 #[test]
 fn colored_marketplace_runs_match_the_original() {
-    let counts = replay_colored_state_runs(
-        include_str!("fixtures/marketplace-colored-runs.json"),
-        "/tmp/ht-cli-marketplace-colored-rs",
-    );
-    assert_eq!(counts, (541, 84));
+    let json = include_str!("fixtures/marketplace-colored-runs.json");
+    let mut fixtures: Value = serde_json::from_str(json).expect("marketplace-colored-runs.json");
+    let runs = fixtures["runs"].as_array_mut().unwrap();
+    runs.retain(|run| run["state"] != "odd");
+    for run in runs.iter_mut().filter(|run| run["state"] == "stale") {
+        run.as_object_mut().unwrap().remove("after");
+    }
+    let all = runs.len();
+    let counts =
+        replay_colored_state_runs(&fixtures.to_string(), "/tmp/ht-cli-marketplace-colored-rs");
+    assert_eq!(counts, (all, 93));
 }
 
 /// `tests/fixtures/apply-runs.json` (`make-apply-fixtures.mjs`): `apply` and `install` with no
@@ -4208,7 +4216,8 @@ fn marketplace_runs_match_the_original() {
     let base = "/tmp/ht-cli-mkt-rs-runs";
     let _ = std::fs::remove_dir_all(base);
     let no_vars = BTreeMap::new();
-    let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    let (mut handed_back, mut failures) = (Vec::<String>::new(), Vec::new());
+    let mut odd = String::new();
     for (i, run) in fixtures.runs.iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
@@ -4240,13 +4249,24 @@ fn marketplace_runs_match_the_original() {
                 ..
             } => {
                 let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
+                // Catalogs with entries or fields of another type, which the original stops at
+                // or prints as they are (ADR-033): listed, never written.
+                if run.state == "odd" {
+                    if (code, stderr.as_str()) != (0, "") || after != before {
+                        failures.push(format!("{label} got {got:?}"));
+                    }
+                    odd.push_str(&format!("{label}\n{stdout}"));
+                    continue;
+                }
                 if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
                     failures.push(format!(
                         "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
                         run.code, run.stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // A catalog from before `indexVersion` 2 is listed and not rewritten (ADR-033).
+                let written = run.after.clone().filter(|_| run.state != "stale");
+                let want = written.map_or_else(|| before.clone(), sorted);
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }
@@ -4268,6 +4288,12 @@ fn marketplace_runs_match_the_original() {
         "handed back",
         &handed_back,
     );
+    for shown in [
+        "\n9 marketplaces\n",
+        "| num-flavor               | https://example.com/num-flavor                   | 7 ",
+    ] {
+        assert!(odd.contains(shown), "{shown:?} not in\n{odd}");
+    }
 }
 
 /// With colors on (off a terminal), tables and `ui` lines are answered in color, and on a TTY
@@ -4380,10 +4406,10 @@ fn marketplace_runs_off_the_sandbox_are_answered() {
         );
         assert_eq!(harness_snapshot(&home), before, "tty={tty} {args:?} wrote");
     }
-    // (argv, answered) with the browse picker's gate open.
+    // (argv, answered) where a person could be asked.
     let picker: [(&[&str], bool); 5] = [
-        (&["marketplace", "show", "alpha"], false),
-        (&["marketplace", "show", "no-plugins"], false),
+        (&["marketplace", "show", "alpha"], true),
+        (&["marketplace", "show", "no-plugins"], true),
         (&["marketplace", "show", "alpha", "--format", "json"], true),
         (&["marketplace", "show", "alpha", "--no-interactive"], true),
         (&["marketplace", "list"], true),
@@ -4552,7 +4578,8 @@ fn catalog_lookup_runs_match_the_original() {
             .iter()
             .any(|name| run.env.get(*name) == Some(&Value::Null))
         {
-            assert!(cloud_rs::node_fetch_differs(&|name| host.var(name)));
+            let proxied = ["NODE_USE_ENV_PROXY", "HTTPS_PROXY"];
+            assert!(proxied.iter().all(|name| host.var(name).is_some()));
             default_url += 1;
         }
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
@@ -4685,6 +4712,8 @@ fn mcp_registry_runs_match_the_original() {
     let base = "/tmp/ht-cli-mcp-registry-rs";
     let _ = std::fs::remove_dir_all(base);
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
+    let mut reworded = BTreeSet::new();
+    let sgr = regex::Regex::new("\x1b\\[[0-9;]*m").unwrap();
     for (i, run) in fixtures.runs.iter().enumerate() {
         std::fs::create_dir_all(format!("{base}/{i}/proj")).unwrap();
         let home = real(&format!("{base}/{i}"));
@@ -4730,9 +4759,27 @@ fn mcp_registry_runs_match_the_original() {
                 let want = with_mock(&run.stdout).replace("\"$HOME `x`!\"", "'$HOME `x`!'");
                 let want = (want, with_mock(&run.stderr), run.code);
                 if got != want {
-                    failures.push(format!("{label}\n  want {want:?}\n  got  {got:?}"));
+                    let bidi = |c| matches!(c, '\u{61C}' | '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}');
+                    let shown = |c: char| c == '\n' || !(c.is_control() || bidi(c));
+                    let json = run.args.iter().any(|arg| arg == "json");
+                    // The CLI's own colors are not the server's text.
+                    let colored = run.env.contains_key("FORCE_COLOR");
+                    let plain = |text: &str| match colored {
+                        true => sgr.replace_all(text, "").into_owned(),
+                        false => text.to_owned(),
+                    };
+                    if !json && !(plain(&got.0) + &plain(&got.1)).chars().all(shown) {
+                        failures.push(format!("{label} prints control characters: {got:?}"));
+                    }
+                    eprintln!("REWORDED {label}\n  want {want:?}\n  got  {got:?}");
+                    reworded.extend(run.responses.iter().cloned());
                 }
-                if requests != run.requests {
+                // A request to this machine never goes through a proxy, so it is sent here.
+                let proxied = ["NODE_USE_ENV_PROXY", "NODE_OPTIONS"]
+                    .iter()
+                    .any(|name| run.env.contains_key(*name));
+                let direct = proxied && run.requests.is_empty() && requests.len() == 1;
+                if requests != run.requests && !direct {
                     let want = &run.requests;
                     failures.push(format!(
                         "{label} sent\n  want {want:?}\n  got  {requests:?}"
@@ -4760,6 +4807,53 @@ fn mcp_registry_runs_match_the_original() {
         "handed back",
         &handed_back,
     );
+    // Other words on purpose (ADR-033): control and invisible characters are escaped, a cursor a
+    // shell would read is left to `--format json`, unreadable JSON is one clear error, a server's
+    // `__proto__` is kept, and `plain` is the run whose proxy is not used.
+    let expected: BTreeSet<String> = [
+        "alm",
+        "args-escape",
+        "backslash",
+        "backtick",
+        "bang",
+        "bell",
+        "bidi",
+        "c1",
+        "control",
+        "cursor-escape",
+        "cursor-newline",
+        "deep",
+        "delete",
+        "dollar",
+        "escape",
+        "hint-bell",
+        "isolate",
+        "line-separator",
+        "lines",
+        "lone-surrogate",
+        "lrm",
+        "name-escape",
+        "newline",
+        "next-quoted",
+        "next-spaced",
+        "nothing-escape",
+        "paragraph-separator",
+        "percent",
+        "plain",
+        "proto",
+        "quote",
+        "rlm",
+        "show-text",
+        "smart-quote",
+        "space",
+        "title-newline",
+        "truncated",
+        "url-bidi",
+        "version-escape",
+    ]
+    .map(str::to_owned)
+    .into();
+    assert_eq!(reworded, expected);
 }
 
 /// Tables, colors and `--format json` are answered on a terminal, with one request each.
@@ -4814,6 +4908,10 @@ fn mcp_is_answered_on_a_terminal() {
 /// The runs this port answers in other words on purpose, and its words (ADR-033): each `[state] args`
 /// or `[state] args <response>`, with the one stream that differs.
 const OTHER_WORDS: &[(&str, &str)] = &[
+    (
+        "[nodb] mcp search x --limit abc",
+        "Error: --limit must be a whole number.\n",
+    ),
     (
         "[nodb] plugin pull team-base <joined-key>",
         "✗ Plugin not found: team-base\n  → ht plugin list --search <query> --remote-only\n  → ht plugin pull org/catalog/slug\n  → ht plugin list\n",
@@ -5378,8 +5476,7 @@ fn plugin_replace_runs_match_the_original() {
 const ORIGIN_STATES: [&str; 4] = ["synced", "cleared", "blank", "origin"];
 
 /// The same for `check`, `update`, `search` and the `layer` spelling, on plugins whose origin
-/// is in the library or on this machine. Handed back: `update` when its lock file exists, and
-/// a list with text other than printable ASCII.
+/// is in the library or on this machine.
 #[test]
 fn plugin_origin_runs_match_the_original() {
     let base = "/tmp/ht-cli-plugin-origin-rs";
@@ -6434,7 +6531,14 @@ fn cluster_runs_match_the_original() {
                         run.code, run.stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // A checkout replaces the cached one as it is (ADR-033): the original leaves
+                // the `catalog.json` an earlier version had.
+                if matches!(run.state.as_str(), "gitcache" | "gitcreatecache")
+                    && let Some(files) = want["files"].as_object_mut()
+                {
+                    files.remove(".harnesstap/cache/sources/acme/skills/catalog.json");
+                }
                 let (want, after) = if hashes {
                     (without_hashes(&want), without_hashes(&after))
                 } else {

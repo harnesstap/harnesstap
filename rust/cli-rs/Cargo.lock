@@ -207,11 +207,14 @@ dependencies = [
  "host-plugins-rs",
  "inquire",
  "js-json-rs",
+ "libc",
  "lockfile-rs",
  "models-rs",
  "node-semver-rs",
+ "package-cache-paths-rs",
  "platforms-rs",
  "plugin-model-rs",
+ "plugin-semver-rs",
  "regex",
  "resolve-rs",
  "rusqlite",
@@ -1153,6 +1156,18 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+
+[[package]]
+name = "package-cache-paths-rs"
+version = "0.1.0"
+dependencies = [
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+ "sha2",
+]
 
 [[package]]
 name = "parking_lot"
