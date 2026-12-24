@@ -2,13 +2,13 @@
 //! `tagProfileCommand` in `src/services/profile-commands.ts`): adds the `profile` tag to a
 //! plugin.
 //!
-//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, and a library that
-//! cannot be read or written.
+//! A name that does not decode is a 400, a library that cannot be read or written a 500.
 
 use serde_json::json;
 
-use crate::auth::require_agent_bearer_auth;
 use crate::boot::{model, open_library};
+use crate::profile_detail::unsaved_change;
+use crate::profile_discard::decode_name;
 use crate::{Ctx, Request, Response};
 
 /// `CLEARED_GLOBAL_PROFILE_NAME`.
@@ -24,12 +24,16 @@ pub(crate) fn tag_segment(pathname: &str) -> Option<&str> {
         .filter(|s| !s.is_empty() && !s.contains('/'))
 }
 
-pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
-    // The route decodes the name before the handler checks the token.
-    let name = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
+pub(crate) fn handle_profile_tag(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    answer(request, segment, ctx).unwrap_or_else(unsaved_change)
+}
+
+/// `None` where the library or a file cannot be read or written, with nothing changed.
+fn answer(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
+    let name = match decode_name(request, segment, ctx) {
+        Ok(name) => name,
+        Err(response) => return Some(response),
+    };
     let not_found =
         |message: String| Response::json(404, &json!({"error": "not_found", "message": message}));
     if let Some(message) = reserved_name_error(&name) {

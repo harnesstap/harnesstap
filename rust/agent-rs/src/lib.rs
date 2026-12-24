@@ -205,13 +205,6 @@ impl Target {
 /// it is; HEAD and any other method are unknown routes (404).
 const PARITY_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 
-/// Whether `path` is absolute and `join` and `resolve` leave it as it is, a trailing slash aside.
-pub(crate) fn is_normalized(path: &str) -> bool {
-    path.starts_with('/')
-        && !path.contains("//")
-        && !path.split('/').any(|part| matches!(part, "." | ".."))
-}
-
 /// Whether a switch, an apply or a stash is running, here or in another process.
 pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
     fs_layer_rs::profile_apply_lock::is_held(ctx.env)
@@ -383,11 +376,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
             profile_apply_preview::handle_profile_apply_preview(request, ctx)?
         }
         ("PATCH", path) if profile_detail::detail_segment(path).is_some() => {
-            profile_patch::handle_profile_patch(
-                request,
-                profile_detail::detail_segment(path)?,
-                ctx,
-            )?
+            profile_patch::handle_profile_patch(request, profile_detail::detail_segment(path)?, ctx)
         }
         ("POST", path) if profile_file_diff::file_diff_segment(path).is_some() => {
             profile_file_diff::handle_profile_file_diff(
@@ -418,7 +407,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
                 request,
                 profile_rename::rename_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", path) if profile_add_resource::add_all_segment(path).is_some() => {
             profile_add_resource::handle_profile_add_all_resources(
@@ -470,7 +459,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
             )
         }
         ("POST", path) if profile_tag::tag_segment(path).is_some() => {
-            profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)?
+            profile_tag::handle_profile_tag(request, profile_tag::tag_segment(path)?, ctx)
         }
         ("POST", path) if profile_attachments::attachments_segment(path).is_some() => {
             profile_attachments::handle_profile_attach(
@@ -504,7 +493,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
         ("GET", "/v1/github/auth") => github_auth::handle_github_auth_status(request, ctx),
         ("POST", "/v1/github/auth/logout") => github_auth::handle_github_auth_logout(request, ctx),
         ("GET", "/v1/telemetry") => telemetry::handle_telemetry_get(request, ctx),
-        ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx)?,
+        ("PUT", "/v1/telemetry") => telemetry::handle_telemetry_put(request, ctx),
         // `tryParityRoutes`: the original tries these once the routes above answered 404. A
         // request without a token gets its 401 from either side.
         ("GET" | "PATCH", path)
@@ -518,10 +507,10 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
         }
         // These compare `request.method` as it is: another case is handed back.
         ("POST", "/v1/approve") if request.method == "POST" => {
-            executable_grant::handle_grant(request, GrantSide::Allow, ctx)?
+            executable_grant::handle_grant(request, GrantSide::Allow, ctx)
         }
         ("POST", "/v1/deny") if request.method == "POST" => {
-            executable_grant::handle_grant(request, GrantSide::Deny, ctx)?
+            executable_grant::handle_grant(request, GrantSide::Deny, ctx)
         }
         ("PATCH", path)
             if request.method == "PATCH" && marketplace_remove::name_segment(path).is_some() =>
@@ -548,7 +537,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
                 request,
                 profile_detail::detail_segment(path)?,
                 ctx,
-            )?
+            )
         }
         (_, path) if library_plugins::owns(path) => {
             library_plugins::handle_library_plugins(request, path, ctx)?
@@ -560,9 +549,9 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
         (_, path) if path.starts_with("/v1/updates") => {
             updates::handle_updates(request, path, ctx)?
         }
-        ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx)?,
-        ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,
-        ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx)?,
+        ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx),
+        ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx),
+        ("PUT", "/v1/config/raw") => project_config::handle_raw_put(request, ctx),
         ("GET", "/v1/project/history") if request.method == "GET" => {
             project_history::handle_history(&target, ctx)
         }
@@ -573,12 +562,12 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
             project_history::handle_revert(request, ctx)
         }
         (_, "/v1/settings/updates") if PARITY_METHODS.contains(&request.method.as_str()) => {
-            settings_updates::handle_settings_updates(request, ctx)?
+            settings_updates::handle_settings_updates(request, ctx)
         }
         (_, path)
             if notifications::owns(path) && PARITY_METHODS.contains(&request.method.as_str()) =>
         {
-            notifications::handle_notifications(request, &target, ctx)?
+            notifications::handle_notifications(request, &target, ctx)
         }
         _ => Response::json(404, &json!({ "error": "not_found" })),
     };

@@ -61,6 +61,7 @@ dependencies = [
  "platforms-rs",
  "plugin-model-rs",
  "resolve-rs",
+ "rusqlite",
  "serde_json",
  "serializer-services-rs",
  "serializers-rs",

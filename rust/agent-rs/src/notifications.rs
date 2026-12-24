@@ -3,18 +3,19 @@
 //! `src/services/notifications.ts`): the list, the two mark-as-read routes, and the 404 and 405
 //! of every other path and method under it.
 //!
-//! Held (`None`, nothing written): an id `decodeURIComponent` rejects (the original throws), a
-//! row with a column that is not text or a payload only `JSON.parse` reads, and a library that
-//! cannot be read or written.
+//! An id that does not decode is unknown (404), and a library that cannot be read or written a
+//! 500. Columns are read leniently, so one odd row never hides the others.
 
 use db_rs::connection::Db;
 use js_json_rs::JsonValue;
 use models_rs::{Clock, SystemClock};
+use rusqlite::types::ValueRef;
 use serde_json::{Map, Value, json};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::boot::open_library;
 use crate::library_resource_files::decode_uri_component;
+use crate::profile_detail::unreadable_library;
 use crate::{Ctx, Request, Response, Target};
 
 const ROOT: &str = "/v1/notifications";
@@ -45,14 +46,27 @@ fn read_segment(pathname: &str) -> Option<&str> {
         .filter(|id| !id.is_empty() && !id.contains('/'))
 }
 
-/// `decode`'s payload: an object, or `{}` for anything else. `None` holds.
-fn payload(text: &str) -> Option<Value> {
-    if js_json_rs::only_json_parse_reads(text) {
-        return None;
-    }
-    match js_json_rs::parse(text) {
-        Ok(object @ JsonValue::Object(_)) => object.to_value(),
-        _ => Some(json!({})),
+/// `decode`'s payload: an object, or `{}` for anything else.
+fn payload(text: &str) -> Value {
+    let object = match js_json_rs::only_json_parse_reads(text) {
+        true => None,
+        false => match js_json_rs::parse(text) {
+            Ok(object @ JsonValue::Object(_)) => object.to_value(),
+            _ => None,
+        },
+    };
+    object.unwrap_or_else(|| json!({}))
+}
+
+/// A column's text, whatever its storage class.
+fn cell_text(cell: ValueRef) -> Option<String> {
+    match cell {
+        ValueRef::Null => None,
+        ValueRef::Integer(n) => Some(n.to_string()),
+        ValueRef::Real(n) => Some(n.to_string()),
+        ValueRef::Text(bytes) | ValueRef::Blob(bytes) => {
+            Some(String::from_utf8_lossy(bytes).into_owned())
+        }
     }
 }
 
@@ -66,7 +80,7 @@ fn items(db: &Db, clause: &str, param: &str) -> Option<Vec<Value>> {
         .query_map([param], |row| {
             let mut cells = Vec::with_capacity(COLUMNS.len());
             for column in COLUMNS {
-                cells.push((column, row.get::<_, Option<String>>(column)?));
+                cells.push((column, cell_text(row.get_ref(column)?)));
             }
             Ok(cells)
         })
@@ -75,7 +89,7 @@ fn items(db: &Db, clause: &str, param: &str) -> Option<Vec<Value>> {
         let mut item = Map::new();
         for (column, cell) in cells.ok()? {
             let value = if column == "payload" {
-                payload(&cell?)?
+                payload(&cell.unwrap_or_default())
             } else {
                 json!(cell)
             };
@@ -145,11 +159,13 @@ fn read_all(ctx: &Ctx) -> Option<Response> {
 }
 
 fn read_one(segment: &str, ctx: &Ctx) -> Option<Response> {
-    let id = decode_uri_component(segment)?;
+    let not_found = || Some(Response::json(404, &json!({ "error": "not_found" })));
+    let Some(id) = decode_uri_component(segment) else {
+        return not_found();
+    };
     let db = open_library(ctx.env).ok()?;
-    // Decoded before the write, so a row that holds is left as it was.
     if item(&db, &id)?.is_none() {
-        return Some(Response::json(404, &json!({ "error": "not_found" })));
+        return not_found();
     }
     db.run(
         "UPDATE notifications SET read_at = ? WHERE id = ? AND read_at IS NULL",
@@ -162,11 +178,12 @@ fn read_one(segment: &str, ctx: &Ctx) -> Option<Response> {
 }
 
 /// `tryHandle`.
-pub(crate) fn handle_notifications(
-    request: &Request,
-    target: &Target,
-    ctx: &Ctx,
-) -> Option<Response> {
+pub(crate) fn handle_notifications(request: &Request, target: &Target, ctx: &Ctx) -> Response {
+    answer(request, target, ctx).unwrap_or_else(unreadable_library)
+}
+
+/// `None` where the library cannot be read or written.
+fn answer(request: &Request, target: &Target, ctx: &Ctx) -> Option<Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
@@ -207,10 +224,16 @@ mod tests {
     /// The replay compares bodies as trees, so the bytes are checked here.
     #[test]
     fn payloads_print_as_javascript_prints_them() {
-        let body = Response::js(&payload(r#"{"b":1.0,"10":1e21,"2":-0,"b":0.10}"#).unwrap()).body;
+        let body = Response::js(&payload(r#"{"b":1.0,"10":1e21,"2":-0,"b":0.10}"#)).body;
         assert_eq!(body, br#"{"2":0,"10":1e+21,"b":0.1}"#);
-        for text in ["[1]", "null", "{version:'x'}"] {
-            assert_eq!(payload(text), Some(json!({})), "{text}");
+        for text in [
+            "[1]",
+            "null",
+            "{version:'x'}",
+            r#"{"x":"\ud800"}"#,
+            r#"{"x":1e999}"#,
+        ] {
+            assert_eq!(payload(text), json!({}), "{text}");
         }
     }
 
@@ -239,12 +262,12 @@ mod tests {
     }
 
     #[test]
-    fn holds_touch_nothing() {
+    fn odd_ids_and_odd_rows_are_answered() {
         let home = Home::new("notifications");
         // An id `decodeURIComponent` rejects, before the library is opened.
         for id in ["%zz", "%", "%+1", "%ff"] {
             let path = format!("/v1/notifications/{id}/read");
-            assert_eq!(home.call("POST", &path, ""), None, "{id}");
+            assert_eq!(home.call("POST", &path, ""), Some(404), "{id}");
             // The method is checked first.
             assert_eq!(home.call("GET", &path, ""), Some(405), "{id}");
         }
@@ -258,10 +281,15 @@ mod tests {
         );
         for id in ["surrogate", "huge", "blob"] {
             let path = format!("/v1/notifications/{id}/read");
-            assert_eq!(home.held("POST", &path, ""), None, "{id}");
+            assert_eq!(home.call("POST", &path, ""), Some(200), "{id}");
         }
-        assert_eq!(home.held("GET", "/v1/notifications", ""), None);
+        let (status, answer) = home.json("GET", "/v1/notifications?filter=all", "");
+        assert_eq!((status, &answer["unread_count"]), (200, &json!(0)));
+        assert_eq!(answer["items"].as_array().unwrap().len(), 3);
+        assert_eq!(answer["items"][0]["payload"], json!({}));
         assert_eq!(home.held("HEAD", "/v1/notifications", ""), Some(404));
         assert_eq!(home.held("get", "/v1/notifications", ""), Some(404));
+        std::fs::write(home.library(), "not a library").unwrap();
+        assert_eq!(home.call("GET", "/v1/notifications", ""), Some(500));
     }
 }
