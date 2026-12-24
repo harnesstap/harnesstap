@@ -142,12 +142,12 @@ impl Registry {
 }
 
 /// `isAgentSwitchInProgress`.
-pub(crate) fn in_progress(ctx: &Ctx) -> bool {
+pub fn in_progress(ctx: &Ctx) -> bool {
     locked(&ctx.state.switches.0).active.is_some()
 }
 
 /// The answer to a write while a switch runs.
-pub(crate) fn busy() -> Response {
+pub fn busy() -> Response {
     Response::json(
         409,
         &json!({

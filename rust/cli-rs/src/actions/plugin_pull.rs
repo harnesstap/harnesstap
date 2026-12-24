@@ -51,7 +51,7 @@ fn refused(refusal: &Refusal) -> Printed {
 
 /// `ResolvedRemotePluginSelector`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Remote {
+pub struct Remote {
     pub org: String,
     pub catalog: String,
     pub slug: String,
@@ -75,14 +75,14 @@ impl Remote {
 
 /// `--org`, `--catalog` and `--version`.
 #[derive(Default)]
-pub(crate) struct Given<'a> {
+pub struct Given<'a> {
     pub org: Option<&'a str>,
     pub catalog: Option<&'a str>,
     pub version: Option<&'a str>,
 }
 
 /// What an install works with.
-pub(crate) struct Source<'a, 'c> {
+pub struct Source<'a, 'c> {
     pub catalog: &'a mut Catalog<'c>,
     pub config: &'a CatalogConfig,
     pub mctx: &'a models_rs::Ctx<'a>,
@@ -228,7 +228,7 @@ fn pick(
 }
 
 /// `resolveInstallSelector`: a bare name is looked up in the user's catalogs.
-pub(crate) fn resolve(
+pub fn resolve(
     ctx: &Ctx,
     catalog: &mut Catalog,
     config: &CatalogConfig,
@@ -446,10 +446,7 @@ fn version_error(
 
 /// `ensureMissingCatalogDependencies`: fetches what `ids` depend on and the library does not
 /// hold, from the catalog that names it.
-pub(crate) fn ensure_dependencies(
-    source: &mut Source,
-    ids: Vec<String>,
-) -> Result<Vec<String>, String> {
+pub fn ensure_dependencies(source: &mut Source, ids: Vec<String>) -> Result<Vec<String>, String> {
     let mctx = source.mctx;
     let mut queue: VecDeque<String> = ids.into();
     let (mut seen, mut fetched) = (HashSet::new(), HashSet::new());
@@ -522,7 +519,7 @@ pub(crate) fn ensure_dependencies(
 }
 
 /// `installPluginFromCatalog`.
-pub(crate) fn install(
+pub fn install(
     source: &mut Source,
     remote: &Remote,
     rename: Option<&str>,

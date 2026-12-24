@@ -80,21 +80,6 @@ fn default_account(store: &JsonValue) -> Option<(&str, Option<&JsonValue>)> {
     Some((name, account))
 }
 
-fn token_set(account: Option<&JsonValue>, key: &str) -> bool {
-    account.and_then(|a| a.get(key)).is_some_and(truthy)
-}
-
-/// `buildStatus` where `ensureAccess` returns `null` without the network; `None` otherwise.
-fn status(path: &str) -> Option<Value> {
-    let store = load_store(path).ok()?;
-    if let Some((_, account)) = store.as_ref().and_then(default_account)
-        && (token_set(account, "accessToken") || token_set(account, "refreshToken"))
-    {
-        return None;
-    }
-    Some(json!({ "authenticated": false }))
-}
-
 /// `removeCloudAccount(name)` on the store read: the entry and the default dropped, `accounts`
 /// added when missing, then `writeStore` (`JSON.stringify(store, null, 2)`, mode 0600).
 fn remove_account(path: &str, store: &JsonValue, name: &str) -> Option<()> {
@@ -124,24 +109,6 @@ fn remove_account(path: &str, store: &JsonValue, name: &str) -> Option<()> {
 fn accounts_path(ctx: &Ctx) -> String {
     let dir = db_rs::paths::harnesstap_dir(ctx.env);
     db_rs::paths::posix_join(&[&dir, "cloud-accounts.json"])
-}
-
-/// Whether `ensureCloudAccountAccess()` is `null` without the network. `false` also where the
-/// store is held.
-pub(crate) fn signed_out(ctx: &Ctx) -> bool {
-    status(&accounts_path(ctx)).is_some()
-}
-
-/// Whether the store holds no account at all, where `ensureCloudAccountAccess` is `null`
-/// whatever `default_account` says. `false` also where the store is held.
-pub(crate) fn no_accounts(ctx: &Ctx) -> bool {
-    match load_store(&accounts_path(ctx)) {
-        Ok(None) => true,
-        Ok(Some(store)) => {
-            !matches!(store.get("accounts"), Some(JsonValue::Object(a)) if !a.is_empty())
-        }
-        Err(()) => false,
-    }
 }
 
 /// `resolveCloudBaseUrl()`: the environment's, then the settings', then the default.

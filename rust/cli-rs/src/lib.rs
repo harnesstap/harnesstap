@@ -435,6 +435,11 @@ pub(crate) fn package_version() -> String {
     PACKAGE_VERSION.with(|v| v.borrow().clone())
 }
 
+/// Sets [`package_version`] for a caller of the actions that does not go through [`run`].
+pub fn set_package_version(version: &str) {
+    PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
+}
+
 /// Runs the front end over `args` (argv without the program). `program` is argv\[0\],
 /// `version` the baked `PACKAGE_VERSION`.
 pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
@@ -455,7 +460,7 @@ pub fn completes_for_bash(args: &[String]) -> bool {
 }
 
 fn run_or_hand_back(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
-    PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
+    set_package_version(version);
     // src/bin.ts
     if is_root_version_request(args) || node_warns_about_color(host) {
         return Outcome::Original;

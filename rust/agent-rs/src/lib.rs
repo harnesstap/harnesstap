@@ -6,15 +6,15 @@
 //! way: `None`, so the original answers it. No server binds here yet; the Desktop keeps
 //! starting the original sidecar until the cutover (wave 4).
 //!
-//! `tests/replay.rs` replays the requests recorded from the original by
-//! `record/record.sh` (cases in `cases/<group>/`) against [`handle`].
+//! The routes that share their work with the CLI are in `agent-commands-rs`, which goes through
+//! [`handle_with`]. Its `tests/replay.rs` replays the requests recorded from the original by
+//! `record/record.sh` (cases in `cases/<group>/`).
 
 pub mod auth;
 pub mod body;
 pub mod boot;
 mod bootstrap;
 mod cloud_auth;
-mod cloud_signed_out;
 pub mod cors;
 mod device_login;
 mod discover_search;
@@ -47,7 +47,6 @@ mod plugin_resource_show;
 mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
-mod profile_cloud;
 mod profile_contents;
 mod profile_create;
 mod profile_cut;
@@ -81,6 +80,8 @@ mod telemetry;
 #[cfg(test)]
 mod test_support;
 mod updates;
+
+pub use library_resource_files::decode_uri_component;
 
 use apm_rs::executable_trust::GrantSide;
 use db_rs::paths::Env;
@@ -128,7 +129,7 @@ impl Response {
     }
 
     /// A 200 printed as `JSON.stringify` prints it: key order and numbers included.
-    pub(crate) fn js(body: &Value) -> Response {
+    pub fn js(body: &Value) -> Response {
         let mut response = Response::json(200, &Value::Null);
         response.body = emit_rs::json::stringify(body, "").into_bytes();
         response
@@ -165,7 +166,7 @@ pub struct Ctx<'a> {
 }
 
 /// The parts of the request URL the routes read (`new URL(request.url)`).
-pub(crate) struct Target {
+pub struct Target {
     pub pathname: String,
     url: url::Url,
 }
@@ -220,8 +221,17 @@ pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
 /// order, so every route runs with [`emit_rs::listing::ListingOrder::Disk`] (the CLI keeps
 /// Node's sorted order, the default).
 pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
+    handle_with(request, ctx, &|_, _, _| None)
+}
+
+/// Routes another crate answers: the method in upper case, the request with its address, and the
+/// context. `None`: not one of them.
+pub type Routes<'a> = &'a dyn Fn(&str, (&Request, &Target), &Ctx) -> Option<Response>;
+
+/// [`handle`], which asks `routes` first once the request passed the checks every route has.
+pub fn handle_with(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
     emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Disk, || {
-        dispatch(request, ctx)
+        dispatch(request, ctx, routes)
     })
 }
 
@@ -229,7 +239,7 @@ pub fn handle(request: &Request, ctx: &Ctx) -> Option<Response> {
 /// Node does.
 pub fn handle_sorted(request: &Request, ctx: &Ctx) -> Option<Response> {
     emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Sorted, || {
-        dispatch(request, ctx)
+        dispatch(request, ctx, &|_, _, _| None)
     })
 }
 
@@ -241,7 +251,7 @@ pub fn is_canonical(request: &Request, path: &str) -> bool {
         && Target::parse(&request.target).is_some_and(|t| t.pathname == path)
 }
 
-fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
+fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
     let method = request.method.to_uppercase();
     if method == "OPTIONS" {
         return Some(cors::with_cors(request, Response::empty(204)));
@@ -273,6 +283,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             "settings_unreadable",
             "HarnessTap cannot read its settings file. Fix or remove config.jsonc",
         );
+    }
+    if let Some(response) = routes(&method, (request, &target), ctx) {
+        return Some(cors::with_cors(request, response));
     }
     let response = match (method.as_str(), target.pathname.as_str()) {
         ("GET", "/v1/health") => health::handle_health(ctx),
@@ -354,8 +367,6 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         ("GET", path) if path.starts_with("/v1/library/resources/") => {
             library_resource_files::handle_library_resource_subpath(request, &target, ctx)?
         }
-        ("GET", "/v1/profiles/cloud") => profile_cloud::handle_browse(request, ctx)?,
-        ("POST", "/v1/profiles/cloud/pull") => profile_cloud::handle_pull(request, ctx)?,
         ("GET", "/v1/profiles/stash") => stash::handle_stash_list(request, ctx),
         ("POST", "/v1/profiles/stash") => stash::handle_stash_push(request, ctx),
         ("POST", "/v1/profiles/stash/pop") => stash::handle_stash_restore(request, ctx, true),
@@ -503,9 +514,6 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         // These compare `request.method` as it is: another case is handed back.
-        (_, path) if cloud_signed_out::owns(&request.method, path) => {
-            cloud_signed_out::handle_signed_out(request, &target, ctx)?
-        }
         ("POST", "/v1/approve") if request.method == "POST" => {
             executable_grant::handle_grant(request, GrantSide::Allow, ctx)?
         }

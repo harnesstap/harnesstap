@@ -1,0 +1,28 @@
+[package]
+name = "agent-commands-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+description = "The Desktop sidecar's routes that share their work with the CLI's commands: the catalogs, the updates and the applies"
+
+[dependencies]
+agent-rs = { path = "../agent-rs" }
+apm-bundle-rs = { path = "../apm-bundle-rs" }
+cli-rs = { path = "../cli-rs" }
+cloud-rs = { path = "../cloud-rs" }
+db-rs = { path = "../db-rs" }
+emit-rs = { path = "../emit-rs" }
+js-json-rs = { path = "../js-json-rs" }
+models-rs = { path = "../models-rs" }
+plugin-model-rs = { path = "../plugin-model-rs" }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+regex = "1"
+sha2 = "0.10"
+toml = "0.8"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
