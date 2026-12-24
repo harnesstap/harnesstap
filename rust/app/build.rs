@@ -1,9 +1,7 @@
-//! Bakes the version the way tsup bakes `__HT_VERSION__`: `package.json` version, plus
+//! Bakes the version: `package.json` version, plus
 //! `-dev+<sha>` unless `HT_RELEASE=1` or `HARNESSTAP_RELEASE=1` (`src/version.ts`).
 
-// `version-rs`'s port, compiled into the build script instead of linked as a build
-// dependency: `version-rs` is also a dependency, and its `cdylib` target has no hash in its
-// file names, so the two builds of it raced on the same files (cargo#6313).
+// `version-rs`'s port, compiled into the build script instead of linked as a build dependency.
 #[allow(dead_code)]
 #[path = "../version-rs/src/port.rs"]
 mod port;

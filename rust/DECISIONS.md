@@ -327,3 +327,29 @@ Other differences:
 
 Consequences: the Desktop app already sends the token on every call. Packaging and
 launching `ht-agent` is a separate change.
+
+## ADR-035: One npm package holds every native binary (proposed)
+
+Context: users install the CLI with npm, Bun or Homebrew, all from the npm package
+`harnesstap`. That package must now start a native binary.
+
+Options:
+- One package with every platform's binary and a small launcher.
+- One optional package per platform. Smaller downloads, but several new npm names to own
+  and to publish together.
+- A script that downloads the binary at install time. Fails where install scripts or the
+  network are off.
+
+Decision: the first one.
+- The package holds the macOS and Linux binaries for x64 and arm64, and `dist/bin.js`,
+  which starts the right one and passes on its exit code and signals.
+- No runtime dependency and no install script. The original compiled SQLite at install
+  time on some machines; this one never does.
+- The Linux binaries are static (musl), so one build serves every distribution.
+- `prepublishOnly` refuses a package with a missing binary or another version. The release
+  workflow builds each binary on its own runner and publishes only once it has them all.
+- `ht-agent` is not in the npm package: the Desktop bundle carries it.
+
+Consequences: a download of about 40 MB for four platforms, instead of a small package and
+its dependencies. The JavaScript library entry point is gone with the bundle; the package
+only ever documented the commands. `bin`, `engines` and the package name do not change.

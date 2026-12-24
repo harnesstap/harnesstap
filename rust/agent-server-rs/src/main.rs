@@ -1,5 +1,4 @@
-//! `ht-agent`, the Desktop sidecar (`src/agent/entry.ts`). Development only: the Desktop app still
-//! ships and starts the original.
+//! `ht-agent`, the Desktop sidecar.
 
 mod fatal;
 mod files;
