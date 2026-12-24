@@ -40,7 +40,7 @@ use plugin_model_rs::composition::{AddAttachment, CompositionHost, add_plugin_at
 use plugin_model_rs::{CreatePluginInput, create_plugin, get_plugin};
 use serde_json::{Map, Value, json};
 
-use super::add::{Skill, root_locale, staged_checkout};
+use super::add::{Skill, staged_checkout};
 use super::clone::Staged;
 use super::resource::wizard;
 use super::{Ctx, Printed, print_json, reworded, thrown};
@@ -108,7 +108,6 @@ pub(super) fn install(
     };
     let (create, plugin) = (text("createPlugin")?, text("plugin")?);
     if text("method")? == Some("copy")
-        || !root_locale(ctx)
         || (!json && !ctx.answers(true))
         || (!flag("yes") && !all && names.is_none() && wizard(ctx, json))
     {

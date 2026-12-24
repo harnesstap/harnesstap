@@ -367,25 +367,31 @@ fn environment_edits(ctx: &Ctx, mut call: ActionCall) -> Option<Next> {
     }
 }
 
+/// Asks where the plugin is published. The catalogs it goes to now are checked, and only a
+/// changed answer is written, as a list: opening a plugin to every catalog stays `--clear`.
 fn bindings(ctx: &Ctx, mut call: ActionCall) -> Option<Next> {
-    let catalogs = super::plugin_catalog::selectors(ctx)?;
+    let name = call.args.first().and_then(Value::as_str).unwrap_or("");
+    let (catalogs, listed) = super::plugin_catalog::choices(ctx, name)?;
     if !catalogs.is_empty() {
-        let all: Vec<usize> = (0..catalogs.len()).collect();
-        let picked = answer!(multi_select(
-            ctx,
-            "Where should it be published?",
-            &catalogs,
-            &all
-        ));
+        let labels: Vec<String> = catalogs.iter().map(|(name, _)| name.clone()).collect();
+        let held: Vec<usize> = (0..catalogs.len()).filter(|i| catalogs[*i].1).collect();
+        let message = if listed {
+            "Where should it be published?"
+        } else {
+            "Where should it be published? (now: every registered catalog)"
+        };
+        let mut picked = answer!(multi_select(ctx, message, &labels, &held));
+        picked.sort_unstable();
         if picked.is_empty() {
             return Some(Next::Stop(fail("Pick at least one catalog.", &[])));
         }
-        if picked.len() == catalogs.len() {
-            options(&mut call).insert("clear".into(), json!(true));
-        } else {
-            let some: Vec<&str> = picked.iter().map(|i| catalogs[*i].as_str()).collect();
-            options(&mut call).insert("add".into(), json!(some));
+        if picked == held {
+            let mut out = Printed::styled();
+            out.info("Nothing changed.");
+            return Some(Next::Stop(out));
         }
+        let some: Vec<&String> = picked.iter().map(|i| &labels[*i]).collect();
+        options(&mut call).insert("add".into(), json!(some));
     }
     Some(Next::Run {
         call,

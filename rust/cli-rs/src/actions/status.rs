@@ -680,7 +680,7 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
             joined if joined.is_empty() => "(no platforms)".to_owned(),
             joined => joined,
         };
-        let when = clock.relative(parse_iso_ms(&row.applied_at)?)?;
+        let when = clock.relative(parse_iso_ms(&row.applied_at)?);
         let meta = theme().style(Token::Muted, &format!("{platforms} · {when}"));
         out.log(&format!("  {meta}"));
     }

@@ -489,7 +489,7 @@ fn render_section(
             }
             cells.push(format!("  {}", row.human_name));
             cells.push(list_namespace(&row.resource));
-            cells.push(clock.relative(row.updated_ms)?);
+            cells.push(clock.relative(row.updated_ms));
             cells.iter().all(|c| printable(c)).then_some(cells)
         })
         .collect::<Option<Vec<_>>>()?;
@@ -604,53 +604,14 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 }
 
 /// `Date.now()` and the local time zone.
-pub(super) struct Clock<'a> {
+pub(super) struct Clock {
     now_ms: i64,
-    pub(super) utc: bool,
-    /// Tells the local time when the zone is one the C library reads as V8 does.
-    zone: Option<&'a db_rs::connection::Db>,
+    utc: bool,
 }
 
-impl<'a> Clock<'a> {
-    /// The clock with the machine's time zone, read through SQLite's `localtime` (the C
-    /// library's). A `TZ` that is not the name of a zone file here stays unknown: V8 and the C
-    /// library may read it differently.
-    pub(super) fn local(
-        host: &dyn crate::Host,
-        db: &'a db_rs::connection::Db,
-    ) -> Option<Clock<'a>> {
-        let mut clock = Clock::now(host)?;
-        let known = host.var("TZ").is_none_or(|tz| {
-            tz.starts_with(|c: char| c.is_ascii_alphabetic())
-                && !tz.contains("..")
-                && std::path::Path::new("/usr/share/zoneinfo")
-                    .join(&tz)
-                    .is_file()
-        });
-        clock.zone = known.then_some(db);
-        Some(clock)
-    }
-
-    /// `YYYY-MM-DD HH:MM:SS` in the local time zone. `None` for an unknown zone, and for a year
-    /// SQLite maps to another before asking the C library.
-    fn local_time(&self, ms: i64) -> Option<String> {
-        let (year, ..) = civil_from_days(ms.div_euclid(86_400_000));
-        if !(1971..2037).contains(&year) {
-            return None;
-        }
-        self.zone?
-            .conn
-            .query_row(
-                "SELECT strftime('%Y-%m-%d %H:%M:%S', ?1, 'unixepoch', 'localtime')",
-                [ms.div_euclid(1000)],
-                |row| row.get(0),
-            )
-            .ok()
-    }
-
-    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock<'a>> {
+impl Clock {
+    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock> {
         Some(Clock {
-            zone: None,
             now_ms: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .ok()?
@@ -661,30 +622,45 @@ impl<'a> Clock<'a> {
         })
     }
 
-    /// `formatAbsoluteTime(ms, { includeTime: true })`. `None` in an unknown zone.
-    pub(super) fn absolute(&self, ms: i64) -> Option<String> {
+    /// `formatAbsoluteTime(ms, { includeTime: true })`: `YYYY-MM-DD HH:MM:SS` in the machine's
+    /// time zone, read through SQLite's `localtime` (the C library's); UTC for a year it does
+    /// not cover.
+    pub(super) fn absolute(&self, ms: i64) -> String {
         const DAY: i64 = 86_400_000;
-        if !self.utc {
-            return self.local_time(ms);
-        }
         let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
+        let local = || {
+            rusqlite::Connection::open_in_memory()
+                .ok()?
+                .query_row(
+                    "SELECT strftime('%Y-%m-%d %H:%M:%S', ?1, 'unixepoch', 'localtime')",
+                    [ms.div_euclid(1000)],
+                    |row| row.get(0),
+                )
+                .ok()
+        };
+        if !self.utc
+            && (1971..2037).contains(&y)
+            && let Some(text) = local()
+        {
+            return text;
+        }
         let secs = ms.rem_euclid(DAY) / 1000;
-        Some(format!(
+        format!(
             "{y}-{m:02}-{d:02} {:02}:{:02}:{:02}",
             secs / 3600,
             secs / 60 % 60,
             secs % 60
-        ))
+        )
     }
 
-    /// `formatRelativeTime`. `None` for an absolute date in an unknown zone.
-    pub(super) fn relative(&self, ms: i64) -> Option<String> {
+    /// `formatRelativeTime`.
+    pub(super) fn relative(&self, ms: i64) -> String {
         const MINUTE: i64 = 60_000;
         const HOUR: i64 = 60 * MINUTE;
         const DAY: i64 = 24 * HOUR;
         let diff = self.now_ms - ms;
         let ago = |n: i64, noun: &str| format!("{n} {noun}{} ago", if n == 1 { "" } else { "s" });
-        Some(if diff < MINUTE {
+        if diff < MINUTE {
             ago((diff.div_euclid(1000)).max(1), "second")
         } else if diff < HOUR {
             ago(diff / MINUTE, "minute")
@@ -692,12 +668,9 @@ impl<'a> Clock<'a> {
             ago(diff / HOUR, "hour")
         } else if diff <= 30 * DAY {
             ago(diff / DAY, "day")
-        } else if self.utc {
-            let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
-            format!("{y}-{m:02}-{d:02}")
         } else {
-            self.local_time(ms)?.split(' ').next()?.to_owned()
-        })
+            self.absolute(ms)[..10].to_owned()
+        }
     }
 }
 
@@ -892,37 +865,16 @@ mod tests {
     #[test]
     fn relative_time_like_format_ts() {
         let at = parse_iso_ms("2026-03-01T12:00:00.000Z").unwrap();
-        let clock = |now_ms, utc| Clock {
-            now_ms,
-            utc,
-            zone: None,
-        };
-        assert_eq!(
-            clock(at - 5_000, true).relative(at).unwrap(),
-            "1 second ago"
-        );
-        assert_eq!(
-            clock(at + 59_999, true).relative(at).unwrap(),
-            "59 seconds ago"
-        );
-        assert_eq!(
-            clock(at + 60_000, true).relative(at).unwrap(),
-            "1 minute ago"
-        );
-        assert_eq!(
-            clock(at + 7_200_000, true).relative(at).unwrap(),
-            "2 hours ago"
-        );
+        let clock = |now_ms, utc| Clock { now_ms, utc };
+        assert_eq!(clock(at - 5_000, true).relative(at), "1 second ago");
+        assert_eq!(clock(at + 59_999, true).relative(at), "59 seconds ago");
+        assert_eq!(clock(at + 60_000, true).relative(at), "1 minute ago");
+        assert_eq!(clock(at + 7_200_000, true).relative(at), "2 hours ago");
         let day = 86_400_000;
-        assert_eq!(
-            clock(at + 30 * day, false).relative(at).unwrap(),
-            "30 days ago"
-        );
-        assert_eq!(
-            clock(at + 31 * day, true).relative(at).unwrap(),
-            "2026-03-01"
-        );
-        assert!(clock(at + 31 * day, false).relative(at).is_none());
+        assert_eq!(clock(at + 30 * day, false).relative(at), "30 days ago");
+        assert_eq!(clock(at + 31 * day, true).relative(at), "2026-03-01");
+        let local = clock(at + 31 * day, false).absolute(at);
+        assert!(local.starts_with("2026-0") && local.len() == 19, "{local}");
     }
 
     #[test]

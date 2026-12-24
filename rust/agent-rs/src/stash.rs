@@ -80,6 +80,15 @@ fn filtered(entry: &JsonValue, key: &str, keep: impl Fn(&JsonValue) -> bool) -> 
     }
 }
 
+/// A stashed file: its path, its text and its permissions when they are not the usual ones.
+fn stashed_file(home: &str, path: &str) -> Option<Value> {
+    let mut file = json!({ "path": path, "content": read_home_file(home, path)? });
+    if let Some(mode) = unusual_mode(&posix_resolve(home, path)) {
+        file["mode"] = mode.into();
+    }
+    Some(file)
+}
+
 /// `buildContentsFromResources`.
 fn contents_of(resources: Vec<Value>) -> Value {
     let mut counts: Vec<(String, usize)> = Vec::new();
@@ -404,15 +413,8 @@ pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
             {
                 continue;
             }
-            if let Some(content) = read_home_file(&home, path) {
-                let mut file = json!({
-                    "path": path,
-                    "content": content,
-                    "platform": result.platform_id,
-                });
-                if let Some(mode) = unusual_mode(&posix_resolve(&home, path)) {
-                    file["mode"] = mode.into();
-                }
+            if let Some(mut file) = stashed_file(&home, path) {
+                file["platform"] = json!(result.platform_id);
                 files.push(file);
             }
         }
@@ -453,7 +455,7 @@ pub fn stash_changes(ctx: &Ctx, changes: &[String]) -> Outcome<Value> {
     let home = home_root(ctx)?;
     let files: Vec<Value> = changes
         .iter()
-        .filter_map(|path| Some(json!({ "path": path, "content": read_home_file(&home, path)? })))
+        .filter_map(|path| stashed_file(&home, path))
         .collect();
     if files.is_empty() {
         return refused("No unsaved changes to stash.");

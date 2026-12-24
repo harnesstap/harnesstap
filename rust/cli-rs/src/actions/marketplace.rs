@@ -329,7 +329,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let stored = |name: &str| stored_catalog(&dir, name);
         return search_in(call, json, &marketplaces, stored);
     }
-    if !ctx.answers(!json) || !super::add::root_locale(ctx) {
+    if !ctx.answers(!json) {
         return None;
     }
     marketplace_refresh::supported(&marketplaces)?;

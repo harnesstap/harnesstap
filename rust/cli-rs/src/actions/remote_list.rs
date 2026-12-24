@@ -281,7 +281,7 @@ fn rank(plugin: &Value, q: &str) -> usize {
 fn table(plugins: &[Value], clock: Option<&Clock>) -> String {
     let rows = plugins.iter().map(|p| {
         let at = field(p, "updatedAt");
-        let updated = parse_iso_ms(at).and_then(|ms| clock?.relative(ms));
+        let updated = parse_iso_ms(at).and_then(|ms| Some(clock?.relative(ms)));
         let updated = updated.unwrap_or_else(|| if at.is_empty() { ": " } else { at }.to_owned());
         [
             key(p),

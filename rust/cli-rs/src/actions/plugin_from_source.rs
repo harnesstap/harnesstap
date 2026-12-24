@@ -28,7 +28,7 @@ use ui_rs::Token;
 use apm_rs::targets::assert_supported_harness_targets;
 use db_rs::connection::Db;
 
-use super::add::{Skill, root_locale, staged_checkout};
+use super::add::{Skill, staged_checkout};
 use super::add_install::{
     Held, make_links, plan_install, raise, read_import, record_install, select,
 };
@@ -155,7 +155,6 @@ pub(super) fn create(
     };
     if excluded
         || (options.install && options.copy)
-        || !root_locale(ctx)
         || (!json && !ctx.answers(true))
         || (flag("interactive") && !flag("yes") && wizard(ctx, json))
     {

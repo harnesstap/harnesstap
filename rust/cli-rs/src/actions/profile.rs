@@ -282,8 +282,8 @@ fn print_drift(out: &mut Printed, active: &str, drift: &GlobalDrift, missing: &[
         out.warn(&undriven_lines(warning));
         return;
     }
-    let name = theme().style(Token::Accent, active);
-    let use_command = format!("ht profile use {}", shell_quote(active));
+    let name = theme().style(Token::Accent, &undriven(active));
+    let use_command = format!("ht profile use {}", shell_quote(&undriven(active)));
     let files = |count: usize| match count {
         1 => "1 file differs".to_owned(),
         _ => format!("{count} files differ"),
@@ -332,7 +332,7 @@ fn print_drift(out: &mut Printed, active: &str, drift: &GlobalDrift, missing: &[
     }
     for row in missing {
         let harness = platforms_rs::get_platform(row.harness).map_or(row.harness, |p| p.name);
-        let id = &row.id;
+        let id = undriven(&row.id);
         out.info(&match row.kind {
             "plugin" => format!("Plugin {id} is not installed in {harness}."),
             _ => format!("MCP server {id} is missing or different in {harness}."),
@@ -345,10 +345,11 @@ fn print_drift(out: &mut Printed, active: &str, drift: &GlobalDrift, missing: &[
 
 /// A changed file, and why apply keeps it (`keptStatusReason`).
 fn print_change(out: &mut Printed, change: &DriftChange) {
+    let path = undriven(&change.path);
     out.log(&match change.removal_group {
-        None => format!("  {}", change.path),
-        Some("owned_modified") => format!("  {}   you changed it", change.path),
-        Some(_) => format!("  {}   not made by HarnessTap", change.path),
+        None => format!("  {path}"),
+        Some("owned_modified") => format!("  {path}   you changed it"),
+        Some(_) => format!("  {path}   not made by HarnessTap"),
     });
 }
 

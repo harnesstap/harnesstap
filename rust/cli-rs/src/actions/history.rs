@@ -95,7 +95,7 @@ pub(super) fn history(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 fn table(snapshots: &[Snapshot], show_id: bool, clock: &Clock) -> Option<Printed> {
     let mut rows = Vec::new();
     for s in snapshots {
-        let when = clock.relative(parse_iso_ms(&s.created_at)?)?;
+        let when = clock.relative(parse_iso_ms(&s.created_at)?);
         let label = visible(&s.label);
         if !printable(&label) {
             return None;

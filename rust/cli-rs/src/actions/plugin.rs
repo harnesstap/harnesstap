@@ -631,7 +631,7 @@ fn render_show(
         .collect();
     let dependencies = list_dependencies(mctx, &plugin.id).ok()?;
     let configured = configured(mctx, selector, plugin)?;
-    let clock = Clock::local(host, mctx.db)?;
+    let clock = Clock::now(host)?;
     let updated = parse_iso_ms(&plugin.updated_at)?;
 
     // summarizeResourceTypes
@@ -706,11 +706,7 @@ fn render_show(
     }
     rows.push((
         "Updated",
-        format!(
-            "{} ({})",
-            clock.relative(updated)?,
-            clock.absolute(updated)?
-        ),
+        format!("{} ({})", clock.relative(updated), clock.absolute(updated)),
     ));
 
     let theme = theme();

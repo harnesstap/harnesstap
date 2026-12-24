@@ -54,7 +54,7 @@ pub(super) fn from_github(
     let flag = |key| opt(key).is_some_and(truthy);
     let list = flag("list");
     if list {
-        if (!json && !ctx.answers(true)) || !root_locale(ctx) {
+        if !json && !ctx.answers(true) {
             return None;
         }
     } else if flag("global") || opt("project").is_some() {
@@ -108,17 +108,6 @@ pub(super) fn from_github(
         }
     }
     Some(out)
-}
-
-/// Whether `localeCompare` sorts in the root order `collate_rs` has (`C`, `POSIX`, English):
-/// it follows the locale.
-pub(super) fn root_locale(ctx: &Ctx) -> bool {
-    let root_order = |v: &str| {
-        v.is_empty() || v == "C" || v == "POSIX" || v.starts_with("C.") || v.starts_with("en")
-    };
-    ["LC_ALL", "LC_COLLATE", "LC_MESSAGES", "LANG"]
-        .iter()
-        .all(|n| ctx.host.var(n).is_none_or(|v| root_order(&v)))
 }
 
 /// `resolveSkillPackageCheckout` of a GitHub shorthand: the skills, or what it throws.
