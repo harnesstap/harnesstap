@@ -116,6 +116,9 @@ fn settle(test: &str, what: &str, found: &[String]) {
 
 /// A mismatch between two JSON states as the paths that differ, any other text as it is.
 fn compact(text: &str) -> String {
+    // The lockfile inside an archive holds the time it was packed; `pack_fixtures` reads archives.
+    let archive = regex::Regex::new(r#"String\("PK(?:[^"\\]|\\.)*"\)"#).unwrap();
+    let text = &*archive.replace_all(text, r#"String("<archive>")"#);
     let Some((label, rest)) = text.split_once("\n  want ") else {
         return text.to_owned();
     };
@@ -6421,6 +6424,9 @@ fn cluster_runs_match_the_original() {
     let base = "/tmp/ht-cli-clusters-rs";
     let _ = std::fs::remove_dir_all(base);
     make_repos(&fixtures.repos);
+    // curl words a refused connection its own way in each version.
+    let refused = regex::Regex::new(r"Failed to connect to .*? server").unwrap();
+    let curl = |text: &str| refused.replace_all(text, "<no connection>").into_owned();
     let (mut handed_back, mut failures) = (Vec::new(), Vec::new());
     for (i, run) in fixtures.runs.iter().enumerate() {
         // It would write at the root of this machine's disk.
@@ -6459,11 +6465,16 @@ fn cluster_runs_match_the_original() {
                 code,
                 ..
             } => {
-                let got = (norm(&stdout, &home, true), norm(&stderr, &home, true), code);
-                if got != (run.stdout.clone(), run.stderr.clone(), run.code) {
+                let got = (
+                    norm(&stdout, &home, true),
+                    curl(&norm(&stderr, &home, true)),
+                    code,
+                );
+                let stderr = curl(&run.stderr);
+                if got != (run.stdout.clone(), stderr.clone(), run.code) {
                     failures.push(format!(
                         "{label}\n  want ({}) {:?} {:?}\n  got  ({}) {:?} {:?}",
-                        run.code, run.stdout, run.stderr, got.2, got.0, got.1
+                        run.code, run.stdout, stderr, got.2, got.0, got.1
                     ));
                 }
                 let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
@@ -7236,7 +7247,9 @@ fn tty_runs_match_the_original() {
     let handed_back =
         std::sync::Mutex::new(std::collections::BTreeMap::<String, (usize, usize)>::new());
     // `TTY_ONLY=small` replays one group.
-    let only = std::env::var("TTY_ONLY").ok();
+    let only = std::env::var("TTY_ONLY")
+        .ok()
+        .filter(|only| !only.is_empty());
     for (name, plain, tty) in TTY_GROUPS {
         if only.as_deref().is_some_and(|only| only != name) {
             continue;
@@ -7343,8 +7356,14 @@ fn tty_runs_match_the_original() {
                         fail(first_difference(&want, &got));
                     }
                     let mask = |s: &Value| attachments_unordered(mask_imports(s.clone()));
-                    if !run.prompted && mask(&after) != mask(left) {
-                        fail("left other files or rows".to_string());
+                    let (after, left) = (mask(&after), mask(left));
+                    if !run.prompted && after != left {
+                        let mut paths = Vec::new();
+                        differences("", &left, &after, &mut paths);
+                        for path in &mut paths {
+                            path.truncate(path.find(": want ").unwrap());
+                        }
+                        fail(format!("left other files or rows: {}", paths.join(", ")));
                     }
                 }
                 None => {

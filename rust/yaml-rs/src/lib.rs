@@ -131,9 +131,7 @@ fn parse_with(source: &str, shared: bool) -> Result<(Value, SharedGroups), YamlE
         ));
     }
     if declares_yaml_1_1(source) {
-        return Err(YamlError::Unsupported(
-            "a %YAML 1.1 document".into(),
-        ));
+        return Err(YamlError::Unsupported("a %YAML 1.1 document".into()));
     }
     let mut patched: Option<String> = None;
     loop {

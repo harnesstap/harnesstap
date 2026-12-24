@@ -104,13 +104,14 @@ struct Counts {
     roots_held: usize,
     plugins: usize,
     plugins_error: usize,
+    as_written: usize,
     pins: usize,
     bare: usize,
     prepare: usize,
 }
 
 /// Resolution, then the pins and their validation, as the recorder ran them in one `try`.
-fn applied(ctx: &Ctx, roots: RootSelectors, call: &Value, counts: &mut Counts) {
+fn applied(ctx: &Ctx, sql: &str, roots: RootSelectors, call: &Value, counts: &mut Counts) {
     let locked: Option<HashMap<String, String>> = call.get("locked").map(|l| {
         l.as_object()
             .unwrap()
@@ -132,7 +133,21 @@ fn applied(ctx: &Ctx, roots: RootSelectors, call: &Value, counts: &mut Counts) {
         }
         Ok(out)
     };
-    match run() {
+    // A version that is no semver is asked for as written, where the original refuses it (ADR-033).
+    let refused = call["pluginsError"]["message"]
+        .as_str()
+        .and_then(|m| m.strip_prefix("Invalid version constraint: "));
+    let result = run();
+    if refused.is_some_and(|v| sql.contains(&format!("'{v}'"))) {
+        let same = matches!(&result, Err(e) if thrown(e).is_some_and(|got| {
+            without_ephemeral_root(got) == without_ephemeral_root(error_of(&call["pluginsError"]))
+        }));
+        if !same {
+            counts.as_written += 1;
+            return;
+        }
+    }
+    match result {
         Ok(got) => {
             let names = &call["names"];
             assert!(
@@ -184,7 +199,7 @@ fn apply_resolution_matches_the_original() {
                             "{names:?}"
                         );
                         counts.roots += 1;
-                        applied(ctx, roots, call, &mut counts);
+                        applied(ctx, sql, roots, call, &mut counts);
                     }
                     Err(ApplyError::Held(_)) => {
                         // Held only where the original failed (the network is refused here).
@@ -208,7 +223,14 @@ fn apply_resolution_matches_the_original() {
             let pins = collect_plugin_pins_for_prepare(ctx, &ids).unwrap();
             assert_eq!(serde_json::to_value(&pins).unwrap(), prepare["pins"]);
             match prepare_plugin_pins_for_apply(ctx, &pins_of(&prepare["pins"]), None, true) {
-                Ok(issues) => assert_eq!(serde_json::to_value(issues).unwrap(), prepare["issues"]),
+                Ok(issues) => {
+                    // The original finds a version that is no semver different from itself (ADR-033).
+                    let mut want = prepare["issues"].clone();
+                    want.as_array_mut()
+                        .unwrap()
+                        .retain(|i| i["constraint"] != i["installed"]);
+                    assert_eq!(serde_json::to_value(issues).unwrap(), want);
+                }
                 Err(e) => assert_eq!(thrown(&e), Some(error_of(&prepare["error"]))),
             }
             counts.prepare += 1;
@@ -221,7 +243,8 @@ fn apply_resolution_matches_the_original() {
             roots_error: 164,
             roots_held: 490,
             plugins: 390,
-            plugins_error: 938,
+            plugins_error: 853,
+            as_written: 85,
             pins: 13,
             bare: 231,
             prepare: 80,
