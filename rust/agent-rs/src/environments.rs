@@ -23,6 +23,22 @@ use crate::body::request_text;
 use crate::boot::{model, open_library};
 use crate::{Ctx, Request, Response, Target, apply_lock_held};
 
+/// The names every plain object inherits: an update that leaves one out keeps it, and the status
+/// finds it different where the process does not set it.
+const INHERITED: [&str; 11] = [
+    "__defineGetter__",
+    "__defineSetter__",
+    "__lookupGetter__",
+    "__lookupSetter__",
+    "constructor",
+    "hasOwnProperty",
+    "isPrototypeOf",
+    "propertyIsEnumerable",
+    "toLocaleString",
+    "toString",
+    "valueOf",
+];
+
 /// `GET /v1/environments`.
 pub(crate) fn handle_environments_list(request: &Request, ctx: &Ctx) -> Response {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
@@ -156,14 +172,17 @@ fn answer(
 /// `resolveEnvironmentOrThrow`, its errors as `mapEnvironmentError` answers them. The selector is a
 /// name, an id or the start of one, never a pattern.
 fn resolve(mctx: &models_rs::Ctx, selector: &str) -> Result<Environment, Response> {
-    if selector.contains(['%', '_'])
-        && env_model::get_environment_by_name(mctx, selector)
-            .map_err(failed)?
-            .is_none()
-    {
-        return Err(not_found(selector));
-    }
     match resolve_environment_selector(mctx, selector).map_err(failed)? {
+        // `%` and `_` in a selector are not patterns: only a name or an id prefix finds one.
+        EnvironmentLookup::Found { environment }
+            if environment.name != selector
+                && !environment
+                    .id
+                    .to_ascii_lowercase()
+                    .starts_with(&selector.to_ascii_lowercase()) =>
+        {
+            Err(not_found(selector))
+        }
         EnvironmentLookup::Found { environment } => Ok(environment),
         EnvironmentLookup::NotFound => Err(not_found(selector)),
         EnvironmentLookup::Ambiguous { matches } => {
@@ -273,6 +292,10 @@ fn drift(
     let mut drift = Vec::new();
     for (key, want) in entries {
         let actual = ctx.env.var(key);
+        if actual.is_none() && INHERITED.contains(&key.as_str()) {
+            drift.push(json!({ "key": key, "expected": want, "kind": "mismatch" }));
+            continue;
+        }
         let kind = match &actual {
             None => "missing",
             Some(actual) if Some(actual.as_str()) != want.as_str() => "mismatch",
@@ -635,6 +658,7 @@ fn update(
         map.map_or_else(Vec::new, |m| m.keys().cloned().collect())
     };
     let values = &current["values"];
+    let inherited = |key: &str| INHERITED.contains(&key);
     let listed = |key: &str| values[key].as_array().cloned().unwrap_or_default();
 
     let tx = db.conn.unchecked_transaction().map_err(failed)?;
@@ -647,7 +671,7 @@ fn update(
             .map_err(failed)?;
     }
     for key in keys(values.get("env_vars")) {
-        if !next.env_vars.iter().any(|(k, _)| *k == key) {
+        if !inherited(&key) && !next.env_vars.iter().any(|(k, _)| *k == key) {
             env_model::remove_environment_env_var(mctx, id, &key).map_err(failed)?;
         }
     }
@@ -655,7 +679,7 @@ fn update(
         env_model::upsert_environment_env_var(mctx, id, key, value).map_err(failed)?;
     }
     for key in keys(current.get("secret_refs")) {
-        if !next.secrets.iter().any(|[k, ..]| *k == key) {
+        if !inherited(&key) && !next.secrets.iter().any(|[k, ..]| *k == key) {
             env_model::remove_secret_ref_from_environment(mctx, id, &key).map_err(failed)?;
         }
     }
@@ -833,7 +857,11 @@ mod tests {
         let home = home("environment-routes");
         let project = r#"{"name":"n","mode":"from-project","projectPath":"/p"}"#;
         assert_eq!(home.held("POST", "/v1/environments", project), Some(400));
-        for name in ["nope", "%25", "%zz"] {
+        // The end of an id behind a `%`: a pattern would find that environment.
+        let (_, shown) = home.json("GET", "/v1/environments/prod", "");
+        let id = shown["environment"]["id"].as_str().unwrap();
+        let end = format!("%25{}", &id[id.len() - 4..]);
+        for name in ["nope", end.as_str(), "%zz"] {
             let path = format!("/v1/environments/{name}");
             for (method, path) in [
                 ("GET", path.clone()),
@@ -859,9 +887,9 @@ mod tests {
         std::fs::remove_file(&lock).unwrap();
     }
 
-    /// Names every JavaScript object has are names like the others.
+    /// An update that leaves out a name every object inherits keeps it.
     #[test]
-    fn any_variable_name_is_kept_and_removed() {
+    fn any_variable_name_is_kept() {
         let home = home("environment-names");
         let prod = "/v1/environments/prod";
         let vars = r#"{"env_vars":{"__proto__":"x","constructor":"y"}}"#;
@@ -873,7 +901,7 @@ mod tests {
             (&json!("x"), &json!("y"))
         );
         let (_, body) = home.json("PUT", prod, "{}");
-        assert_eq!(body["values"]["env_vars"], json!({}));
+        assert_eq!(body["values"]["env_vars"], json!({ "constructor": "y" }));
         assert_eq!(home.call("DELETE", "/v1/environments/short", ""), Some(200));
     }
 

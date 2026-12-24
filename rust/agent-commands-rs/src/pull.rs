@@ -149,6 +149,7 @@ fn pull(ctx: &Ctx, pull: &Pull, profile: bool, unauthorized: Response) -> Result
             config,
             mctx: &mctx,
             left_out: Vec::new(),
+            created: Vec::new(),
         };
         install(&mut source, &of, pull.rename.as_deref(), profile)
     });
