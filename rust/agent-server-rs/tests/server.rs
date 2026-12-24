@@ -150,6 +150,29 @@ fn a_path_the_routes_would_read_another_way_is_refused() {
     }
 }
 
+/// Closing with an unread body resets the connection, and the client loses the answer.
+#[test]
+fn a_refusal_reaches_a_client_still_sending_its_body() {
+    let agent = Agent::start("late-body", 18074);
+    for (host, status) in [("localhost", "400"), ("example.com", "403")] {
+        let mut stream = TcpStream::connect(("127.0.0.1", agent.port)).unwrap();
+        let limit = Some(Duration::from_secs(20));
+        stream.set_read_timeout(limit).unwrap();
+        write!(
+            stream,
+            "GET /v1/x/../y HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\nContent-Length: 4\r\n\r\n"
+        )
+        .unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+        stream.write_all(b"{").unwrap();
+        std::thread::sleep(Duration::from_millis(50));
+        stream.write_all(b"  }").unwrap();
+        let mut answer = String::new();
+        stream.read_to_string(&mut answer).unwrap();
+        assert_eq!(&answer[9..12], status, "{host}");
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn its_files_are_private_and_a_taken_port_is_left() {
