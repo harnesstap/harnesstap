@@ -37,7 +37,7 @@
     "project_harnesses": [],
     "project_plugins": [],
     "projects": [
-      "[\"seed-bare\",\"\",\"path:/private/tmp/ht-agent-projects/profile-restore-file/bare\",\"bare\",\"/tmp/ht-agent-projects/profile-restore-file/bare\",\"\",\"[TS]\"]"
+      "[\"seed-bare\",\"\",\"path:/tmp/ht-agent-projects/profile-restore-file/bare\",\"bare\",\"/tmp/ht-agent-projects/profile-restore-file/bare\",\"\",\"[TS]\"]"
     ],
     "resource_materializations": [],
     "resources": [
