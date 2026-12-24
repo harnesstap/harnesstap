@@ -6,8 +6,10 @@
 //! Nothing is removed before its copy is in the stash file, and an entry leaves the stash file
 //! only once its files are back. A dry run writes nothing. Shared configuration files, files that
 //! are not UTF-8 text and files outside the home folder stay where they are. A stash file that
-//! does not parse is never written over (ADR-033).
+//! does not parse is never written over (ADR-033). The stash file is readable by its owner only,
+//! and a stashed file comes back with the permissions it had.
 
+use std::io::Write;
 use std::path::Path;
 
 use db_rs::paths::{posix_join, posix_resolve};
@@ -166,6 +168,48 @@ fn read_raw(path: &str) -> Outcome<Vec<JsonValue>> {
     }
 }
 
+/// Creates the file, which must not exist, for its owner only.
+fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options.open(path)?.write_all(bytes)
+}
+
+/// The permission bits of a file, unless they are the usual `0644`.
+#[cfg(unix)]
+fn unusual_mode(path: &str) -> Option<u32> {
+    let mode =
+        std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(path).ok()?.permissions());
+    Some(mode & 0o777).filter(|m| *m != 0o644)
+}
+
+#[cfg(not(unix))]
+fn unusual_mode(_: &str) -> Option<u32> {
+    None
+}
+
+/// Writes a stashed file back. One that has to be created gets the permissions it had, never
+/// wider ones on the way; one that exists keeps its own.
+fn put_back(path: &Path, content: &str, mode: Option<u32>) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let Some(mode) = mode.filter(|_| !path.exists()) else {
+        return std::fs::write(path, content);
+    };
+    write_private(path, content.as_bytes())?;
+    #[cfg(unix)]
+    std::fs::set_permissions(
+        path,
+        std::os::unix::fs::PermissionsExt::from_mode(mode & 0o777),
+    )?;
+    #[cfg(not(unix))]
+    let _ = mode;
+    Ok(())
+}
+
 /// Replaces the stash file in one step, so a write that fails leaves it as it was.
 fn write_raw(path: &str, entries: Vec<Value>) -> Outcome<()> {
     let text = emit_rs::json::to_file_string(&json!({ "entries": entries }));
@@ -177,10 +221,9 @@ fn write_raw(path: &str, entries: Vec<Value>) -> Outcome<()> {
         if let Some(parent) = target.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        std::fs::write(&aside, text)?;
-        if let Ok(meta) = std::fs::metadata(&target) {
-            std::fs::set_permissions(&aside, meta.permissions())?;
-        }
+        // Left by a process that stopped; the apply lock is held.
+        let _ = std::fs::remove_file(&aside);
+        write_private(Path::new(&aside), text.as_bytes())?;
         std::fs::rename(&aside, &target)
     })();
     written.map_err(|e| {
@@ -363,11 +406,15 @@ pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
                 continue;
             }
             if let Some(content) = read_home_file(&home, path) {
-                files.push(json!({
+                let mut file = json!({
                     "path": path,
                     "content": content,
                     "platform": result.platform_id,
-                }));
+                });
+                if let Some(mode) = unusual_mode(&posix_resolve(&home, path)) {
+                    file["mode"] = mode.into();
+                }
+                files.push(file);
             }
         }
     }
@@ -488,23 +535,26 @@ pub fn restore(ctx: &Ctx, remove: bool, dry_run: bool) -> Outcome<Value> {
         if !plainly_writable(Path::new(&full)) {
             return Err(failed(format!("Cannot write the stashed file: {path}")));
         }
-        targets.push((path.to_owned(), full, text(file, "content").to_owned()));
+        let mode = file["mode"].as_u64().and_then(|m| u32::try_from(m).ok());
+        targets.push((
+            path.to_owned(),
+            full,
+            text(file, "content").to_owned(),
+            mode,
+        ));
     }
     let mut rest = kept(&raw)?;
     rest.remove(at);
     if !dry_run {
-        for (path, full, content) in &targets {
-            let written = Path::new(full)
-                .parent()
-                .map_or(Ok(()), std::fs::create_dir_all)
-                .and_then(|()| std::fs::write(full, content));
-            written.map_err(|e| failed(fs_layer_rs::node_error(&e, "open", path)))?;
+        for (path, full, content, mode) in &targets {
+            put_back(Path::new(full), content, *mode)
+                .map_err(|e| failed(fs_layer_rs::node_error(&e, "open", path)))?;
         }
         if remove {
             write_raw(&stash, rest)?;
         }
     }
-    let restored: Vec<&str> = targets.iter().map(|(p, _, _)| p.as_str()).collect();
+    let restored: Vec<&str> = targets.iter().map(|(p, ..)| p.as_str()).collect();
     Ok(json!({
         "entry": entry,
         "restored": {
@@ -752,6 +802,38 @@ mod tests {
         let left: Value = serde_json::from_str(&home.read(STASH).unwrap()).unwrap();
         assert_eq!(left, json!({ "entries": [{ "later": true }] }));
         assert!(!home.at(LOCK).exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_stash_is_private_and_a_file_comes_back_with_its_permissions() {
+        use std::os::unix::fs::PermissionsExt;
+        let home = Home::new("modes");
+        let skill = ".claude/skills/mine/SKILL.md";
+        let mode = |path: &str| {
+            std::fs::metadata(home.at(path))
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777
+        };
+        let set = |path: &str, mode: u32| {
+            std::fs::set_permissions(home.at(path), std::fs::Permissions::from_mode(mode)).unwrap();
+        };
+        home.write(skill, SKILL);
+        set(skill, 0o600);
+        // A stash file others could read is narrowed.
+        home.write(STASH, r#"{"entries":[]}"#);
+        set(STASH, 0o644);
+        home.with(|ctx| push(ctx, None, false)).unwrap();
+        assert_eq!(home.read(skill), None);
+        assert_eq!(mode(STASH), 0o600);
+        home.with(|ctx| restore(ctx, false, false)).unwrap();
+        assert_eq!(mode(skill), 0o600);
+        // A file that is there keeps its own.
+        set(skill, 0o640);
+        home.with(|ctx| restore(ctx, true, false)).unwrap();
+        assert_eq!((mode(skill), mode(STASH)), (0o640, 0o600));
     }
 
     #[test]
