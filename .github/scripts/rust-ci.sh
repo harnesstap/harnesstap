@@ -86,21 +86,69 @@ run_clippy() {
   return "${failed}"
 }
 
-run_test() {
-  if ! has_crates; then
-    echo "No Cargo.toml files under rust/; skipping test."
-    return 0
+# Tests one crate; arguments after the manifest go to cargo test.
+test_crate() {
+  local manifest="$1" ok=0
+  shift
+  echo "::group::cargo test --manifest-path ${manifest}"
+  drop_unhashed_libs
+  if ! cargo test --manifest-path "${manifest}" --locked "${IGNORE_MSRV[@]}" --no-fail-fast "$@"; then
+    echo "::error::cargo test failed for ${manifest}"
+    ok=1
   fi
-  local manifest failed=0
+  echo "::endgroup::"
+  return "${ok}"
+}
+
+# Every INDEX-th line of COUNT, from 1: the shards together are the whole list.
+shard_lines() {
+  awk -v i="$1" -v n="$2" 'NR % n == i % n'
+}
+
+check_shard() {
+  if ! [[ "$1" =~ ^[1-9][0-9]*$ && "$2" =~ ^[1-9][0-9]*$ ]] || [ "$1" -gt "$2" ]; then
+    echo "::error::bad shard '$1' of '$2'"
+    exit 2
+  fi
+}
+
+# cli-rs holds the bulk of the test time, so its tests are split by name.
+CLI_MANIFEST=rust/cli-rs/Cargo.toml
+
+# Every crate but cli-rs.
+run_test_crates() {
+  check_shard "$1" "$2"
+  local manifest manifests failed=0
+  manifests="$(list_crates | grep -vxF "${CLI_MANIFEST}" | shard_lines "$1" "$2")"
   while IFS= read -r manifest; do
-    echo "::group::cargo test --manifest-path ${manifest}"
-    drop_unhashed_libs
-    if ! cargo test --manifest-path "${manifest}" --locked "${IGNORE_MSRV[@]}"; then
-      echo "::error::cargo test failed for ${manifest}"
-      failed=1
-    fi
-    echo "::endgroup::"
-  done < <(list_crates)
+    [ -n "${manifest}" ] || continue
+    test_crate "${manifest}" || failed=1
+  done <<<"${manifests}"
+  return "${failed}"
+}
+
+# cli-rs: a name that two test binaries share runs in both.
+run_test_cli() {
+  check_shard "$1" "$2"
+  local listing all names=() name
+  drop_unhashed_libs
+  listing="$(cargo test --manifest-path "${CLI_MANIFEST}" --locked "${IGNORE_MSRV[@]}" -- --list --format terse)"
+  all="$(sed -n 's/: test$//p' <<<"${listing}" | LC_ALL=C sort -u)"
+  while IFS= read -r name; do
+    [ -z "${name}" ] || names+=("${name}")
+  done < <(shard_lines "$1" "$2" <<<"${all}")
+  if [ "${#names[@]}" -eq 0 ]; then
+    echo "::error::no cli-rs test in shard $1 of $2"
+    return 1
+  fi
+  echo "shard $1 of $2: ${#names[@]} of $(wc -l <<<"${all}") cli-rs tests"
+  test_crate "${CLI_MANIFEST}" -- --exact "${names[@]}"
+}
+
+run_test() {
+  local failed=0
+  run_test_crates 1 1 || failed=1
+  run_test_cli 1 1 || failed=1
   return "${failed}"
 }
 
@@ -158,7 +206,7 @@ run_replay() {
 }
 
 usage() {
-  echo "usage: $0 fmt|clippy|test|replay|has-crates|has-front-door" >&2
+  echo "usage: $0 fmt|clippy|test|test-crates I N|test-cli I N|replay|has-crates|has-front-door" >&2
   exit 2
 }
 
@@ -166,6 +214,8 @@ case "${1:-}" in
   fmt) run_fmt ;;
   clippy) run_clippy ;;
   test) run_test ;;
+  test-crates) run_test_crates "${2:-}" "${3:-}" ;;
+  test-cli) run_test_cli "${2:-}" "${3:-}" ;;
   replay) run_replay ;;
   has-crates)
     if has_crates; then echo true; else echo false; exit 1; fi
