@@ -32,6 +32,7 @@ mod library;
 mod library_inventory;
 mod library_plugin_attachments;
 mod library_plugin_copy;
+mod library_plugin_import;
 mod library_plugins;
 mod library_resource_create;
 mod library_resource_delete_plan;

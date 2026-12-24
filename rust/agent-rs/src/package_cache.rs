@@ -145,6 +145,25 @@ pub(crate) fn ingest(
     Ok(target)
 }
 
+/// `refreshCachedHostPluginVersion`: the copy of `origin_ref` at `version`, if there is one, made
+/// again from `source`, which may hold new content under the same version.
+pub(crate) fn renew(
+    dot: &str,
+    origin_ref: &str,
+    version: &str,
+    source: &str,
+) -> Result<(), String> {
+    let target = posix_join(&[dot, &relative_dir(origin_ref, version)?]);
+    if target != source
+        && Path::new(&target).is_dir()
+        && is_plugin_install_root(&target)?
+        && is_plugin_install_root(source)?
+    {
+        copy_tree(source, dot, &target)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -30,6 +30,7 @@ dependencies = [
  "node-semver-rs",
  "platforms-rs",
  "plugin-model-rs",
+ "plugin-semver-rs",
  "regex",
  "resolve-rs",
  "rusqlite",

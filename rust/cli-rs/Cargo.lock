@@ -30,6 +30,7 @@ dependencies = [
  "node-semver-rs",
  "platforms-rs",
  "plugin-model-rs",
+ "plugin-semver-rs",
  "resolve-rs",
  "serde_json",
  "serializer-services-rs",

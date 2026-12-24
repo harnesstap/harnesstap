@@ -3,7 +3,7 @@
 //! items and deletion.
 //!
 //! `/fork`, `/duplicate` and `/detach` are in [`library_plugin_copy`], `/attachments` in
-//! [`library_plugin_attachments`].
+//! [`library_plugin_attachments`], the imports in [`library_plugin_import`].
 //!
 //! A detail only reads: it never attaches what an installed package holds
 //! (`ensureUpstreamPluginResources`), and `trackPluginUsed` is not sent. An inner `None` is a
@@ -23,7 +23,9 @@ use crate::boot::{model, open_library};
 use crate::library_inventory::plugin_format_label_for_name;
 use crate::library_resource_files::decode_uri_component;
 use crate::profile_detail::{dependency_views, direct_resource_views, extends_detail};
-use crate::{Ctx, Request, Response, library_plugin_attachments, library_plugin_copy};
+use crate::{
+    Ctx, Request, Response, library_plugin_attachments, library_plugin_copy, library_plugin_import,
+};
 
 const COLLECTION: &str = "/v1/library/plugins";
 
@@ -53,6 +55,11 @@ fn route(request: &Request, pathname: &str, ctx: &Ctx) -> Option<Response> {
     let (selector, action) = match (method, remainder) {
         ("GET", "/heads") => return authorized(request, ctx, || heads(ctx)),
         ("POST", "") => return authorized(request, ctx, || create(request, ctx)),
+        ("POST", "/import-git" | "/import-marketplace") => {
+            return authorized(request, ctx, || {
+                Some(library_plugin_import::handle(request, remainder, ctx))
+            });
+        }
         (_, "" | "/" | "/heads") => return unknown(),
         _ => {
             let remainder = remainder.strip_prefix('/')?;
@@ -173,7 +180,7 @@ fn strings(value: Option<&JsonValue>) -> Option<Vec<String>> {
 }
 
 /// `toPluginHead`.
-fn plugin_head(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Value> {
+pub(crate) fn plugin_head(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Value> {
     let origin = get_plugin_origin(mctx, &plugin.id).ok()?;
     Some(json!({
         "id": plugin.id,
@@ -306,7 +313,7 @@ pub(crate) fn plugin_exists(name: &str) -> Response {
 }
 
 /// `diagnosticsFromMetadata` when `importNoteLines` has a line for it.
-fn import_diagnostics(metadata: &Value) -> Option<Value> {
+pub(crate) fn import_diagnostics(metadata: &Value) -> Option<Value> {
     let records = |value: Option<&Value>, keys: &[&str]| -> Vec<Value> {
         let entries = value.and_then(Value::as_array).into_iter().flatten();
         entries
