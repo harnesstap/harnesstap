@@ -405,7 +405,12 @@ fn offered(files: Value) -> Value {
 /// `plugin update solo` on `stub`, with `resources` in the library: its row, and what is there
 /// before and after.
 fn updated(stub: &Value, resources: &Value) -> (Value, Value, Value) {
-    let (mut home, _seen) = start(&solo(), stub);
+    updated_in(&solo(), stub, resources)
+}
+
+/// [`updated`] in a library of `plugins`.
+fn updated_in(plugins: &Value, stub: &Value, resources: &Value) -> (Value, Value, Value) {
+    let (mut home, _seen) = start(plugins, stub);
     hold(&home, resources);
     let config = r#"{"catalog":{"connectedOrgs":["acme"]}}"#;
     std::fs::write(home.dir.join(".harnesstap/config.jsonc"), config).unwrap();
@@ -441,16 +446,33 @@ fn a_package_that_is_not_safe_changes_nothing() {
 
 #[test]
 fn an_update_leaves_a_resource_of_the_same_name_alone() {
-    let mine = json!([{ "type": "skill", "name": "a", "content": "mine", "plugins": [] }]);
     let skill = "---\nname: a\ndescription: b\n---\nc\n";
     let files = json!({ "skills/a/SKILL.md": { "encoding": "utf8", "content": skill } });
-    let (row, before, after) = updated(&offered(files), &mine);
-    assert_eq!(row["status"], "updated", "{row}");
-    let mine = before["resources"][0].as_str().unwrap();
-    let kept = after["resources"].as_array().unwrap();
-    assert!(kept.iter().any(|r| r == mine), "{kept:?}");
-    assert_eq!(kept.len(), 2);
-    assert_eq!(after["attached"].as_array().unwrap().len(), 1);
+    // Held by no plugin, then by this one and by another.
+    for holders in [json!([]), json!([0, 1])] {
+        let shared = holders.as_array().unwrap().len();
+        let mine = json!([{ "type": "skill", "name": "a", "content": "mine", "plugins": holders }]);
+        let mut plugins = solo();
+        let other = json!({ "name": "other", "version": "1.0.0", "origin": "authored" });
+        plugins.as_array_mut().unwrap().push(other);
+        let (row, before, after) = updated_in(&plugins, &offered(files.clone()), &mine);
+        assert_eq!(row["status"], "updated", "{row}");
+        let mine = before["resources"][0].as_str().unwrap();
+        let kept = after["resources"].as_array().unwrap();
+        assert!(kept.iter().any(|r| r == mine), "{kept:?}");
+        assert_eq!(kept.len(), 2);
+        let attached = after["attached"].as_array().unwrap();
+        let of = |plugin: &str| {
+            let rows = attached.iter().map(|a| a.as_str().unwrap());
+            rows.filter(|a| a.starts_with(plugin)).collect::<Vec<_>>()
+        };
+        assert_eq!(of("solo|").len(), 1, "{attached:?}");
+        assert!(
+            of("solo|")[0].starts_with("solo|skill|a|solo|"),
+            "{attached:?}"
+        );
+        assert_eq!(of("other|").len(), shared / 2, "{attached:?}");
+    }
 }
 
 #[test]
