@@ -133,6 +133,7 @@ fn person() -> Person {
         "https://github.com/acme/kit",
         "https://git.example/acme/kit",
         "https://git.example/acme/team/kit",
+        "https://token@git.example/acme/kit",
     ]
     .iter()
     .map(|url| {
@@ -140,8 +141,8 @@ fn person() -> Person {
         format!("[url \"file://{kit}\"]\n\tinsteadOf = {url}.git\n")
     })
     .collect();
-    // An address with a user leads nowhere, without the network.
-    let nowhere = "[url \"file:///nowhere/\"]\n\tinsteadOf = https://someone:secret@git.example/\n\tinsteadOf = https://someone@git.example/\n";
+    // An address with a password leads nowhere, without the network, and one with a token to `kit`.
+    let nowhere = "[url \"file:///nowhere/\"]\n\tinsteadOf = https://someone:secret@git.example/\n";
     write(home.dir.join("gitconfig"), &(config + nowhere));
     let mut person = Person {
         home,
@@ -205,16 +206,16 @@ fn a_git_url_names_its_repository_and_never_shows_a_password() {
         "--create-plugin",
         "p",
     ]);
-    assert_eq!(out["namespace"], "acme/kit");
+    assert_eq!(out["namespace"], "git.example/acme/kit");
     assert_eq!(out["plugin"], "p");
-    let cache = ".harnesstap/cache/sources/acme/kit/skills/a";
+    let cache = ".harnesstap/cache/sources/@git.example/acme%2Fkit/skills/a";
     let link = std::fs::read_link(person.path(".agents/skills/a")).unwrap();
     assert_eq!(link, person.path(cache));
     let deep = "https://git.example/acme/team/kit";
     let out = person.json(&["add", deep, "--skill", "b", "--project", "app"]);
-    assert_eq!(out["namespace"], "acme/team/kit");
+    assert_eq!(out["namespace"], "git.example/acme/team/kit");
     let link = std::fs::read_link(person.path("app/.agents/skills/b")).unwrap();
-    let cache = ".harnesstap/cache/sources/acme/team--kit/skills/team/b";
+    let cache = ".harnesstap/cache/sources/@git.example/acme%2Fteam%2Fkit/skills/team/b";
     assert_eq!(link, person.path(cache));
     // The name is taken now: nothing is installed.
     let args = [
@@ -229,8 +230,12 @@ fn a_git_url_names_its_repository_and_never_shows_a_password() {
     person.refused(&args, "A plugin with that name already exists.");
     assert!(!person.path(".agents/skills/b").exists());
     let sha = git(&person.path("kit"), &["rev-parse", "HEAD"]);
-    let origin = "SELECT DISTINCT origin_ref FROM resources WHERE origin_ref LIKE 'acme/kit@%'";
-    assert_eq!(person.rows(origin), json!([format!("acme/kit@{sha}")]));
+    let origin =
+        "SELECT DISTINCT origin_ref FROM resources WHERE origin_ref LIKE 'git.example/acme/kit@%'";
+    assert_eq!(
+        person.rows(origin),
+        json!([format!("git.example/acme/kit@{sha}")])
+    );
 }
 
 #[test]
@@ -345,4 +350,58 @@ fn a_plugin_is_made_from_a_source_without_a_category_then_merged() {
     assert!(person.path("app/.agents/skills/b/SKILL.md").is_file());
     let count = "SELECT COUNT(*) FROM plugin_resources";
     assert_eq!(person.rows(count), json!(["2"]));
+}
+
+#[test]
+fn a_look_at_a_source_leaves_the_cached_copy() {
+    let mut person = person();
+    person.json(&["add", "acme/kit", "--all", "--global"]);
+    let installed = person.path(".agents/skills/a/SKILL.md");
+    let before = std::fs::read_to_string(&installed).unwrap();
+    let kit = person.path("kit");
+    write(kit.join("skills/a/SKILL.md"), "---\nname: a\n---\nnew\n");
+    commit(&kit);
+    let list = person.json(&["add", "acme/kit", "--list"]);
+    assert_eq!(list["skills"].as_array().unwrap().len(), 2);
+    person.json(&["add", "acme/kit", "--all", "--global", "--dry-run"]);
+    person.answers = vec![("Which skills do you want to install?", "<left>")];
+    person.run(&["add", "acme/kit"]);
+    assert_eq!(std::fs::read_to_string(&installed).unwrap(), before);
+    let sources = person.path(".harnesstap/cache/sources/acme");
+    assert_eq!(std::fs::read_dir(&sources).unwrap().count(), 1);
+    person.answers.clear();
+    person.json(&["add", "acme/kit", "--all", "--global"]);
+    assert_ne!(std::fs::read_to_string(&installed).unwrap(), before);
+}
+
+#[test]
+fn the_git_folder_of_a_checkout_is_no_part_of_it() {
+    let mut person = person();
+    let url = "https://token@git.example/acme/kit";
+    let (stdout, stderr, code) = person.run(&["add", url, "--all", "--global"]);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(!format!("{stdout}{stderr}").contains("token@"), "{stdout}");
+    let cached = person.path(".harnesstap/cache/sources/@git.example/acme%2Fkit");
+    let config = std::fs::read_to_string(cached.join(".git/config")).unwrap();
+    assert!(config.contains("url = https://git.example/acme/kit.git"));
+    assert!(!config.contains("token"), "{config}");
+    let stored = "SELECT COUNT(*) FROM imported_snapshots WHERE metadata LIKE '%token%'";
+    assert_eq!(person.rows(stored), json!(["0"]));
+
+    let kit = person.path("kit");
+    symlink("../../.git/config", kit.join("skills/a/notes.txt")).unwrap();
+    commit(&kit);
+    let message = "leads outside its source: skills/a/notes.txt";
+    person.refused(&["add", "acme/kit", "--all", "--global"], message);
+}
+
+#[test]
+fn a_name_in_an_error_cannot_drive_the_terminal() {
+    let mut person = person();
+    let link = person.path("kit/skills/a").join("x\u{1b}[2Jy");
+    symlink("/etc/hosts", link).unwrap();
+    let (_, stderr, code) = person.run(&["add", "./kit", "--all", "--global"]);
+    assert_eq!(code, 1);
+    assert!(stderr.contains("leads outside its source"), "{stderr}");
+    assert!(!stderr.contains('\u{1b}'), "{stderr}");
 }

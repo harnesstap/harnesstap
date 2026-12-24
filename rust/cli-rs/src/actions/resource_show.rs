@@ -3,7 +3,7 @@
 //! `readResourceContentFromPathHint` (`services/resource-editor-path.ts`), and the package half
 //! of `services/plugin-resource-show.ts` (`listPackageTreeFiles` on `listContainedFilesPage`).
 //! Hands back: plugins (their install folders and marketplaces are not ported), the wizard, a
-//! TTY, a time zone other than UTC, timestamps not in `toISOString`'s form, `null`
+//! TTY, timestamps not in `toISOString`'s form, `null`
 //! metadata (the original throws), file names or contents that are not UTF-8, and an
 //! ambiguous selector's table with text other than printable ASCII.
 
@@ -161,9 +161,6 @@ fn render(
         return None;
     }
     let clock = Clock::now(ctx.host)?;
-    if !clock.utc {
-        return None;
-    }
     let home = plugin_model_rs::claude_pins::resolve_home_root(ctx);
     let cwd = ctx.host.cwd()?;
     let file = resolve_existing_resource_filesystem_path(mctx, resource, None, &home, &cwd)?;
@@ -240,11 +237,7 @@ fn render(
         ("Origin", origin_label(&resource.origin_kind, &origin_ref)),
         (
             "Updated",
-            format!(
-                "{} ({})",
-                clock.relative(updated)?,
-                clock.absolute(updated)?
-            ),
+            format!("{} ({})", clock.relative(updated), clock.absolute(updated)),
         ),
     ];
     if !resource.namespace.is_empty() {

@@ -157,6 +157,12 @@ impl Home {
         status
     }
 
+    /// The number a `SELECT COUNT(*)` gives.
+    pub fn count(&self, sql: &str) -> i64 {
+        let db = rusqlite::Connection::open(self.library()).unwrap();
+        db.query_row(sql, [], |row| row.get(0)).unwrap()
+    }
+
     /// Every row of the library. `None` without a library.
     pub fn rows(&self) -> Option<Vec<String>> {
         let library = self.library();

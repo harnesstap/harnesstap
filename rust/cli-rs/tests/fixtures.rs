@@ -1101,8 +1101,16 @@ fn mask_hashes(text: &str, hashes: &[(String, String)]) -> String {
     })
 }
 
+/// A snapshot whose library backups are named without their time.
+fn mask_backups(snapshot: &Value) -> Value {
+    let stamp = regex::Regex::new(r"backups/harnesstap-\d{8}T\d{6}Z-").unwrap();
+    let text = snapshot.to_string();
+    serde_json::from_str(&stamp.replace_all(&text, "backups/harnesstap-<ts>-")).unwrap()
+}
+
 /// A snapshot with its import hashes masked, without the blob folders they name.
 fn mask_imports(snapshot: Value) -> Value {
+    let snapshot = mask_backups(&snapshot);
     let hashes = import_hashes(&snapshot);
     let mut masked: Value =
         serde_json::from_str(&mask_hashes(&snapshot.to_string(), &hashes)).unwrap();
@@ -3995,6 +4003,7 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
                         }
                     }
                 }
+                let (after, want) = (mask_backups(&after), mask_backups(&want));
                 if after != want {
                     failures.push(format!("{label} state\n  want {want}\n  got  {after}"));
                 }

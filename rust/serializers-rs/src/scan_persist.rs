@@ -77,7 +77,7 @@ fn required<'a>(r: &'a Value, key: &str) -> JsResult<&'a str> {
 
 /// `normalizeResourceInput({ ...r, namespace, origin_kind, origin_ref })`, where each of the three
 /// is the scanned value when set and the given default otherwise.
-fn normalized(
+pub fn normalized(
     r: &Value,
     namespace: &str,
     origin_kind: &str,

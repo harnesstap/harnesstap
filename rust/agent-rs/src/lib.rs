@@ -13,6 +13,7 @@ pub mod auth;
 pub mod body;
 pub mod boot;
 mod bootstrap;
+pub mod clone;
 mod cloud_auth;
 mod cloud_signed_out;
 pub mod cors;
@@ -20,23 +21,30 @@ mod device_login;
 mod discover_search;
 mod environments;
 mod executable_grant;
+mod git;
 mod github_auth;
 mod harness;
 mod health;
 mod host_managed;
+mod host_plugin_source;
+mod imports;
 mod inventory;
 mod library;
 mod library_inventory;
 mod library_plugin_attachments;
 mod library_plugin_copy;
+mod library_plugin_import;
 mod library_plugins;
 mod library_resource_create;
 mod library_resource_delete_plan;
 mod library_resource_detail;
 mod library_resource_edit;
 mod library_resource_files;
+mod library_resource_sync;
 mod library_resources;
+mod marketplace_catalog;
 mod marketplace_reachability;
+pub mod marketplace_refresh;
 mod marketplace_remove;
 mod marketplace_tree;
 mod marketplace_update;
@@ -44,8 +52,11 @@ mod marketplaces;
 mod migrate;
 mod notifications;
 mod open_path;
+mod package_cache;
+pub mod plugin_doctor;
 mod plugin_resource_show;
 mod preview_changes;
+mod process;
 mod profile_add_resource;
 mod profile_apply_preview;
 mod profile_attachments;
@@ -69,12 +80,16 @@ mod profiles;
 mod project_config;
 mod project_history;
 mod project_use;
-pub use project_use::is_host_plugin_view;
+pub use project_use::{ProjectUse, execute_with as use_project, is_host_plugin_view};
+pub use switch::{apply_error, lock_error};
 mod recovery_run;
 mod resolve_order;
 mod resource_directories;
+mod resource_sync;
 mod scope_path;
 mod settings_updates;
+pub mod skill_discovery;
+pub mod skill_package;
 pub mod stash;
 pub mod state;
 mod status;
@@ -217,7 +232,7 @@ pub(crate) fn apply_lock_held(ctx: &Ctx) -> bool {
 }
 
 /// `createAgentFetchHandler`'s dispatch, behind one token check. `None`: a route cannot answer
-/// this request yet (the server says so with a 501).
+/// this request (the server then answers with [`unanswered`]).
 ///
 /// The original sidecar runs on Bun, whose `readdirSync` lists folders in the file system's
 /// order, so every route runs with [`emit_rs::listing::ListingOrder::Disk`] (the CLI keeps
@@ -234,6 +249,36 @@ pub fn handle_sorted(request: &Request, ctx: &Ctx) -> Option<Response> {
     emit_rs::listing::with_order(emit_rs::listing::ListingOrder::Sorted, || {
         dispatch(request, ctx)
     })
+}
+
+/// The server's answer where [`handle`] has none: nothing was written, and the reason is told as
+/// far as it can be from outside the route.
+pub fn unanswered(request: &Request, ctx: &Ctx) -> Response {
+    let answer = |status, error: &str, message: &str| {
+        Response::json(status, &json!({ "error": error, "message": message }))
+    };
+    let path = Target::parse(&request.target).map(|t| t.pathname);
+    let decodes = |segment: &str| library_resource_files::decode_uri_component(segment).is_some();
+    let response = if !matches!(request.method.as_str(), "GET" | "HEAD")
+        && (switch::in_progress(ctx) || apply_lock_held(ctx))
+    {
+        switch::busy()
+    } else if !path.is_some_and(|p| p.split('/').all(decodes)) {
+        answer(400, "invalid_request", "The request address is not valid")
+    } else if boot::open_library(ctx.env).is_err() {
+        answer(
+            500,
+            "library_unreadable",
+            "HarnessTap cannot read its library",
+        )
+    } else {
+        answer(
+            422,
+            "unsupported",
+            "HarnessTap cannot do this with what was sent or stored. Nothing was changed",
+        )
+    };
+    cors::with_cors(request, response)
 }
 
 /// Whether [`handle`] routes `request` by exactly its method and `path`. It routes by the
@@ -289,22 +334,22 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("POST", "/v1/bootstrap") => bootstrap::handle_bootstrap(request, ctx)?,
         ("GET", "/v1/discover/search") => {
-            discover_search::handle_discover_search(request, &target, ctx)?
+            discover_search::handle_discover_search(request, &target, ctx)
         }
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
         (method, path) if environments::owns(method, path) => {
             environments::handle_environments(request, &target, ctx)?
         }
-        ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
-        ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx)?,
+        ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx),
+        ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx),
         ("GET", "/v1/marketplaces/detect") => {
-            marketplaces::handle_marketplaces_detect(request, &target, ctx)?
+            marketplaces::handle_marketplaces_detect(request, &target, ctx)
         }
         ("GET", "/v1/marketplaces/reachability") => {
-            marketplace_reachability::handle_marketplaces_reachability(request, ctx)?
+            marketplace_reachability::handle_marketplaces_reachability(request, ctx)
         }
         ("GET", "/v1/marketplaces/branches") => {
-            marketplaces::handle_marketplaces_branches(request, &target, ctx)?
+            marketplaces::handle_marketplaces_branches(request, &target, ctx)
         }
         ("GET", path) if marketplace_tree::tree_segments(path).is_some() => {
             marketplace_tree::handle_marketplace_tree(
@@ -312,21 +357,21 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 marketplace_tree::tree_segments(path)?,
                 &target,
                 ctx,
-            )?
+            )
         }
         ("GET", path) if marketplaces::plugins_segment(path).is_some() => {
             marketplaces::handle_marketplace_plugins_list(
                 request,
                 marketplaces::plugins_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("POST", "/v1/migrate/export") => migrate::handle_migrate_export(request, ctx)?,
         ("POST", "/v1/migrate/import") => migrate::handle_migrate_import(request, ctx)?,
         ("POST", "/v1/migrate/detect-import-scope") => {
             migrate::handle_migrate_detect_import_scope(request, ctx)?
         }
-        ("POST", "/v1/open-path") => open_path::handle_open_path(request, ctx)?,
+        ("POST", "/v1/open-path") => open_path::handle_open_path(request, ctx),
         ("POST", "/v1/recovery/run") => recovery_run::handle_recovery_run(request, ctx)?,
         ("GET", "/v1/harness/inventory") => inventory::handle_harness_inventory(request, ctx)?,
         ("POST", "/v1/harness/sync") => sync::handle_harness_sync(request, ctx)?,
@@ -353,6 +398,12 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("POST", "/v1/library/resources") => {
             library_resource_create::handle_library_resource_create(request, ctx)?
+        }
+        ("POST", "/v1/import" | "/v1/import/preview") => {
+            imports::handle_import(request, &target, ctx)
+        }
+        ("POST", path) if library_resource_sync::action(path).is_some() => {
+            library_resource_sync::handle_library_resource_sync(request, &target, ctx)
         }
         ("GET", path) if path.starts_with("/v1/library/resources/") => {
             library_resource_files::handle_library_resource_subpath(request, &target, ctx)?
@@ -522,7 +573,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 marketplace_remove::name_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("DELETE", path)
             if request.method == "DELETE" && marketplace_remove::name_segment(path).is_some() =>
@@ -531,7 +582,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 request,
                 marketplace_remove::name_segment(path)?,
                 ctx,
-            )?
+            )
         }
         ("DELETE", path)
             if request.method == "DELETE" && profile_detail::detail_segment(path).is_some() =>
@@ -543,7 +594,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         (_, path) if library_plugins::owns(path) => {
-            library_plugins::handle_library_plugins(request, path, ctx)?
+            library_plugins::handle_library_plugins(request, path, ctx)
         }
         ("PATCH" | "DELETE", path) if library_resource_edit::owns(path) => {
             library_resource_edit::handle_library_resource_edit(request, path, ctx)?
@@ -601,6 +652,31 @@ mod tests {
             (500, &json!("settings_unreadable"))
         );
         assert_eq!(home.send(&state, "GET", "/v1/health", &Value::Null).0, 200);
+    }
+
+    #[test]
+    fn a_request_no_route_answers_gets_its_reason() {
+        let home = Home::new("unanswered");
+        let state = Default::default();
+        let of = |method: &str, target: &str| {
+            let request = Request {
+                method: method.into(),
+                target: target.into(),
+                ..Request::default()
+            };
+            home.with(&state, |ctx| crate::unanswered(&request, ctx).status)
+        };
+        assert_eq!(of("POST", "/v1/bootstrap"), 422);
+        assert_eq!(of("DELETE", "/v1/profiles/%zz"), 400);
+        home.write(
+            ".harnesstap/profile-apply.lock",
+            &format!("{}", std::process::id()),
+        );
+        assert_eq!(of("GET", "/v1/profiles"), 422);
+        assert_eq!(of("POST", "/v1/bootstrap"), 409);
+        std::fs::remove_file(home.dot().join("profile-apply.lock")).unwrap();
+        std::fs::write(home.library(), "not a library").unwrap();
+        assert_eq!(of("POST", "/v1/bootstrap"), 500);
     }
 
     #[test]

@@ -13,26 +13,18 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use agent_rs::skill_discovery::{Skill, Within};
+use agent_rs::skill_package::Import;
 use apm_rs::targets::{assert_supported_harness_targets, unique_harness_targets};
-use collate_rs::locale_compare;
 use db_rs::connection::Db;
 use db_rs::paths::posix_join;
-use emit_rs::js::trim;
-use frontmatter_rs::JsValue;
 use models_rs::harness::{get_harness_preference, normalize_registered_harnesses};
-use models_rs::imported_snapshot::{
-    ImportedSnapshot, NewImportedSnapshot, create_imported_snapshot,
-    record_imported_snapshot_install,
-};
-use models_rs::resource::{
-    ConflictPolicy, Resource, UpsertResourceInput, UpsertResult, upsert_resource,
-};
-use models_rs::{Clock, SystemClock};
+use models_rs::imported_snapshot::{ImportedSnapshot, record_imported_snapshot_install};
+use models_rs::resource::Resource;
 use plugin_model_rs::composition::{AddAttachment, CompositionHost, add_plugin_attachment};
 use plugin_model_rs::{CreatePluginInput, Plugin, create_plugin, get_plugin, get_plugin_by_name};
-use serde_json::{Map, Value, json};
+use serde_json::json;
 
-use super::add::{Skill, Within, real_within};
 use super::mcp::undriven;
 use super::skill_source::{self, Package};
 use super::{Ctx, Printed, print_json, thrown};
@@ -115,6 +107,7 @@ pub(super) fn install(
         ));
     }
 
+    package.place()?;
     let tx = db.conn.unchecked_transaction().map_err(|e| e.to_string())?;
     let snapshot = import.write(&model)?;
     let plan = match plan {
@@ -261,82 +254,10 @@ fn global_targets(model: &models_rs::Ctx, home: &str) -> Result<Vec<String>, Str
     Ok(detected)
 }
 
-/// `importSkillPackage`, read before anything is written.
-pub(super) struct Import<'a> {
-    namespace: &'a str,
-    plugin_display: &'a str,
-    inputs: Vec<UpsertResourceInput>,
-    /// The snapshot's `git_url`, `git_sha` and `categories`.
-    metadata: Value,
-}
-
 /// `importSkillPackage` of a source: what it writes, or what it throws.
 pub(super) fn read_import(package: &Package) -> Result<Import<'_>, String> {
-    let namespace = package.namespace.as_str();
-    let plugin_display = match namespace.rsplit('/').next().map(trim) {
-        Some(segment) if !segment.is_empty() => segment,
-        _ => namespace,
-    };
-    let imported_at = SystemClock.now_iso();
-    let within = package.within()?;
-    let mut inputs = Vec::new();
-    for skill in &package.skills {
-        let mut input = skill_resource(package, &within, skill, plugin_display, &imported_at)?;
-        input.origin_ref = package.origin_ref();
-        inputs.push(input);
-    }
-    let mut categories: Vec<(&str, Vec<&str>)> = Vec::new();
-    for skill in &package.skills {
-        match categories.iter_mut().find(|(c, _)| *c == skill.category) {
-            Some((_, names)) => names.push(&skill.name),
-            None => categories.push((&skill.category, vec![&skill.name])),
-        }
-    }
-    let mut named = Map::new();
-    for (category, mut names) in categories {
-        names.sort_by(|a, b| locale_compare(a, b));
-        named.insert(category.to_owned(), json!(names));
-    }
-    let mut metadata = Map::new();
-    if let Some((url, sha)) = &package.git {
-        metadata.insert("git_url".into(), json!(url));
-        metadata.insert("git_sha".into(), json!(sha));
-    }
-    metadata.insert("categories".into(), Value::Object(named));
-    Ok(Import {
-        namespace,
-        plugin_display,
-        inputs,
-        metadata: Value::Object(metadata),
-    })
-}
-
-impl Import<'_> {
-    /// The resource upserts and the imported snapshot.
-    pub(super) fn write(&self, model: &models_rs::Ctx) -> Result<ImportedSnapshot, String> {
-        let mut ids = Vec::new();
-        for input in &self.inputs {
-            let saved: Resource =
-                match upsert_resource(model, input, Some(ConflictPolicy::Overwrite), None)? {
-                    UpsertResult::Skipped { existing } => existing,
-                    UpsertResult::Created { resource }
-                    | UpsertResult::Unchanged { resource }
-                    | UpsertResult::Updated { resource } => resource,
-                };
-            ids.push(json!(saved.id));
-        }
-        create_imported_snapshot(
-            model,
-            &NewImportedSnapshot {
-                source_kind: "skill-package",
-                source_label: self.namespace,
-                plugin_name: self.plugin_display,
-                plugin_version: None,
-                resource_ids: &json!(ids),
-                metadata: &self.metadata,
-            },
-        )
-    }
+    let read = package.to_import();
+    agent_rs::skill_package::read_import(&read, &package.skills, &package.namespace)
 }
 
 /// The harness targets (`--harness`, else `resolveScanGlobalHarnessTargets`) and what
@@ -401,75 +322,6 @@ pub(super) fn record_install(
     Ok(())
 }
 
-/// `buildSkillResource` (without its `origin_ref`): the input, or what it throws.
-fn skill_resource(
-    package: &Package,
-    within: &Within,
-    skill: &Skill,
-    plugin_name: &str,
-    imported_at: &str,
-) -> Result<UpsertResourceInput, String> {
-    let relative = format!("{}/SKILL.md", skill.dir);
-    let path = posix_join(&[&package.root, &relative]);
-    let bytes = real_within(&path, &within.real)
-        .and_then(|real| fs::read(real).ok())
-        .ok_or_else(|| format!("Couldn't read {path}."))?;
-    let raw = String::from_utf8_lossy(&bytes).into_owned();
-    let malformed = || format!("Malformed resource frontmatter: {path}");
-    let parsed = frontmatter_rs::parse_frontmatter(&raw).map_err(|_| malformed())?;
-    if raw.starts_with("---") && parsed.content == raw {
-        return Err(malformed());
-    }
-    let field = |key| match parsed.data.get(key) {
-        Some(JsValue::String(s)) => Some(s.clone()),
-        _ => None,
-    };
-    // `assertSafeResourceName`.
-    let name = field("name")
-        .filter(|n| !trim(n).is_empty())
-        .unwrap_or_else(|| skill.name.clone());
-    let safe = trim(&name);
-    if safe.is_empty() || safe == "." || safe == ".." || safe.contains(['/', '\\']) {
-        return Err(format!("Invalid imported resource name in {path}: {name}"));
-    }
-    let listed = apm_rs::skill_auxiliary::skill_metadata_from_dir(Path::new(&posix_join(&[
-        &package.root,
-        &skill.dir,
-    ])));
-    let mut metadata = Map::new();
-    for (key, list) in [
-        ("scripts", listed.scripts),
-        ("references", listed.references),
-        ("companions", listed.companions),
-    ] {
-        if let Some(list) = list {
-            metadata.insert(key.into(), json!(list));
-        }
-    }
-    metadata.insert(
-        "imported_from".into(),
-        json!({
-            "source_kind": "skill-package",
-            "source_label": package.namespace,
-            "plugin_name": plugin_name,
-            "source_plugin_kind": "skill-package",
-            "relative_path": relative,
-            "imported_at": imported_at,
-        }),
-    );
-    Ok(UpsertResourceInput {
-        resource_type: "skill".into(),
-        name: safe.to_owned(),
-        namespace: package.namespace.clone(),
-        description: field("description").unwrap_or_default(),
-        content: trim(&parsed.content).to_owned(),
-        metadata: Value::Object(metadata),
-        source: relative,
-        origin_kind: "local_snapshot".into(),
-        origin_ref: String::new(),
-    })
-}
-
 /// What `installSkillsTo*` makes.
 pub(super) struct Plan<'a> {
     package: &'a Package,
@@ -521,7 +373,7 @@ fn link_plan<'a>(
     for skill in skills {
         let name = skill.name.as_str();
         // The import already refused these; a link can never land outside its folder.
-        if !super::marketplace_refresh::folder_name(name) || name.contains('\\') {
+        if !agent_rs::marketplace_refresh::folder_name(name) || name.contains('\\') {
             return Err(format!("Invalid skill name: {name}"));
         }
         let source = posix_join(&[&package.root, &skill.dir]);

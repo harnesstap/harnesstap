@@ -75,10 +75,25 @@ fn shown(catalog: &RegisteredCatalog) -> String {
     undriven(&catalog.selector())
 }
 
-/// The registered publish catalogs, as `--add` takes them.
-pub(super) fn selectors(ctx: &Ctx) -> Option<Vec<String>> {
+/// The registered publish catalogs, as `--add` takes them, with whether the plugin `name` is
+/// published there now, and whether it names its catalogs itself (`false`: all of them).
+pub(super) fn choices(ctx: &Ctx, name: &str) -> Option<(Vec<(String, bool)>, bool)> {
     let registered = load(ctx)?.settings.registered;
-    Some(registered.iter().map(RegisteredCatalog::selector).collect())
+    let host = ctx.host;
+    let env = |n: &str| host.var(n);
+    let db = super::harness::open(host)?;
+    let allowed = match get_plugin(&model_ctx(&db, &env), name).ok()? {
+        Some(plugin) => targets(&db, &plugin.id)?,
+        None => Vec::new(),
+    };
+    let held = |c: &RegisteredCatalog| {
+        allowed.is_empty()
+            || allowed
+                .iter()
+                .any(|t| slug(&t.org) == c.org && slug(&t.catalog) == c.catalog)
+    };
+    let rows = registered.iter().map(|c| (c.selector(), held(c))).collect();
+    Some((rows, !allowed.is_empty()))
 }
 
 /// `plugin auto-update`.

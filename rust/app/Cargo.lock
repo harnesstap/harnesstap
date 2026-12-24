@@ -27,8 +27,10 @@ dependencies = [
  "host-plugins-rs",
  "js-json-rs",
  "models-rs",
+ "node-semver-rs",
  "platforms-rs",
  "plugin-model-rs",
+ "plugin-semver-rs",
  "resolve-rs",
  "serde_json",
  "serializer-services-rs",
@@ -294,6 +296,7 @@ dependencies = [
  "plugin-semver-rs",
  "regex",
  "resolve-rs",
+ "rusqlite",
  "serde",
  "serde_json",
  "serializer-services-rs",
@@ -302,6 +305,7 @@ dependencies = [
  "signal-hook",
  "telemetry-rs",
  "ui-rs",
+ "url",
 ]
 
 [[package]]
@@ -752,6 +756,7 @@ dependencies = [
  "emit-rs",
  "models-rs",
  "platforms-rs",
+ "rusqlite",
  "serde_json",
  "serializer-services-rs",
  "sha2",

@@ -12,7 +12,9 @@ use apm_rs::project_config::{
 };
 use serde_json::{Value, json};
 
-use super::table::{printable, render_table};
+use super::mcp::{undriven, undriven_lines};
+use super::prompt::{Asked, select};
+use super::table::render_table;
 use super::{Ctx, Format, Printed, opt_str, output_format, print_json, uncolored};
 use crate::commander::ActionCall;
 
@@ -58,26 +60,119 @@ fn danger(message: &str) -> Printed {
     printed
 }
 
-/// `use` (`handleUseCommand`, `executeProjectUse`) when no `apm.yml` is found: the
-/// `ui.danger` refusal. A project config, one the port cannot read, the empty built-in
-/// profile (stashed first) and an invalid `--format` (thrown past the action) go to the
-/// original.
+/// `use` (`handleUseCommand`): a profile of the project's `apm.yml` becomes the active one.
+/// `--list` shows them.
 pub(super) fn use_project(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
-    output_format(call).ok()?;
-    let list = call.opts().get("list").is_some_and(emit_rs::js::truthy);
-    if !list && opt_str(call, "profile").is_some_and(|p| emit_rs::js::trim(p) == "empty") {
-        return None;
-    }
-    let Found::Missing = find(call, ctx)? else {
-        return None;
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(refused) => return Some(refused),
     };
-    let out = danger(MISSING_PROJECT_CONFIG_MESSAGE);
-    // The action opens the database first.
-    if !ctx.answers(out.themed) {
-        return None;
+    let flag = |key: &str| call.opts().get(key).is_some_and(emit_rs::js::truthy);
+    let given = opt_str(call, "profile").filter(|p| !p.is_empty());
+    if !flag("list") && given.is_some_and(|p| emit_rs::js::trim(p) == "empty") {
+        return super::profile::use_in_project(call, ctx, "empty", false);
     }
     super::harness::open(ctx.host)?;
-    Some(out)
+    let start = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
+    let resolved = match find_project_config(Path::new(&start)) {
+        Ok(Some(resolved)) => resolved,
+        Ok(None) => return Some(danger(MISSING_PROJECT_CONFIG_MESSAGE)),
+        Err(e) => return Some(danger(&undriven_lines(&e.message))),
+    };
+    let config = &resolved.config;
+    if flag("list") {
+        return Some(list_profiles(config, json));
+    }
+    let names: Vec<String> = config.profiles.iter().map(|p| p.name.clone()).collect();
+    let asked;
+    let key = match (given, names.as_slice()) {
+        (Some(key), _) => key,
+        (None, []) => return Some(danger("Project config has no profiles")),
+        (None, [one]) => one,
+        (None, _) if super::resource::wizard(ctx, json) && ctx.host.prompts() => {
+            match select(ctx, "Which profile should be active?", &names) {
+                Some(Asked::Answer(picked)) => {
+                    asked = &names[picked];
+                    asked
+                }
+                _ => return Some(super::prompt::left()),
+            }
+        }
+        (None, _) => {
+            return Some(danger(
+                "multiple profiles configured; pass --profile <name>",
+            ));
+        }
+    };
+    super::profile::use_in_project(call, ctx, key, false)
+}
+
+/// The profiles of a project, as `config show` and `use --list` show them.
+fn profile_rows(config: &ProjectConfig) -> Vec<[String; 5]> {
+    let row = |entry: &ProjectProfileEntry| {
+        let target = match entry.source {
+            ProfileSource::Catalog | ProfileSource::Local => entry.selector.clone(),
+            ProfileSource::Inline => entry.plugin.clone(),
+        };
+        let default = config.default_profile.as_deref() == Some(entry.name.as_str());
+        [
+            entry.name.clone(),
+            entry.source.as_str().to_owned(),
+            target.unwrap_or_default(),
+            resolve_profile_environment(config, entry)
+                .unwrap_or("")
+                .to_owned(),
+            if default { "*" } else { "" }.to_owned(),
+        ]
+    };
+    config.profiles.iter().map(row).collect()
+}
+
+fn profile_table(rows: &[[String; 5]]) -> String {
+    let rows: Vec<[String; 5]> = rows
+        .iter()
+        .map(|row| row.each_ref().map(|cell| undriven(cell)))
+        .collect();
+    let n = rows.len();
+    render_table(
+        [
+            ("PROFILE", 16),
+            ("SOURCE", 10),
+            ("SELECTOR/PLUGIN", 24),
+            ("ENVIRONMENT", 16),
+            ("", 2),
+        ],
+        &rows,
+        Some(&format!("{n} profile{}", if n == 1 { "" } else { "s" })),
+        "",
+    )
+}
+
+/// `listProjectProfiles`.
+fn list_profiles(config: &ProjectConfig, json: bool) -> Printed {
+    let rows = profile_rows(config);
+    if json {
+        let rows = rows
+            .iter()
+            .map(|[profile, source, target, environment, default]| {
+                let mut row = json!({
+                    "profile": profile, "source": source, "selector_or_plugin": target,
+                });
+                if !environment.is_empty() {
+                    row["environment"] = json!(environment);
+                }
+                row["default"] = json!(default == "*");
+                row
+            });
+        return print_json(&rows.collect());
+    }
+    let mut out = Printed::styled();
+    if rows.is_empty() {
+        out.muted("No profiles configured in project config.");
+    } else {
+        out.stdout.push_str(&profile_table(&rows));
+    }
+    out
 }
 
 /// `config show` (`handleConfigShowCommand`).
@@ -125,42 +220,7 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         out.info("No profiles configured.");
         return Some(out);
     }
-    let rows: Vec<[String; 5]> = config
-        .profiles
-        .iter()
-        .map(|entry| {
-            let target = match entry.source {
-                ProfileSource::Catalog | ProfileSource::Local => entry.selector.clone(),
-                ProfileSource::Inline => entry.plugin.clone(),
-            };
-            let default = config.default_profile.as_deref() == Some(entry.name.as_str());
-            [
-                entry.name.clone(),
-                entry.source.as_str().to_owned(),
-                target.unwrap_or_default(),
-                resolve_profile_environment(config, entry)
-                    .unwrap_or("")
-                    .to_owned(),
-                if default { "*" } else { "" }.to_owned(),
-            ]
-        })
-        .collect();
-    if !rows.iter().flatten().all(|c| printable(c)) {
-        return None;
-    }
-    let n = rows.len();
-    out.stdout.push_str(&render_table(
-        [
-            ("PROFILE", 16),
-            ("SOURCE", 10),
-            ("SELECTOR/PLUGIN", 24),
-            ("ENVIRONMENT", 16),
-            ("", 2),
-        ],
-        &rows,
-        Some(&format!("{n} profile{}", if n == 1 { "" } else { "s" })),
-        "",
-    ));
+    out.stdout.push_str(&profile_table(&profile_rows(config)));
     Some(out)
 }
 

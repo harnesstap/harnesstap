@@ -22,8 +22,10 @@ host-plugins-rs = { path = "../host-plugins-rs" }
 harness-scope-rs = { path = "../harness-scope-rs" }
 js-json-rs = { path = "../js-json-rs" }
 models-rs = { path = "../models-rs" }
+node-semver-rs = { path = "../node-semver-rs" }
 platforms-rs = { path = "../platforms-rs" }
 plugin-model-rs = { path = "../plugin-model-rs" }
+plugin-semver-rs = { path = "../plugin-semver-rs" }
 resolve-rs = { path = "../resolve-rs" }
 serializer-services-rs = { path = "../serializer-services-rs" }
 serializers-rs = { path = "../serializers-rs" }

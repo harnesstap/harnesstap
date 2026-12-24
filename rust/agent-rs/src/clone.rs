@@ -14,11 +14,10 @@ use std::sync::mpsc::channel;
 use std::thread::sleep;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use db_rs::paths::Env;
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
 use plugin_model_rs::git_constraint::GitDependencyPin;
-
-use super::Ctx;
 
 /// What a child sees from the host: the front door's own environment in a real run, so this
 /// only changes anything for the tests' hosts.
@@ -49,16 +48,16 @@ const CHILD_ENV: &[&str] = &[
 
 /// `resolveGithubAccessToken().token`: the environment, a usable `github-session.json`, then
 /// `gh auth token`.
-pub(super) fn github_token(ctx: &Ctx) -> Option<String> {
+pub fn github_token(env: &dyn Env) -> Option<String> {
     for name in ["HARNESSTAP_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"] {
-        if let Some(value) = ctx.host.var(name) {
+        if let Some(value) = env.var(name) {
             let value = trim(&value);
             if !value.is_empty() {
                 return Some(value.to_owned());
             }
         }
     }
-    let dir = db_rs::paths::harnesstap_dir(ctx);
+    let dir = db_rs::paths::harnesstap_dir(env);
     let path = db_rs::paths::posix_join(&[&dir, "github-session.json"]);
     if let Ok(bytes) = fs::read(&path) {
         let text = String::from_utf8_lossy(&bytes);
@@ -80,12 +79,12 @@ pub(super) fn github_token(ctx: &Ctx) -> Option<String> {
             }
         }
     }
-    gh_token(ctx)
+    gh_token(env)
 }
 
 /// `readGhCliToken`: `gh auth token` within 3 s.
-fn gh_token(ctx: &Ctx) -> Option<String> {
-    let child = child(ctx, "gh")
+fn gh_token(env: &dyn Env) -> Option<String> {
+    let child = child(env, "gh")
         .args(["auth", "token"])
         .stdout(Stdio::piped())
         .spawn()
@@ -95,49 +94,18 @@ fn gh_token(ctx: &Ctx) -> Option<String> {
     (ok && !token.is_empty()).then(|| token.to_owned())
 }
 
-/// What a clone gave: the inspection of the checkout, or the error message.
-pub(super) enum Refreshed<T> {
-    Done(T),
-    Failed(String),
-}
-
-/// `refreshGitSource({ url, targetDir })`. `inspect` reads the staged checkout and its commit
-/// before it replaces `target`; its `None` removes what this run made, leaving `target` as it was. `None` also when the staging
-/// folder cannot be made.
-pub(super) fn refresh<T>(
-    ctx: &Ctx,
-    url: &str,
-    target: &str,
-    token: Option<&str>,
-    inspect: impl FnOnce(&str, &str) -> Option<T>,
-) -> Option<Refreshed<T>> {
-    let staged = match stage(ctx, url, target, token)? {
-        Ok(staged) => staged,
-        Err(message) => return Some(Refreshed::Failed(message)),
-    };
-    let Some(found) = inspect(staged.root(), &staged.sha) else {
-        staged.discard();
-        return None;
-    };
-    if staged.swap().is_none() {
-        staged.discard();
-        return None;
-    }
-    Some(Refreshed::Done(found))
-}
-
 /// A checkout cloned to `<target>.incoming`, not in place yet.
-pub(super) struct Staged {
+pub struct Staged {
     staging: String,
     target: String,
     /// The first folder `mkdirSync` made: what [`Staged::discard`] removes.
     made: Option<PathBuf>,
     /// `rev-parse HEAD`.
-    pub(super) sha: String,
+    pub sha: String,
 }
 
 /// `url` as a message shows it: without the credentials a URL may hold (`https://user:pw@`).
-pub(super) fn without_password(url: &str) -> String {
+pub fn without_password(url: &str) -> String {
     let Some((scheme, rest)) = url.split_once("://") else {
         return url.to_owned();
     };
@@ -156,15 +124,27 @@ pub(super) fn without_password(url: &str) -> String {
     format!("{scheme}://{user}{mark}{}", &rest[at + 1..])
 }
 
+/// `url` without the user and password it holds: a user may be a token.
+pub fn without_user(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_owned();
+    };
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    match rest[..end].rfind('@') {
+        Some(at) if matches!(scheme, "http" | "https") => format!("{scheme}://{}", &rest[at + 1..]),
+        _ => url.to_owned(),
+    }
+}
+
 /// The clone and `rev-parse` of `refreshGitSource`: the staged checkout, or the error message.
 /// `None` when the staging folder cannot be made.
-pub(super) fn stage(
-    ctx: &Ctx,
+pub fn stage(
+    env: &dyn Env,
     url: &str,
     target: &str,
     token: Option<&str>,
 ) -> Option<Result<Staged, String>> {
-    stage_at(ctx, url, target, token, None)
+    stage_at(env, url, target, token, None)
 }
 
 /// The empty folder a checkout of `target` is made in, and the first folder made for it.
@@ -189,8 +169,8 @@ fn staging(target: &str) -> Option<(String, Option<PathBuf>)> {
 }
 
 /// [`stage`] at what a git origin pins: a tag, a branch, a commit, or the highest tag of a range.
-pub(super) fn stage_pinned(
-    ctx: &Ctx,
+pub fn stage_pinned(
+    env: &dyn Env,
     url: &str,
     target: &str,
     token: Option<&str>,
@@ -201,22 +181,27 @@ pub(super) fn stage_pinned(
         GitDependencyPin::None => None,
         GitDependencyPin::Ref { reference } => Some(reference.as_str()),
         GitDependencyPin::Semver { range } => {
-            tag = matching_tag(ctx, url, token, range)?;
+            tag = matching_tag(env, url, token, range)?;
             Some(tag.as_str())
         }
-        GitDependencyPin::Commit { sha } => return stage_commit(ctx, url, target, token, sha),
+        GitDependencyPin::Commit { sha } => return stage_commit(env, url, target, token, sha),
     };
-    stage_at(ctx, url, target, token, reference).unwrap_or_else(|| Err(NO_FOLDER.to_owned()))
+    stage_at(env, url, target, token, reference).unwrap_or_else(|| Err(NO_FOLDER.to_owned()))
 }
 
 const NO_FOLDER: &str = "The folder of the checkout cannot be made.";
 
 /// The highest tag of `url` in `range`.
-fn matching_tag(ctx: &Ctx, url: &str, token: Option<&str>, range: &str) -> Result<String, String> {
+fn matching_tag(
+    env: &dyn Env,
+    url: &str,
+    token: Option<&str>,
+    range: &str,
+) -> Result<String, String> {
     let remote = apm_rs::git_resolve::github_https_remote_for_auth(url, token);
     let args = ["ls-remote", "--tags", "--", &remote];
     let shown = without_password(url);
-    let Some((true, listed)) = git(ctx, token, &args, timeout(ctx), None) else {
+    let Some((true, listed)) = git(env, token, &args, timeout(env), None) else {
         return Err(format!("Couldn't reach {shown}."));
     };
     let refs = apm_rs::git_resolve::parse_ls_remote(&listed);
@@ -229,7 +214,7 @@ fn matching_tag(ctx: &Ctx, url: &str, token: Option<&str>, range: &str) -> Resul
 /// [`stage`] at a commit: fetched alone, else found in a full clone (a server may refuse the
 /// first, and it needs the whole sha).
 fn stage_commit(
-    ctx: &Ctx,
+    env: &dyn Env,
     url: &str,
     target: &str,
     token: Option<&str>,
@@ -244,11 +229,11 @@ fn stage_commit(
         made,
         sha: String::new(),
     };
-    let limit = timeout(ctx);
+    let limit = timeout(env);
     let run = |args: &[&str]| -> Option<String> {
         let mut all = vec!["-C", staged.root()];
         all.extend(args);
-        let done = git(ctx, token, &all, limit, None);
+        let done = git(env, token, &all, limit, None);
         done.filter(|(ok, _)| *ok)
             .map(|(_, out)| trim(&out).to_owned())
     };
@@ -291,8 +276,8 @@ fn stage_commit(
 
 /// [`stage`] at a branch or tag (`ref`). A `reference` that reads as a commit
 /// ([`commit_like`]) hands back: the original fetches it another way.
-pub(super) fn stage_at(
-    ctx: &Ctx,
+pub fn stage_at(
+    env: &dyn Env,
     url: &str,
     target: &str,
     token: Option<&str>,
@@ -303,7 +288,7 @@ pub(super) fn stage_at(
     }
     let (staging, made) = staging(target)?;
     let staged = Path::new(&staging);
-    let limit = timeout(ctx);
+    let limit = timeout(env);
     let remote = apm_rs::git_resolve::github_https_remote_for_auth(url, token);
     let mut args = vec!["clone", "--depth", "1"];
     if let Some(reference) = reference {
@@ -312,13 +297,20 @@ pub(super) fn stage_at(
     // `--`: a URL is never read as an option.
     args.extend(["--", &remote, &staging]);
     let mut error = String::new();
-    let cloned = git(ctx, token, &args, limit, Some(&mut error)).is_some_and(|(ok, _)| ok);
+    let cloned = git(env, token, &args, limit, Some(&mut error)).is_some_and(|(ok, _)| ok);
+    // The checkout stays on disk: it does not keep what signed the clone in.
+    let clean = without_user(&remote);
+    let cloned = cloned
+        && (clean == remote || {
+            let args = ["-C", &staging, "remote", "set-url", "origin", &clean];
+            git(env, None, &args, Duration::from_secs(60), None).is_some_and(|(ok, _)| ok)
+        });
     // `rev-parse` is no network call: its limit is the caller's 60 s, which
     // `HARNESSTAP_GIT_TIMEOUT_SECONDS` does not change. Its sha goes to `importSkillPackage`.
     let sha = cloned
         .then(|| {
             git(
-                ctx,
+                env,
                 token,
                 &["-C", &staging, "rev-parse", "HEAD"],
                 Duration::from_secs(60),
@@ -354,13 +346,13 @@ pub(super) fn stage_at(
 
 impl Staged {
     /// Where the checkout is until [`Staged::swap`].
-    pub(super) fn root(&self) -> &str {
+    pub fn root(&self) -> &str {
         &self.staging
     }
 
     /// Copies the `catalog.json` of `target` into the checkout, which gets its own only when its
     /// marketplace could be read. Only a file is copied, and only where the checkout has nothing.
-    pub(super) fn keep_catalog(&self) -> Option<()> {
+    pub fn keep_catalog(&self) -> Option<()> {
         let previous = Path::new(&self.target).join("catalog.json");
         let next = Path::new(&self.staging).join("catalog.json");
         let is_file = fs::symlink_metadata(&previous).is_ok_and(|m| m.is_file());
@@ -373,7 +365,7 @@ impl Staged {
     }
 
     /// A hand-back: the staging folder, then each folder `mkdirSync` made, while it is empty.
-    pub(super) fn discard(&self) {
+    pub fn discard(&self) {
         let staged = Path::new(&self.staging);
         let _ = fs::remove_dir_all(staged);
         if let Some(made) = self.made.as_deref() {
@@ -387,7 +379,7 @@ impl Staged {
 
     /// The checkout replaces `target` through `.previous`: nothing can fail once `target` has
     /// moved but its rename back.
-    pub(super) fn swap(&self) -> Option<()> {
+    pub fn swap(&self) -> Option<()> {
         let (staged, target) = (Path::new(&self.staging), Path::new(&self.target));
         let backup = format!("{}.previous", self.target);
         let backup = Path::new(&backup);
@@ -412,22 +404,21 @@ impl Staged {
 }
 
 /// The branch the checkout is on (`git rev-parse --abbrev-ref HEAD`), or `HEAD`.
-pub(super) fn branch(ctx: &Ctx, checkout: &str) -> String {
+pub fn branch(env: &dyn Env, checkout: &str) -> String {
     let args = ["-C", checkout, "rev-parse", "--abbrev-ref", "HEAD"];
-    git(ctx, None, &args, Duration::from_secs(60), None)
+    git(env, None, &args, Duration::from_secs(60), None)
         .filter(|(ok, name)| *ok && !trim(name).is_empty())
         .map_or("HEAD".to_owned(), |(_, name)| trim(&name).to_owned())
 }
 
 /// `COMMIT_LIKE`.
-pub(super) fn commit_like(reference: &str) -> bool {
+pub fn commit_like(reference: &str) -> bool {
     (7..=40).contains(&reference.len()) && reference.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 /// `resolveCommandTimeoutMs` of a git network call: `HARNESSTAP_GIT_TIMEOUT_SECONDS`, else 60 s.
-fn timeout(ctx: &Ctx) -> Duration {
-    ctx.host
-        .var("HARNESSTAP_GIT_TIMEOUT_SECONDS")
+fn timeout(env: &dyn Env) -> Duration {
+    env.var("HARNESSTAP_GIT_TIMEOUT_SECONDS")
         .and_then(|raw| trim(&raw).parse::<f64>().ok())
         .filter(|s| s.is_finite() && *s > 0.0)
         .map_or(Duration::from_secs(60), |s| {
@@ -459,17 +450,17 @@ fn base64(bytes: &[u8]) -> String {
 /// when it could not start or was stopped at `limit`.
 /// `error` receives what it wrote to stderr.
 fn git(
-    ctx: &Ctx,
+    env: &dyn Env,
     token: Option<&str>,
     args: &[&str],
     limit: Duration,
     error: Option<&mut String>,
 ) -> Option<(bool, String)> {
-    let mut command = child(ctx, "git");
+    let mut command = child(env, "git");
     command.args(["-c", "protocol.file.allow=always"]);
     let token: String = token.unwrap_or("").replace(['\r', '\n'], "");
     if !token.is_empty() {
-        let inherited = host_var(ctx, "GIT_CONFIG_PARAMETERS");
+        let inherited = host_var(env, "GIT_CONFIG_PARAMETERS");
         command.env(
             "GIT_CONFIG_PARAMETERS",
             config_parameters(inherited, &token),
@@ -490,7 +481,7 @@ fn git(
         ("GIT_HTTP_LOW_SPEED_LIMIT", "1000"),
         ("GIT_HTTP_LOW_SPEED_TIME", "30"),
     ] {
-        if host_var(ctx, name).is_none() {
+        if host_var(env, name).is_none() {
             command.env(name, default);
         }
     }
@@ -522,7 +513,7 @@ fn git(
 /// The original's `-c` pairs for the token, appended to `GIT_CONFIG_PARAMETERS` as git itself
 /// appends each `-c` (`git_config_push_parameter`): the same order and meaning, with the
 /// token out of the process list. The empty value first clears an inherited header.
-fn config_parameters(inherited: Option<OsString>, token: &str) -> OsString {
+pub fn config_parameters(inherited: Option<OsString>, token: &str) -> OsString {
     let header = base64(format!("x-access-token:{token}").as_bytes());
     let key = "http.https://github.com/.extraheader";
     let mut out = inherited.filter(|v| !v.is_empty()).unwrap_or_default();
@@ -554,8 +545,8 @@ fn sq_quote(text: &str) -> String {
 
 /// A host variable, or the process's own when it is not UTF-8 (a real run's host cannot
 /// hand those over; the child keeps them as they are).
-fn host_var(ctx: &Ctx, name: &str) -> Option<OsString> {
-    match ctx.host.var(name) {
+fn host_var(env: &dyn Env, name: &str) -> Option<OsString> {
+    match env.var(name) {
         Some(value) => Some(value.into()),
         None => match std::env::var(name) {
             Err(VarError::NotUnicode(raw)) => Some(raw),
@@ -564,10 +555,10 @@ fn host_var(ctx: &Ctx, name: &str) -> Option<OsString> {
     }
 }
 
-fn child(ctx: &Ctx, program: &str) -> Command {
+fn child(env: &dyn Env, program: &str) -> Command {
     let mut command = Command::new(program);
     for name in CHILD_ENV {
-        match host_var(ctx, name) {
+        match host_var(env, name) {
             Some(value) => command.env(name, value),
             None => command.env_remove(name),
         };

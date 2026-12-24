@@ -11,6 +11,7 @@
 //! harness target leaves the plugin, the import and the attachments), Rust commits the same
 //! rows and prints the error.
 
+use agent_rs::clone::without_user;
 use emit_rs::js::{trim, truthy};
 use plugin_model_rs::{
     CreatePluginInput, create_plugin, delete_plugin, get_plugin, get_plugin_by_name,
@@ -25,8 +26,7 @@ use db_rs::connection::Db;
 use super::add::{ask_skills, list, project};
 use super::add_install::{attach, plan_install, read_import, record_install, select};
 use super::audit::count;
-use super::clone::without_password;
-use super::mcp::undriven;
+use super::mcp::{undriven, undriven_lines};
 use super::pack::shell_quote;
 use super::prompt::{Asked, left, select as choose};
 use super::resource::wizard;
@@ -140,9 +140,9 @@ pub(super) fn plugin_create_from(call: &ActionCall, ctx: &Ctx, json: bool) -> Op
         if asks && let Err(out) = ask(call, ctx, db, &package, &mut options)? {
             return Some(out);
         }
-        let shown = without_password(source);
+        let shown = without_user(source);
         let created = create(call, ctx, db, json, &shown, &options, &package);
-        Some(created.unwrap_or_else(|message| thrown(&message)))
+        Some(created.unwrap_or_else(|message| thrown(&undriven_lines(&message))))
     })
 }
 
@@ -163,7 +163,7 @@ fn ask(
 ) -> Option<Result<(), Printed>> {
     if !options.all && options.names.is_none() {
         let excluded = &options.excluded;
-        let checked = |skill: &super::add::Skill| match excluded.is_empty() {
+        let checked = |skill: &agent_rs::skill_discovery::Skill| match excluded.is_empty() {
             true => skill.category != LEFT_OUT,
             false => !excluded.contains(&skill.category),
         };
@@ -293,6 +293,7 @@ fn create(
         _ => None,
     };
 
+    package.place()?;
     let tx = db.conn.unchecked_transaction().map_err(|e| e.to_string())?;
     // `resolvePluginForConflict`.
     let new_plugin = |description: Option<String>| {

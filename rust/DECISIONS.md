@@ -247,8 +247,8 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - `marketplace show --refresh` and `plugin search --refresh` refuse a tracked branch whose name reads as a commit, and two marketplaces that share a cache folder.
 - The MCP Registry's unreadable JSON is one clear error. A next page whose cursor a shell would read is left to `--format json`. `--limit` that is no whole number is refused.
 - A refused URL is shown without its user and password.
-- `add` and `plugin create --from` take a folder, a GitHub `owner/repo` or a git URL. A path that is not there is an invalid source, and a repository in a nested group has a cache folder of its own.
-- A git source replaces its cached copy only once it is found to hold skills that stay inside it. A skill with a link that leads out of its source is refused, before anything is written. Frontmatter is read as data only.
+- `add` and `plugin create --from` take a folder, a GitHub `owner/repo` or a git URL. A path that is not there is an invalid source. A repository of another host than GitHub is named after its host too, in the library and in the cache.
+- A git source replaces its cached copy only when a run imports it, and it is found to hold skills that stay inside it: `--list`, `--dry-run` and a question left unanswered change nothing. The `.git` folder is not part of a source, and a checkout keeps no user or password of its URL. A skill with a link that leads out of its source is refused, before anything is written. Frontmatter is read as data only.
 - Installing a skill never takes away a file or a folder that is where a link would go, and never writes through a project folder that leads out of the project: both are clear errors. When a link cannot be made, those made before it are undone.
 - `--method copy` copies what a link inside the source leads to, not the link.
 - `--create-plugin` with a name already taken is refused before the import.

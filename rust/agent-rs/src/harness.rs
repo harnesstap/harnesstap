@@ -7,8 +7,7 @@
 //! original writes back as an escape).
 
 use harness_rs::project_identity::{
-    Identity, ensure_project_for_root, find_project_for_root, move_pending,
-    resolve_project_identity,
+    Identity, ensure_project_for_root, find_project_for_root, resolve_project_identity,
 };
 use harness_rs::registered_from_legacy_parts;
 use js_json_rs::JsonValue;
@@ -126,7 +125,7 @@ pub(crate) fn handle_harness_get(
         json!({ "registered_harnesses": registered }),
     );
     if let Some(identity) = identity {
-        let found = find_project_for_root(&model, &identity)?.ok()?;
+        let found = find_project_for_root(&model, &identity).ok()?;
         let config = match found {
             Some(project) => get_project_harness_config(&model, &project.id).ok()?,
             None => None,
@@ -344,11 +343,6 @@ pub(crate) fn handle_harness_put(request: &Request, ctx: &Ctx) -> Option<Respons
     };
     let db = open_library(ctx.env).ok()?;
     let model = model(&db, ctx.env);
-    if let Some(identity) = &identity
-        && move_pending(&model, identity).ok()?
-    {
-        return None;
-    }
     let saved = set_harness_preference(&model, &global).ok()?;
     let mut result = Map::new();
     result.insert(
@@ -356,7 +350,7 @@ pub(crate) fn handle_harness_put(request: &Request, ctx: &Ctx) -> Option<Respons
         json!({ "registered_harnesses": saved.registered_harnesses }),
     );
     if let (Some(p), Some(identity)) = (project, identity) {
-        let row = ensure_project_for_root(&model, &identity)?.ok()?;
+        let row = ensure_project_for_root(&model, &identity).ok()?;
         let block = if p.override_ {
             let saved = set_project_harness_config(
                 &model,
@@ -387,10 +381,10 @@ mod tests {
     use super::*;
     use crate::test_support::Home;
 
-    /// A folder with a git remote is keyed by it, unless a path-keyed project is to be moved
-    /// there: held before the global preference is written.
+    /// A folder with a git remote is keyed by it, and a project recorded by its path moves
+    /// there.
     #[test]
-    fn origin_projects_answer_until_one_is_to_be_moved() {
+    fn a_project_moves_to_its_git_origin() {
         let home = Home::new("harness-origin");
         let project = home.dot().join("repo");
         std::fs::create_dir(&project).unwrap();
@@ -432,13 +426,10 @@ mod tests {
              VALUES ('p2', '{}', 'repo', '{dir}', '2026-01-01');",
             harness_rs::project_identity::path_project_id("/", &dir)
         ));
-        assert_eq!(home.call("GET", &get, ""), None);
-        assert_eq!(home.call("PUT", "/v1/harness", &put), None);
-        assert_eq!(count("SELECT COUNT(*) FROM harness_preferences"), 0);
-        assert_eq!(
-            count("SELECT COUNT(*) FROM projects WHERE git_origin = ''"),
-            1
-        );
+        assert_eq!(home.call("PUT", "/v1/harness", &put), Some(200));
+        assert_eq!(count(keyed), 1);
+        assert_eq!(count("SELECT COUNT(*) FROM projects"), 1);
+        assert_eq!(home.call("GET", &get, ""), Some(200));
     }
 
     fn parse(text: &str) -> JsonValue {

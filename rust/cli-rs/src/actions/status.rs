@@ -680,7 +680,7 @@ fn human(payload: &Payload, clock: &Clock) -> Option<Printed> {
             joined if joined.is_empty() => "(no platforms)".to_owned(),
             joined => joined,
         };
-        let when = clock.relative(parse_iso_ms(&row.applied_at)?)?;
+        let when = clock.relative(parse_iso_ms(&row.applied_at)?);
         let meta = theme().style(Token::Muted, &format!("{platforms} · {when}"));
         out.log(&format!("  {meta}"));
     }
@@ -951,7 +951,7 @@ fn answer(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     library(ctx, |db| {
         let model = model_ctx(db, &env);
-        let tracked = find_project_for_root(&model, &identity)?.ok()?;
+        let tracked = find_project_for_root(&model, &identity).ok()?;
         if check {
             if let Some(project) = &tracked {
                 let payload = match payload(&model, &env, &root, &identity, Some(project))? {
