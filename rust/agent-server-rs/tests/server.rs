@@ -128,6 +128,14 @@ fn answers_only_this_computer_with_the_token() {
     assert_eq!(agent.send("GET /v1/nothing", "").0, 404);
 }
 
+/// The routes that share their work with the CLI's commands are served too.
+#[test]
+fn the_routes_shared_with_the_commands_are_answered() {
+    let agent = Agent::start("commands", 17974);
+    let (status, body) = agent.send("GET /v1/catalogs/registered", "");
+    assert_eq!(status, 200, "{body}");
+}
+
 #[test]
 fn a_path_the_routes_would_read_another_way_is_refused() {
     let agent = Agent::start("paths", 17574);
