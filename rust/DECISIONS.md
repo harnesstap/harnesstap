@@ -189,3 +189,25 @@ Status: proposed (2026-12-23)
 Context: ADR-028 covers plugin sources. An ordinary project or home folder is the user's own, and dotfiles setups keep harness files in another folder and link to them.
 Decision: By default, a scan of a project that is not a plugin source follows its harness links as the original does, also when they lead to another folder. ADR-028 does not apply to it.
 Consequences: Dotfiles setups keep working unchanged. A later choice to limit such links would change this ADR and the scan only.
+
+## ADR-YYY: A marketplace refresh stays inside its checkout and is put in place at the end
+Status: proposed (2026-12-23)
+Context: `plugin search --refresh` clones every marketplace and indexes its plugins. A marketplace repository is untrusted input.
+Decision: Rust clones next to the cached copies, builds every catalog there and works out the whole answer before it replaces a cached copy. What a repository holds never leads to a hand-back: a marketplace whose content cannot be read or listed is refused, its cached copy stays and the others go on. The hand-backs that remain come from the settings or the machine, before the first replacement, and remove the clones. A link in a checkout is followed when it stays inside the checkout and counts as missing otherwise. `catalog.json` is always written as a file of its own. A marketplace name that is not one folder name is refused, and the other marketplaces go on. How much of one checkout is read is bounded.
+Consequences: A plugin whose files are links out of its repository is listed without them. Until the end of the run the cache holds the earlier copies, and the disk holds both.
+
+## ADR-ZZZ: One client for the network commands, which answers every status
+Status: proposed (2026-12-23)
+Context: ADR-020 covers GETs that Rust answers on a 2xx and leaves everything else to the original. `check`, `update`, `pull`, `publish` and `catalog connect` need other methods, other statuses, a token and larger downloads, and a run that has changed something on the server cannot be handed back.
+Decision: `cloud_rs::client::send` sends any method and returns every status, with the original's error texts. ADR-020 still holds for `get_json`.
+- Nothing is sent, and the caller may hand back, in the environments ADR-020 names. Any other failure is final: the run ends with its message.
+- After a transport error only a GET, or a POST marked as only reading, is sent again (3 attempts, 250 and 500 ms apart). Any other request is sent once.
+- A redirect is followed for a GET only, at most 5 times, on the same host and never from `https:` to `http:`. Any other redirect is refused.
+- A token goes only to the origin of its account's base URL, over `https:` or to this machine. No message holds it.
+- An answer has a size limit, 10 MB or 50 MB for a package. Its body has 5 minutes, apart from the 30 s for its headers. A body in an encoding other than gzip is refused.
+- On a 426, the version the server names is shown only when it reads as a version, and the command to run is the one this CLI knows.
+- `cloud_rs::account` renews an access token with one POST. It first checks the store, the server and that a new store can be written, and hands back only before the POST. The new store replaces the old one in one step, readable by its owner only. An answer without a token that can be sent counts as a failed renewal.
+- `cloud_rs::catalog` looks up latest versions. `plugin check` decides whether it answers before the first request. After it, errors are rows or a message, server text is escaped, and a latest version that is not a semantic version is an error row.
+- `plugin update` on a catalog origin takes the lock of the original before the first request and hands back when another run holds it. A package is read in full, with the checks of ADR-021, before the library changes, and each plugin changes in one savepoint. A server those checks leave out is named in the plugin's row.
+- An update writes over a resource only when it comes from the plugin's origin, or when this plugin alone holds it. The package's resource goes under the plugin's name as namespace, and if that name is taken too, the update of this plugin fails and says which resource to rename.
+Consequences: A catalog behind a redirect to another host, or an account whose server is plain `http:` on another machine, is refused with a message. A POST that changes something and fails on the way is reported and not repeated.

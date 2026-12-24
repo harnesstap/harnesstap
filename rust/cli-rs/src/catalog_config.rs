@@ -216,6 +216,23 @@ impl CatalogConfig {
         (parsed, true, true)
     }
 
+    /// `isSelectorInCatalogScope` in `resolveCatalogScope()`. As in the original, a connected
+    /// plugin of a `default` catalog is not found here.
+    pub fn in_scope(&self, org: &str, catalog: &str, plugin: &str) -> bool {
+        let org = slug(org);
+        let s = &self.settings;
+        if OPEN_ORGS.contains(&org.as_str()) || s.connected_orgs.iter().any(|o| slug(o) == org) {
+            return true;
+        }
+        let catalog = Some(trim(catalog)).filter(|c| !c.is_empty());
+        let catalog = catalog.unwrap_or("default");
+        let wanted = format!("{org}/{catalog}/{}", trim(plugin));
+        catalog != "default"
+            && s.connected_plugins
+                .iter()
+                .any(|p| plugin_selector(p).is_ok_and(|p| p == wanted))
+    }
+
     /// `resolveCloudBaseUrl`.
     pub fn base_url(&self, given: Option<&str>, env: Option<&str>) -> String {
         [given, env]

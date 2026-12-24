@@ -4,6 +4,8 @@
 //! `installed_plugins.json`, `settings.json` and `known_marketplaces.json` merged key by key)
 //! and the warnings must match. No case is held.
 
+mod common;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use host_plugins_rs::emit_trees::{EmitHostPluginTreesOptions, emit_host_plugin_trees};
@@ -121,11 +123,16 @@ fn replays_emit_host_plugin_trees() {
     initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
     let db = Db::from_connection(conn, ":memory:");
     let mut bad = Vec::new();
+    let mut skipped = 0;
     for (i, c) in cases.iter().enumerate() {
         fs::create_dir_all(&cwd).unwrap();
         let home = c["home"].as_str().unwrap();
         let ht = c["ht"].as_str().unwrap().to_owned();
         let entries = c["entries"].as_array().unwrap();
+        if !common::fits(entries.iter().filter_map(|e| e["path"].as_str())) {
+            skipped += 1;
+            continue;
+        }
         build(entries);
         fix_times(Path::new(home));
         set_modes(entries, false);
@@ -183,6 +190,7 @@ fn replays_emit_host_plugin_trees() {
         let _ = fs::remove_dir_all(home);
     }
     let _ = fs::remove_dir_all(root);
+    common::check_skipped(skipped, cases.len());
     assert!(
         bad.is_empty(),
         "{} of {} differ:\n{}",

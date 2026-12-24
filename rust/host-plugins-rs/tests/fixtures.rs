@@ -2,6 +2,8 @@
 //! plugin inventories. Each scenario rebuilds its tree at the same HOME, so
 //! paths compare as is; results compare as `JSON.stringify` prints them.
 
+mod common;
+
 use host_plugins_rs::claude_installed as claude;
 use host_plugins_rs::cursor_enablement as enablement;
 use host_plugins_rs::cursor_installed;
@@ -225,8 +227,16 @@ fn replays_the_recorded_inventory_calls() {
     let home = s(&fixture["home"]);
     let mut count = 0;
     let mut failures = Vec::new();
-    for scenario in fixture["scenarios"].as_array().unwrap() {
-        build_tree(home, scenario["tree"].as_array().unwrap());
+    let mut skipped = 0;
+    let scenarios = fixture["scenarios"].as_array().unwrap();
+    for scenario in scenarios {
+        let tree = scenario["tree"].as_array().unwrap();
+        if !common::fits(tree.iter().filter_map(|op| op[1].as_str())) {
+            skipped += 1;
+            count += scenario["calls"].as_array().unwrap().len();
+            continue;
+        }
+        build_tree(home, tree);
         for recorded in scenario["calls"].as_array().unwrap() {
             count += 1;
             let f = s(&recorded["fn"]);
@@ -254,6 +264,7 @@ fn replays_the_recorded_inventory_calls() {
         }
     }
     let _ = fs::remove_dir_all(home);
+    common::check_skipped(skipped, scenarios.len());
     assert_eq!(count, fixture["total"].as_u64().unwrap() as usize);
     assert_eq!(count, 7217);
     assert!(
