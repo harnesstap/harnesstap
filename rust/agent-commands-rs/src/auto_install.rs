@@ -14,7 +14,7 @@ use cloud_rs::catalog::Catalog;
 use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
 use node_semver_rs as semver;
 use plugin_model_rs::extends::{list_composed_dependencies, upstream_range};
-use plugin_model_rs::origin_check::apply_catalog_origin;
+use plugin_model_rs::origin_check::{apply_catalog_origin, is_material, shared_resource_change};
 use plugin_model_rs::origin_locator::{OriginLocator, recover_origin_locator};
 use plugin_model_rs::profile::active_profile_name;
 use plugin_model_rs::upstream::upstream_ref_base;
@@ -56,7 +56,7 @@ fn published(package: &ParsedApPackage) -> Vec<[String; 3]> {
     let resources = package
         .resources
         .iter()
-        .filter(|r| r.resource_type != "plugin");
+        .filter(|r| is_material(&r.resource_type));
     let mut lines: Vec<[String; 3]> = resources
         .map(|r| [r.resource_type.clone(), r.name.clone(), r.content.clone()])
         .chain(
@@ -86,9 +86,21 @@ fn held(mctx: &models_rs::Ctx, plugin: &Plugin) -> Result<Vec<[String; 3]>, Stri
         [resource.resource_type, resource.name, content]
     };
     let resources = get_plugin_resources(mctx, &plugin.id)?;
-    let mut lines: Vec<_> = resources.into_iter().map(|r| line(r.resource)).collect();
+    let compared = |r: &models_rs::resource::Resource| {
+        r.resource_type == "plugin" || is_material(&r.resource_type)
+    };
+    let resources = resources.into_iter().map(|r| r.resource);
+    let mut lines: Vec<_> = resources.filter(compared).map(line).collect();
     lines.sort();
     Ok(lines)
+}
+
+/// What the storing step of an install came to.
+enum Stored {
+    Installed,
+    Changed,
+    /// The resource it would rewrite, and another plugin that uses it.
+    Shared(String, String),
 }
 
 /// `installOne`: the row, of status `installed`, `skipped` or `failed`.
@@ -170,10 +182,15 @@ fn install(
     };
     let stored = transaction(mctx, || {
         let Some(head) = get_plugin_by_id(mctx, &plugin.id)? else {
-            return Ok(false);
+            return Ok(Stored::Changed);
         };
         if head.version != plugin.version || held(mctx, &head)? != before {
-            return Ok(false);
+            return Ok(Stored::Changed);
+        }
+        if let Some((key, owner)) =
+            shared_resource_change(mctx, &head, &locator, &package.resources)?
+        {
+            return Ok(Stored::Shared(key, owner));
         }
         let kept = "SELECT EXISTS (SELECT 1 FROM plugins WHERE name = ? AND org_slug = ?
              AND catalog_slug = ? AND version = ? AND frozen_at IS NOT NULL)";
@@ -194,11 +211,14 @@ fn install(
              WHERE plugin_name = ? AND ref = ?",
             [target, &check.plugin_name, &check.reference],
         )?;
-        Ok(true)
+        Ok(Stored::Installed)
     });
     match stored {
-        Ok(true) => Ok(row_of(check, "installed", None)),
-        Ok(false) => skipped(changed),
+        Ok(Stored::Installed) => Ok(row_of(check, "installed", None)),
+        Ok(Stored::Changed) => skipped(changed),
+        Ok(Stored::Shared(key, owner)) => skipped(&format!(
+            "would change {key}, which {owner} also uses; install skipped"
+        )),
         Err(message) => failed(&message),
     }
 }
@@ -209,7 +229,11 @@ fn active_uses(mctx: &models_rs::Ctx, active: &str, check: &UpstreamCheckRow) ->
     active == check.plugin_name
         || list_plugins(mctx)
             .ok()
-            .and_then(|plugins| plugins.into_iter().find(|p| p.name == active))
+            .and_then(|plugins| {
+                plugins
+                    .into_iter()
+                    .find(|p| p.name == active && p.frozen_at.as_deref().is_none_or(str::is_empty))
+            })
             .and_then(|profile| list_composed_dependencies(mctx, &profile.id).ok())
             .is_some_and(|used| {
                 used.iter()

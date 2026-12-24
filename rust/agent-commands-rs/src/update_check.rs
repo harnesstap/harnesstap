@@ -287,6 +287,71 @@ mod tests {
         assert_eq!(install(&home), ["1.0.0 kept", "1.1.0"]);
     }
 
+    /// The pulled resource is also in the plugin `other`.
+    fn shared(name: &str) -> Home {
+        let home = home(name, "install", false);
+        home.profile("other-id", "other", false);
+        home.sql(
+            "INSERT INTO plugin_resources (plugin_id, resource_id, \"order\")
+             SELECT 'other-id', id, 0 FROM resources",
+        );
+        home
+    }
+
+    /// The resources `other` uses.
+    fn used_by_other(home: &Home) -> Vec<String> {
+        let db = rusqlite::Connection::open(home.library()).unwrap();
+        let mut rows = db
+            .prepare(
+                "SELECT r.id || r.content || r.updated_at FROM resources r
+                 JOIN plugin_resources pr ON pr.resource_id = r.id
+                 WHERE pr.plugin_id = 'other-id'",
+            )
+            .unwrap();
+        let rows = rows.query_map([], |row| row.get(0)).unwrap();
+        rows.collect::<Result<_, _>>().unwrap()
+    }
+
+    #[test]
+    fn install_mode_skips_a_plugin_whose_resource_another_one_uses() {
+        let home = shared("install-shared");
+        home.sql(
+            "UPDATE resources SET origin_kind = 'marketplace_link', origin_ref = 'acme/tools/tool'",
+        );
+        let before = used_by_other(&home);
+        assert_eq!(before.len(), 1);
+        assert_eq!(install(&home), ["1.0.0"]);
+        assert_eq!(used_by_other(&home), before);
+        // The row says why; the stored check still offers the update.
+        let old = package("tool", json!({}));
+        let new = (
+            200,
+            old.1
+                .replace("1.0.0", "1.1.0")
+                .replace("\\nc\\n", "\\nnew\\n"),
+        );
+        let (root, _requests) = cloud(vec![old, new]);
+        home.signed_in(&root);
+        let rows = home
+            .with(&AgentState::default(), crate::auto_install::run)
+            .unwrap();
+        assert_eq!(
+            (&rows[0]["status"], &rows[0]["message"]),
+            (
+                &json!("skipped"),
+                &json!("would change skill:a, which other also uses; install skipped")
+            )
+        );
+    }
+
+    #[test]
+    fn install_mode_writes_beside_a_resource_that_is_not_linked_to_the_origin() {
+        let home = shared("install-beside");
+        let before = used_by_other(&home);
+        assert_eq!(install(&home), ["1.0.0 kept", "1.1.0"]);
+        assert_eq!(used_by_other(&home), before);
+    }
+
     #[test]
     fn install_mode_leaves_a_plugin_with_local_edits_alone() {
         let home = home("install-edited", "install", true);
