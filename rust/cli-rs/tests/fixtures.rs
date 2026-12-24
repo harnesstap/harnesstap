@@ -6300,14 +6300,13 @@ fn small_runs_match_the_original() {
         failures.len(),
         failures.join("\n")
     );
-    // A refresh or a revocation over the network, a session or a store of another shape, and a
+    // A refresh over the network, a session or a store of another shape, and a
     // time that is not one.
     let handed_back: Vec<_> = handed_back.iter().map(|(k, n)| (k.as_str(), *n)).collect();
     assert_eq!(
         handed_back,
         [
             ("[accountsArray] auth logout", 9),
-            ("[accountsRefresh] auth logout", 4),
             ("[accountsText] auth logout", 9),
             ("[expiredRefresh] github status", 1),
             ("[odd] notifications", 1),

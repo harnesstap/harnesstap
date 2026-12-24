@@ -4,9 +4,8 @@
 //! be refreshed and rewritten), telemetry on (`login` sends its connect events), catalog
 //! settings, an invalid `--format` (thrown past the action) and every request that would go out
 //! hand back.
-//! `logout` answers whatever does not revoke a refresh token over the network; it hands back a
-//! store that is not an object of accounts and U+FFFD in what it writes (it may be a lone
-//! surrogate the original writes back).
+//! `logout` is local whatever tokens the account has; it hands back a store that is not an object
+//! of accounts and U+FFFD in what it writes (it may be a lone surrogate the original writes back).
 
 use std::path::Path;
 
@@ -132,12 +131,8 @@ pub(super) fn logout(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(out);
     }
     let accounts = store.get_mut("accounts")?.as_object_mut()?;
-    if let Some(account) = accounts.shift_remove(&name)
-        && account.get("refreshToken").is_some_and(truthy)
-    {
-        // The original revokes the token over the network first.
-        return None;
-    }
+    // `client.revokeRefreshToken()` sends no request, whatever tokens the account has.
+    accounts.shift_remove(&name);
     if store.get("default_account").and_then(Value::as_str) == Some(name.as_str()) {
         store.shift_remove("default_account");
     }
