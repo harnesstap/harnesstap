@@ -1,0 +1,47 @@
+{"name": "cloud-signed-out-01-state-before", "method": "GET", "path": "/__replay/state?before", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-02-orgs-no-token", "method": "GET", "path": "/v1/cloud/auth/orgs"}
+{"name": "cloud-signed-out-03-orgs-wrong-token", "method": "GET", "path": "/v1/cloud/auth/orgs", "headers": {"Authorization": "Bearer nope"}}
+{"name": "cloud-signed-out-04-orgs", "method": "GET", "path": "/v1/cloud/auth/orgs", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-05-switch-no-token", "method": "POST", "path": "/v1/cloud/auth/orgs/switch", "body": "{\"slug\":\"a\"}"}
+{"name": "cloud-signed-out-06-switch-wrong-token", "method": "POST", "path": "/v1/cloud/auth/orgs/switch", "headers": {"Authorization": "Bearer nope"}, "body": "{\"slug\":\"a\"}"}
+{"name": "cloud-signed-out-07-switch", "method": "POST", "path": "/v1/cloud/auth/orgs/switch", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"slug\":\"a\"}"}
+{"name": "cloud-signed-out-08-publish-no-token", "method": "POST", "path": "/v1/profiles/work/publish", "body": "{}"}
+{"name": "cloud-signed-out-09-publish-wrong-token", "method": "POST", "path": "/v1/profiles/work/publish", "headers": {"Authorization": "Bearer nope"}, "body": "{}"}
+{"name": "cloud-signed-out-10-publish", "method": "POST", "path": "/v1/profiles/work/publish", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "cloud-signed-out-11-plan-no-token", "method": "POST", "path": "/v1/profiles/work/publish/plan", "body": "{}"}
+{"name": "cloud-signed-out-12-plan-wrong-token", "method": "POST", "path": "/v1/profiles/work/publish/plan", "headers": {"Authorization": "Bearer nope"}, "body": "{}"}
+{"name": "cloud-signed-out-13-plan", "method": "POST", "path": "/v1/profiles/work/publish/plan", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "cloud-signed-out-14-search-no-token", "method": "GET", "path": "/v1/catalogs/plugins"}
+{"name": "cloud-signed-out-15-search-wrong-token", "method": "GET", "path": "/v1/catalogs/plugins", "headers": {"Authorization": "Bearer nope"}}
+{"name": "cloud-signed-out-16-search", "method": "GET", "path": "/v1/catalogs/plugins", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-17-preview-no-token", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=o/c/p"}
+{"name": "cloud-signed-out-18-preview-wrong-token", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=o/c/p", "headers": {"Authorization": "Bearer nope"}}
+{"name": "cloud-signed-out-19-preview", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=o/c/p", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-20-pull-no-token", "method": "POST", "path": "/v1/catalogs/plugins/pull", "body": "{\"selector\":\"o/c/p\"}"}
+{"name": "cloud-signed-out-21-pull-wrong-token", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer nope"}, "body": "{\"selector\":\"o/c/p\"}"}
+{"name": "cloud-signed-out-22-pull", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"o/c/p\"}"}
+{"name": "cloud-signed-out-23-switch-not-json", "method": "POST", "path": "/v1/cloud/auth/orgs/switch", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "cloud-signed-out-24-publish-missing", "method": "POST", "path": "/v1/profiles/nope/publish", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-25-plan-encoded", "method": "POST", "path": "/v1/profiles/a%20b/publish/plan", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-26-search-blank", "method": "GET", "path": "/v1/catalogs/plugins?org=&registered=%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-27-search-q", "method": "GET", "path": "/v1/catalogs/plugins?q=lint", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-28-preview-no-selector", "method": "GET", "path": "/v1/catalogs/plugins/preview", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-29-preview-blank-selector", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-30-preview-path", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=a&path=skills/a/SKILL.md", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-31-preview-path-absolute", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=a&path=/etc/hosts", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-32-preview-path-parent", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=a&path=a/../b", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-33-preview-path-backslash", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=a&path=a%5C..%5Cb", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-34-preview-path-nul", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=a&path=a%00b", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-35-preview-path-blank", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=a&path=%20", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-36-preview-path-dots", "method": "GET", "path": "/v1/catalogs/plugins/preview?selector=a&path=a..b", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "cloud-signed-out-37-pull-not-json", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "nope"}
+{"name": "cloud-signed-out-38-pull-empty", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": ""}
+{"name": "cloud-signed-out-39-pull-null", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "null"}
+{"name": "cloud-signed-out-40-pull-array", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "[]"}
+{"name": "cloud-signed-out-41-pull-no-selector", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{}"}
+{"name": "cloud-signed-out-42-pull-blank-selector", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\" \"}"}
+{"name": "cloud-signed-out-43-pull-selector-number", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":1}"}
+{"name": "cloud-signed-out-44-pull-as-null", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"a\",\"as\":null}"}
+{"name": "cloud-signed-out-45-pull-as-blank", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"a\",\"as\":\" \"}"}
+{"name": "cloud-signed-out-46-pull-as", "method": "POST", "path": "/v1/catalogs/plugins/pull", "headers": {"Authorization": "Bearer ht-replay-token"}, "body": "{\"selector\":\"a\",\"as\":\"b\"}"}
+{"name": "cloud-signed-out-47-state-after", "method": "GET", "path": "/__replay/state?after", "headers": {"Authorization": "Bearer ht-replay-token"}}

@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/environments/prod"
+body = '{"description": "  New  ", "env_vars": {"LOG_LEVEL": "debug", "NEW": "\u00e9", "7": "seven", "SKIP": 3, "3": ""}, "secret_refs": {"FROM_ENV": {"provider": "file", "ref": "/nonexistent/other"}, "ADDED": {"provider": "env", "ref": "HT_SET_VAR", "extra": 1}}, "model_configs": [{"name": " ", "model": "m-one", "provider": ""}, {"name": " padded ", "model": "m-two", "provider": "acme"}, {"model": "m-last", "provider": 3}], "permissions": [{"action": "allow", "pattern": "Bash(ls:*)"}, {"name": "no-rm", "action": "ask", "pattern": "Bash(rm:*)"}, {"name": " ", "action": "deny", "pattern": "Read"}]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

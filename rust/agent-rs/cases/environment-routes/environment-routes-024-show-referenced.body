@@ -1,0 +1,1 @@
+{"environment":{"id":"[..]","name":"referenced","description":"","created_at":"[..]","updated_at":"[..]"},"values":{"env_vars":{"ONLY":"x"},"model_configs":[],"permissions":[]},"secret_refs":{},"references":{"plugins":[{"id":"p-one","name":"one"},{"id":"p-two","name":"two"}]},"has_detected_drift":true}

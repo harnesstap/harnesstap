@@ -14,6 +14,7 @@ pub mod body;
 pub mod boot;
 mod bootstrap;
 mod cloud_auth;
+mod cloud_signed_out;
 pub mod cors;
 mod discover_search;
 mod environments;
@@ -174,6 +175,15 @@ impl Target {
             .find(|(key, _)| key == name)
             .map(|(_, value)| value.into_owned())
     }
+
+    /// `url.searchParams.getAll(name)`.
+    pub fn params(&self, name: &str) -> Vec<String> {
+        self.url
+            .query_pairs()
+            .filter(|(key, _)| key == name)
+            .map(|(_, value)| value.into_owned())
+            .collect()
+    }
 }
 
 /// The methods the parity routes that answer 405 are ported for. They compare `request.method` as
@@ -229,6 +239,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             discover_search::handle_discover_search(request, &target, ctx)?
         }
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        (method, path) if environments::owns(method, path) => {
+            environments::handle_environments(request, &target, ctx)?
+        }
         ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
         ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx)?,
         ("GET", "/v1/marketplaces/detect") => {
@@ -433,6 +446,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         // These compare `request.method` as it is: another case is handed back.
+        (_, path) if cloud_signed_out::owns(&request.method, path) => {
+            cloud_signed_out::handle_signed_out(request, &target, ctx)?
+        }
         ("POST", "/v1/approve") if request.method == "POST" => {
             executable_grant::handle_grant(request, GrantSide::Allow, ctx)?
         }

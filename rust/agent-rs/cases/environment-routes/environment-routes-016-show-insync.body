@@ -1,0 +1,1 @@
+{"environment":{"id":"[..]","name":"insync","description":"","created_at":"[..]","updated_at":"[..]"},"values":{"env_vars":{"HT_SET_VAR":"set"},"model_configs":[],"permissions":[]},"secret_refs":{},"references":{"plugins":[]},"has_detected_drift":false}
