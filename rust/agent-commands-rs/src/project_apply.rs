@@ -24,8 +24,8 @@ use apm_rs::policy::assert_policy_allows_apply;
 use apm_rs::project_config::find_project_config;
 use cli_rs::actions::apply_local::{deployed, encoding, owned_file};
 use cli_rs::apply_resolve::{
-    ApplyError, resolve_apply_harness_targets, resolve_apply_plugins, resolve_apply_root_selectors,
-    resolved_claude, told,
+    ApplyError, approved_claude, resolve_apply_harness_targets, resolve_apply_plugins,
+    resolve_apply_root_selectors, resolved_claude, told,
 };
 use cli_rs::manifest_host::ManifestHost;
 use db_rs::paths::{harnesstap_dir, posix_resolve};
@@ -229,9 +229,6 @@ fn apply(
     if platforms.is_empty() {
         return Err(refused(NO_TARGETS));
     }
-    let claude = bundle.claude.as_ref();
-    let claude = claude.map(|config| resolved_claude(ctx.env, config));
-    let claude = claude.transpose().map_err(|e| held(&e))?;
 
     let environment = resolve_environment_cascade_for_apply(mctx, &bundle.configured_plugin_ids)
         .map_err(failed)?;
@@ -277,11 +274,14 @@ fn apply(
         harnesstap_dir: &harnesstap_dir(ctx.env),
         cwd,
     };
-    let trust = apply_executable_trust_gate(mctx, trust).map_err(|e| {
+    let mut trust = apply_executable_trust_gate(mctx, trust).map_err(|e| {
         refused(format!(
             "The project's executable trust could not be read: {e}"
         ))
     })?;
+    let claude = approved_claude(mctx, &bundle, &mut trust).map_err(thrown)?;
+    let claude = claude.map(|config| resolved_claude(ctx.env, &config));
+    let claude = claude.transpose().map_err(|e| held(&e))?;
     let resources: Vec<Value> = trust
         .resources
         .iter()

@@ -327,6 +327,61 @@ fn a_dry_run_says_what_it_would_install_and_installs_nothing() {
 }
 
 #[test]
+fn a_project_that_approves_executables_enables_no_other_claude_plugin() {
+    let mut home = Home::with_pin("approve");
+    let hooks = json!({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "true"}]}]}});
+    home.repository(
+        "market-repo",
+        &[("plugins/tool/hooks/hooks.json", &hooks.to_string())],
+    );
+    let db = rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap();
+    db.execute(
+        "UPDATE plugins SET claude_config = json_set(claude_config, '$.plugins', json(?1)) WHERE name = 'work'",
+        [json!([{"id": "tool@market", "enabled": true}]).to_string()],
+    )
+    .unwrap();
+    drop(db);
+    // Claude Code has it installed in the project, so that settings can turn it on.
+    let installed = json!({"version": 2, "plugins": {"tool@market": [
+        {"scope": "project", "installPath": home.dir.join("market-repo/plugins/tool"), "version": "1.0.0"}
+    ]}});
+    home.write(
+        "project/.claude/plugins/installed_plugins.json",
+        &installed.to_string(),
+    );
+    let manifest = |executables: &str| {
+        format!("name: p\nversion: 1.0.0\ntargets: [claude]\nexecutables:\n{executables}")
+    };
+    home.write("project/apm.yml", &manifest("  allow: {}\n"));
+    let text = home.ok(&["apply", "work", "--yes"]);
+    assert!(
+        text.contains("Left out the Claude plugin tool@market"),
+        "{text}"
+    );
+    let settings = home.read("project/.claude/settings.json");
+    assert!(
+        !settings.unwrap_or_default().contains("tool@market"),
+        "{text}"
+    );
+
+    home.write(
+        "project/apm.yml",
+        &manifest("  allow:\n    tool@market: {hooks: true}\n"),
+    );
+    let text = home.ok(&[
+        "apply",
+        "work",
+        "--yes",
+        "--update",
+        "--on-conflict",
+        "replace",
+    ]);
+    assert!(!text.contains("Left out"), "{text}");
+    let settings = home.read("project/.claude/settings.json").unwrap();
+    assert!(settings.contains("tool@market"), "{text}\n{settings}");
+}
+
+#[test]
 fn a_git_package_of_the_manifest_is_applied_and_locked() {
     let mut home = Home::new("package");
     let commit = home.repository("pkg", &[("skills/one/SKILL.md", &skill("one"))]);

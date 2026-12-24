@@ -116,9 +116,19 @@ fn resolutions_against_recorded_git() {
         let lock: Option<Vec<LockEntry>> = case["lock"]
             .as_array()
             .map(|a| a.iter().map(lock_entry).collect());
+        // The original also asks the remote about a commit; here the commit is taken as is.
+        let calls = case["calls"].as_array().unwrap();
+        let probed = calls.last().and_then(|call| match call["args"].as_array() {
+            Some(args) if args.len() == 3 => args[2].as_str().filter(|r| is_full_sha(r)),
+            _ => None,
+        });
         let mut git = Replay {
-            calls: case["calls"].as_array().unwrap().iter(),
+            calls: calls[..calls.len() - usize::from(probed.is_some())].iter(),
         };
+        let mut wanted = case["ok"].clone();
+        if let Some(commit) = probed {
+            wanted["commit"] = json!(commit.to_lowercase());
+        }
         let options = ResolveOptions {
             update: case["update"].as_bool().unwrap(),
             lock: lock.as_deref(),
@@ -130,7 +140,7 @@ fn resolutions_against_recorded_git() {
             "case {i}: fewer git calls than recorded"
         );
         match got {
-            Ok(r) => assert_eq!(json!(r), case["ok"], "case {i}"),
+            Ok(r) => assert_eq!(json!(r), wanted, "case {i}"),
             Err(e) => assert_eq!(err_json(&e), case["err"], "case {i}"),
         }
     }

@@ -158,6 +158,10 @@ mod tests {
             assert_eq!(resolution.commit, second);
             assert_eq!((read(&root), read(&newer)), ("one".into(), "two".into()));
 
+            // A branch that is named like a commit does not stand for it.
+            git::tests::run(&repo, &["branch", &first, &second]);
+            assert_eq!(get(Some(&first)).unwrap().0.commit, first);
+
             assert!(get(Some("no-such-branch")).is_err());
             assert!(get(Some("--upload-pack=x")).is_err());
         });

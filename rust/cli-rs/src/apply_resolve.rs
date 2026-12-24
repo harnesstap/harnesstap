@@ -10,11 +10,13 @@
 use std::path::Path;
 
 use apm_bundle_rs::{BundleError, load_verified_package_files};
+use apm_rs::apply_gate::ExecutableTrustApplyResult;
 use apm_rs::project_config::find_project_config;
 use apm_rs::targets::{
     ResolveCompileTargetsInput, ResolvedCompileTargets, TargetError, resolve_compile_targets,
     unique_harness_targets,
 };
+use lockfile_rs::ExecStatus;
 use models_rs::Ctx;
 use models_rs::resource::AttachedResource;
 use plugin_model_rs::claude_pins::{
@@ -25,10 +27,10 @@ use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
 use plugin_model_rs::resolve::resolve_composition;
 use plugin_model_rs::{Plugin, get_plugin_by_id, merge_plugins_by_id};
 use resolve_rs::plugin_constraints::satisfies_constraint;
-use resolve_rs::types::{ResolutionResult, ResolveError};
+use resolve_rs::types::{ResolutionResult, ResolveError, SelectedPlugin};
 use serde::Serialize;
 use serde_json::Value;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::plugin_apply_source::{
     Installs, ResolvedApplyPluginSource, SourceError, resolve_apply_plugin_source,
@@ -208,7 +210,7 @@ pub fn resolve_apply_plugins(
             plugins.push(plugin);
         }
     }
-    let claude = merge_claude_configs_for_resolution(ctx, &resolution)?;
+    let claude = merge_claude_configs_for_resolution(ctx, &resolution, |_| true)?;
     let configured_plugin_ids: Vec<String> = plugins.iter().map(|p| p.id.clone()).collect();
     let primary_configured_plugin_id = if ephemeral {
         configured_plugin_ids.last().cloned().unwrap_or_default()
@@ -226,12 +228,14 @@ pub fn resolve_apply_plugins(
     })
 }
 
-/// `mergeClaudeConfigsForResolution`: deeper plugins first, so nearer ones win.
+/// `mergeClaudeConfigsForResolution` of the plugins `of` keeps: deeper plugins first, so nearer
+/// ones win.
 fn merge_claude_configs_for_resolution(
     ctx: &Ctx,
     resolution: &ResolutionResult,
+    of: impl Fn(&SelectedPlugin) -> bool,
 ) -> Result<Option<Value>, ApplyError> {
-    let mut ordered: Vec<_> = resolution.selected.iter().collect();
+    let mut ordered: Vec<_> = resolution.selected.iter().filter(|p| of(p)).collect();
     // `b.depth - a.depth || b.declarationIndex - a.declarationIndex`
     ordered.sort_by(|a, b| {
         (b.depth - a.depth)
@@ -251,6 +255,89 @@ fn merge_claude_configs_for_resolution(
     Ok(merge_plugins_by_id(ctx, &ids)
         .map_err(ApplyError::error)?
         .claude)
+}
+
+/// The Claude settings `bundle` may write into the project: a Claude plugin can run code, so in a
+/// project that approves its executables, a package that is not approved enables none and is not
+/// enabled. What is left out is added to the warnings of `trust`.
+pub fn approved_claude(
+    ctx: &Ctx,
+    bundle: &ApplyPlugins,
+    trust: &mut ExecutableTrustApplyResult,
+) -> Result<Option<Value>, ApplyError> {
+    if !trust.opted_in || bundle.claude.is_none() {
+        return Ok(bundle.claude.clone());
+    }
+    let stopped: HashSet<&str> = trust
+        .reports
+        .iter()
+        .filter(|r| {
+            matches!(
+                r.exec_status,
+                ExecStatus::GatedPendingApproval | ExecStatus::Denied
+            )
+        })
+        .map(|r| r.name.as_str())
+        .collect();
+    let resolution = &bundle.resolution;
+    let merged = |of: &dyn Fn(&SelectedPlugin) -> bool| {
+        merge_claude_configs_for_resolution(ctx, resolution, of)
+    };
+    let own = merged(&|p| p.depth == 0.0)?;
+    let kept = merged(&|p| p.depth == 0.0 || !stopped.contains(p.name.as_str()))?;
+    let reported: HashSet<&str> = trust.reports.iter().map(|r| r.name.as_str()).collect();
+    let approved = |id: &str| {
+        let name = id.split('@').next().unwrap_or(id);
+        // What only a dependency names, and no package of the plan holds, nobody looked at.
+        !stopped.contains(name)
+            && (reported.contains(name) || enabled(own.as_ref()).any(|own| own == id))
+    };
+    let (claude, left_out) = only_approved(bundle.claude.as_ref(), kept, approved);
+    trust.warnings.extend(left_out.iter().map(|id| {
+        format!("Left out the Claude plugin {id}: the package it comes from is not approved here.")
+    }));
+    Ok(claude)
+}
+
+fn enabled(claude: Option<&Value>) -> impl Iterator<Item = &str> {
+    let plugins = claude.and_then(|c| c["plugins"].as_array());
+    plugins
+        .into_iter()
+        .flatten()
+        .filter_map(|p| p["id"].as_str())
+}
+
+/// `kept` with only the plugins that are `approved`, without the marketplaces that only the others
+/// need; and the plugins of `all` that are not in it.
+fn only_approved(
+    all: Option<&Value>,
+    kept: Option<Value>,
+    approved: impl Fn(&str) -> bool,
+) -> (Option<Value>, Vec<String>) {
+    let mut kept = kept.unwrap_or_default();
+    if let Some(plugins) = kept.get_mut("plugins").and_then(Value::as_array_mut) {
+        plugins.retain(|p| p["id"].as_str().is_some_and(&approved));
+    }
+    let left_out: Vec<String> = enabled(all)
+        .filter(|id| !enabled(Some(&kept)).any(|k| k == *id))
+        .map(str::to_owned)
+        .collect();
+    let market = |id: &str| id.split_once('@').map(|(_, market)| market.to_owned());
+    let needed: HashSet<String> = enabled(Some(&kept)).filter_map(market).collect();
+    if let Some(markets) = kept.get_mut("marketplaces").and_then(Value::as_object_mut) {
+        for name in left_out.iter().filter_map(|id| market(id)) {
+            if !needed.contains(&name) {
+                markets.remove(&name);
+            }
+        }
+    }
+    let empty = |key: &str| match &kept[key] {
+        Value::Array(items) => items.is_empty(),
+        Value::Object(items) => items.is_empty(),
+        _ => true,
+    };
+    let nothing = empty("plugins") && empty("marketplaces");
+    ((!nothing).then_some(kept), left_out)
 }
 
 /// `PluginConstraintPin`.
@@ -507,6 +594,28 @@ pub fn resolved_claude(env: &dyn db_rs::paths::Env, config: &Value) -> Result<Va
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_approved_claude_plugins_are_enabled() {
+        let market = |name: &str| serde_json::json!({ "source": { "path": name } });
+        let all = serde_json::json!({
+            "marketplaces": { "good": market("g"), "bad": market("b"), "both": market("x") },
+            "plugins": [{ "id": "a@good" }, { "id": "b@bad" }, { "id": "c@both" }, { "id": "d@both" }],
+        });
+        let approved = |id: &str| id != "b@bad" && id != "d@both";
+        let (left, out) = only_approved(Some(&all), Some(all.clone()), approved);
+        assert_eq!(out, ["b@bad", "d@both"]);
+        let left = left.unwrap();
+        assert_eq!(
+            enabled(Some(&left)).collect::<Vec<_>>(),
+            ["a@good", "c@both"]
+        );
+        let markets = left["marketplaces"].as_object().unwrap();
+        assert_eq!(markets.keys().collect::<Vec<_>>(), ["good", "both"]);
+        // A package that was left out whole.
+        let (left, out) = only_approved(Some(&all), None, |_| true);
+        assert_eq!((left, out.len()), (None, 4));
+    }
 
     #[test]
     fn a_held_message_is_a_hold() {

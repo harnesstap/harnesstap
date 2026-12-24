@@ -60,7 +60,7 @@ use super::profile::ask_conflicts;
 use super::scan::library;
 use super::{Ctx, Format, Printed, fail, print_json};
 use crate::apply_resolve::{
-    ApplyError, resolve_apply_conflict_policy, resolve_apply_harness_targets,
+    ApplyError, approved_claude, resolve_apply_conflict_policy, resolve_apply_harness_targets,
     resolve_apply_plugins, resolve_apply_root_selectors, resolved_claude, told,
 };
 use crate::apply_summary::{
@@ -562,12 +562,6 @@ fn run(
     if opts.explain && !json {
         explain(out, &bundle.resolution);
     }
-    let claude = bundle
-        .claude
-        .as_ref()
-        .map(|config| resolved_claude(ctx, config));
-    let claude = claude.transpose()?;
-
     let environment =
         resolve_environment_cascade_for_apply(mctx, &bundle.configured_plugin_ids).map_err(text)?;
     let resources: Vec<Map<String, Value>> = bundle
@@ -605,7 +599,7 @@ fn run(
         .map(|lock| (lock.name.clone(), lock.repo_url.clone()))
         .collect();
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx);
-    let trust = apply_executable_trust_gate(
+    let mut trust = apply_executable_trust_gate(
         mctx,
         TrustGateInput {
             project_root: root,
@@ -622,6 +616,9 @@ fn run(
             "The project's executable trust could not be read: {e}"
         ))
     })?;
+    let claude = approved_claude(mctx, &bundle, &mut trust)?;
+    let claude = claude.map(|config| resolved_claude(ctx, &config));
+    let claude = claude.transpose()?;
     let evaluation = evaluate_apply_policy(
         mctx,
         ApplyPolicyInput {
