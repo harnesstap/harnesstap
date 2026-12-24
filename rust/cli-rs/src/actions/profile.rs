@@ -35,8 +35,7 @@ use plugin_model_rs::claude_pins::resolve_home_root;
 use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_profile_plugins};
 use serde_json::{Value, json};
 use serializers_rs::global_profile_drift::{
-    DriftChange, GlobalDrift, MissingRow, check_home_scan_records_nothing, live_plugins_in_home,
-    load_global_drift, missing_harness_rows,
+    DriftChange, GlobalDrift, MissingRow, load_global_drift, missing_harness_rows,
 };
 use serializers_rs::materialize::ConflictPolicy;
 use serializers_rs::profile_apply::{
@@ -239,16 +238,12 @@ pub(super) fn use_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     use_or_switch(call, ctx, false)
 }
 
-/// `profile status`, human output. Nothing is written: a full status that would record what it
-/// finds in HOME is handed back.
+/// `profile status`, human output. Nothing is written.
 pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
     let full = opt_str(call, "depth") != Some("fast");
     // --format is parsed before the `try`; JSON prints the whole status payload, not ported.
-    if matches!(output_format(call).ok()?, Format::Json)
-        || opt_str(call, "project").is_some()
-        || status_not_ported(call, ctx, full)
-    {
+    if matches!(output_format(call).ok()?, Format::Json) || opt_str(call, "project").is_some() {
         return None;
     }
     let mut out = Printed::styled();
@@ -262,7 +257,6 @@ pub(super) fn status(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let harness = opt_str(call, "harness");
     let drift = load_global_drift(&mctx, harness, &host.cwd()?, &mut warnings).ok()?;
     let missing = if full {
-        check_home_scan_records_nothing(&mctx, &drift).ok()?;
         missing_harness_rows(&mctx, &drift).ok()?
     } else {
         Vec::new()
@@ -356,27 +350,6 @@ fn print_change(out: &mut Printed, change: &DriftChange) {
         Some("owned_modified") => format!("  {}   you changed it", change.path),
         Some(_) => format!("  {}   not made by HarnessTap", change.path),
     });
-}
-
-/// Whether `detectGlobalProfileStatus` may print or read what is not ported, whatever the
-/// active profile: `HARNESSTAP_STATUS_CACHE_DEBUG`, `--no-color` with `FORCE_COLOR` (it sets
-/// NO_COLOR, and the status worker thread then warns about FORCE_COLOR), and at `full` depth
-/// Claude Code's and Cursor's plugins, Cursor's user data and its own skills, which may print a
-/// collision warning.
-pub(super) fn status_not_ported(call: &ActionCall, ctx: &Ctx, full: bool) -> bool {
-    let host = ctx.host;
-    if host.var("HARNESSTAP_STATUS_CACHE_DEBUG").as_deref() == Some("1") {
-        return true;
-    }
-    if call.opts_with_globals().get("color") == Some(&Value::Bool(false))
-        && matches!(
-            host.var("FORCE_COLOR").as_deref(),
-            Some("" | "1" | "2" | "3" | "true")
-        )
-    {
-        return true;
-    }
-    full && live_plugins_in_home(&resolve_home_root(ctx))
 }
 
 /// `profile preview [name]` (`previewProfileApply`) for a profile the library does not hold, or
@@ -645,7 +618,7 @@ fn sync_before_switch(
     out: &mut Printed,
 ) -> Option<bool> {
     // The full status also reads Claude Code's installed plugins, and throws on odd records.
-    if status_not_ported(call, ctx, false) || !claude_installs_readable(&resolve_home_root(ctx)) {
+    if !claude_installs_readable(&resolve_home_root(ctx)) {
         return None;
     }
     let mut warnings = Vec::new();
