@@ -226,7 +226,7 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - Several plugins of the same name are an error that lists them, on a terminal too.
 - `pull` stops at 200 dependencies and a catalog list at 100 pages. `--as` renames only the plugin asked for, and is refused when the name is taken.
 - `apply` names the dependencies it fetched.
-- `publish` checks the package before it cuts a version, and takes the cut back when the catalog refuses it. `publish plan` follows its own `--format` and `--account`. An empty slug is refused.
-- `update` leaves a resource that another plugin holds as it is, fetches a git origin once for each pin, and does not ask whether to keep plugins up to date.
+- `publish` checks the package before it cuts a version: a package that is refused leaves the plugin as it was. `publish plan` follows its own `--format` and `--account`. An empty slug is refused.
+- `update` leaves a resource that another plugin holds as it is, and does not ask whether to keep plugins up to date.
 - An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
 - Network commands send no telemetry event of their own.

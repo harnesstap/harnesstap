@@ -7,7 +7,7 @@
 use std::cmp::Reverse;
 use std::collections::{HashSet, VecDeque};
 
-use apm_bundle_rs::ap_import::{ImportApPackageOptions, import_ap_package_files};
+use apm_bundle_rs::ap_import::{CreatedFiles, ImportApPackageOptions, import_ap_package_files};
 use apm_bundle_rs::ap_package::parse_ap_package_files;
 use apm_bundle_rs::parse_ap_envelope;
 use cloud_rs::ListOptions;
@@ -90,6 +90,8 @@ pub(crate) struct Source<'a, 'c> {
     pub mctx: &'a models_rs::Ctx<'a>,
     /// What the packages held that was left out.
     pub left_out: Vec<String>,
+    /// The package files the installs wrote.
+    pub created: Vec<CreatedFiles>,
 }
 
 /// `resolveRemotePluginSelector`.
@@ -375,10 +377,12 @@ fn install_one(
         }
         get_plugin_by_id(mctx, &id)?.ok_or_else(|| "The plugin was not stored".to_owned())
     });
-    if stored.is_err()
-        && let Some(created) = created
-    {
-        created.undo();
+    if let Some(created) = created {
+        if stored.is_ok() {
+            source.created.push(created);
+        } else {
+            created.undo();
+        }
     }
     stored
 }
@@ -595,6 +599,7 @@ pub(super) fn pull(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                     config,
                     mctx: &mctx,
                     left_out: Vec::new(),
+                    created: Vec::new(),
                 };
                 let plugin = install(&mut source, &remote, option("as"), profile);
                 left_out = source.left_out;
@@ -635,6 +640,7 @@ pub(crate) struct Installer<'a> {
     pub fetched: Vec<String>,
     /// What the packages held that was left out.
     pub left_out: Vec<String>,
+    created: Vec<CreatedFiles>,
 }
 
 impl<'a> Installer<'a> {
@@ -644,6 +650,14 @@ impl<'a> Installer<'a> {
             mctx,
             fetched: Vec::new(),
             left_out: Vec::new(),
+            created: Vec::new(),
+        }
+    }
+
+    /// Removes the package files, for a caller that rolls the rows back.
+    pub(crate) fn undo(self) {
+        for created in self.created.into_iter().rev() {
+            created.undo();
         }
     }
 
@@ -653,22 +667,24 @@ impl<'a> Installer<'a> {
         go: impl FnOnce(&Ctx, &mut Source) -> Result<T, Refusal>,
     ) -> Result<T, Refusal> {
         let (ctx, mctx) = (self.ctx, self.mctx);
-        let (mut refusal, mut left_out) = (None, Vec::new());
+        let (mut refusal, mut left_out, mut created) = (None, Vec::new(), Vec::new());
         let done = with_catalog(ctx, None, None, |catalog, config| {
             let mut source = Source {
                 catalog,
                 config,
                 mctx,
                 left_out: Vec::new(),
+                created: Vec::new(),
             };
             let done = go(ctx, &mut source);
-            left_out = source.left_out;
+            (left_out, created) = (source.left_out, source.created);
             done.map_err(|refused| {
                 refusal = Some(refused);
                 String::new()
             })
         });
         self.left_out.extend(left_out);
+        self.created.extend(created);
         done.map_err(|message| refusal.unwrap_or(Refusal::from(message)))
     }
 
@@ -766,6 +782,7 @@ pub(super) fn pull_profile(
             config,
             mctx,
             left_out: Vec::new(),
+            created: Vec::new(),
         };
         let plugin = install(&mut source, &remote, None, true).map_err(|message| {
             // formatCanonicalPublishedSelectorWithVersion

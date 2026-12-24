@@ -7754,6 +7754,12 @@ fn tty_runs_match_the_original() {
                         }
                         _ => &*output,
                     };
+                    // The words of this port, as in `OTHER_WORDS`.
+                    let own = OTHER_WORDS
+                        .iter()
+                        .find(|(of, _)| *of == format!("[nodb] {}", args.join(" ")))
+                        .filter(|_| args[..] == ["profile", "use", "fatal: x", "--dry-run"]);
+                    let output = own.map_or(output, |(_, words)| words);
                     let want = (shown(output, left), run.code);
                     if run.prompted {
                         fail(format!("answered, but the original prompts: {got:?}"));

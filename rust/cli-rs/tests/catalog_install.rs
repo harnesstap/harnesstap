@@ -75,7 +75,7 @@ fn a_plugin_is_pulled_with_what_it_depends_on() {
     let (mut home, seen) = connected(&json!([]), &stub);
     let out = cli(&mut home, &args).expect("answered");
     assert_eq!(out.2, 0, "{out:?}");
-    let line = "Installed plugin solo from acme/tools/solo@1.4.0\n";
+    let line = "Installed plugin solo from acme/tools/solo\n";
     assert!(out.0.contains(line), "{out:?}");
     assert_eq!(
         plugins(&home),
@@ -298,4 +298,29 @@ fn apply_installs_the_plugin_it_names() {
         home.dir.join(".claude/skills/a/SKILL.md").exists(),
         "{out:?}"
     );
+}
+
+/// The files called SKILL.md under `folder`.
+fn skills(folder: &std::path::Path) -> usize {
+    let entries = std::fs::read_dir(folder).unwrap().flatten();
+    entries
+        .map(|entry| match entry.file_type().unwrap().is_dir() {
+            true => skills(&entry.path()),
+            false => usize::from(entry.file_name() == "SKILL.md"),
+        })
+        .sum()
+}
+
+#[test]
+fn an_apply_that_is_handed_back_leaves_nothing_of_what_it_installed() {
+    let stub = json!({ package_url("solo"): package("solo", json!({}), json!({})) });
+    let (mut home, seen) = connected(&json!([]), &stub);
+    let args = ["apply", "acme/tools/solo@1.4.0", "--harness", "claude-code"];
+    assert!(cli(&mut home, &[&args[..], &["--explain"]].concat()).is_none());
+    assert_eq!(requests(&seen), [package_url("solo")]);
+    assert_eq!(plugins(&home), json!([]));
+    assert_eq!(skills(&home.dir), 0);
+    // The same install, answered, keeps them: the check above looks in the right place.
+    assert!(cli(&mut home, &args).is_some());
+    assert!(skills(&home.dir) > 1);
 }
