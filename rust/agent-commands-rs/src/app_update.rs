@@ -306,7 +306,7 @@ mod tests {
         let (answer, opened) = applied(&home, &release(NAME, URL, Some(&digest)));
         let path = home.dot().join("cache/updates").join(NAME);
         assert_eq!(answer.unwrap()["version"], "2.0.0");
-        assert_eq!(opened, [path.clone()]);
+        assert_eq!(opened, std::slice::from_ref(&path));
         assert_eq!(std::fs::read(path).unwrap(), b"installer");
     }
 

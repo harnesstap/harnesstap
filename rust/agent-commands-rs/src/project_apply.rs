@@ -76,7 +76,7 @@ const NO_TARGETS: &str =
 struct Local;
 
 fn not_yet(what: &str) -> ApmError {
-    ApmError::new("Error", &format!("HarnessTap cannot do this yet: {what}"))
+    ApmError::new("Error", format!("HarnessTap cannot do this yet: {what}"))
 }
 
 impl PluginSourceScanner for Local {
