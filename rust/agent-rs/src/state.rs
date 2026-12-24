@@ -13,6 +13,7 @@ pub struct AgentState {
     pub(crate) catalogs: crate::marketplace_catalog::Refreshing,
     /// The detached plugins whose link can still be put back.
     pub(crate) detaches: crate::library_plugin_copy::DetachUndos,
+    pub(crate) opener: crate::open_path::Opener,
     pub(crate) cloud_login: crate::device_login::Login,
     pub(crate) github_login: crate::device_login::Login,
     /// GitHub's servers.

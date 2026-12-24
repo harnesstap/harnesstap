@@ -1,299 +1,322 @@
 //! `POST /v1/open-path` (`handleOpenPath` in `src/agent/open-path-handlers.ts`, with
-//! `resolveOpenableFilesystemPath` in `src/services/open-path.ts` and `resolveEditorPath`,
-//! `resolveResourceEditorPath` in `src/services/resource-editor-path.ts`).
+//! `src/services/open-path.ts` and `resolveResourceEditorPath` in
+//! `src/services/resource-editor-path.ts`): opens a file or a folder, or shows it in the file
+//! manager.
 //!
-//! Answered: the token check, `invalid_json`, `invalid_body`, `invalid_request`, and every
-//! `open_path_failed` the resolve step throws before anything is opened. Held (`None`, the
-//! original answers): every request that reaches `openPathInSystemEditor` or
-//! `revealPathInFileManager` (it starts the OS opener; neither throws before it spawns), a
-//! resource with no file on disk (the original writes a scratch file), a selector, path or
-//! `pathHint` holding U+FFFD (it may come from a lone surrogate the original echoes) or NUL,
-//! and a library that cannot be read. Nothing is written either way.
+//! Every path has to be under HOME, a project or a tracked folder. What the opener would run
+//! instead of opening (an executable file, an application folder) is shown in the file manager.
 
-use std::fs;
+use std::io::Write;
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::path::Path;
 
+use db_rs::paths::{harnesstap_dir, posix_join};
 use emit_rs::js::trim;
 use host_plugins_rs::resource_path::{
     expand, looks_like_fs, resolve_existing_editor_path, resolve_existing_resource_filesystem_path,
 };
 use js_json_rs::JsonValue;
-use models_rs::resource::{ResolveMode, ResourceLookup};
+use models_rs::Ctx as Model;
+use models_rs::resource::{ResolveMode, Resource, ResourceLookup, resolve_resource};
 use serde_json::json;
 use serializers_rs::open_path::resolve_openable_filesystem_path;
 
-use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
 use crate::health::resolve_home_root_in;
 use crate::{Ctx, Request, Response};
 
-fn failed(message: String) -> Option<Response> {
-    Some(Response::json(
-        400,
-        &json!({ "error": "open_path_failed", "message": message }),
-    ))
+/// Starts the system's opener. The unit tests only note what it would get.
+#[derive(Default)]
+pub(crate) struct Opener {
+    #[cfg(test)]
+    pub(crate) started: std::sync::Mutex<Vec<Vec<String>>>,
 }
 
-/// A string the original may echo but the port cannot: U+FFFD (maybe a lone surrogate) or NUL.
+impl Opener {
+    #[cfg(test)]
+    fn start(&self, _: &str, args: &[&str]) -> std::io::Result<()> {
+        let args = args.iter().map(|arg| (*arg).to_owned()).collect();
+        crate::state::locked(&self.started).push(args);
+        Ok(())
+    }
+
+    /// `runOpener`, which does not wait for the program.
+    #[cfg(not(test))]
+    fn start(&self, program: &str, args: &[&str]) -> std::io::Result<()> {
+        use std::process::Stdio;
+        let mut command = std::process::Command::new(program);
+        command
+            .args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        std::os::unix::process::CommandExt::process_group(&mut command, 0);
+        let mut child = command.spawn()?;
+        std::thread::spawn(move || child.wait());
+        Ok(())
+    }
+
+    /// `openPathInSystemEditor`, or `revealPathInFileManager` with `reveal`.
+    fn open(&self, path: &str, reveal: bool) -> Result<(), String> {
+        let mac = cfg!(target_os = "macos");
+        let reveal = if Path::new(path).is_dir() {
+            mac && Path::new(path).join("Contents").is_dir()
+        } else {
+            let mode = std::fs::metadata(path).map_or(0, |meta| meta.permissions().mode());
+            reveal || mode & 0o111 != 0
+        };
+        let parent = Path::new(path).parent().and_then(Path::to_str);
+        let started = match (mac, reveal) {
+            (true, true) => self.start("open", &["-R", path]),
+            (true, false) => self.start("open", &[path]),
+            (false, true) => self.start("xdg-open", &[parent.unwrap_or(path)]),
+            (false, false) => self.start("xdg-open", &[path]),
+        };
+        started.map_err(|e| format!("Couldn't open {path}: {e}"))
+    }
+}
+
+/// Characters no path of the library has: U+FFFD stands for text that was not Unicode.
 pub(crate) fn unechoable(value: &str) -> bool {
     value.contains(['\u{FFFD}', '\0'])
 }
 
-pub(crate) fn handle_open_path(request: &Request, ctx: &Ctx) -> Option<Response> {
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
+fn refused(error: &str) -> Response {
+    Response::json(400, &json!({ "error": error }))
+}
+
+pub(crate) fn handle_open_path(request: &Request, ctx: &Ctx) -> Response {
     let Some(body) = request_json(request) else {
-        return Some(Response::json(400, &json!({ "error": "invalid_json" })));
+        return refused("invalid_json");
     };
     if !matches!(body, JsonValue::Object(_)) {
-        return Some(Response::json(400, &json!({ "error": "invalid_body" })));
+        return refused("invalid_body");
     }
     let string = |key: &str| match body.get(key) {
-        Some(JsonValue::String(s)) => Some(s.as_str()),
+        Some(JsonValue::String(s)) => Some(trim(s)).filter(|s| !s.is_empty()),
         _ => None,
     };
     let reveal = matches!(body.get("reveal"), Some(JsonValue::Bool(true)));
-    // The original resolves relative paths against its own working folder.
-    let cwd = || {
-        std::env::current_dir()
-            .ok()?
-            .into_os_string()
-            .into_string()
-            .ok()
-    };
-    let home = resolve_home_root_in(ctx.env);
-
-    if let Some(selector) = string("selector").map(trim).filter(|s| !s.is_empty()) {
-        let path_hint = string("pathHint");
-        if unechoable(selector) || path_hint.is_some_and(unechoable) {
-            return None;
-        }
-        return open_selector(selector, path_hint, &home, &cwd()?, ctx);
+    let (selector, hint, path) = (string("selector"), string("pathHint"), string("path"));
+    if selector.is_none() && path.is_none() {
+        return Response::json(
+            400,
+            &json!({ "error": "invalid_request", "message": "selector or path is required" }),
+        );
     }
-
-    if let Some(path) = string("path").map(trim).filter(|p| !p.is_empty()) {
-        if unechoable(path) {
-            return None;
-        }
-        let cwd = cwd()?;
-        if reveal {
-            return reveal_refusal(path, &home, &cwd, ctx);
-        }
-        // `resolveOpenableDirectory`: a folder is opened as it is.
-        if fs::metadata(expand(path, &home, &cwd)).is_ok_and(|m| m.is_dir()) {
-            return None;
-        }
-        return match resolve_existing_editor_path(path, &home, &cwd)? {
-            Some(_) => None,
-            None => failed(format!("Path is not an openable file: {path}")),
-        };
+    let opened = resolve(ctx, selector, hint, path, reveal)
+        .and_then(|path| ctx.state.opener.open(&path, reveal).map(|()| path));
+    match opened {
+        Ok(path) => Response::json(200, &json!({ "path": path })),
+        Err(message) => Response::json(
+            400,
+            &json!({ "error": "open_path_failed", "message": message }),
+        ),
     }
-
-    Some(Response::json(
-        400,
-        &json!({ "error": "invalid_request", "message": "selector or path is required" }),
-    ))
 }
 
-/// `resolveResourceEditorPath({ selector, pathHint })`: its refusals, else `None`.
-fn open_selector(
-    selector: &str,
-    path_hint: Option<&str>,
-    home: &str,
-    cwd: &str,
+/// The real path to open, or why there is none.
+fn resolve(
     ctx: &Ctx,
-) -> Option<Response> {
-    if selector.starts_with("untracked:") {
-        // `resolveEditorPath(pathHint)` echoes the hint as sent, untrimmed.
-        let Some(hint) = path_hint.filter(|h| !trim(h).is_empty()) else {
-            return failed(format!("Resource not found: {selector}"));
-        };
-        return match resolve_existing_editor_path(hint, home, cwd)? {
-            Some(_) => None,
-            None => failed(format!("Path is not an openable file: {hint}")),
-        };
+    selector: Option<&str>,
+    hint: Option<&str>,
+    path: Option<&str>,
+    reveal: bool,
+) -> Result<String, String> {
+    if [selector, hint, path].into_iter().flatten().any(unechoable) {
+        return Err("The path or the selector has characters no file name has.".into());
     }
-    let db = open_library(ctx.env).ok()?;
+    let home = resolve_home_root_in(ctx.env);
+    let cwd = crate::process::cwd();
+    let dir = harnesstap_dir(ctx.env);
+    let unreadable = || "HarnessTap cannot read its library.".to_owned();
+    let db = open_library(ctx.env).map_err(|_| unreadable())?;
     let mctx = model(&db, ctx.env);
-    let resource =
-        match models_rs::resource::resolve_resource(&mctx, selector, ResolveMode::Display).ok()? {
-            ResourceLookup::Found { resource } => resource,
-            ResourceLookup::NotFound => return failed(format!("Resource not found: {selector}")),
-            ResourceLookup::Ambiguous { .. } => {
-                return failed(format!("Ambiguous resource selector: {selector}"));
-            }
-        };
-    if resolve_existing_resource_filesystem_path(&mctx, &resource, path_hint, home, cwd)?.is_some()
-    {
-        return None;
-    }
-    // `candidatePaths`, then the first that looks like a path on disk.
-    let mut candidates = Vec::new();
-    candidates.extend(path_hint.map(trim));
-    if resource.source != "manual" {
-        candidates.push(trim(&resource.source));
-    }
-    candidates.push(trim(&resource.origin_ref));
-    match candidates.into_iter().find(|c| looks_like_fs(c)) {
-        Some(hint) => failed(format!("Path is not an openable file: {hint}")),
-        // The original writes the content to a scratch file and opens it.
-        None => None,
-    }
+    let file = |path: &str| {
+        resolve_existing_editor_path(path, &home, &cwd)
+            .flatten()
+            .ok_or_else(|| format!("Path is not an openable file: {path}"))
+    };
+    let found = match (selector, path) {
+        (Some(selector), _) if selector.starts_with("untracked:") => {
+            file(hint.ok_or_else(|| format!("Resource not found: {selector}"))?)?
+        }
+        (Some(selector), _) => {
+            let resource = match resolve_resource(&mctx, selector, ResolveMode::Display)? {
+                ResourceLookup::Found { resource } => resource,
+                ResourceLookup::NotFound => {
+                    return Err(format!("Resource not found: {selector}"));
+                }
+                ResourceLookup::Ambiguous { .. } => {
+                    return Err(format!("Ambiguous resource selector: {selector}"));
+                }
+            };
+            resource_file(&mctx, &resource, hint, (&home, &cwd, &dir))?
+        }
+        (None, Some(path)) if reveal || Path::new(&expand(path, &home, &cwd)).is_dir() => {
+            path.to_owned()
+        }
+        (None, path) => file(path.unwrap_or(""))?,
+    };
+    resolve_openable_filesystem_path(&mctx, &found, &home, &cwd, &dir).ok_or_else(unreadable)?
 }
 
-/// `resolveOpenableFilesystemPath(path)`: its refusals, else `None`.
-fn reveal_refusal(path: &str, home: &str, cwd: &str, ctx: &Ctx) -> Option<Response> {
-    let db = open_library(ctx.env).ok()?;
-    let dir = db_rs::paths::harnesstap_dir(ctx.env);
-    match resolve_openable_filesystem_path(&model(&db, ctx.env), path, home, cwd, &dir)? {
-        Ok(_) => None,
-        Err(message) => failed(message),
+/// `resolveResourceEditorPath`: the resource's file, or a scratch file with its content when it
+/// comes from none.
+fn resource_file(
+    mctx: &Model,
+    resource: &Resource,
+    hint: Option<&str>,
+    (home, cwd, dir): (&str, &str, &str),
+) -> Result<String, String> {
+    let found = resolve_existing_resource_filesystem_path(mctx, resource, hint, home, cwd)
+        .ok_or_else(|| format!("The file of {} cannot be read.", resource.name))?;
+    if let Some(path) = found {
+        return Ok(path);
     }
+    let source = Some(trim(&resource.source)).filter(|_| resource.source != "manual");
+    let candidates = [hint, source, Some(trim(&resource.origin_ref))];
+    if let Some(hint) = candidates.into_iter().flatten().find(|c| looks_like_fs(c)) {
+        return Err(format!("Path is not an openable file: {hint}"));
+    }
+    let safe = |text: &str| -> String {
+        let keep = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-');
+        text.chars()
+            .map(|c| if keep(c) { c } else { '-' })
+            .collect()
+    };
+    let extension = match resource.resource_type.as_str() {
+        "skill" | "instruction" | "rule" | "agent" | "command" => "md",
+        "hook" => "json",
+        _ => "txt",
+    };
+    let name = format!("{}.{extension}", safe(&resource.name));
+    let kind = safe(&resource.resource_type).replace('.', "-");
+    let path = posix_join(&[dir, "editor-scratch", &kind, &name]);
+    if crate::git::link_below(dir, &path) {
+        return Err(format!("{path} is a link. Nothing was written."));
+    }
+    write_scratch(&path, &resource.content).map_err(|e| format!("Couldn't write {path}: {e}"))?;
+    Ok(path)
+}
+
+/// A new file only the user reads.
+fn write_scratch(path: &str, content: &str) -> std::io::Result<()> {
+    std::fs::create_dir_all(Path::new(path).parent().unwrap_or(Path::new("/")))?;
+    if Path::new(path).exists() {
+        std::fs::remove_file(path)?;
+    }
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)?
+        .write_all(content.as_bytes())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::Home;
+    use serde_json::Value;
 
-    fn send(ctx: &Ctx, body: &str) -> Option<Response> {
-        crate::handle(
-            &Request {
-                method: "POST".into(),
-                target: "/v1/open-path".into(),
-                headers: vec![("Authorization".into(), "Bearer t".into())],
-                body: body.as_bytes().to_vec(),
-            },
-            ctx,
-        )
+    fn send(home: &Home, body: Value) -> (u16, Value, Vec<Vec<String>>) {
+        let state = crate::state::AgentState::default();
+        let (status, answer) = home.send(&state, "POST", "/v1/open-path", &body);
+        let started = crate::state::locked(&state.opener.started).clone();
+        (status, answer, started)
     }
 
-    /// Whatever the original would open, and the strings it may echo as `\udXXX`, hold; no
-    /// scratch file is written.
-    #[test]
-    fn openers_and_unechoable_strings_hold() {
-        let base = std::env::temp_dir().join(format!("agent-rs-open-path-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&base);
-        let home = base.join("home");
-        std::fs::create_dir_all(home.join("notes")).unwrap();
-        std::fs::write(home.join("notes/a.md"), "x").unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        crate::boot::boot(&env).unwrap();
-        rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db"))
-            .unwrap()
-            .execute_batch(
-                "INSERT INTO resources (id, type, name, description, content, metadata, source, \
-                 namespace, origin_kind, origin_ref, created_at, updated_at) VALUES \
-                 ('seed-manual', 'rule', 'plain', '', 'text', '{}', 'manual', '', 'manual', '', \
-                 '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z'), \
-                 ('seed-file', 'rule', 'file', '', '', '{}', '~/notes/a.md', '', 'manual', '', \
-                 '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z')",
-            )
-            .unwrap();
-        let ctx = Ctx {
-            token: "t",
-            port: 7474,
-            version: "0.0.0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let file = home.join("notes/a.md").to_string_lossy().into_owned();
-        for body in [
-            json!({ "path": "~" }),
-            json!({ "path": "~", "reveal": true }),
-            json!({ "path": "~/notes" }),
-            json!({ "path": "~/notes/a.md" }),
-            json!({ "path": file, "reveal": true }),
-            json!({ "path": format!(" {file} ") }),
-            // `path.resolve` drops the trailing slash: the file opens.
-            json!({ "path": format!("{file}/") }),
-            json!({ "path": "/tmp/a\u{FFFD}" }),
-            json!({ "path": "/tmp/a\u{0}" }),
-            json!({ "selector": "rule:plain" }),
-            json!({ "selector": "rule:file" }),
-            json!({ "selector": "rule:plain", "pathHint": "~/notes/a.md" }),
-            json!({ "selector": "untracked:rule:x", "pathHint": "~/notes/a.md" }),
-            json!({ "selector": "nope\u{FFFD}" }),
-            json!({ "selector": "untracked:rule:x", "pathHint": "/tmp/\u{FFFD}" }),
-        ] {
-            assert_eq!(send(&ctx, &body.to_string()), None, "{body}");
-        }
-        assert_eq!(send(&ctx, r#"{"path":"/tmp/\ud800"}"#), None);
-        assert!(!home.join(".harnesstap/editor-scratch").exists());
-        let _ = std::fs::remove_dir_all(&base);
+    fn real(home: &Home, relative: &str) -> String {
+        let path = std::fs::canonicalize(home.at(relative)).unwrap();
+        path.to_string_lossy().into_owned()
     }
 
-    /// Reveal roots: a project, a tracked folder, HOME; not a sibling sharing a prefix, a link
-    /// out of HOME, or the working folder through a project with an empty path.
     #[test]
-    fn reveal_roots() {
-        let base = std::env::temp_dir().join(format!("agent-rs-open-roots-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&base);
-        let home = base.join("home");
-        for dir in ["home/.harnesstap", "proj", "proj2", "tracked", "outside"] {
-            std::fs::create_dir_all(base.join(dir)).unwrap();
-        }
-        for file in ["proj/x.md", "proj2/z.md", "tracked/y.md"] {
-            std::fs::write(base.join(file), "x").unwrap();
-        }
-        std::os::unix::fs::symlink(base.join("outside"), home.join("out")).unwrap();
-        let path = |p: &str| base.join(p).to_string_lossy().into_owned();
-        std::fs::write(
-            home.join(".harnesstap/resource-tracked-directories.json"),
-            json!({ "directories": [path("tracked")] }).to_string(),
-        )
-        .unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        crate::boot::boot(&env).unwrap();
-        rusqlite::Connection::open(home.join(".harnesstap/harnesstap.db"))
-            .unwrap()
-            .execute(
-                "INSERT INTO projects (id, local_id, local_path, created_at) VALUES \
-                 ('p1', 'l1', ?1, ''), ('p2', 'l2', '', '')",
-                [path("proj")],
-            )
-            .unwrap();
-        let ctx = Ctx {
-            token: "t",
-            port: 7474,
-            version: "0.0.0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let reveal = |p: &str| send(&ctx, &json!({ "path": p, "reveal": true }).to_string());
-        for held in [
-            path("proj"),
-            path("proj/x.md"),
-            path("tracked/y.md"),
-            "~/out/..".to_owned(),
+    fn files_and_folders_are_opened() {
+        let home = Home::new("open-path");
+        home.write("notes/a.md", "x");
+        home.write("notes/run", "x");
+        let run = std::fs::Permissions::from_mode(0o755);
+        std::fs::set_permissions(home.at("notes/run"), run).unwrap();
+        for (body, path) in [
+            (json!({"path": "~/notes"}), "notes"),
+            (json!({"path": " ~/notes/a.md "}), "notes/a.md"),
+            (
+                json!({"path": "~/notes/a.md", "reveal": true}),
+                "notes/a.md",
+            ),
+            (json!({"path": "~/notes/run"}), "notes/run"),
+            (
+                json!({"selector": "untracked:rule:x", "pathHint": "~/notes/a.md"}),
+                "notes/a.md",
+            ),
         ] {
-            assert_eq!(reveal(&held), None, "{held}");
-        }
-        let real = |p: &str| {
-            std::fs::canonicalize(p)
-                .unwrap()
-                .to_string_lossy()
-                .into_owned()
-        };
-        for (sent, refused) in [
-            (path("proj2/z.md"), real(&path("proj2/z.md"))),
-            ("~/out".to_owned(), real(&path("outside"))),
-            ("Cargo.toml".to_owned(), real("Cargo.toml")),
-        ] {
-            let response = reveal(&sent).expect(&sent);
-            let message = format!("Path is outside allowed roots: {refused}");
+            let (status, answer, started) = send(&home, body.clone());
+            let path = real(&home, path);
             assert_eq!(
-                response,
-                Response::json(
-                    400,
-                    &json!({ "error": "open_path_failed", "message": message })
-                )
+                (status, &answer["path"]),
+                (200, &json!(path)),
+                "{body} {answer}"
             );
+            assert_eq!(started.len(), 1);
+            if cfg!(target_os = "macos") {
+                let shown = body["reveal"] == true || path.ends_with("run");
+                assert_eq!(started[0].len(), if shown { 2 } else { 1 }, "{body}");
+            }
         }
-        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_resource_without_a_file_opens_a_scratch_file() {
+        let home = Home::new("open-scratch");
+        home.sql(
+            "INSERT INTO resources (id, type, name, description, content, metadata, source, \
+             namespace, origin_kind, origin_ref, created_at, updated_at) VALUES \
+             ('a', 'rule', 'pl/ain', '', 'text', '{}', 'manual', '', 'manual', '', '', ''), \
+             ('b', 'rule', 'gone', '', 'text', '{}', '~/none.md', '', 'manual', '', '', '')",
+        );
+        let (status, answer, started) = send(&home, json!({"selector": "rule:pl/ain"}));
+        assert_eq!((status, started.len()), (200, 1), "{answer}");
+        let scratch = ".harnesstap/editor-scratch/rule/pl-ain.md";
+        assert_eq!(home.read(scratch).as_deref(), Some("text"));
+        assert_eq!(send(&home, json!({"selector": "rule:gone"})).0, 400);
+
+        home.write("kept", "mine");
+        std::fs::remove_file(home.at(scratch)).unwrap();
+        std::os::unix::fs::symlink(home.at("kept"), home.at(scratch)).unwrap();
+        let (status, _, started) = send(&home, json!({"selector": "rule:pl/ain"}));
+        assert_eq!((status, started.len()), (400, 0));
+        assert_eq!(home.read("kept").as_deref(), Some("mine"));
+    }
+
+    #[test]
+    fn what_is_not_opened() {
+        let home = Home::new("open-refused");
+        home.write("project/a.md", "x");
+        std::os::unix::fs::symlink("/usr/bin", home.at("out")).unwrap();
+        for (body, error) in [
+            (json!([]), "invalid_body"),
+            (json!({"path": " "}), "invalid_request"),
+            (json!({"path": "~/none"}), "open_path_failed"),
+            (json!({"path": "~/out"}), "open_path_failed"),
+            (json!({"path": "/usr/bin/env"}), "open_path_failed"),
+            (json!({"path": "/etc", "reveal": true}), "open_path_failed"),
+            (
+                json!({"path": "~/project/a\u{FFFD}.md"}),
+                "open_path_failed",
+            ),
+            (json!({"selector": "rule:none"}), "open_path_failed"),
+            (json!({"selector": "untracked:rule:x"}), "open_path_failed"),
+        ] {
+            let (status, answer, started) = send(&home, body.clone());
+            assert_eq!(
+                (status, &answer["error"]),
+                (400, &json!(error)),
+                "{body} {answer}"
+            );
+            assert!(started.is_empty(), "{body}");
+        }
     }
 }
