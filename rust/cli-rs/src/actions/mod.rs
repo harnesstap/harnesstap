@@ -59,6 +59,7 @@ mod plugin_validate;
 mod plugin_write;
 mod profile;
 mod profile_copy;
+mod profile_create;
 mod profile_live;
 mod profile_preview;
 mod profile_stash;
@@ -325,8 +326,8 @@ fn answer(
         ["profile", "publish"] => plugin_publish::publish_profile(call, &Ctx { host, args, shown }),
         ["plugin", "create"] => create::plugin_create(call, &Ctx { host, args, shown }),
         ["plugin", "from-project"] => create::plugin_from_project(call, &Ctx { host, args, shown }),
-        ["profile", "create"] => create::profile_create(call, &Ctx { host, args, shown }),
-        ["profile", "delete"] => create::profile_delete(call, &Ctx { host, args, shown }),
+        ["profile", "create"] => profile_create::profile_create(call, &Ctx { host, args, shown }),
+        ["profile", "delete"] => profile_create::profile_delete(call, &Ctx { host, args, shown }),
         ["history"] => history::history(call, &Ctx { host, args, shown }),
         ["revert"] => history::revert(call, &Ctx { host, args, shown }),
         ["status"] => status::status(call, &Ctx { host, args, shown }),

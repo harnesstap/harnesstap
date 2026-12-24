@@ -581,7 +581,7 @@ fn print_change(out: &mut Printed, change: &DriftChange) {
 }
 
 /// A profile the command pulled first, and from where.
-struct Pulled<'a> {
+pub(super) struct Pulled<'a> {
     plugin_name: &'a str,
     source: &'a str,
 }
@@ -638,7 +638,15 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
             Local::Found(profile) => {
                 let switch_to = switch.then_some(name);
                 return Some(use_local(
-                    call, ctx, &mctx, &profile, switch_to, policy, None, &cwd,
+                    Printed::styled(),
+                    call,
+                    ctx,
+                    &mctx,
+                    &profile,
+                    switch_to,
+                    policy,
+                    None,
+                    &cwd,
                 ));
             }
             Local::Ambiguous(message, hint) => {
@@ -661,7 +669,15 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
                     };
                     let pulled = Some(&pulled);
                     return Some(use_local(
-                        call, ctx, &mctx, &profile, switch_to, policy, pulled, &cwd,
+                        Printed::styled(),
+                        call,
+                        ctx,
+                        &mctx,
+                        &profile,
+                        switch_to,
+                        policy,
+                        pulled,
+                        &cwd,
                     ));
                 }
                 Err((step, refusal)) => {
@@ -756,8 +772,8 @@ fn sync_before_switch(
         }
         None => {
             out.danger(&format!("Error: {unsaved}"));
-            // `ht use` has no `--changes`.
-            out.hint(if call.path[0] == "profile" {
+            // `ht use` and `profile create` have no `--changes`.
+            out.hint(if call.path[0] == "profile" && call.path[1] != "create" {
                 "Run again with --changes save, stash or discard."
             } else {
                 "Stash them first with: ht profile stash"
@@ -836,8 +852,10 @@ fn sync_before_switch(
 /// `profile use <name>` of a profile the library holds, or `profile switch` with the name typed
 /// as `switch_to`: what becomes of unsaved changes and of files changed outside HarnessTap is
 /// settled first, then `useProfileCommand` or `switchProfile` runs under the apply lock.
+/// `out` holds what the run printed before.
 #[allow(clippy::too_many_arguments)]
-fn use_local(
+pub(super) fn use_local(
+    mut out: Printed,
     call: &ActionCall,
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
@@ -849,7 +867,6 @@ fn use_local(
 ) -> Printed {
     let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let dry_run = flag("dryRun");
-    let mut out = Printed::styled();
     let mut options = ProfileApplyOptions {
         harness: opt_str(call, "harness"),
         conflict_policy: match policy {
