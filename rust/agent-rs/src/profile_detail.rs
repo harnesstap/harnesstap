@@ -49,6 +49,17 @@ pub(crate) fn unreadable_library() -> Response {
     )
 }
 
+/// The answer when the library or a file cannot be written: whatever was written is rolled back.
+pub(crate) fn unsaved_change() -> Response {
+    Response::json(
+        500,
+        &json!({
+            "error": "library_unwritable",
+            "message": "The change could not be saved, so nothing was changed",
+        }),
+    )
+}
+
 /// `resolveProfilePlugin`: the profile, or the answer for a reserved, unknown or untagged name.
 pub(crate) fn resolve_profile(
     mctx: &models_rs::Ctx,

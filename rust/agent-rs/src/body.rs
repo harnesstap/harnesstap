@@ -10,7 +10,7 @@ pub fn request_json(request: &Request) -> Option<JsonValue> {
 }
 
 /// `await request.text()`: the WHATWG UTF-8 decode, which drops one leading byte order mark.
-pub(crate) fn request_text(request: &Request) -> String {
+pub fn request_text(request: &Request) -> String {
     let text = String::from_utf8_lossy(&request.body);
     text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned()
 }

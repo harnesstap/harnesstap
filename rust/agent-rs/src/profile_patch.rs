@@ -2,16 +2,15 @@
 //! `updateProfileMetadata` in `src/services/profile-edit.ts`): sets a profile's description
 //! and tags (trimmed, deduplicated, `profile` kept), marks it dirty, and answers its detail.
 //!
-//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, and a library that
-//! cannot be read or written.
+//! A name that does not decode is a 400, a library that cannot be read or written a 500.
 
 use js_json_rs::JsonValue;
 use serde_json::json;
 
-use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
-use crate::profile_detail::{profile_detail, resolve_profile};
+use crate::profile_detail::{profile_detail, resolve_profile, unsaved_change};
+use crate::profile_discard::decode_name;
 use crate::{Ctx, Request, Response};
 
 /// `PROFILE_PLUGIN_TAG`.
@@ -84,16 +83,16 @@ fn next_tags(tags: &[String]) -> Vec<String> {
     out
 }
 
-pub(crate) fn handle_profile_patch(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
-    // The route decodes the name before the handler checks the token.
-    let selector = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
+pub(crate) fn handle_profile_patch(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    answer(request, segment, ctx).unwrap_or_else(unsaved_change)
+}
+
+/// `None` where the library or a file cannot be read or written, with nothing changed.
+fn answer(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
+    let selector = match decode_name(request, segment, ctx) {
+        Ok(name) => name,
+        Err(response) => return Some(response),
+    };
     let (description, tags) = match parse_body(request_json(request)) {
         Ok(fields) => fields,
         Err(response) => return Some(response),
@@ -104,17 +103,16 @@ pub(crate) fn handle_profile_patch(
         Ok(profile) => profile,
         Err(response) => return Some(response),
     };
-    // Probe the detail before the first write, so a hold (e.g. an active-profile file
-    // nested too deep) happens before anything is written.
-    profile_detail(&mctx, ctx, &profile)?;
+    let tx = db.conn.unchecked_transaction().ok()?;
     if let Some(description) = &description {
         plugin_model_rs::update_plugin_description(&mctx, &profile.id, description).ok()?;
     }
     if let Some(tags) = &tags {
         plugin_model_rs::set_plugin_tags(&mctx, &profile.id, &next_tags(tags)).ok()?;
     }
-    // `markPluginDirty` refuses a frozen plugin after the writes above, as in the original.
+    // A frozen profile keeps its new description and tags, and is not marked dirty.
     if profile.frozen_at.as_deref().is_some_and(|f| !f.is_empty()) {
+        tx.commit().ok()?;
         return Some(bad_request(
             "edit_failed",
             Some(&format!(
@@ -132,7 +130,9 @@ pub(crate) fn handle_profile_patch(
         Ok(profile) => profile,
         Err(response) => return Some(response),
     };
-    Some(Response::json(200, &profile_detail(&mctx, ctx, &profile)?))
+    let detail = profile_detail(&mctx, ctx, &profile)?;
+    tx.commit().ok()?;
+    Some(Response::json(200, &detail))
 }
 
 #[cfg(test)]
@@ -154,5 +154,32 @@ mod tests {
             strings(&["profile", "x"])
         );
         assert_eq!(next_tags(&[]), strings(&["profile"]));
+    }
+
+    #[test]
+    fn refusals_and_failures_change_nothing() {
+        let home = crate::test_support::Home::new("profile-patch");
+        home.sql(
+            r#"INSERT INTO plugins (id, name, version, tags, frozen_at, created_at, updated_at) VALUES
+               ('p1', 'work', '1.0.0', '["profile"]', NULL, '2026-01-01', '2026-01-01');"#,
+        );
+        let body = r#"{"description":"New","tags":["a"]}"#;
+        let patch = |name: &str| home.held("PATCH", &format!("/v1/profiles/{name}"), body);
+        assert_eq!(patch("%zz"), Some(400));
+        home.sql(
+            "CREATE TRIGGER refuse BEFORE UPDATE OF tags ON plugins
+             BEGIN SELECT RAISE(ABORT, 'refused'); END;",
+        );
+        assert_eq!(patch("work"), Some(500));
+        assert_eq!(home.held("POST", "/v1/profiles/work/tag", ""), Some(500));
+        home.sql("DROP TRIGGER refuse;");
+        let (status, answer) = home.json("PATCH", "/v1/profiles/work", body);
+        assert_eq!(
+            (status, &answer["profile"]["description"]),
+            (200, &json!("New")),
+            "{answer}"
+        );
+        assert_eq!(home.call("POST", "/v1/profiles/work/tag", ""), Some(200));
+        assert_eq!(home.call("POST", "/v1/profiles/%ff/tag", ""), Some(400));
     }
 }

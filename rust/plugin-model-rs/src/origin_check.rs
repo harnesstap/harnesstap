@@ -5,8 +5,8 @@
 
 use models_rs::Ctx;
 use models_rs::resource::{
-    ConflictPolicy, LISTABLE_RESOURCE_TYPES, UpsertResourceInput, UpsertResult, delete_resource,
-    list_resources_by_origin_ref, upsert_resource,
+    ConflictPolicy, LISTABLE_RESOURCE_TYPES, Resource, UpsertResourceInput, UpsertResult,
+    delete_resource, list_resources_by_origin_ref, upsert_resource,
 };
 use rusqlite::{OptionalExtension, params};
 use serde::Serialize;
@@ -357,8 +357,59 @@ pub fn apply_origin(
     })
 }
 
+/// `sharedResourceChange`: the first resource [`apply_catalog_origin`] would rewrite while a
+/// plugin of another name also uses it, as `type:name` and that plugin's name. A row that is not
+/// this origin's is only ever written when no other plugin holds it.
+pub fn shared_resource_change(
+    ctx: &Ctx,
+    plugin: &Plugin,
+    locator: &OriginLocator,
+    resources: &[UpsertResourceInput],
+) -> Result<Option<(String, String)>> {
+    let locator = format_origin_locator(locator);
+    let linked = list_resources_by_origin_ref(ctx, &locator, Some("marketplace_link"))?;
+    for resource in resources.iter().filter(|r| is_material(&r.resource_type)) {
+        let Some(row) = linked_row(&linked, plugin, resource) else {
+            continue;
+        };
+        if row.content == resource.content {
+            continue;
+        }
+        let sql = "SELECT p.name FROM plugin_resources pr JOIN plugins p ON p.id = pr.plugin_id
+             WHERE pr.resource_id = ? AND p.name != ? ORDER BY p.name LIMIT 1";
+        let owner: Option<String> = ctx
+            .db
+            .conn
+            .query_row(sql, [&row.id, &plugin.name], |r| r.get(0))
+            .optional()
+            .map_err(err)?;
+        if let Some(owner) = owner {
+            let key = format!("{}:{}", resource.resource_type, resource.name);
+            return Ok(Some((key, owner)));
+        }
+    }
+    Ok(None)
+}
+
+/// The row of this origin a resource of its package is written to. Apply syncs the plugin under
+/// its name as namespace: that row comes first.
+fn linked_row<'a>(
+    linked: &'a [Resource],
+    plugin: &Plugin,
+    resource: &UpsertResourceInput,
+) -> Option<&'a Resource> {
+    let same = || {
+        linked
+            .iter()
+            .filter(|row| row.resource_type == resource.resource_type && row.name == resource.name)
+    };
+    same()
+        .find(|row| row.namespace == plugin.name)
+        .or_else(|| same().next())
+}
+
 /// A material type: every listable one but `plugin`.
-fn is_material(resource_type: &str) -> bool {
+pub fn is_material(resource_type: &str) -> bool {
     resource_type != "plugin" && LISTABLE_RESOURCE_TYPES.contains(&resource_type)
 }
 
@@ -382,14 +433,7 @@ fn replace_attachments(
     let mut keep: Vec<String> = Vec::new();
     for resource in resources.iter().filter(|r| is_material(&r.resource_type)) {
         let kind = resource.resource_type.as_str();
-        // Apply syncs the plugin under its name as namespace: that row is used again.
-        let same = || {
-            linked
-                .iter()
-                .filter(|row| row.resource_type == kind && row.name == resource.name)
-        };
-        let row = same().find(|row| row.namespace == plugin.name);
-        let namespace = match row.or_else(|| same().next()) {
+        let namespace = match linked_row(&linked, plugin, resource) {
             Some(row) => row.namespace.as_str(),
             None => {
                 let ours = |namespace: &str| -> Result<bool> {

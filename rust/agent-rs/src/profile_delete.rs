@@ -3,13 +3,8 @@
 //! `profile` tag is dropped, and with `deletePlugin: true` the plugin too. An active profile's
 //! `active-profile.json` is removed.
 //!
-//! Held (`None`, before any write or rolled back): `profile-apply.lock` present (a switch may be
-//! running, and the original then answers 409), a name `decodeURIComponent` rejects (the
-//! original answers the engine's message), an active profile file nested too deep, and a library
-//! or a file that cannot be read or written.
-//!
-//! The switch registry lives in the original sidecar's memory (#846): without that lock, this
-//! answers as if no switch were in progress, a wave 4 cutover gate.
+//! `profile-apply.lock` present or a switch running is a 409, a name that does not decode a 400,
+//! and a library or a file that cannot be read or written a 500 with nothing deleted.
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
@@ -17,6 +12,8 @@ use serde_json::json;
 
 use crate::auth::require_agent_bearer_auth;
 use crate::boot::{model, open_library};
+use crate::profile_detail::unsaved_change;
+use crate::profile_discard::decode_name;
 use crate::profile_tag::{PROFILE_PLUGIN_TAG, reserved_name_error};
 use crate::{Ctx, Request, Response};
 
@@ -47,18 +44,22 @@ fn delete_plugin_flag(request: &Request) -> Result<bool, Response> {
 }
 
 /// `tryHandle`.
-pub(crate) fn handle_profile_delete(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
+pub(crate) fn handle_profile_delete(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    answer(request, segment, ctx).unwrap_or_else(unsaved_change)
+}
+
+/// `None` where the library or a file cannot be read or written, with nothing changed.
+fn answer(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    if crate::apply_lock_held(ctx) {
-        return None;
+    if crate::apply_lock_held(ctx) || crate::switch::in_progress(ctx) {
+        return Some(crate::switch::busy());
     }
-    let name = crate::library_resource_files::decode_uri_component(segment)?;
+    let name = match decode_name(request, segment, ctx) {
+        Ok(name) => name,
+        Err(response) => return Some(response),
+    };
     let delete_plugin = match delete_plugin_flag(request) {
         Ok(flag) => flag,
         Err(response) => return Some(response),
@@ -122,11 +123,11 @@ mod tests {
     use crate::test_support::Home;
 
     #[test]
-    fn holds_touch_nothing() {
+    fn refusals_touch_nothing() {
         let home = Home::new("profile-delete");
         for name in ["%zz", "%ff"] {
             let path = format!("/v1/profiles/{name}");
-            assert_eq!(home.held("DELETE", &path, ""), None, "{name}");
+            assert_eq!(home.held("DELETE", &path, ""), Some(400), "{name}");
         }
         assert!(!home.library().exists());
 
@@ -139,22 +140,22 @@ mod tests {
         assert_eq!(home.held("delete", path, ""), Some(404));
         let lock = home.dot().join("profile-apply.lock");
         std::fs::write(&lock, "1\n").unwrap();
-        assert_eq!(home.held("DELETE", path, ""), None);
-        // The original's 409 comes before the body checks.
-        assert_eq!(home.held("DELETE", path, "{"), None);
+        assert_eq!(home.held("DELETE", path, ""), Some(409));
+        // The 409 comes before the body checks.
+        assert_eq!(home.held("DELETE", path, "{"), Some(409));
         std::fs::remove_file(&lock).unwrap();
 
         let active = home.dot().join("active-profile.json");
         let deep = format!("{}1{}", "[".repeat(200), "]".repeat(200));
         std::fs::write(&active, deep).unwrap();
-        assert_eq!(home.held("DELETE", path, ""), None);
+        assert_eq!(home.held("DELETE", path, ""), Some(500));
         std::fs::write(&active, r#"{"name":"work"}"#).unwrap();
         // The delete fails after the tag was dropped: both are rolled back.
         home.sql(
             "CREATE TRIGGER refuse BEFORE DELETE ON plugins
              BEGIN SELECT RAISE(ABORT, 'refused'); END;",
         );
-        assert_eq!(home.held("DELETE", path, delete), None);
+        assert_eq!(home.held("DELETE", path, delete), Some(500));
         home.sql("DROP TRIGGER refuse;");
         // A deferred foreign key is checked by the commit alone.
         home.sql(
@@ -163,7 +164,7 @@ mod tests {
              BEGIN INSERT INTO late VALUES ('none'); END;",
         );
         for body in ["", delete] {
-            assert_eq!(home.held("DELETE", path, body), None);
+            assert_eq!(home.held("DELETE", path, body), Some(500));
             let kept = std::fs::read_to_string(&active).unwrap();
             assert_eq!(kept, r#"{"name":"work"}"#);
         }

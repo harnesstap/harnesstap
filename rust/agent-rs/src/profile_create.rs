@@ -3,29 +3,33 @@
 //! `commitProfileCreate` in `src/services/profile-create.ts`): preview or create a profile
 //! composed from library plugins and resources, or from the home folder or a project.
 //!
-//! Answered: every body check, the composed profile in full (preview and create), and the
-//! create refusals of a home or project profile that come before the scan (a reserved name, a
-//! name already taken). Held (`None`, the original answers): the home and project previews and
-//! creates past those refusals (`previewProfileFromHome`, `createProfileFromHome`,
-//! `previewPluginFromProject` and `persistMergedProjectScan` scan folders), a create while
-//! `profile-apply.lock` exists (a running switch, which the original answers with 409), a
-//! composed create selecting a plugin the port does not attach (a marketplace ref, the catalog
-//! check is not ported, or a ref typed as a material resource), a string holding U+FFFD (it may
-//! come from a lone surrogate the original keeps), and a library that cannot be read or
-//! written. Every hold comes before the first write: the create runs in a transaction that a
-//! hold rolls back.
+//! A create runs in one transaction: a refusal or a failure leaves the library as it was. It is a
+//! 409 while a switch or an apply runs. A project path that is not absolute, or not a folder, is a
+//! 400.
 
 use std::collections::HashMap;
 
 use js_json_rs::JsonValue;
-use plugin_model_rs::composition::{AddAttachment, add_plugin_attachment, format_plugin_ref};
+use models_rs::resource::{ConflictPolicy, ListFilters, Resource, list_resources};
+use plugin_model_rs::composition::{
+    AddAttachment, CompositionHost, add_plugin_attachment, format_plugin_ref,
+};
 use plugin_model_rs::{CreatePluginInput, Plugin};
-use serde_json::json;
+use serde_json::{Map, Value, json};
+use serializers_rs::scan_persist::{
+    PersistScanOptions, persist_merged_project_scan, persist_scan_results,
+};
+use serializers_rs::scanner::{
+    HomeScanResult, ScanResult, scan_home_defaults, scan_project_with_plugin_source,
+};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
-use crate::profile_attachments::{HELD, HeldHost, held_plugin_ref};
+use crate::health::resolve_home_root_in;
+use crate::profile_detail::{unreadable_library, unsaved_change};
+use crate::profile_discard::plain;
+use crate::project_config::absolute_project_path;
 use crate::{Ctx, Request, Response};
 
 /// `CLEARED_GLOBAL_PROFILE_NAME`.
@@ -46,8 +50,15 @@ enum Source {
         plugin_ids: Vec<String>,
         resource_ids: Vec<String>,
     },
-    /// `home` or `project`: only the name checks before the scan are answered.
-    Scan,
+    Home {
+        policy: ConflictPolicy,
+        platform: Option<String>,
+    },
+    Project {
+        path: String,
+        policy: ConflictPolicy,
+        platform: Option<String>,
+    },
 }
 
 struct Input {
@@ -97,11 +108,17 @@ fn optional_string_array(body: &JsonValue, key: &str) -> Result<Vec<String>, Res
     }
 }
 
-fn conflict_policy(body: &JsonValue) -> Result<(), Response> {
+fn conflict_policy(body: &JsonValue) -> Result<ConflictPolicy, Response> {
     match body.get("conflictPolicy") {
-        Some(JsonValue::String(s)) if s == "skip" || s == "overwrite" => Ok(()),
+        Some(JsonValue::String(s)) if s == "skip" => Ok(ConflictPolicy::Skip),
+        Some(JsonValue::String(s)) if s == "overwrite" => Ok(ConflictPolicy::Overwrite),
         _ => Err(bad_request("invalid_conflict_policy", None)),
     }
+}
+
+/// The harness to scan; an empty one is every harness.
+fn platform(body: &JsonValue) -> Result<Option<String>, Response> {
+    Ok(optional_string(body, "platform")?.filter(|id| !id.is_empty()))
 }
 
 /// `parseProfileCreateInput`, every check in the original's order.
@@ -128,19 +145,20 @@ fn parse_input(body: &JsonValue) -> Result<Input, Response> {
             plugin_ids: optional_string_array(body, "pluginIds")?,
             resource_ids: optional_string_array(body, "resourceIds")?,
         },
-        "home" => {
-            conflict_policy(body)?;
-            optional_string(body, "platform")?;
-            Source::Scan
-        }
+        "home" => Source::Home {
+            policy: conflict_policy(body)?,
+            platform: platform(body)?,
+        },
         _ => {
-            match body.get("projectPath") {
-                Some(JsonValue::String(s)) if !emit_rs::js::trim(s).is_empty() => {}
+            let path = match body.get("projectPath") {
+                Some(JsonValue::String(s)) if !emit_rs::js::trim(s).is_empty() => s,
                 _ => return Err(bad_request("projectPath_required", None)),
+            };
+            Source::Project {
+                policy: conflict_policy(body)?,
+                platform: platform(body)?,
+                path: absolute_project_path(path)?,
             }
-            conflict_policy(body)?;
-            optional_string(body, "platform")?;
-            Source::Scan
         }
     };
     Ok(Input {
@@ -151,40 +169,76 @@ fn parse_input(body: &JsonValue) -> Result<Input, Response> {
 }
 
 /// The token check, then (create only) the switch check, then `request.json()` and the parse.
-/// `None` holds; `Err` is the answer.
-fn prologue(request: &Request, ctx: &Ctx, create: bool) -> Option<Result<Input, Response>> {
+fn prologue(request: &Request, ctx: &Ctx, create: bool) -> Result<Input, Response> {
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(Err(denied));
+        return Err(denied);
     }
-    if create {
-        // `isAgentSwitchInProgress` lives in the original's process; a running switch holds
-        // `profile-apply.lock`, so the port holds while it exists.
-        let dir = db_rs::paths::harnesstap_dir(ctx.env);
-        let lock = db_rs::paths::posix_join(&[&dir, "profile-apply.lock"]);
-        if std::fs::symlink_metadata(lock).is_ok() {
-            return None;
+    if create && (crate::apply_lock_held(ctx) || crate::switch::in_progress(ctx)) {
+        return Err(crate::switch::busy());
+    }
+    let body = request_json(request).ok_or_else(|| bad_request("invalid_json", None))?;
+    parse_input(&body)
+}
+
+/// The catalogs of the marketplaces, as they were last stored.
+struct StoredCatalogs;
+
+impl StoredCatalogs {
+    /// `None` without a stored catalog.
+    fn read(dir: &str, marketplace: &str) -> Result<Option<Map<String, Value>>, String> {
+        let unusable = || {
+            format!(
+                "The stored catalog of marketplace \"{marketplace}\" cannot be read. Refresh the marketplace, then try again."
+            )
+        };
+        if marketplace.contains('/') || matches!(marketplace, "." | "..") {
+            return Err(unusable());
+        }
+        let path =
+            db_rs::paths::posix_join(&[dir, "cache", "marketplaces", marketplace, "catalog.json"]);
+        let text = match std::fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(_) => return Err(unusable()),
+        };
+        match js_json_rs::parse_bounded(&text).and_then(|parsed| parsed.ok()?.to_value()) {
+            Some(Value::Object(raw))
+                if raw.get("indexVersion").and_then(Value::as_f64) == Some(2.0) =>
+            {
+                Ok(Some(raw))
+            }
+            _ => Err(unusable()),
         }
     }
-    let Some(body) = request_json(request) else {
-        return Some(Err(bad_request("invalid_json", None)));
-    };
-    let input = match parse_input(&body) {
-        Ok(input) => input,
-        Err(response) => return Some(Err(response)),
-    };
-    let mut strings = vec![&input.name];
-    strings.extend(&input.description);
-    if let Source::Compose {
-        plugin_ids,
-        resource_ids,
-    } = &input.source
-    {
-        strings.extend(plugin_ids.iter().chain(resource_ids));
+
+    fn list(dir: &str, marketplace: &str, key: &str) -> Result<Vec<Value>, String> {
+        let raw = Self::read(dir, marketplace)?;
+        let list = raw.as_ref().and_then(|raw| raw.get(key)?.as_array());
+        Ok(list.cloned().unwrap_or_default())
     }
-    if strings.iter().any(|s| s.contains('\u{FFFD}')) {
-        return None;
+}
+
+impl CompositionHost for StoredCatalogs {
+    fn marketplace_catalog_warnings(&self, dir: &str, name: &str) -> Result<Vec<String>, String> {
+        let text = |v: Value| v.as_str().map(str::to_owned);
+        let warnings = Self::list(dir, name, "warnings")?;
+        Ok(warnings.into_iter().filter_map(text).collect())
     }
-    Some(Ok(input))
+
+    fn catalog_plugin_names(&self, dir: &str, name: &str) -> Result<Vec<String>, String> {
+        let plugins = Self::list(dir, name, "plugins")?;
+        let named = |plugin: &Value| plugin.get("name")?.as_str().map(str::to_owned);
+        Ok(plugins.iter().filter_map(named).collect())
+    }
+
+    // Only an attachment that syncs asks for these two.
+    fn install_marketplace_pin_into_cache(&self, _: &str, _: &str, _: &str) -> Result<(), String> {
+        Err("Plugins are not installed while a profile is created".into())
+    }
+
+    fn sync_plugin_resource(&self, _: &models_rs::Ctx, _: &Resource) -> Result<(), String> {
+        Err("Plugins are not synced while a profile is created".into())
+    }
 }
 
 /// Why `assertProfileNameAvailable` refuses a name.
@@ -209,7 +263,7 @@ impl Taken {
     }
 }
 
-/// `assertProfileNameAvailable`. `None` holds.
+/// `assertProfileNameAvailable`. `None` where the library cannot be read.
 fn name_taken(mctx: &models_rs::Ctx, name: &str) -> Option<Option<Taken>> {
     if emit_rs::js::trim(name) == CLEARED_GLOBAL_PROFILE_NAME {
         return Some(Some(Taken::Reserved(format!(
@@ -243,7 +297,7 @@ fn dedupe(ids: &[String]) -> Vec<&String> {
     out
 }
 
-/// `resolveComposeSelections`. `None` holds; `Err` is the thrown message.
+/// `resolveComposeSelections`. `None` where the library cannot be read; `Err` is the message.
 fn resolve_selections(
     mctx: &models_rs::Ctx,
     plugin_ids: &[String],
@@ -283,246 +337,459 @@ fn resolve_selections(
     Some(Ok(Selections { plugins, resources }))
 }
 
-pub(crate) fn handle_profile_create_preview(request: &Request, ctx: &Ctx) -> Option<Response> {
-    let input = match prologue(request, ctx, false)? {
-        Ok(input) => input,
-        Err(response) => return Some(response),
-    };
-    let Source::Compose {
-        plugin_ids,
-        resource_ids,
-    } = &input.source
-    else {
-        return None;
-    };
-    let preview_failed = |message: &str| bad_request("preview_failed", Some(message));
+/// A conflict of a home preview: the same resource, stored with other contents.
+fn home_conflicts(stored: &[Resource], scans: &[HomeScanResult]) -> Vec<Value> {
+    let mut conflicts: Vec<Value> = Vec::new();
+    for scanned in scans.iter().flat_map(|scan| &scan.resources) {
+        let text = |key: &str| scanned[key].as_str().unwrap_or_default();
+        let (kind, name, namespace) = (text("type"), text("name"), text("namespace"));
+        let conflict = json!({
+            "type": kind,
+            "name": name,
+            "namespace": (!namespace.is_empty()).then_some(namespace),
+        });
+        let differs = stored.iter().any(|r| {
+            (
+                r.resource_type.as_str(),
+                r.name.as_str(),
+                r.namespace.as_str(),
+            ) == (kind, name, namespace)
+                && r.content != text("content")
+        });
+        if differs && !conflicts.contains(&conflict) {
+            conflicts.push(conflict);
+        }
+    }
+    conflicts
+}
+
+/// `previewPluginFromProject`: how many resources, and those a plugin of that name holds with
+/// other contents. `None` where the library cannot be read.
+fn project_preview(
+    mctx: &models_rs::Ctx,
+    name: &str,
+    harness: &[ScanResult],
+    plugin: &[Value],
+) -> Option<(usize, Vec<Value>)> {
+    let sources = plugin
+        .iter()
+        .filter_map(|scan| scan["resources"].as_array());
+    let scanned: Vec<&Value> = harness
+        .iter()
+        .flat_map(|scan| &scan.resources)
+        .chain(sources.flatten())
+        .collect();
+    let mut conflicts = Vec::new();
+    if let Some(existing) = plugin_model_rs::get_plugin_by_name(mctx, name, None).ok()? {
+        let attached = plugin_model_rs::get_plugin_resources(mctx, &existing.id).ok()?;
+        for new in &scanned {
+            let same = attached.iter().map(|a| &a.resource).find(|r| {
+                new["name"] == r.name.as_str() && new["type"] == r.resource_type.as_str()
+            });
+            if let Some(old) = same.filter(|r| new["content"] != r.content.as_str()) {
+                conflicts.push(json!({
+                    "existingResource": serde_json::to_value(old).ok()?,
+                    "newContent": new["content"],
+                    "newDescription": new["description"],
+                }));
+            }
+        }
+    }
+    Some((scanned.len(), conflicts))
+}
+
+fn missing_folder(path: &str) -> Option<String> {
+    (!std::path::Path::new(path).is_dir()).then(|| format!("Project folder not found: {path}"))
+}
+
+pub(crate) fn handle_profile_create_preview(request: &Request, ctx: &Ctx) -> Response {
+    match prologue(request, ctx, false) {
+        Ok(input) => preview(&input, ctx).unwrap_or_else(unreadable_library),
+        Err(response) => response,
+    }
+}
+
+/// `previewProfileCreate`. `None` where the library cannot be read.
+fn preview(input: &Input, ctx: &Ctx) -> Option<Response> {
+    let failed = |message: String| Some(bad_request("preview_failed", Some(&plain(message))));
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
-    if let Some(taken) = name_taken(&mctx, &input.name)? {
-        return Some(preview_failed(taken.message()));
-    }
-    let selections = match resolve_selections(&mctx, plugin_ids, resource_ids)? {
-        Ok(selections) => selections,
-        Err(message) => return Some(preview_failed(&message)),
+    let (source, imports, conflicts, warnings) = match &input.source {
+        Source::Compose {
+            plugin_ids,
+            resource_ids,
+        } => {
+            if let Some(taken) = name_taken(&mctx, &input.name)? {
+                return failed(taken.message().to_owned());
+            }
+            match resolve_selections(&mctx, plugin_ids, resource_ids)? {
+                Ok(found) => (
+                    "compose",
+                    found.plugins.len() + found.resources.len(),
+                    Vec::new(),
+                    Vec::new(),
+                ),
+                Err(message) => return failed(message),
+            }
+        }
+        Source::Home { platform, .. } => {
+            let home = resolve_home_root_in(ctx.env);
+            let scans = match scan_home_defaults(&mctx, platform.as_deref(), &home) {
+                Ok((scans, _)) => scans,
+                Err(message) => return failed(message),
+            };
+            let imports = scans.iter().map(|scan| scan.resources.len()).sum();
+            let stored = list_resources(&mctx, &ListFilters::default()).ok()?;
+            let warnings = match imports {
+                0 => vec!["No supported home resources found"],
+                _ => Vec::new(),
+            };
+            ("home", imports, home_conflicts(&stored, &scans), warnings)
+        }
+        Source::Project { path, platform, .. } => {
+            if let Some(message) = missing_folder(path) {
+                return failed(message);
+            }
+            match scan_project_with_plugin_source(&mctx, path, platform.as_deref()) {
+                Ok((harness, plugin)) => {
+                    let (imports, conflicts) =
+                        project_preview(&mctx, &input.name, &harness, &plugin)?;
+                    ("project", imports, conflicts, Vec::new())
+                }
+                Err(message) => return failed(message),
+            }
+        }
     };
     Some(Response::json(
         200,
         &json!({
-            "source": "compose",
+            "source": source,
             "name": input.name,
-            "totalImports": selections.plugins.len() + selections.resources.len(),
-            "conflicts": [],
-            "warnings": [],
+            "totalImports": imports,
+            "conflicts": conflicts,
+            "warnings": warnings,
         }),
     ))
 }
 
-pub(crate) fn handle_profile_create(request: &Request, ctx: &Ctx) -> Option<Response> {
-    let input = match prologue(request, ctx, true)? {
-        Ok(input) => input,
-        Err(response) => return Some(response),
-    };
-    let create_failed = |message: &str| bad_request("create_failed", Some(message));
-    let db = open_library(ctx.env).ok()?;
-    let mctx = model(&db, ctx.env);
-    if let Some(taken) = name_taken(&mctx, &input.name)? {
-        return Some(taken.create_response());
+/// Why nothing was created.
+enum Refusal {
+    Answer(Response),
+    /// `create_failed` with this message.
+    Failed(String),
+    /// The library cannot be read or written.
+    Library,
+}
+
+impl From<String> for Refusal {
+    fn from(message: String) -> Self {
+        Refusal::Failed(message)
     }
-    let (plugin_ids, resource_ids) = match &input.source {
+}
+
+pub(crate) fn handle_profile_create(request: &Request, ctx: &Ctx) -> Response {
+    let input = match prologue(request, ctx, true) {
+        Ok(input) => input,
+        Err(response) => return response,
+    };
+    match create(&input, ctx) {
+        Ok((profile, imported)) => Response::json(
+            201,
+            &json!({
+                "profile": {"name": profile.name, "id": profile.id, "version": profile.version},
+                "imported_count": imported,
+                "used": false,
+            }),
+        ),
+        Err(Refusal::Answer(response)) => response,
+        Err(Refusal::Failed(message)) => bad_request("create_failed", Some(&plain(message))),
+        Err(Refusal::Library) => unsaved_change(),
+    }
+}
+
+/// `commitProfileCreate`: the profile and how many resources it was given. An error drops the
+/// transaction, which rolls every write back.
+fn create(input: &Input, ctx: &Ctx) -> Result<(Plugin, usize), Refusal> {
+    let db = open_library(ctx.env).map_err(|_| Refusal::Library)?;
+    let mctx = model(&db, ctx.env);
+    if let Some(taken) = name_taken(&mctx, &input.name).ok_or(Refusal::Library)? {
+        return Err(Refusal::Answer(taken.create_response()));
+    }
+    let tx = db
+        .conn
+        .unchecked_transaction()
+        .map_err(|_| Refusal::Library)?;
+    let created = match &input.source {
         Source::Compose {
             plugin_ids,
             resource_ids,
-        } => (plugin_ids, resource_ids),
-        Source::Scan => return None,
+        } => {
+            let selections =
+                resolve_selections(&mctx, plugin_ids, resource_ids).ok_or(Refusal::Library)??;
+            let plugin = new_profile(&mctx, &input.name, input.description.as_deref())?;
+            attach_selections(&mctx, &plugin, &selections)?;
+            let count = selections.plugins.len() + selections.resources.len();
+            (plugin, count)
+        }
+        Source::Home { policy, platform } => {
+            let home = resolve_home_root_in(ctx.env);
+            let (scans, _) = scan_home_defaults(&mctx, platform.as_deref(), &home)?;
+            let scans: Vec<ScanResult> = scans
+                .into_iter()
+                .map(|scan| ScanResult {
+                    platform_id: scan.platform_id,
+                    resources: scan.resources,
+                })
+                .collect();
+            let options = PersistScanOptions {
+                conflict_policy: Some(*policy),
+                namespace: None,
+                origin_ref: Some(&home),
+            };
+            let resources = persist_scan_results(&mctx, &scans, options)?.resolved;
+            let plugin = new_profile(&mctx, &input.name, input.description.as_deref())?;
+            for resource in &resources {
+                let value = serde_json::to_value(resource).map_err(|_| Refusal::Library)?;
+                let scope = harness_scope_rs::port::disk_capture_harness_scope(value)?;
+                attach(&mctx, &plugin, resource, Some(&scope))?;
+            }
+            (plugin, resources.len())
+        }
+        Source::Project {
+            path,
+            policy,
+            platform,
+        } => {
+            if let Some(message) = missing_folder(path) {
+                return Err(Refusal::Failed(message));
+            }
+            let options = PersistScanOptions {
+                conflict_policy: Some(*policy),
+                namespace: Some(&input.name),
+                origin_ref: Some(path),
+            };
+            let resources =
+                persist_merged_project_scan(&mctx, path, platform.as_deref(), options)?.resources;
+            let inferred = format!("Inferred from {path}");
+            let description = input.description.as_deref().unwrap_or(&inferred);
+            let plugin = new_profile(&mctx, &input.name, Some(description))?;
+            for resource in &resources {
+                attach(&mctx, &plugin, resource, None)?;
+            }
+            (plugin, resources.len())
+        }
     };
-    let selections = match resolve_selections(&mctx, plugin_ids, resource_ids)? {
-        Ok(selections) => selections,
-        Err(message) => return Some(create_failed(&message)),
-    };
-    let plugin_refs: Vec<String> = selections
-        .resources
-        .iter()
-        .filter(|r| r.resource_type == "plugin")
-        .map(format_plugin_ref)
-        .collect();
-    if selections
-        .plugins
-        .iter()
-        .map(|p| &p.name)
-        .chain(&plugin_refs)
-        .any(|selector| held_plugin_ref(selector))
-    {
-        return None;
-    }
+    tx.commit().map_err(|_| Refusal::Library)?;
+    Ok(created)
+}
 
-    // A hold drops the transaction, which rolls every write back.
-    let tx = db.conn.unchecked_transaction().ok()?;
-    let created = plugin_model_rs::create_plugin(
-        &mctx,
+/// `createNewProfilePlugin`.
+fn new_profile(
+    mctx: &models_rs::Ctx,
+    name: &str,
+    description: Option<&str>,
+) -> Result<Plugin, Refusal> {
+    plugin_model_rs::create_plugin(
+        mctx,
         &CreatePluginInput {
-            name: input.name.clone(),
-            description: input.description.clone(),
+            name: name.to_owned(),
+            description: description.map(str::to_owned),
             tags: Some(vec![PROFILE_PLUGIN_TAG.to_owned()]),
             ..CreatePluginInput::default()
         },
-    );
-    let plugin = match created {
-        Ok(plugin) => plugin,
-        // `createNewProfilePlugin`: a failed insert of a name taken meanwhile.
-        Err(_) => {
-            return plugin_model_rs::get_plugin_by_name(&mctx, &input.name, None)
-                .ok()?
-                .map(|_| Taken::Exists(String::new()).create_response());
-        }
+    )
+    .map_err(|_| Refusal::Library)
+}
+
+fn attach(
+    mctx: &models_rs::Ctx,
+    plugin: &Plugin,
+    resource: &Resource,
+    scope: Option<&Value>,
+) -> Result<(), Refusal> {
+    plugin_model_rs::add_resource_to_plugin(mctx, &plugin.id, &resource.id, scope)
+        .map(|_| ())
+        .map_err(|_| Refusal::Library)
+}
+
+/// Attaches the selected plugins, then the resources; a plugin resource attaches its ref.
+fn attach_selections(
+    mctx: &models_rs::Ctx,
+    plugin: &Plugin,
+    selections: &Selections,
+) -> Result<(), Refusal> {
+    let depend_on = |selector: &str| {
+        let input = AddAttachment {
+            selector,
+            resource_type: Some("plugin"),
+            ..AddAttachment::default()
+        };
+        add_plugin_attachment(mctx, &StoredCatalogs, plugin, &input)
     };
-    let attach = |selector: &str| {
-        add_plugin_attachment(
-            &mctx,
-            &HeldHost,
-            &plugin,
-            &AddAttachment {
-                selector,
-                resource_type: Some("plugin"),
-                ..AddAttachment::default()
-            },
-        )
-    };
-    let mut failed = None;
-    let mut refs = plugin_refs.iter();
     for dependency in &selections.plugins {
-        if let Err(e) = attach(&dependency.name) {
-            failed = Some(e);
-            break;
+        depend_on(&dependency.name)?;
+    }
+    for resource in &selections.resources {
+        if resource.resource_type == "plugin" {
+            depend_on(&format_plugin_ref(resource))?;
+        } else {
+            attach(mctx, plugin, resource, None)?;
         }
     }
-    if failed.is_none() {
-        for resource in &selections.resources {
-            if resource.resource_type != "plugin" {
-                plugin_model_rs::add_resource_to_plugin(&mctx, &plugin.id, &resource.id, None)
-                    .ok()?;
-            } else if let Err(e) = attach(refs.next()?) {
-                failed = Some(e);
-                break;
-            }
-        }
-    }
-    match failed {
-        Some(e) if e == HELD => None,
-        // The original keeps what it wrote before the throw.
-        Some(e) => {
-            tx.commit().ok()?;
-            Some(create_failed(&e))
-        }
-        None => {
-            tx.commit().ok()?;
-            Some(Response::json(
-                201,
-                &json!({
-                    "profile": {"name": plugin.name, "id": plugin.id, "version": plugin.version},
-                    "imported_count": selections.plugins.len() + selections.resources.len(),
-                    "used": false,
-                }),
-            ))
-        }
-    }
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use serde_json::{Value, json};
 
-    fn post(path: &str, body: &str) -> Request {
-        Request {
-            method: "POST".into(),
-            target: path.into(),
-            headers: vec![("Authorization".into(), "Bearer t".into())],
-            body: body.as_bytes().to_vec(),
-        }
+    use crate::test_support::Home;
+
+    const PREVIEW: &str = "/v1/profiles/preview";
+    const CREATE: &str = "/v1/profiles";
+
+    fn body(source: &str, name: &str, path: &str) -> String {
+        json!({"source": source, "name": name, "projectPath": path, "conflictPolicy": "skip"})
+            .to_string()
     }
 
-    /// The held branches hold before any write: the library keeps its rows.
+    /// A folder with one instruction and one skill of Claude Code, under `root`.
+    fn claude_files(home: &Home, root: &str) {
+        home.write(&format!("{root}CLAUDE.md"), "Be kind\n");
+        home.write(
+            &format!("{root}.claude/skills/s1/SKILL.md"),
+            "---\nname: s1\ndescription: d\n---\nDo it\n",
+        );
+    }
+
+    fn attached(home: &Home, name: &str) -> Vec<Value> {
+        let (status, detail) = home.json("GET", &format!("/v1/profiles/{name}"), "");
+        assert_eq!(status, 200, "{detail}");
+        detail["resources"].as_array().unwrap().clone()
+    }
+
     #[test]
-    fn held_branches_leave_the_library_alone() {
-        let root = std::env::temp_dir().join(format!("agent-rs-create-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let home = root.join("home");
-        std::fs::create_dir_all(&home).unwrap();
-        let home_str = home.to_string_lossy().into_owned();
-        let env = |name: &str| (name == "HOME").then(|| home_str.clone());
-        crate::boot::boot(&env).unwrap();
-        let db_path = home.join(".harnesstap/harnesstap.db");
-        let db = rusqlite::Connection::open(&db_path).unwrap();
-        db.execute_batch(
+    fn a_project_is_previewed_then_becomes_a_profile() {
+        let home = Home::new("create-project");
+        home.sql("SELECT 1");
+        claude_files(&home, "work/");
+        let path = home.at("work").to_string_lossy().into_owned();
+        let asked = body("project", "p", &path);
+        let (status, preview) = home.json("POST", PREVIEW, &asked);
+        assert_eq!(status, 200, "{preview}");
+        let imports = preview["totalImports"].as_u64().unwrap();
+        assert!(imports >= 2, "{preview}");
+        let (status, created) = home.json("POST", CREATE, &asked);
+        assert_eq!(
+            (status, &created["profile"]["name"]),
+            (201, &json!("p")),
+            "{created}"
+        );
+        let resources = attached(&home, "p");
+        assert_eq!(created["imported_count"], resources.len());
+        assert_eq!(home.held("POST", CREATE, &asked), Some(409));
+
+        home.write(
+            "work/.claude/skills/s1/SKILL.md",
+            "---\nname: s1\ndescription: d\n---\nNew\n",
+        );
+        let (_, preview) = home.json("POST", PREVIEW, &asked);
+        assert_eq!(
+            preview["conflicts"].as_array().unwrap().len(),
+            1,
+            "{preview}"
+        );
+        assert_eq!(preview["conflicts"][0]["existingResource"]["name"], "s1");
+    }
+
+    #[test]
+    fn the_home_is_previewed_then_becomes_a_profile() {
+        let home = Home::new("create-home");
+        home.sql("SELECT 1");
+        let asked = body("home", "h", "");
+        let (status, preview) = home.json("POST", PREVIEW, &asked);
+        assert_eq!((status, &preview["totalImports"]), (200, &json!(0)));
+        assert_eq!(preview["warnings"][0], "No supported home resources found");
+        claude_files(&home, ".claude/");
+        home.write(
+            ".claude/skills/s1/SKILL.md",
+            "---\nname: s1\ndescription: d\n---\nDo it\n",
+        );
+        let (status, created) = home.json("POST", CREATE, &asked);
+        assert_eq!(status, 201, "{created}");
+        assert!(!attached(&home, "h").is_empty());
+        assert_eq!(created["imported_count"], attached(&home, "h").len());
+        home.write(
+            ".claude/skills/s1/SKILL.md",
+            "---\nname: s1\ndescription: d\n---\nNew\n",
+        );
+        let (_, preview) = home.json("POST", PREVIEW, &asked);
+        let conflict = json!([{"type": "skill", "name": "s1", "namespace": null}]);
+        assert_eq!(preview["conflicts"], conflict, "{preview}");
+    }
+
+    #[test]
+    fn refusals_and_failures_create_nothing() {
+        let home = Home::new("create-refused");
+        home.sql(
             "INSERT INTO plugins (id, name, version, org_slug, catalog_slug, origin, description, \
              tags, dirty, created_at, updated_at) VALUES ('p-dep', 'dep', '1.0.0', '', '', \
              'authored', '', '[]', 0, '', ''); \
              INSERT INTO resources (id, type, name, namespace, metadata, content, created_at, \
              updated_at) VALUES ('r-skill', 'skill', 's1', '', '{}', '', '', ''), \
              ('r-mkt', 'plugin', 'mkt', 'acme', '{}', '', '', '');",
-        )
-        .unwrap();
-        let rows = |db: &rusqlite::Connection| -> (i64, i64, i64) {
-            let count = |table: &str| {
-                db.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |r| r.get(0))
-                    .unwrap()
-            };
-            (
-                count("plugins"),
-                count("resources"),
-                count("plugin_resources"),
-            )
-        };
-        let before = rows(&db);
-        let ctx = Ctx {
-            token: "t",
-            port: 0,
-            version: "0",
-            first_run: false,
-            state: &Default::default(),
-            env: &env,
-        };
-        let (preview, create) = ("/v1/profiles/preview", "/v1/profiles");
-        let home_body = r#"{"source":"home","name":"h","conflictPolicy":"skip"}"#;
-        let project_body =
-            r#"{"source":"project","name":"p","projectPath":"/nowhere","conflictPolicy":"skip"}"#;
-        let held = [
-            post(preview, home_body),
-            post(create, home_body),
-            post(preview, project_body),
-            post(create, project_body),
-            // A marketplace ref, after the plugin and the skill: nothing is created.
-            post(
-                create,
-                r#"{"source":"compose","name":"c","pluginIds":["p-dep"],"resourceIds":["r-skill","r-mkt"]}"#,
-            ),
-            post(
-                create,
-                "{\"source\":\"compose\",\"name\":\"c\u{FFFD}\",\"resourceIds\":[\"r-skill\"]}",
-            ),
-            post(
-                preview,
-                "{\"source\":\"compose\",\"name\":\"c\",\"resourceIds\":[\"\u{FFFD}\"]}",
-            ),
-        ];
-        for (i, request) in held.iter().enumerate() {
-            assert!(crate::handle(request, &ctx).is_none(), "held request {i}");
+        );
+        claude_files(&home, "work/");
+        let path = home.at("work").to_string_lossy().into_owned();
+        for (path, status) in [("work", 400), ("/nowhere/at/all", 400)] {
+            for route in [PREVIEW, CREATE] {
+                let asked = body("project", "p", path);
+                assert_eq!(
+                    home.held("POST", route, &asked),
+                    Some(status),
+                    "{route} {path}"
+                );
+            }
         }
-        // A running switch holds the create, not the preview.
-        let lock = home.join(".harnesstap/profile-apply.lock");
+        // A stored catalog that cannot be read: the checks of a marketplace plugin need it.
+        let catalog = ".harnesstap/cache/marketplaces/acme/catalog.json";
+        home.write(catalog, "{");
+        let composed = r#"{"source":"compose","name":"c","pluginIds":["p-dep"],"resourceIds":["r-skill","r-mkt"]}"#;
+        let rows = home.rows();
+        assert_eq!(home.call("POST", CREATE, composed), Some(400));
+        assert_eq!(home.rows(), rows);
+        // The last write fails: the scan and the profile are rolled back with it.
+        home.sql(
+            "CREATE TRIGGER refuse BEFORE INSERT ON plugin_resources
+             BEGIN SELECT RAISE(ABORT, 'refused'); END;",
+        );
+        let project = body("project", "p", &path);
+        let count = |table: &str| -> i64 {
+            let db = rusqlite::Connection::open(home.library()).unwrap();
+            let sql = format!("SELECT COUNT(*) FROM {table}");
+            db.query_row(&sql, [], |row| row.get(0)).unwrap()
+        };
+        let before = (count("plugins"), count("resources"));
+        assert_eq!(home.call("POST", CREATE, &project), Some(500));
+        assert_eq!((count("plugins"), count("resources")), before);
+        home.sql("DROP TRIGGER refuse;");
+
+        // A running switch refuses the create, not the preview.
+        let lock = home.dot().join("profile-apply.lock");
         std::fs::write(&lock, "1\n").unwrap();
-        let compose = r#"{"source":"compose","name":"c","resourceIds":["r-skill"]}"#;
-        assert!(crate::handle(&post(create, compose), &ctx).is_none());
-        assert_eq!(
-            crate::handle(&post(preview, compose), &ctx).unwrap().status,
-            200
-        );
+        assert_eq!(home.held("POST", CREATE, &project), Some(409));
+        assert_eq!(home.call("POST", PREVIEW, &project), Some(200));
         std::fs::remove_file(&lock).unwrap();
-        assert_eq!(rows(&db), before);
-        assert_eq!(
-            crate::handle(&post(create, compose), &ctx).unwrap().status,
-            201
+
+        home.write(
+            catalog,
+            r#"{"indexVersion":2,"plugins":[{"name":"mkt"}],"warnings":[]}"#,
         );
-        drop(db);
-        let _ = std::fs::remove_dir_all(&root);
+        let (status, created) = home.json("POST", CREATE, composed);
+        assert_eq!(
+            (status, &created["imported_count"]),
+            (201, &json!(3)),
+            "{created}"
+        );
     }
 }

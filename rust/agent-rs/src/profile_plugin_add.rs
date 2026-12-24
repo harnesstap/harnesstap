@@ -4,17 +4,16 @@
 //! records it in the plugin's Claude config and copies the marketplace entry there. Only library
 //! rows change.
 //!
-//! Held (`None`, the original answers): a name `decodeURIComponent` rejects, a plugin that is the
-//! active profile (the original then bootstraps the marketplaces and installs the pin, which needs
-//! the network), a library that cannot be read or written. Every hold comes before the first
-//! write.
+//! A plugin that is the active profile gets the pin attached, not installed: `install` says so.
+//! The rows are written in one transaction.
 
 use js_json_rs::JsonValue;
 use serde_json::{Value, json};
 
-use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
 use crate::boot::{model, open_library};
+use crate::profile_detail::unsaved_change;
+use crate::profile_discard::{decode_name, plain};
 use crate::{Ctx, Request, Response};
 
 /// `CURSOR_PUBLIC_MARKETPLACE`, `CURSOR_PUBLIC_GIT_URL` and `CURSOR_PUBLIC_PLATFORMS`.
@@ -82,16 +81,16 @@ fn claude_source_from_marketplace_url(url: &str) -> Value {
     }
 }
 
-pub(crate) fn handle_profile_plugin_add(
-    request: &Request,
-    segment: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
-    // The route decodes the name before the handler checks the token.
-    let plugin_name = crate::library_resource_files::decode_uri_component(segment)?;
-    if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
-        return Some(denied);
-    }
+pub(crate) fn handle_profile_plugin_add(request: &Request, segment: &str, ctx: &Ctx) -> Response {
+    answer(request, segment, ctx).unwrap_or_else(unsaved_change)
+}
+
+/// `None` where the library or a file cannot be read or written, with nothing changed.
+fn answer(request: &Request, segment: &str, ctx: &Ctx) -> Option<Response> {
+    let plugin_name = match decode_name(request, segment, ctx) {
+        Ok(name) => name,
+        Err(response) => return Some(response),
+    };
     let Some(body) = request_json(request) else {
         return Some(bad_request("invalid_json", "Request body must be JSON"));
     };
@@ -153,23 +152,22 @@ pub(crate) fn handle_profile_plugin_add(
             plugin.name, plugin.version
         )));
     }
-    // The active profile also gets its marketplaces bootstrapped and the pin installed.
-    if crate::library_resource_detail::active_profile_name(ctx.env)?.as_deref()
-        == Some(plugin.name.as_str())
-    {
-        return None;
-    }
+    let active = crate::library_resource_detail::active_profile_name(ctx.env)?.as_deref()
+        == Some(plugin.name.as_str());
 
+    let tx = db.conn.unchecked_transaction().ok()?;
     if !existing_pin {
-        plugin_model_rs::composition::attach_plugin_pin_to_plugin(
+        let pinned = plugin_model_rs::composition::attach_plugin_pin_to_plugin(
             &mctx,
             &plugin.id,
             &reference,
             &version_constraint,
             false,
             None,
-        )
-        .ok()?;
+        );
+        if let Err(message) = pinned {
+            return Some(failed(plain(message)));
+        }
         let attached = plugin_model_rs::get_plugin_by_id(&mctx, &plugin.id).ok()??;
         plugin_model_rs::sync_claude_marketplace_plugins_after_add(
             &mctx,
@@ -189,15 +187,25 @@ pub(crate) fn handle_profile_plugin_add(
         )
         .ok()?
     };
-    Some(Response::json(
-        200,
-        &json!({
-            "status": if existing_pin { "already_attached" } else { "attached" },
+    tx.commit().ok()?;
+    let mut answer = json!({
+        "status": if existing_pin { "already_attached" } else { "attached" },
+        "ref": reference,
+        "pluginName": plugin.name,
+        "marketplaceCopied": marketplace_copied,
+    });
+    if active {
+        let listed = |id: &str| platforms.iter().any(|p| p == id);
+        let project = matches!(body.get("projectPath"), Some(JsonValue::String(_)));
+        answer["install"] = json!({
             "ref": reference,
-            "pluginName": plugin.name,
-            "marketplaceCopied": marketplace_copied,
-        }),
-    ))
+            "platformId": if listed("cursor") && !listed("claude-code") { "cursor" } else { "claude-code" },
+            "scope": if project { "project" } else { "user" },
+            "status": "unsupported",
+            "message": "Attached, not installed yet. Apply the profile to install it.",
+        });
+    }
+    Some(Response::json(200, &answer))
 }
 
 #[cfg(test)]
@@ -232,5 +240,37 @@ mod tests {
         assert_eq!(repo("https://github.com//r"), None);
         assert_eq!(repo("https://gitlab.com/o/r"), None);
         assert_eq!(repo("ssh://github.com/o/r"), None);
+    }
+
+    #[test]
+    fn the_active_profile_gets_the_pin_attached() {
+        let home = crate::test_support::Home::new("profile-plugin-add");
+        home.sql(
+            r#"INSERT INTO plugins (id, name, version, tags, created_at, updated_at)
+               VALUES ('p1', 'work', '1.0.0', '["profile"]', '2026-01-01', '2026-01-01');"#,
+        );
+        let active = home.dot().join("active-profile.json");
+        std::fs::write(active, r#"{"name":"work"}"#).unwrap();
+        let path = "/v1/profiles/work/plugins";
+        let body = r#"{"ref":"tool@cursor-public"}"#;
+        assert_eq!(
+            home.held("POST", "/v1/profiles/%zz/plugins", body),
+            Some(400)
+        );
+        home.sql(
+            "CREATE TRIGGER refuse BEFORE UPDATE OF claude_config ON plugins
+             BEGIN SELECT RAISE(ABORT, 'refused'); END;",
+        );
+        assert_eq!(home.call("POST", path, body), Some(500));
+        home.sql("DROP TRIGGER refuse;");
+        let (status, answer) = home.json("POST", path, body);
+        assert_eq!(
+            (status, &answer["status"]),
+            (200, &json!("attached")),
+            "{answer}"
+        );
+        assert_eq!(answer["install"]["status"], "unsupported");
+        let (_, answer) = home.json("POST", path, body);
+        assert_eq!(answer["status"], "already_attached");
     }
 }

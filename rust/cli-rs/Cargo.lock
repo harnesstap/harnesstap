@@ -32,6 +32,7 @@ dependencies = [
  "plugin-model-rs",
  "plugin-semver-rs",
  "resolve-rs",
+ "rusqlite",
  "serde_json",
  "serializer-services-rs",
  "serializers-rs",

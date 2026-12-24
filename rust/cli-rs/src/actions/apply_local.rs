@@ -199,14 +199,14 @@ impl ProjectPluginHost for Unported {
 }
 
 /// `mcpDependencyNeedsRegistry(dep)` (`mcp-registry-resolve.ts`).
-fn mcp_dependency_needs_registry(dep: &ParsedMcpDependency) -> bool {
+pub fn mcp_dependency_needs_registry(dep: &ParsedMcpDependency) -> bool {
     let set = |v: &Option<String>| v.as_deref().is_some_and(|s| !s.is_empty());
     !dep.self_defined && !set(&dep.command) && !set(&dep.url) && set(&dep.registry_id)
 }
 
 /// `metadataFromInline(dep)` (`mcp-registry-resolve.ts`): the keys in its order, `command` and
 /// `url` only when not empty.
-fn metadata_from_inline(dep: &ParsedMcpDependency) -> Value {
+pub fn metadata_from_inline(dep: &ParsedMcpDependency) -> Value {
     let text = |v: &Option<String>| v.clone().filter(|s| !s.is_empty());
     let pairs = |v: &[(String, String)]| {
         Value::Object(
@@ -292,7 +292,8 @@ fn reported(out: Printed, error: ApplyError) -> Option<Printed> {
     }
 }
 
-fn owned_file(file: &Value) -> Option<OwnedFile> {
+/// A generated file with who owns what in it; `None` when it is not one.
+pub fn owned_file(file: &Value) -> Option<OwnedFile> {
     let ownership = match file.get("ownership") {
         None => None,
         Some(Value::Array(list)) => Some(
@@ -319,7 +320,8 @@ fn owned_file(file: &Value) -> Option<OwnedFile> {
     })
 }
 
-fn encoding(file: &Value) -> Option<Option<Encoding>> {
+/// The encoding of a generated file; `None` when it is unknown.
+pub fn encoding(file: &Value) -> Option<Option<Encoding>> {
     match file.get("encoding") {
         None => Some(None),
         // Skill companions that are not UTF-8 text; nothing generates `utf8`.
@@ -342,7 +344,7 @@ fn serialized_file(file: &Value) -> Option<SerializedFile> {
 }
 
 /// `{ path, content, managedKeys? }` of every generated file, for the gate and the lock.
-fn deployed(generated: &[ApplyResult]) -> Option<Vec<DeployedFile>> {
+pub fn deployed(generated: &[ApplyResult]) -> Option<Vec<DeployedFile>> {
     generated
         .iter()
         .flat_map(|r| &r.files)
@@ -1113,7 +1115,7 @@ fn materialize_stderr(lines: &[String]) -> String {
 
 /// Whether `Object.entries(config?.marketplaces ?? {})` has entries: a non-empty object, array
 /// or string. A config that is not an object holds no `marketplaces`.
-fn declares_marketplaces(config: &Value) -> bool {
+pub fn declares_marketplaces(config: &Value) -> bool {
     match config.get("marketplaces") {
         Some(Value::Object(m)) => !m.is_empty(),
         Some(Value::Array(a)) => !a.is_empty(),

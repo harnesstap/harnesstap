@@ -16,6 +16,7 @@ use serde_json::{Map, Value, json};
 use url::Url;
 
 use crate::client::{Method, Request, may_receive, not_its_server, send};
+use crate::device_login::write_private;
 
 /// `ACCESS_TOKEN_SKEW_SECONDS`.
 const SKEW_SECONDS: f64 = 60.0;
@@ -99,6 +100,20 @@ pub fn force_refresh(
         },
         _ => Ok(None),
     }
+}
+
+/// `updateCloudAccount(name, { orgId, orgSlug })`: the org the account works in. Not while a token
+/// is renewed: the store holds one that works once.
+pub fn set_org(path: &Path, name: &str, id: &str, slug: &str) -> Result<(), String> {
+    let _renewing = RENEWING.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut store = load(path)?.ok_or_else(|| unusable(path))?;
+    let account = store.get_mut("accounts").and_then(|a| a.get_mut(name));
+    let account = account.and_then(Value::as_object_mut);
+    let account = account.ok_or_else(|| format!("Cloud account not found: {name}"))?;
+    account.insert("orgId".into(), id.into());
+    account.insert("orgSlug".into(), slug.into());
+    let text = emit_rs::json::stringify(&store, "  ");
+    write_private(path, &text).map_err(|_| unusable(path))
 }
 
 /// The account as the store has it, with one token at least.

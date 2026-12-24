@@ -7,7 +7,7 @@
 
 use std::io::Write;
 
-use apm_bundle_rs::ap_package::parse_ap_package_files;
+use apm_bundle_rs::ap_package::{ParsedApPackage, parse_ap_package_files};
 use apm_bundle_rs::parse_ap_envelope;
 use cloud_rs::catalog::{Catalog, Latest, Query};
 use emit_rs::js::truthy;
@@ -27,7 +27,7 @@ use plugin_model_rs::upstream_check::{
 use serde_json::json;
 
 use super::harness::ctx as model_ctx;
-use super::mcp::undriven;
+use super::mcp::{undriven, undriven_lines};
 use super::plugin::{count, first_arg, strict_format};
 use super::plugin_write::danger;
 use super::remote::with_catalog;
@@ -69,10 +69,15 @@ fn available(row: &UpstreamCheckRow) -> String {
 }
 
 /// What a catalog said: the rows of its origins, and an answer per link.
-type Answers = (Vec<OriginCheckRow>, Vec<(CatalogQuery, UpstreamLatest)>);
+pub type Answers = (Vec<OriginCheckRow>, Vec<(CatalogQuery, UpstreamLatest)>);
 
-/// The rows of `asks`, all in a catalog, once the origins it confirms are stored.
-fn ask_origins(
+/// What the row of an origin outside the catalogs says.
+const NOT_IN_A_CATALOG: &str =
+    "This plugin comes from a marketplace or a git remote, which HarnessTap cannot check here yet";
+
+/// The rows of `asks`, once the origins the catalog confirms are stored. An origin that is not in
+/// a catalog gets the row of one that cannot be checked.
+pub fn ask_origins(
     catalog: &mut Catalog,
     db: &db_rs::connection::Db,
     mctx: &models_rs::Ctx,
@@ -87,6 +92,7 @@ fn ask_origins(
             slug,
         } = &ask.locator
         else {
+            rows.extend(catalog_rows(ask, Err(NOT_IN_A_CATALOG)).0);
             continue;
         };
         let latest = catalog.latest_version(org, c, slug).and_then(|version| {
@@ -110,9 +116,35 @@ fn ask_origins(
     Ok(rows)
 }
 
+/// `updatePluginOrigins` after its check: one row per row of `checks` and per ask.
+pub fn update_origins(
+    (catalog, config): (&mut Catalog, &CatalogConfig),
+    db: &db_rs::connection::Db,
+    mctx: &models_rs::Ctx,
+    mut checks: Vec<OriginCheckRow>,
+    asks: &[OriginAsk],
+    force: bool,
+) -> Result<Vec<OriginUpdateRow>, String> {
+    checks.extend(ask_origins(catalog, db, mctx, asks)?);
+    let mut rows = Vec::new();
+    for check in &checks {
+        rows.push(match update_step(mctx, check, force)? {
+            UpdateStep::Done(row) => row,
+            UpdateStep::Apply(plugin) => {
+                let latest = check.origin_version.as_deref().unwrap_or_default();
+                apply(catalog, config, mctx, &plugin, latest).unwrap_or_else(|message| {
+                    // The scope message has lines of its own.
+                    apply_failure_row(&plugin, &undriven_lines(&message))
+                })
+            }
+        });
+    }
+    Ok(rows)
+}
+
 /// Asks the catalog about `asks`, then about the links of `name`, which the stored origins add
 /// to.
-fn ask_catalog(
+pub fn ask_catalog(
     ctx: &Ctx,
     db: &db_rs::connection::Db,
     mctx: &models_rs::Ctx,
@@ -327,6 +359,19 @@ impl Drop for UpdateLock {
     }
 }
 
+/// A version of a catalog's plugin, downloaded and checked whole.
+pub fn read_package(
+    catalog: &mut Catalog,
+    config: &CatalogConfig,
+    [org, c, slug]: [&str; 3],
+    version: &str,
+) -> Result<ParsedApPackage, String> {
+    let in_scope = config.in_scope(org, c, slug);
+    let package = catalog.download([org, c, slug], version, in_scope)?;
+    let files = parse_ap_envelope(&package.text, &package.url).map_err(|e| e.message())?;
+    parse_ap_package_files(&files).map_err(|e| e.message())
+}
+
 /// `applyCheckedPluginOrigin` for a catalog: the package is read and checked whole, then stored.
 fn apply(
     catalog: &mut Catalog,
@@ -346,10 +391,7 @@ fn apply(
     else {
         return Err("The origin is no longer in a catalog".to_owned());
     };
-    let in_scope = config.in_scope(org, c, slug);
-    let package = catalog.download([org, c, slug], latest, in_scope)?;
-    let files = parse_ap_envelope(&package.text, &package.url).map_err(|e| e.message())?;
-    let parsed = parse_ap_package_files(&files).map_err(|e| e.message())?;
+    let parsed = read_package(catalog, config, [org, c, slug], latest)?;
     let (version, resources) = (&parsed.version, &parsed.resources);
     let after = apply_catalog_origin(mctx, plugin, &locator, latest, version, resources)?;
     // The original would store a server the checks refuse (ADR-021): the row says it is left out.
@@ -403,26 +445,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
             let force = set("force");
             let updated = with_catalog(ctx, None, None, |catalog, config| {
-                let mut checks = plan.rows;
-                checks.extend(ask_origins(catalog, db, &mctx, &plan.asks)?);
-                let mut rows = Vec::new();
-                for check in &checks {
-                    rows.push(match update_step(&mctx, check, force)? {
-                        UpdateStep::Done(row) => row,
-                        UpdateStep::Apply(plugin) => {
-                            let latest = check.origin_version.as_deref().unwrap_or_default();
-                            apply(catalog, config, &mctx, &plugin, latest).unwrap_or_else(
-                                |message| {
-                                    // The scope message has lines of its own.
-                                    let lines: Vec<String> =
-                                        message.split('\n').map(undriven).collect();
-                                    apply_failure_row(&plugin, &lines.join("\n"))
-                                },
-                            )
-                        }
-                    });
-                }
-                Ok(rows)
+                update_origins((catalog, config), db, &mctx, plan.rows, &plan.asks, force)
             });
             match updated {
                 Ok(rows) => rows,

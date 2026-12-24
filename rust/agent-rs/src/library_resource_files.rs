@@ -256,7 +256,7 @@ pub(crate) fn parse_untracked_selector(trimmed: &str) -> Option<(&str, &str)> {
 
 /// `decodeURIComponent`: `None` where it throws (a `%` not followed by two hex digits, bytes
 /// that are not UTF-8).
-pub(crate) fn decode_uri_component(text: &str) -> Option<String> {
+pub fn decode_uri_component(text: &str) -> Option<String> {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;

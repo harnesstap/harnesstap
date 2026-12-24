@@ -199,7 +199,7 @@ fn upstream_kind_of(ctx: &Ctx, plugin_id: &str) -> Result<String> {
 }
 
 /// The range part of an upstream ref, `*` when missing or not a valid range.
-pub(crate) fn upstream_range(reference: &str) -> String {
+pub fn upstream_range(reference: &str) -> String {
     let range = match reference.rfind('@') {
         Some(at) if at > 0 => &reference[at + 1..],
         _ => "*",
