@@ -15,7 +15,7 @@ export const GITHUB_REPO = "harnesstap/harnesstap";
 export const FORMULA_PATH = "Formula/harnesstap.rb";
 export const CASK_TOKEN = "harnesstap-desktop";
 export const CASK_PATH = `Casks/${CASK_TOKEN}.rb`;
-/** Node line the formula runs on. A versioned LTS keg keeps the better-sqlite3 ABI stable. */
+/** Node line the launcher runs on. */
 export const FORMULA_NODE = "node@24";
 
 const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -125,7 +125,7 @@ export function renderFormula(release: HomebrewRelease): string {
     ENV["HARNESSTAP_TELEMETRY"] = "0"
     ENV["HARNESSTAP_SKIP_UPDATE_CHECK"] = "1"
     assert_match version.to_s, shell_output("#{bin}/harnesstap --version")
-    # \`status\` opens the SQLite library, so this proves better-sqlite3 built for this Node.
+    # \`status\` opens the SQLite library, so this proves the native binary runs.
     assert_match "PROJECT", shell_output("#{bin}/ht status")
     assert_path_exists testpath/".harnesstap/harnesstap.db"
   end

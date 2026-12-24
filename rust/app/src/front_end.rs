@@ -1,6 +1,4 @@
-//! Glue from the front door to `cli-rs`: root help, `--help`, command groups' help and
-//! commander errors are answered here; everything else runs the original.
-//! Kill switch: `RUST_ANYTHING_UNIT_CLI=original`.
+//! The process around `cli-rs`: arguments, streams, terminal, telemetry, exit code.
 
 use std::ffi::OsString;
 use std::io::{IsTerminal, Write};
@@ -61,7 +59,7 @@ impl Host for ProcessHost {
 }
 
 /// The window size libuv reads for `process.stdout.columns`. A terminal that says 0 (some CI
-/// runners) counts as unknown, so the original decides what to do with it.
+/// runners) counts as unknown.
 #[cfg(unix)]
 fn stdout_columns() -> Option<u32> {
     let mut size = std::mem::MaybeUninit::<libc::winsize>::zeroed();
@@ -183,7 +181,7 @@ fn telemetry_prologue(args: &[String]) {
         exec_path: &argv[0],
         argv: &argv,
         stdout_is_tty: std::io::stdout().is_terminal(),
-        version: &package_version().unwrap_or_default(),
+        version: &package_version(),
         platform: telemetry_rs::node_platform(),
         now: &now,
         new_uuid: &mut new_uuid,
@@ -213,27 +211,37 @@ fn notify_cli_update(args: &[String], version: &str, code: u8) {
     });
 }
 
-pub fn run(argv: &[OsString]) -> Option<ExitCode> {
-    if std::env::var("RUST_ANYTHING_UNIT_CLI").is_ok_and(|v| v == "original") {
-        return None;
-    }
-    // Arguments that are not UTF-8 go to the original, except a bash completion (ADR-025).
-    let args: Option<Vec<String>> = argv
-        .get(1..)?
+/// Runs the command line `argv` (program first) and returns its exit code.
+pub fn run(argv: &[OsString]) -> ExitCode {
+    let args: Vec<String> = argv
         .iter()
-        .map(|a| a.to_str().map(str::to_string))
+        .skip(1)
+        .map(|a| a.to_string_lossy().into_owned())
         .collect();
-    let version = package_version().ok();
-    let (Some(args), Some(version)) = (args, version) else {
-        let lossy: Vec<String> = argv[1..]
-            .iter()
-            .map(|a| a.to_string_lossy().into_owned())
-            .collect();
-        return cli_rs::completes_for_bash(&lossy).then_some(ExitCode::SUCCESS);
-    };
+    let version = package_version();
+    if argv.iter().skip(1).any(|a| a.to_str().is_none()) {
+        // A shell completes nothing for a line it cannot read back (ADR-025).
+        if args.iter().any(|a| a == "__complete") {
+            return ExitCode::SUCCESS;
+        }
+        let refusal = cli_rs::fail(
+            "An argument is not valid UTF-8.",
+            "Check the command and try again.",
+        );
+        return print(refusal, &args, &version);
+    }
     let program = argv.first().and_then(|p| p.to_str()).unwrap_or_default();
-    match cli_rs::run(&mut ProcessHost, program, &args, &version) {
-        Outcome::Original => None,
+    let outcome = match cli_rs::run(&mut ProcessHost, program, &args, &version) {
+        Outcome::Original => cli_rs::unanswered(),
+        outcome => outcome,
+    };
+    print(outcome, &args, &version)
+}
+
+/// Writes what a run answered. After an action, an update notice may follow.
+fn print(outcome: Outcome, args: &[String], version: &str) -> ExitCode {
+    match outcome {
+        Outcome::Original => ExitCode::FAILURE,
         Outcome::Answer {
             stdout,
             stderr,
@@ -241,7 +249,7 @@ pub fn run(argv: &[OsString]) -> Option<ExitCode> {
         } => {
             let _ = std::io::stdout().write_all(stdout.as_bytes());
             let _ = std::io::stderr().write_all(stderr.as_bytes());
-            Some(ExitCode::from(code))
+            ExitCode::from(code)
         }
         Outcome::Acted {
             stdout,
@@ -251,22 +259,22 @@ pub fn run(argv: &[OsString]) -> Option<ExitCode> {
         } => {
             let (mut out, mut err) = (std::io::stdout(), std::io::stderr());
             write_in_order(&stdout, &stderr, &order, &mut out, &mut err);
-            notify_cli_update(&args, &version, code);
-            Some(ExitCode::from(code))
+            notify_cli_update(args, version, code);
+            ExitCode::from(code)
         }
     }
 }
 
-/// The version `PACKAGE_VERSION` holds in a build made from the same commit and environment.
-pub fn package_version() -> Result<String, String> {
+/// The version of this build: `package.json`'s, with `-dev+<sha>` unless it is a release.
+pub fn package_version() -> String {
     let options = serde_json::json!({
         "isRelease": env!("HT_BUILD_RELEASE") == "1",
         "gitSha": env!("HT_BUILD_GIT_SHA"),
     });
     let manifest: serde_json::Value =
-        serde_json::from_str(include_str!("../../../package.json")).map_err(|e| e.to_string())?;
+        serde_json::from_str(include_str!("../../../package.json")).unwrap_or_default();
     let version = manifest["version"].as_str().unwrap_or_default().to_string();
-    version_rs::port::format_dev_build_version(version, Some(options))
+    version_rs::port::format_dev_build_version(version.clone(), Some(options)).unwrap_or(version)
 }
 
 #[cfg(test)]
@@ -311,17 +319,18 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
-    fn a_line_that_is_not_utf8_gives_bash_no_candidate() {
+    fn a_line_that_is_not_utf8_completes_nothing_and_is_refused_elsewhere() {
         use std::os::unix::ffi::OsStringExt;
-        let run_for = |shell: &str| {
-            let mut argv = ["ht", "__complete", shell, "--"]
-                .map(OsString::from)
-                .to_vec();
-            argv.push(OsString::from_vec(b"ht show \xff".to_vec()));
+        let run_with = |args: &[&str]| {
+            let mut argv: Vec<OsString> = args.iter().map(OsString::from).collect();
+            argv.push(OsString::from_vec(b"show \xff".to_vec()));
             run(&argv)
         };
-        assert_eq!(run_for("bash"), Some(ExitCode::SUCCESS));
-        assert_eq!(run_for("zsh"), None);
+        for shell in ["bash", "zsh"] {
+            let code = run_with(&["ht", "__complete", shell, "--"]);
+            assert_eq!(code, ExitCode::SUCCESS);
+        }
+        assert_eq!(run_with(&["ht", "profile"]), ExitCode::FAILURE);
     }
 
     #[test]

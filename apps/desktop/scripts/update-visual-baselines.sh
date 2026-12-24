@@ -26,6 +26,15 @@ docker run --rm \
       apt-get update
       apt-get install -y --no-install-recommends unzip
     fi
+    if ! command -v cc >/dev/null 2>&1; then
+      apt-get update
+      apt-get install -y --no-install-recommends build-essential
+    fi
+    curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.90
+    export PATH="$HOME/.cargo/bin:$PATH"
+    # Outside the mounted checkout, which may hold this machine'"'"'s own build.
+    export HT_SIDECAR_TARGET_DIR=/tmp/ht-sidecar-target
+    bash scripts/build-sidecar.sh
     curl -fsSL https://bun.sh/install | bash
     export PATH="$HOME/.bun/bin:$PATH"
     bun install --frozen-lockfile

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Helpers for .github/workflows/rust-ci.yml: discover crates under rust/
-# and run cargo fmt, clippy and test, or the front-door replay.
+# and run cargo fmt, clippy and test, or the replay of the recorded command lines.
 #
 # Replay uses the published rust-anything 3.3.0 from crates.io (see the
 # workflow). It does not go through record/gate/map, so it does not need
@@ -33,24 +33,6 @@ has_front_door() {
   [ -f rust/app/Cargo.toml ] && [ -d rust/app-cases ] && [ -f rust/run-sandboxed.sh ]
 }
 
-# rust-anything crates currently declare rust-version 1.97 while ADR-013
-# sets MSRV to 1.90. The code builds on 1.90; this flag ignores the
-# metadata so CI can use the MSRV toolchain. Drop it once those crates
-# declare rust-version = "1.90".
-IGNORE_MSRV=(--ignore-rust-version)
-
-# Crates with crate-type = ["cdylib", "rlib"] (the rust-anything N-API ports)
-# get no hash in their file names, so every crate that builds one writes the
-# same target/<profile>/deps/lib<name>.rlib, against its own build of shared
-# dependencies such as serde_json. Cargo still sees that file as fresh for the
-# next crate, which then fails with E0308 "two different versions of crate".
-# Delete those unhashed outputs before each crate so cargo rebuilds them.
-drop_unhashed_libs() {
-  [ -d "${CARGO_TARGET_DIR:-}" ] || return 0
-  find "${CARGO_TARGET_DIR}" -path '*/deps/lib*' -type f ! -name '*-*' \
-    \( -name '*.rlib' -o -name '*.rmeta' -o -name '*.so' -o -name '*.dylib' \) -delete
-}
-
 run_fmt() {
   if ! has_crates; then
     echo "No Cargo.toml files under rust/; skipping fmt."
@@ -76,8 +58,7 @@ run_clippy() {
   local manifest failed=0
   while IFS= read -r manifest; do
     echo "::group::cargo clippy --manifest-path ${manifest}"
-    drop_unhashed_libs
-    if ! cargo clippy --manifest-path "${manifest}" --all-targets --locked "${IGNORE_MSRV[@]}" -- -D warnings; then
+    if ! cargo clippy --manifest-path "${manifest}" --all-targets --locked -- -D warnings; then
       echo "::error::cargo clippy failed for ${manifest}"
       failed=1
     fi
@@ -91,8 +72,7 @@ test_crate() {
   local manifest="$1" ok=0
   shift
   echo "::group::cargo test --manifest-path ${manifest}"
-  drop_unhashed_libs
-  if ! cargo test --manifest-path "${manifest}" --locked "${IGNORE_MSRV[@]}" --no-fail-fast "$@"; then
+  if ! cargo test --manifest-path "${manifest}" --locked --no-fail-fast "$@"; then
     echo "::error::cargo test failed for ${manifest}"
     ok=1
   fi
@@ -131,8 +111,7 @@ run_test_crates() {
 run_test_cli() {
   check_shard "$1" "$2"
   local listing all names=() name
-  drop_unhashed_libs
-  listing="$(cargo test --manifest-path "${CLI_MANIFEST}" --locked "${IGNORE_MSRV[@]}" -- --list --format terse)"
+  listing="$(cargo test --manifest-path "${CLI_MANIFEST}" --locked -- --list --format terse)"
   all="$(sed -n 's/: test$//p' <<<"${listing}" | LC_ALL=C sort -u)"
   while IFS= read -r name; do
     [ -z "${name}" ] || names+=("${name}")
@@ -154,31 +133,23 @@ run_test() {
 
 run_replay() {
   if ! has_front_door; then
-    echo "Front door, app-cases or run-sandboxed.sh missing; skipping replay."
+    echo "rust/app, app-cases or run-sandboxed.sh missing; skipping replay."
     return 0
   fi
-  for tool in bun node cargo rust-anything; do
+  for tool in cargo rust-anything; do
     if ! command -v "${tool}" >/dev/null 2>&1; then
       echo "::error::replay needs ${tool} on PATH"
       return 1
     fi
   done
 
-  echo "::group::HT_RELEASE=1 bun run build"
-  HT_RELEASE=1 bun run build
-  echo "::endgroup::"
-
-  if [ -f src/generated/scenarios.ts ]; then
-    git checkout -- src/generated/scenarios.ts
-  fi
-
   echo "::group::HT_RELEASE=1 cargo build --manifest-path rust/app/Cargo.toml"
-  HT_RELEASE=1 cargo build --manifest-path rust/app/Cargo.toml --locked "${IGNORE_MSRV[@]}"
+  HT_RELEASE=1 cargo build --manifest-path rust/app/Cargo.toml --locked
   echo "::endgroup::"
 
   local bin="${CARGO_TARGET_DIR}/debug/ht"
   if [ ! -x "${bin}" ]; then
-    echo "::error::front-door binary not found at ${bin}"
+    echo "::error::ht binary not found at ${bin}"
     return 1
   fi
   # The cases were recorded as `harnesstap` (ADR-018): run the build under that name.
@@ -186,7 +157,7 @@ run_replay() {
   bin="${CARGO_TARGET_DIR}/debug/harnesstap"
 
   echo "::group::rust-anything app replay"
-  echo "node $(node --version), rust-anything $(rust-anything --version 2>/dev/null || true)"
+  echo "rust-anything $(rust-anything --version 2>/dev/null || true)"
   # rust-anything inherits the process environment. `ht init` reads SHELL
   # for the tab-completion hint. Recordings used the generic form, so drop
   # the runner's SHELL=/bin/bash.

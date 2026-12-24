@@ -32,16 +32,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  prepare:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      id-token: write
+      contents: read
       actions: read
     outputs:
       skip: ${{ steps.resolve.outputs.skip }}
       tag: ${{ steps.resolve.outputs.tag }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -189,7 +189,7 @@ jobs:
             exit 1
           fi
 
-      - name: Lint, typecheck, test, and build
+      - name: Lint, typecheck, and test
         if: steps.resolve.outputs.skip != 'true'
         run: |
           bun run lint
@@ -200,22 +200,95 @@ jobs:
           bun run test:services
           bun run test:cli
           bun run test:docs
-          bun run build
-        env:
-          HT_RELEASE: "1"
+
+      - name: Name the commit to build
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # The ht binaries of the npm package, one per platform. Linux ones are static
+  # (musl), so they run on any distribution.
+  cli:
+    name: cli (${{ matrix.target }})
+    needs: prepare
+    if: needs.prepare.result == 'success' && needs.prepare.outputs.skip != 'true'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      HT_RELEASE: "1"
+      HT_RUST_TARGET: ${{ matrix.target }}
+    strategy:
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, runner: macos-latest }
+          - { target: x86_64-apple-darwin, runner: macos-15-intel }
+          - { target: x86_64-unknown-linux-musl, runner: ubuntu-24.04 }
+          - { target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - name: Install Rust 1.90 (MSRV, ADR-013)
+        uses: dtolnay/rust-toolchain@1.90
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install the musl C compiler
+        if: startsWith(matrix.runner, 'ubuntu-')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+
+      - name: Build ht
+        run: bash scripts/build-cli.sh
+
+      - name: Upload the binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ht-${{ matrix.target }}
+          path: dist/native/ht-*
+          if-no-files-found: error
+
+  release:
+    needs: [prepare, cli]
+    if: needs.prepare.result == 'success' && needs.cli.result == 'success' && needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    outputs:
+      skip: ${{ needs.prepare.outputs.skip }}
+      tag: ${{ needs.prepare.outputs.tag }}
+    steps:
+      - name: Check out sources
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - name: Download the ht binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ht-*
+          path: dist/native
+          merge-multiple: true
+
+      # An artifact does not keep the executable bit.
+      - name: Assemble dist
+        run: |
+          install -m 755 npm/bin.js dist/bin.js
+          chmod 755 dist/native/ht-*
 
       - name: Set up Node for npm publish
-        if: steps.resolve.outputs.skip != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
 
       - name: Publish to npm
-        if: steps.resolve.outputs.skip != 'true'
         run: |
           set -euo pipefail
-          VERSION="${{ steps.resolve.outputs.tag }}"
+          VERSION="${{ needs.prepare.outputs.tag }}"
           VERSION="${VERSION#v}"
           if npm view "harnesstap@${VERSION}" version >/dev/null 2>&1; then
             echo "harnesstap@${VERSION} already on npm; skipping publish."
@@ -231,20 +304,14 @@ jobs:
           fi
           echo "Publishing harnesstap@${VERSION} with dist-tag ${DIST_TAG} (highest stable: ${HIGHEST})."
           npm publish --access public --tag "$DIST_TAG"
-        env:
-          # npm publish rebuilds dist/ via prepublishOnly. That script sets
-          # HT_RELEASE itself; keep it here too so the published CLI never
-          # reports a -dev+<sha> version (#501).
-          HT_RELEASE: "1"
 
       # Immutable releases are on: a published release cannot take new assets.
       # Create a draft here; the desktop matrix uploads installers to it and
       # publish-release publishes it once every installer is attached.
       - name: Create draft GitHub release
-        if: steps.resolve.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.resolve.outputs.tag }}
+          TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           set -euo pipefail
           if IS_DRAFT="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null)"; then
@@ -383,7 +450,9 @@ jobs:
       - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: apps/desktop/src-tauri
+          workspaces: |
+            apps/desktop/src-tauri
+            rust/agent-server-rs -> ../target
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -409,7 +478,7 @@ jobs:
       #
       # APPIMAGE_EXTRACT_AND_RUN / NO_STRIP stay set. They were already present
       # in run 33032582858 and are not the fix: linuxdeploy started, then the
-      # GTK plugin ldd'd usr/bin/ht-agent (Bun --compile) and SIGABRTed.
+      # GTK plugin ldd'd usr/bin/ht-agent and SIGABRTed.
       # squashfs-tools extracts linuxdeploy without FUSE; libfuse2 is extra
       # coverage on Ubuntu 22.04 (tauri-apps/tauri#5526).
       - name: Build Linux deb and rpm

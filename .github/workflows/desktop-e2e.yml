@@ -32,7 +32,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: apps/desktop/src-tauri
+          workspaces: |
+            apps/desktop/src-tauri
+            rust/agent-server-rs -> ../target
       - name: Build + run E2E
         run: |
           bun install

@@ -1,44 +1,18 @@
 #!/usr/bin/env bash
+# Builds the Desktop agent sidecar (rust/agent-server-rs) for this machine into
+# dist/sidecar/ht-agent.
+#
+#   HT_SIDECAR_PROFILE  cargo profile, `release` when not set (`dev` builds faster)
+#   HT_RELEASE=1        report the plain package version, without `-dev+<sha>`
 set -euo pipefail
 
-# Compile the desktop agent sidecar. bun build --compile writes a
-# `.{hex}-00000000.bun-build` scratch Mach-O into cwd, then renames it to
-# --outfile. Interrupted compiles (sidecar watch, Ctrl+C) leave those ~60MB
-# copies in the repo root. Run from a temp dir so leftovers never land here.
-# See https://github.com/oven-sh/bun/issues/14020
+cd "$(dirname "$0")/.."
+profile="${HT_SIDECAR_PROFILE:-release}"
+target_dir="${HT_SIDECAR_TARGET_DIR:-$PWD/rust/target}"
+CARGO_TARGET_DIR="$target_dir" cargo build --locked --profile "$profile" --manifest-path rust/agent-server-rs/Cargo.toml
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-ENTRY="$ROOT/src/agent/entry.ts"
-# Second entry so a status refresh can run off the request thread inside the
-# compiled binary. The sidecar looks this file up at
-# /$bunfs/root/services/status-refresh-worker.ts.
-WORKER="$ROOT/src/services/status-refresh-worker.ts"
-# bun --compile on Windows writes an .exe; Tauri's sidecar lookup requires it.
-EXE_SUFFIX=""
-case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) EXE_SUFFIX=".exe" ;;
-esac
-OUT="$ROOT/dist/sidecar/ht-agent${EXE_SUFFIX}"
-
-mkdir -p "$(dirname "$OUT")"
-
-WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/harnesstap-sidecar-XXXX")"
-cleanup() {
-  rm -rf "$WORKDIR"
-}
-trap cleanup EXIT
-
-# The compiled binary cannot read package.json at runtime (it is not in the
-# bunfs), so bake the version in the same way tsup does for the npm build
-# (package version, or `-dev+<sha>` unless HT_RELEASE=1).
-VERSION="$(
-  cd "$ROOT"
-  bun -e 'import { resolveBuildVersion } from "./src/version.ts"; console.log(resolveBuildVersion());'
-)"
-if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.+-]+)?$ ]]; then
-  echo "build-sidecar: unexpected package.json version: '$VERSION'" >&2
-  exit 1
-fi
-
-cd "$WORKDIR"
-bun build --compile "$ENTRY" "$WORKER" --define "__HT_VERSION__=\"$VERSION\"" --outfile "$OUT"
+built="$target_dir/$([ "$profile" = dev ] && echo debug || echo "$profile")/ht-agent"
+mkdir -p dist/sidecar
+# A new file, not the old one rewritten: macOS kills a signed binary changed in place.
+rm -f dist/sidecar/ht-agent
+install -m 755 "$built" dist/sidecar/ht-agent

@@ -36,8 +36,8 @@ Common development commands:
 | `bun run desktop:check` | Desktop web-mode screenshots, visual compare, axe, reduced-motion, motion trace. CI (G8) runs this in `mcr.microsoft.com/playwright:v1.63.0-noble` on PRs that touch `apps/desktop/src/**` and nightly. Refresh baselines with `apps/desktop/scripts/update-visual-baselines.sh`. |
 | `bun run test:run` | Run the full test suite with dot output |
 | `bun run typecheck` | Run TypeScript-only validation |
-| `bun run start -- <args>` | Run the grouped CLI from source |
-| `bun run start:dist -- <args>` | Run the built CLI from `dist/` |
+| `bun run start -- <args>` | Build and run the Rust CLI from source |
+| `bun run start:dist -- <args>` | Run the CLI built by `bun run build`, through its npm launcher |
 | `bun run link` | Build and register global `ht` / `harnesstap` |
 | `bun run unlink` | Remove the global link |
 | `bun run lint:fix` | Apply Biome lint fixes |
@@ -46,14 +46,14 @@ Common development commands:
 
 ### Running the CLI Locally
 
-To run the CLI commands during development without having to build it first, you can execute the source file directly using `bun`. You have two options:
+The CLI is the Rust binary in `rust/app`. You need Rust 1.90 or later and a C compiler (SQLite is built from source). Either command compiles what changed, then runs it:
 
 ```bash
-# Option 1: Using the start script defined in package.json
+# Option 1: the start script defined in package.json
 bun run start -- status .
 
-# Option 2: Execute the TypeScript file directly
-bun src/bin.ts apply <plugin-name> --project .
+# Option 2: cargo directly
+cargo run --manifest-path rust/app/Cargo.toml -- apply <plugin-name> --project .
 ```
 
 ### Installing the current checkout globally

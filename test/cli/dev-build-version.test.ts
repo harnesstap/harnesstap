@@ -37,12 +37,9 @@ describe("formatDevBuildVersion", () => {
 });
 
 describe("npm publish build", () => {
-  // npm publish rebuilds dist/ through prepublishOnly, with whatever env the
-  // publish step has. 1.4.0 shipped as 1.4.0-dev+9dcdc1f that way (#501).
-  it("makes prepublishOnly a release build on its own", () => {
-    const script = packageJson.scripts.prepublishOnly;
-    expect(script).toMatch(/(^|\s)HT_RELEASE=1\s/);
-    expect(script).toContain("bun run build");
+  // 1.4.0 shipped as 1.4.0-dev+9dcdc1f because publishing rebuilt dist/ (#501).
+  it("checks the packed version before publishing, and builds nothing", () => {
+    expect(packageJson.scripts.prepublishOnly).toBe("bash scripts/check-npm-package.sh");
   });
 
   it("bakes the plain package version into a release build", () => {

@@ -30,6 +30,8 @@ echo "demo-home: project=$DEMO_PROJECT"
 echo "demo-home: token=$DEMO_HOME/.harnesstap/agent-token"
 
 cd "$REPO_ROOT"
+# With the real HOME: cargo and rustup live there.
+bash scripts/build-sidecar.sh
 export HOME="$DEMO_HOME"
 export HARNESSTAP_TELEMETRY=0
 # No background update check: baselines must not depend on the network.
@@ -39,4 +41,4 @@ unset HARNESSTAP_HOME
 # Background CI (`demo-home.sh &`) often leaves stdin as a closed FIFO. The
 # sidecar treats a FIFO stdin as "desktop parent died" and exits; /dev/null is
 # not a pipe, so parent-watch stays on the parent pid only.
-exec bun src/agent/entry.ts </dev/null
+exec dist/sidecar/ht-agent </dev/null

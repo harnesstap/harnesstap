@@ -21,7 +21,7 @@ bun run desktop:dev
 This cleans up stale sidecar/Vite listeners from a previous dev session, prepares the `ht-agent` sidecar, installs desktop deps, then runs `tauri dev` **plus** a sidecar watcher.
 
 - **UI (`apps/desktop/src`)** — Vite HMR reloads automatically.
-- **Agent / library (`src/`)** — the watcher rebuilds `ht-agent` and the Tauri shell restarts the sidecar in place (no need to kill `desktop:dev`). The UI reconnects on `sidecar-reloaded`.
+- **Agent / library (`rust/`)** — the watcher rebuilds `ht-agent` and the Tauri shell restarts the sidecar in place (no need to kill `desktop:dev`). The UI reconnects on `sidecar-reloaded`.
 
 To only clear orphaned listeners and session files:
 
@@ -33,7 +33,7 @@ The app spawns the bundled `ht-agent` sidecar, waits for `GET /v1/health`, then 
 
 ### Web-only dev (no Tauri shell)
 
-Runs the UI in a normal browser against a manually started agent. Useful for fast visual iteration and for the screenshot walk below; no Rust toolchain needed.
+Runs the UI in a normal browser against a manually started agent. Useful for fast visual iteration and for the screenshot walk below. The agent is built with the Rust toolchain; the Tauri prerequisites are not needed.
 
 Terminal 1 — agent with an isolated demo `HOME` and project built from `test/fixtures` (root `/tmp/htdemo`, override with `HT_DEMO_ROOT`; port via `HARNESSTAP_AGENT_PORT`):
 
@@ -112,7 +112,7 @@ GitHub Releases attach those installers on each tagged CLI release:
 
 Linux uses Ubuntu 22.04 (the oldest GitHub-hosted image with WebKitGTK 4.1) so glibc stays compatible with Ubuntu 22.04 / Debian 12. There is one builder per arch, not a matrix of distros. Snap, Flatpak, and AUR are out of scope.
 
-Release jobs build `.deb` and `.rpm` first, then AppImage (`APPIMAGE_EXTRACT_AND_RUN=1`, `NO_STRIP=1`). GitHub-hosted Ubuntu 22.04 has no FUSE, so CI extracts linuxdeploy and the appimage plugin with `unsquashfs` and places ELF stubs at `~/.cache/tauri/linuxdeploy-${ARCH}.AppImage`. linuxdeploy's GTK plugin `ldd`s `usr/bin/ht-agent` (Bun `--compile`) and SIGABRTs if that ELF is present; wrap/GTK wrappers move `ht-agent` aside by sidecar name (system `ldd` often exits 0 on Bun standalones) and restore it next to the desktop executable. The Linux job fails if no `.AppImage` is produced.
+Release jobs build `.deb` and `.rpm` first, then AppImage (`APPIMAGE_EXTRACT_AND_RUN=1`, `NO_STRIP=1`). GitHub-hosted Ubuntu 22.04 has no FUSE, so CI extracts linuxdeploy and the appimage plugin with `unsquashfs` and places ELF stubs at `~/.cache/tauri/linuxdeploy-${ARCH}.AppImage`. The wrap/GTK wrappers move `ht-agent` aside by sidecar name before linuxdeploy's GTK plugin scans the bundle, and restore it next to the desktop executable, so linuxdeploy leaves the sidecar unmodified. The Linux job fails if no `.AppImage` is produced.
 
 CI builds are **unsigned**. There are no Apple Developer ID / notarization, Windows Authenticode, or Linux package-signing secrets in the workflow. macOS jobs ad-hoc reseal `HarnessTap.app` after the Tauri bundle (`codesign --force --deep --sign -`) so CodeResources exist; without that, Gatekeeper reports a quarantined app as damaged rather than offering Open Anyway. Windows SmartScreen may warn; unsigned Linux packages are normal for GitHub downloads. Signing can be added later without changing this artifact matrix.
 
@@ -124,12 +124,12 @@ bun run desktop:install
 
 ## Sidecar embedding
 
-- Root `bun run build:sidecar` compiles `src/agent/entry.ts` → `dist/sidecar/ht-agent`
-- The build passes `--define __HT_VERSION__` so the compiled binary never reads `package.json`; `ht-agent --version` prints the version
-- `bun run check:compiled-sidecar` builds the sidecar for this machine and runs it (`--version` plus `GET /v1/health`); CI runs it on Linux, macOS, and Windows
+- Root `bun run build:sidecar` compiles `rust/agent-server-rs` → `dist/sidecar/ht-agent` (`HT_SIDECAR_PROFILE=dev` for a faster, unoptimized build)
+- The version comes from the root `package.json` at build time, so the binary never reads that file; `ht-agent --version` prints it
+- `bun run check:compiled-sidecar` builds the sidecar for this machine and runs it (`--version` plus `GET /v1/health`); CI runs it on Linux and macOS (Windows once the sidecar is ported)
 - The shell writes sidecar output to `ht-agent.log` in the app log directory (macOS: `~/Library/Logs/dev.harnesstap.desktop/`). The connect splash shows the last stderr lines under "Show details", and "Open logs" opens that folder via the opener plugin (scoped to `$APPLOG`)
 - Set `HARNESSTAP_AGENT_SIMULATE_CRASH=1` before `bun run desktop:dev` to make the sidecar exit 1 at startup and see the error splash
-- `apps/desktop/scripts/prepare-sidecar.sh` copies the binary to `src-tauri/binaries/ht-agent-<target-triple>` (`.exe` suffix on Windows)
+- `apps/desktop/scripts/prepare-sidecar.sh` copies the binary to `src-tauri/binaries/ht-agent-<target-triple>`
 - `tauri.conf.json` lists `externalBin: ["binaries/ht-agent"]` (Release AppImage bundling shelters `ht-agent` from linuxdeploy's `ldd` scan by sidecar name; the sidecar stays next to the desktop executable)
 
 ## Dogfood checklist

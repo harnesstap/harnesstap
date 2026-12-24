@@ -32,6 +32,6 @@ describe("desktop sidecar lifecycle (DT-10)", () => {
     expect(parentWatchTs).toContain("stdinIsParentPipe");
     expect(parentWatchTs).toContain("isFIFO()");
     expect(sidecarCheckTs).toContain('stdio: ["pipe", "pipe", "pipe"]');
-    expect(demoHomeSh).toContain("exec bun src/agent/entry.ts </dev/null");
+    expect(demoHomeSh).toContain("exec dist/sidecar/ht-agent </dev/null");
   });
 });

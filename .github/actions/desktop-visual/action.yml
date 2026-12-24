@@ -29,6 +29,28 @@ runs:
       with:
         bun-version: ${{ inputs.bun-version }}
 
+    # The demo agent is built from rust/. The image has no C compiler.
+    - name: Install the C compiler
+      shell: bash
+      run: |
+        set -euo pipefail
+        command -v cc >/dev/null 2>&1 && exit 0
+        apt-get update
+        apt-get install -y --no-install-recommends build-essential
+
+    - name: Install Rust 1.90 (MSRV, ADR-013)
+      uses: dtolnay/rust-toolchain@1.90
+
+    - uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: rust/agent-server-rs -> ../target
+        shared-key: desktop-visual
+        save-if: ${{ github.ref == 'refs/heads/main' }}
+
+    - name: Build the sidecar
+      shell: bash
+      run: bash scripts/build-sidecar.sh
+
     - name: Install JS deps
       shell: bash
       run: |

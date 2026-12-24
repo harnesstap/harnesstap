@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run Tauri desktop + sidecar watcher together so agent/src changes rebuild and
+# Run Tauri desktop + sidecar watcher together so changes under rust/ rebuild and
 # restart ht-agent without killing `tauri dev`.
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$ROOT"
+
+# The watcher rebuilds on every change: the unoptimized build is the quick one.
+export HT_SIDECAR_PROFILE=dev
 
 bun run desktop:cleanup
 bun run desktop:prepare-sidecar
