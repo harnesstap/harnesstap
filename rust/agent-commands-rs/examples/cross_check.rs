@@ -35,7 +35,12 @@ fn main() {
                     .collect(),
                 body: text(&r["body"]).into_bytes(),
             };
-            agent_rs::handle(&request, &ctx).map_or(Value::Null, |response| {
+            let answer = agent_commands_rs::handle(&request, &ctx);
+            // The server runs an accepted switch once it has answered.
+            if request.target == "/v1/switch" && answer.as_ref().is_some_and(|a| a.status == 202) {
+                agent_rs::switch::run_pending(&ctx);
+            }
+            answer.map_or(Value::Null, |response| {
                 json!({
                     "status": response.status,
                     "body": String::from_utf8_lossy(&response.body),

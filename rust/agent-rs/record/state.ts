@@ -92,7 +92,8 @@ export function replayState(home: string, projects?: string): string {
   // `?projects`: the group's project folders too (outside HOME), listed the same way.
   const projectFiles: string[] = [];
   if (projects) walk(projects, "", projectFiles, hashes, home);
-  const db = new Database(join(home, ".harnesstap/harnesstap.db"), { readonly: true });
+  // Not read-only: a WAL library whose last writer closed it cannot be opened that way on macOS.
+  const db = new Database(join(home, ".harnesstap/harnesstap.db"), { readwrite: true });
   const tables = db
     .query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
     .all()
