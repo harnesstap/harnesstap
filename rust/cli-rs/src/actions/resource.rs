@@ -3,21 +3,25 @@
 //! the names of `ui/resource-display.ts` and `ui/hook-display.ts`, and `formatRelativeTime`.
 //! The wizard, a TTY, text other than printable ASCII in the table, and timestamps
 //! this port does not read hand back. `resource delete` and `resource scope` live here too;
-//! `show` is in `resource_show.rs`. `sync` is answered on a library with no resources only.
+//! `show` is in `resource_show.rs`.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use agent_rs::dependency_sync::{Sync, SyncError, sync as sync_library};
+use agent_rs::host_pins::shown;
 use emit_rs::js::{trim, truthy, utf16_len};
 use models_rs::resource::{
-    LISTABLE_RESOURCE_TYPES, ListFilters, ResolveMode, Resource, ResourceLookup, delete_resource,
-    list_linked_resources, list_resources, resolve_resource,
+    ConflictPolicy, LISTABLE_RESOURCE_TYPES, ListFilters, ResolveMode, Resource, ResourceLookup,
+    delete_resource, list_resources, resolve_resource,
 };
-use plugin_model_rs::dependency::parse_dependency_ref;
-use plugin_model_rs::resolve::known_marketplace_url_in;
 use serde_json::Value;
 use ui_rs::{Column, TableOptions, Token};
 
+use super::audit::count as counted;
 use super::harness::{ctx as model_ctx, open};
+use super::mcp::{undriven, visible};
+use super::profile::failed;
+use super::sidecar::with_service;
 use super::table::printable;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme, uncolored};
 use crate::commander::ActionCall;
@@ -674,89 +678,135 @@ impl Clock {
     }
 }
 
-/// `resource sync` (`syncResourcesInstallingDependencies`) on a library with no resources: with
-/// no selector nothing is checked; with a `plugin:<name>@<marketplace>` selector and no plugins,
-/// the refusal for a marketplace nothing resolves. A library with resources, another selector,
-/// a marketplace that resolves (registered, built in, well known, or any Claude marketplace
-/// folder) and an invalid `--format` (thrown past the action) hand back.
+/// `resource sync [selector]`: the marketplace resources of the library, read again from what is
+/// installed (`agent_rs::dependency_sync`).
 pub(super) fn sync(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let selector = match call.args.first() {
-        None | Some(Value::Null) => None,
-        Some(Value::String(s)) if !trim(s).is_empty() => Some(s.as_str()),
-        _ => return None,
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(refused) => return Some(refused),
     };
-    let json = matches!(output_format(call).ok()?, Format::Json);
-    if let Some(message) = super::apply::on_conflict_error(opt_str(call, "onConflict")) {
-        if !ctx.answers(false) {
-            return None;
-        }
-        open(ctx.host)?;
+    let on_conflict = opt_str(call, "onConflict");
+    if let Some(message) = super::apply::on_conflict_error(on_conflict) {
         return Some(fail(&message, &[]));
     }
-    // A selector's deprecation notices are themed.
-    if !ctx.answers(selector.is_some() || (!json && uncolored())) {
-        return None;
-    }
-    // A run handed back leaves no database it made.
+    let set = |key: &str| super::migrate::set(call, key);
+    let selector = call.args.first().and_then(Value::as_str).map(trim);
+    let options = Sync {
+        selector: selector.filter(|s| !s.is_empty()),
+        policy: match on_conflict {
+            Some("replace" | "overwrite") => Some(ConflictPolicy::Overwrite),
+            Some("skip" | "ignore") => Some(ConflictPolicy::Skip),
+            _ if set("overwrite") => Some(ConflictPolicy::Overwrite),
+            _ => None,
+        },
+        force: set("force"),
+        dry_run: set("dryRun"),
+    };
     super::scan::library(ctx, |db| {
-        let count = |table: &str| -> Option<i64> {
-            db.conn
-                .query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
-                .ok()
-        };
-        if count("resources")? > 0 {
-            return None;
-        }
-        let Some(selector) = selector else {
-            if json {
-                return Some(print_json(&serde_json::json!({
-                    "checked": 0, "updated": [], "stale": [], "unchanged": [], "skipped": [],
-                })));
-            }
-            let mut out = Printed::styled();
-            out.success("Checked 0 resources \u{b7} 0 updated, 0 unchanged, 0 skipped, 0 stale");
-            return Some(out);
-        };
-        // `marketplaceDependencySelectorRef`.
-        let trimmed = trim(selector);
-        let reference = ["plugin:", "plugin_pin:"]
-            .iter()
-            .find_map(|p| trimmed.strip_prefix(p))
-            .unwrap_or(trimmed);
-        let parsed = parse_dependency_ref(reference);
-        if parsed.source_kind != "marketplace" || count("plugins")? > 0 {
-            return None;
-        }
         let env = |name: &str| ctx.host.var(name);
         let model = model_ctx(db, &env);
-        // `syncLinkedResources` resolves the selector twice, warning of a deprecated one each time.
-        resolve_resource(&model, selector, ResolveMode::Compose).ok()?;
-        list_linked_resources(&model, Some(selector)).ok()?;
-        let marketplace = &parsed.namespace;
-        let home = plugin_model_rs::claude_pins::resolve_home_root(&env);
-        let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx);
-        if known_marketplace_url_in(&harnesstap_dir, marketplace).is_some()
-            || plugin_model_rs::claude_pins::claude_plugins_dir(&home)
-                .join("marketplaces")
-                .exists()
-        {
-            return None;
-        }
-        let reason = format!(
-            "marketplace {marketplace} is not configured. Add it with ht marketplace add <git-url> --name {marketplace}, then run this command again"
-        );
+        let report = match with_service(ctx, |service| sync_library(service, &model, &options)) {
+            Ok(report) => report,
+            Err(e) => {
+                let named = quote_name(&visible(options.selector.unwrap_or_default()));
+                return Some(match e {
+                    SyncError::NotFound => fail(
+                        &format!("Resource not found: {named}."),
+                        &["Run ht resource list to see your resources."],
+                    ),
+                    SyncError::Ambiguous(matches) => {
+                        let mut out = fail(&format!("Ambiguous resource name: {named}."), &[]);
+                        for found in matches {
+                            let line = format!(
+                                "  {} {:<14} {}",
+                                found.id,
+                                found.resource_type,
+                                visible(&found.name)
+                            );
+                            let line = theme().style(Token::Muted, &line);
+                            out.stderr.push_str(&format!("{line}\n"));
+                        }
+                        out
+                    }
+                    SyncError::NotLinked(found) => fail(
+                        &format!(
+                            "{} {} does not come from a marketplace, so there is nothing to sync.",
+                            found.resource_type,
+                            quote_name(&visible(&found.name))
+                        ),
+                        &[],
+                    ),
+                    SyncError::Failed(message) => fail(&visible(&message), &[]),
+                });
+            }
+        };
+        let stale = set("check") && !report.stale.is_empty();
         if json {
-            let mut out = print_json(&serde_json::json!({
-                "checked": 0, "updated": [], "stale": [], "unchanged": [], "skipped": [],
-                "failed": [{ "ref": reference, "reason": reason }],
-            }));
-            out.code = 1;
+            let mut out = print_json(&report.to_value());
+            out.code = u8::from(stale || !report.failed.is_empty());
             return Some(out);
         }
-        Some(fail(
-            &format!("Could not install {reference}: {reason}."),
-            &[],
-        ))
+        let mut out = Printed::styled();
+        for (name, url) in &report.added {
+            out.info(&undriven(&format!(
+                "Added marketplace {name} ({})",
+                shown(url)
+            )));
+        }
+        let sentence = |reason: &str| visible(reason).trim_end_matches('.').to_owned();
+        if report.checked == 0 && !report.failed.is_empty() {
+            let lines = report.failed.iter().map(|f| {
+                format!(
+                    "Could not install {}: {}.",
+                    visible(&f.reference),
+                    sentence(&f.reason)
+                )
+            });
+            let lines = lines.collect::<Vec<_>>().join("\n");
+            return Some(failed(out, &lines, &[]));
+        }
+        out.success(&format!(
+            "Checked {} \u{b7} {} updated, {} unchanged, {} skipped, {} stale",
+            counted(report.checked, "resource"),
+            report.updated.len(),
+            report.unchanged.len(),
+            report.skipped.len(),
+            report.stale.len()
+        ));
+        for (row, reason) in &report.stale {
+            out.warn(&visible(&format!(
+                "{}:{}: {reason}",
+                row.resource_type, row.name
+            )));
+        }
+        for f in &report.failed {
+            if !report.stale.iter().any(|(_, reason)| *reason == f.reason) {
+                out.warn(&visible(&format!("{}: {}", f.reference, f.reason)));
+            }
+        }
+        if !report.failed.is_empty() {
+            let mut names: Vec<String> = Vec::new();
+            for f in &report.failed {
+                let name = visible(&f.reference);
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+            }
+            let verb = if report.failed.iter().all(|f| f.install) {
+                "install"
+            } else {
+                "sync"
+            };
+            let message = format!("Could not {verb} {}.", names.join(", "));
+            return Some(failed(out, &message, &[]));
+        }
+        if stale {
+            let stale = report.stale.len();
+            let verb = if stale == 1 { "is" } else { "are" };
+            let message = format!("{} {verb} stale.", counted(stale, "linked resource"));
+            return Some(failed(out, &message, &[]));
+        }
+        Some(out)
     })
 }
 

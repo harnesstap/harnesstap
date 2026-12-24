@@ -11,7 +11,9 @@ use std::collections::HashMap;
 use host_plugins_rs::host_versions::{
     is_cache_version_directory_name, resolved_version_from_install_root,
 };
-use host_plugins_rs::install_root::{is_plugin_install_root, resolve_install_root};
+use host_plugins_rs::install_root::{
+    is_plugin_install_root, resolve_canonical_host_plugin_root, resolve_install_root,
+};
 use host_plugins_rs::manifest::parse_plugin_ref;
 use models_rs::resource::{
     ConflictPolicy, LISTABLE_RESOURCE_TYPES, ListFilters, Resource, ResourceUpdate,
@@ -52,7 +54,7 @@ pub(crate) struct Synced {
     pub(crate) updated: Vec<Resource>,
     pub(crate) unchanged: Vec<Resource>,
     pub(crate) skipped: Vec<Resource>,
-    pub(crate) stale: Vec<(Resource, &'static str)>,
+    pub(crate) stale: Vec<(Resource, String)>,
 }
 
 /// The plugins of a source; none when it holds nothing HarnessTap reads. A refusal is an error.
@@ -214,6 +216,43 @@ fn set_resolved(mctx: &Ctx, pin: &Resource, version: &str) -> Result<Resource, S
         .ok_or_else(|| format!("Resource not found: {}", pin.id))
 }
 
+/// The folder of an installed plugin: a harness's, else HarnessTap's own copy of the version
+/// `row` came from, which is all there is before a first apply.
+pub(crate) fn installed(
+    mctx: &Ctx,
+    host: &Host,
+    origin_ref: &str,
+    row: &Resource,
+) -> Result<Option<String>, String> {
+    if let Some(root) = resolve_install_root(mctx, origin_ref, &host.home, &host.cwd)? {
+        return Ok(Some(root));
+    }
+    let from = &row.metadata["imported_from"]["plugin_version"];
+    let version = row.metadata["resolved_version"].as_str().or(from.as_str());
+    resolve_canonical_host_plugin_root(mctx, &host.dot, origin_ref, version)
+}
+
+/// The library plugin a `local` plugin row stands for.
+fn local_plugin(mctx: &Ctx, pin: &Resource) -> Result<Option<plugin_model_rs::Plugin>, String> {
+    let kind = match pin.metadata["source_kind"].as_str() {
+        Some(kind) => kind,
+        None => parse_dependency_ref(&format_plugin_ref(pin)).source_kind,
+    };
+    if kind != "local" {
+        return Ok(None);
+    }
+    let plugin = get_plugin_by_name(mctx, &pin.name, None)?;
+    if plugin.is_none() && !pin.origin_ref.is_empty() {
+        return Ok(get_plugin_by_name(mctx, &pin.origin_ref, None)?);
+    }
+    Ok(plugin)
+}
+
+/// Whether `pin` is a plugin written here, which has no upstream.
+pub(crate) fn is_authored(mctx: &Ctx, pin: &Resource) -> Result<bool, String> {
+    Ok(local_plugin(mctx, pin)?.is_some_and(|plugin| assert_syncable(mctx, &plugin.id).is_err()))
+}
+
 /// `syncPluginResource`, from the folder `fetched` if it is given.
 pub(crate) fn sync_plugin(
     mctx: &Ctx,
@@ -224,17 +263,8 @@ pub(crate) fn sync_plugin(
 ) -> Result<Synced, String> {
     let origin_ref = format_plugin_ref(pin);
     let parsed = parse_dependency_ref(&origin_ref);
-    let kind = pin.metadata["source_kind"]
-        .as_str()
-        .unwrap_or(parsed.source_kind);
-    if kind == "local" {
-        let mut plugin = get_plugin_by_name(mctx, &pin.name, None)?;
-        if plugin.is_none() && !pin.origin_ref.is_empty() {
-            plugin = get_plugin_by_name(mctx, &pin.origin_ref, None)?;
-        }
-        if let Some(plugin) = plugin {
-            assert_syncable(mctx, &plugin.id)?;
-        }
+    if let Some(plugin) = local_plugin(mctx, pin)? {
+        assert_syncable(mctx, &plugin.id)?;
     }
     let marketplace = parsed.source_kind == "marketplace";
     if marketplace {
@@ -246,12 +276,13 @@ pub(crate) fn sync_plugin(
     };
     let root = match fetched {
         Some(root) => Some(root),
-        None => resolve_install_root(mctx, &origin_ref, &host.home, &host.cwd)?,
+        None => installed(mctx, host, &origin_ref, pin)?,
     };
     let Some(root) = root else {
         synced.stale.push((
             pin.clone(),
-            "install path not found; install plugin via harness or sync after marketplace fetch",
+            "install path not found; install plugin via harness or sync after marketplace fetch"
+                .into(),
         ));
         return Ok(synced);
     };
@@ -270,7 +301,9 @@ pub(crate) fn sync_plugin(
                     .then(|| folder.to_owned())
                 });
             if version.is_none() {
-                synced.stale.push((pin.clone(), "plugin tree is empty"));
+                synced
+                    .stale
+                    .push((pin.clone(), "plugin tree is empty".into()));
                 return Ok(synced);
             }
             version
@@ -325,26 +358,40 @@ pub(crate) fn sync_plugin(
     Ok(synced)
 }
 
-/// `syncLinkedResources` for the resources, no plugin, that `selector` names.
+/// `syncLinkedResources` for the resources, no plugin, that `selector` names, or for all. When
+/// all are synced, a folder that is refused leaves its resources as they are.
 pub(crate) fn sync_linked(
     mctx: &Ctx,
     host: &Host,
-    selector: &str,
+    selector: Option<&str>,
     options: &Options,
 ) -> Result<Synced, String> {
     let mut synced = Synced::default();
     let mut found = Vec::new();
-    for resource in list_linked_resources(mctx, Some(selector))? {
+    let mut trees: HashMap<String, Result<Vec<Value>, String>> = HashMap::new();
+    for resource in list_linked_resources(mctx, selector)? {
         if resource.resource_type == "plugin" {
             continue;
         }
         synced.checked += 1;
-        let root = resolve_install_root(mctx, &resource.origin_ref, &host.home, &host.cwd)?;
+        let root = installed(mctx, host, &resource.origin_ref, &resource)?;
         let Some(root) = root else {
-            synced.stale.push((resource, "install path not found"));
+            synced
+                .stale
+                .push((resource, "install path not found".into()));
             continue;
         };
-        let scanned = scan(mctx, &root)?;
+        let scanned = match trees
+            .entry(root)
+            .or_insert_with_key(|root| scan(mctx, root))
+        {
+            Ok(scanned) => scanned,
+            Err(message) if selector.is_none() => {
+                synced.stale.push((resource, message.clone()));
+                continue;
+            }
+            Err(message) => return Err(message.clone()),
+        };
         let same = scanned
             .iter()
             .filter_map(|plugin| plugin["resources"].as_array())
@@ -356,7 +403,7 @@ pub(crate) fn sync_linked(
             Some(candidate) => found.push((resource, candidate.clone())),
             None => synced
                 .stale
-                .push((resource, "resource missing from install tree")),
+                .push((resource, "resource missing from install tree".into())),
         }
     }
     transaction(mctx, || {

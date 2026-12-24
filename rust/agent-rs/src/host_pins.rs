@@ -101,7 +101,7 @@ pub enum Mode<'a> {
 }
 
 /// The constraint, without the words that mean any version.
-fn wanted(constraint: &str) -> Option<&str> {
+pub(crate) fn wanted(constraint: &str) -> Option<&str> {
     Some(trim(constraint)).filter(|c| !matches!(*c, "" | "*" | "latest"))
 }
 
@@ -132,7 +132,7 @@ fn held(
 
 /// `registerDeclaredMarketplaces`: where the profile says the marketplace `name` is, when nobody
 /// has that name yet.
-fn declared(host: &Host, claude: Option<&Value>, name: &str) -> Option<String> {
+pub(crate) fn declared(host: &Host, claude: Option<&Value>, name: &str) -> Option<String> {
     let source = &claude?["marketplaces"].as_object()?.get(name)?["source"];
     if marketplaces::visible_marketplace(&host.dir, &host.home, name).is_some()
         || marketplace_catalog::source(&host.dir, name).is_some()

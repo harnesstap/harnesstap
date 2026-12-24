@@ -128,6 +128,28 @@ impl<'a> Host<'a> {
             .ok_or_else(|| format!("Marketplace {name} is not installed"))
     }
 
+    /// `marketplaceIsResolvable`: whether the marketplace `name` has a known source.
+    pub(crate) fn knows(&self, name: &str) -> bool {
+        marketplace_catalog::source(&self.dir, name).is_some()
+            || visible_marketplace(&self.dir, &self.home, name).is_some()
+    }
+
+    /// `marketplaceListsPlugin`; `None` when there is no copy of the marketplace to read, which
+    /// is fetched first with `fetch`.
+    pub(crate) fn lists(&self, marketplace: &str, plugin: &str, fetch: bool) -> Option<bool> {
+        let root = if fetch {
+            self.market(marketplace, false).ok()?.root
+        } else if marketplace_catalog::source(&self.dir, marketplace).is_some() {
+            marketplace_catalog::folder(&self.dir, marketplace)?
+        } else {
+            let entry = visible_marketplace(&self.dir, &self.home, marketplace)?;
+            content_root(&self.home, &self.dir, &entry)?
+        };
+        Path::new(&root)
+            .is_dir()
+            .then(|| plugin_source_at(&root, plugin).is_some())
+    }
+
     /// `pullHostPluginSourceVersions`, then the versions as listed.
     pub(crate) fn pull(&self, now: &str, origin_ref: &str) -> Result<VersionInfo, VersionError> {
         let (name, marketplace) = parse_plugin_ref(origin_ref);

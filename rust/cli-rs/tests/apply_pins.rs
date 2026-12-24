@@ -628,3 +628,76 @@ fn a_server_is_added_to_the_manifest_only_when_the_apply_goes_through() {
         assert!(home.read("project/apm.lock.yaml").is_none());
     }
 }
+
+#[test]
+fn a_sync_installs_what_a_plugin_depends_on() {
+    let mut home = Home::with_pin("sync");
+    let sync = ["resource", "sync", "plugin:tool@market"];
+    let dry = [&sync[..], &["--dry-run"]].concat();
+    home.unchanged(&dry, 0, &["1 stale", "install path not found"]);
+    home.unchanged(
+        &[&dry[..], &["--check"]].concat(),
+        1,
+        &["1 linked resource is stale."],
+    );
+    for (selector, says) in [
+        ("plugin:x@nowhere", "marketplace nowhere is not configured."),
+        ("plugin:x@market", "no plugin depends on x@market"),
+        ("skill:none", "Resource not found: \"skill:none\"."),
+    ] {
+        home.unchanged(&["resource", "sync", selector], 1, &[says]);
+    }
+    home.unchanged(
+        &["resource", "sync", "--on-conflict", "x"],
+        1,
+        &["Invalid --on-conflict value: x."],
+    );
+    home.unchanged(
+        &["resource", "sync", "--format", "x"],
+        1,
+        &["Invalid --format"],
+    );
+
+    let text = home.ok(&sync);
+    assert!(text.contains("Added marketplace market (/"), "{text}");
+    assert!(text.contains("Checked 2 resources"), "{text}");
+    let known = home.marketplaces();
+    assert!(!known.contains("nowhere"), "{known}");
+    home.unchanged(
+        &["resource", "sync", "plugin:x@market"],
+        1,
+        &["Plugin x not found in marketplace market"],
+    );
+    let again = home.json(&["resource", "sync"]);
+    assert_eq!(again["unchanged"][0]["name"], "one", "{again}");
+    assert_eq!(again.get("failed"), None, "{again}");
+}
+
+#[test]
+fn a_sync_replaces_a_definition_only_when_told() {
+    let mut home = Home::with_pin("sync-changed");
+    home.ok(&["resource", "sync", "plugin:tool@market"]);
+    let db = home.dir.join(".harnesstap/harnesstap.db");
+    let content = || -> String {
+        let db = rusqlite::Connection::open(&db).unwrap();
+        let sql = "SELECT content FROM resources WHERE type = 'skill' AND name = 'one'";
+        db.query_row(sql, [], |row| row.get(0)).unwrap()
+    };
+    rusqlite::Connection::open(&db)
+        .unwrap()
+        .execute(
+            "UPDATE resources SET content = 'mine', content_hash = 'x' WHERE type = 'skill' AND name = 'one'",
+            [],
+        )
+        .unwrap();
+    home.unchanged(&["resource", "sync"], 1, &["Resource conflict"]);
+    home.ok(&["resource", "sync", "--on-conflict", "skip"]);
+    assert_eq!(content(), "mine");
+    home.unchanged(
+        &["resource", "sync", "--overwrite", "--dry-run"],
+        0,
+        &["updated"],
+    );
+    home.ok(&["resource", "sync", "--overwrite"]);
+    assert!(content().contains("Say one."), "{}", content());
+}

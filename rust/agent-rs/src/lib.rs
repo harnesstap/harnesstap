@@ -18,6 +18,7 @@ mod bootstrap;
 pub mod clone;
 mod cloud_auth;
 pub mod cors;
+pub mod dependency_sync;
 mod device_login;
 mod discover_search;
 mod environments;

@@ -335,3 +335,48 @@ pub(crate) fn plan_vendor_extensions(
     plan.warnings.retain(|warning| seen.insert(warning.clone()));
     Ok(plan)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::os::unix::fs::PermissionsExt;
+
+    use super::*;
+
+    #[test]
+    fn only_scripts_are_copied_and_each_copy_is_named() {
+        let dir = std::env::temp_dir().join(format!("ht-vendor-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let write = |name: &str, text: &str| {
+            let path = dir.join(name);
+            std::fs::write(&path, text).unwrap();
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600)).unwrap();
+        };
+        write("check.sh", "#!/bin/sh\n");
+        write("notes.txt", "private\n");
+        let home = dir.to_str().unwrap().to_owned();
+        let mut plan = VendorPlan::default();
+        let mut bundler = Bundler {
+            plan: &mut plan,
+            dir: "hooks".into(),
+            hook: "guard".into(),
+            home: &home,
+        };
+        let copied = bundler.command("sh ~/check.sh --all");
+        assert_eq!(copied.as_deref(), Some("sh ./hooks/check.sh --all"));
+        for refused in [
+            "cat ~/notes.txt",
+            "cat ../notes.txt",
+            "cat ~/missing",
+            "ls ~",
+        ] {
+            assert_eq!(bundler.command(refused), None, "{refused}");
+        }
+        assert_eq!(
+            plan.files,
+            [("hooks/check.sh".into(), "#!/bin/sh\n".into())]
+        );
+        assert_eq!(plan.warnings.len(), 5, "{:?}", plan.warnings);
+        assert!(plan.warnings[0].starts_with("Copied ~/check.sh into the package"));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}

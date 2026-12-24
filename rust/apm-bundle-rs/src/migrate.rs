@@ -632,7 +632,7 @@ pub struct ScopedExport {
 impl ScopedExport {
     pub fn to_value(&self) -> Value {
         let output = &self.output;
-        match &self.written {
+        let mut value = match &self.written {
             Written::Workspace(manifest) => {
                 let mut result = manifest.clone();
                 result["output"] = output.as_str().into();
@@ -645,7 +645,12 @@ impl ScopedExport {
             Written::Resource { name, files } => {
                 json!({ "scope": "resource", "output": output, "resource": name, "files": files })
             }
+        };
+        // Among them, every script copied from outside the library.
+        if !self.warnings.is_empty() {
+            value["warnings"] = json!(self.warnings);
         }
+        value
     }
 }
 

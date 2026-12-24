@@ -31,7 +31,7 @@ use crate::commander::ActionCall;
 const ENVIRONMENT_SCOPE: &str = "Environments are no longer exported on their own: they are machine-local secret references. Use --workspace to back them up with everything else.";
 const EXCLUSIVE_SCOPE: &str = "Choose only one of --workspace, --plugin, or --resource.";
 
-fn set(call: &ActionCall, key: &str) -> bool {
+pub(super) fn set(call: &ActionCall, key: &str) -> bool {
     call.opts().get(key).is_some_and(truthy)
 }
 

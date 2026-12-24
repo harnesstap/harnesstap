@@ -138,7 +138,7 @@ fn sync(trimmed: &str, body: &JsonValue, target: &Target, ctx: &Ctx) -> Response
     let host = Host::of(ctx);
     let done = match &plugin {
         Some(pin) => sync_plugin(&mctx, &host, pin, None, &options),
-        None => sync_linked(&mctx, &host, trimmed, &options),
+        None => sync_linked(&mctx, &host, Some(trimmed), &options),
     };
     match done {
         Ok(synced) => {
