@@ -116,6 +116,9 @@ fn settle(test: &str, what: &str, found: &[String]) {
 
 /// A mismatch between two JSON states as the paths that differ, any other text as it is.
 fn compact(text: &str) -> String {
+    // The lockfile inside an archive holds the time it was packed; `pack_fixtures` reads archives.
+    let archive = regex::Regex::new(r#"String\("PK(?:[^"\\]|\\.)*"\)"#).unwrap();
+    let text = &*archive.replace_all(text, r#"String("<archive>")"#);
     let Some((label, rest)) = text.split_once("\n  want ") else {
         return text.to_owned();
     };
@@ -7236,7 +7239,9 @@ fn tty_runs_match_the_original() {
     let handed_back =
         std::sync::Mutex::new(std::collections::BTreeMap::<String, (usize, usize)>::new());
     // `TTY_ONLY=small` replays one group.
-    let only = std::env::var("TTY_ONLY").ok();
+    let only = std::env::var("TTY_ONLY")
+        .ok()
+        .filter(|only| !only.is_empty());
     for (name, plain, tty) in TTY_GROUPS {
         if only.as_deref().is_some_and(|only| only != name) {
             continue;
@@ -7343,8 +7348,14 @@ fn tty_runs_match_the_original() {
                         fail(first_difference(&want, &got));
                     }
                     let mask = |s: &Value| attachments_unordered(mask_imports(s.clone()));
-                    if !run.prompted && mask(&after) != mask(left) {
-                        fail("left other files or rows".to_string());
+                    let (after, left) = (mask(&after), mask(left));
+                    if !run.prompted && after != left {
+                        let mut paths = Vec::new();
+                        differences("", &left, &after, &mut paths);
+                        for path in &mut paths {
+                            path.truncate(path.find(": want ").unwrap());
+                        }
+                        fail(format!("left other files or rows: {}", paths.join(", ")));
                     }
                 }
                 None => {
