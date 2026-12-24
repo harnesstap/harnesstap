@@ -2,7 +2,7 @@
 //! `fetchWithTimeout` (`src/utils/fetch-with-timeout.ts`), for any method and any status, with
 //! the original's error texts.
 //!
-//! What this client does on its own (ADR-ZZZ):
+//! What this client does on its own (ADR-032):
 //! - only a request that changes nothing is sent again after a transport error: a GET, or one
 //!   its caller marks as [`Request::reads_only`];
 //! - a redirect is followed for a GET only, on the same host, never from `https:` to `http:`;

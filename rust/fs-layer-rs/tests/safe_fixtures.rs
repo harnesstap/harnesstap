@@ -4,6 +4,9 @@
 //! with modes and bytes, the trash included) and the backup, ownership and
 //! preexisting rows after each call that can touch the disk.
 
+#[path = "../../serializers-rs/tests/macos/mod.rs"]
+mod macos;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::capture::{Encoding, SerializedFile};
@@ -22,6 +25,7 @@ use fs_layer_rs::safe_removal::{
     self as safe, PlannedRemovals, RemovalMode, SafeFileRemovalOptions, SafeFileRemovalResult,
     SafeRemovalForced, SafeRemovalPlan, SafeRemovalSkip, SkipReason,
 };
+use macos::on_this_system;
 use models_rs::{Clock, Ctx, Ids, iso_from_millis};
 use rusqlite::Connection;
 use serde_json::{Map, Value, json};
@@ -693,7 +697,10 @@ fn rename_ulids(text: &str, seen: &mut HashMap<String, usize>) -> String {
 
 #[test]
 fn safe_removal_matches_the_original() {
-    let fixture: Value = serde_json::from_str(include_str!("fixtures/safe-removal.json")).unwrap();
+    let fixture = on_this_system(
+        serde_json::from_str(include_str!("fixtures/safe-removal.json")).unwrap(),
+        "safe-removal",
+    );
     let home = s(&fixture["home"]).to_owned();
     let ht = format!("{home}/.ht");
     let base = 1_767_225_600_000;

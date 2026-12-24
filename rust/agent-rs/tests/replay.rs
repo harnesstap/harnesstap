@@ -169,6 +169,14 @@ impl Homes {
     }
 
     fn normalize(&self, patterns: &[Regex], text: &str) -> String {
+        // `/tmp` and `/etc` are links on macOS; the recordings were made on Linux.
+        let text = if cfg!(target_os = "macos") {
+            &text
+                .replace("/private/tmp/", "/tmp/")
+                .replace("/private/etc", "/etc")
+        } else {
+            text
+        };
         normalize(patterns, &text.replace(&self.replay, &self.recorded))
     }
 }
@@ -669,7 +677,11 @@ fn replay_group(dir: &Path) -> Vec<String> {
     }
     // The original boots before it listens (`bootAgentDatabase`).
     let first_run = agent_rs::boot::boot(&env).unwrap();
-    if let Ok(seed) = std::fs::read_to_string(setup.join("seed.sql")) {
+    if let Ok(mut seed) = std::fs::read_to_string(setup.join("seed.sql")) {
+        if cfg!(target_os = "macos") {
+            // A project's identity is its real path.
+            seed = seed.replace("path:/tmp/", "path:/private/tmp/");
+        }
         rusqlite::Connection::open(Path::new(&home).join(".harnesstap/harnesstap.db"))
             .unwrap()
             .execute_batch(&seed)
