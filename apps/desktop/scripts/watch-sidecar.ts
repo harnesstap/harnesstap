@@ -8,7 +8,7 @@ import { watch } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "../../..");
-const WATCH_ROOTS = ["src", "package.json"];
+const WATCH_ROOTS = ["rust", "package.json"];
 const DEBOUNCE_MS = 400;
 
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -52,7 +52,7 @@ function scheduleRebuild(reason: string): void {
   }, DEBOUNCE_MS);
 }
 
-console.log("[sidecar-watch] watching src/ for agent changes");
+console.log("[sidecar-watch] watching rust/ for agent changes");
 for (const relative of WATCH_ROOTS) {
   const target = join(ROOT, relative);
   try {
@@ -60,7 +60,9 @@ for (const relative of WATCH_ROOTS) {
       const name = filename?.toString() ?? relative;
       // Ignore noise that cannot affect the compiled sidecar.
       if (
-        name.includes("node_modules")
+        name.startsWith("target/")
+        || name.includes("/tests/")
+        || name.includes("node_modules")
         || name.includes(".git/")
         || name.endsWith(".md")
         || name.endsWith(".png")

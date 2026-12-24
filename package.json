@@ -5,7 +5,8 @@
   "type": "module",
   "packageManager": "bun@1.3.9",
   "files": [
-    "dist",
+    "dist/bin.js",
+    "dist/native",
     "LICENSE",
     "README.md",
     "schemas"
@@ -15,7 +16,7 @@
     "ht": "./dist/bin.js"
   },
   "scripts": {
-    "build": "bun scripts/generate-scenarios.ts && rm -rf dist && tsup",
+    "build": "bash scripts/build-cli.sh",
     "generate:scenarios": "bun scripts/generate-scenarios.ts",
     "check:packaged-help": "bun scripts/check-packaged-help.ts",
     "snapshot:released-cli": "bun scripts/snapshot-released-cli.ts",
@@ -33,8 +34,7 @@
     "desktop:demo-agent": "bash apps/desktop/scripts/demo-home.sh",
     "desktop:shots": "cd apps/desktop && bun run shots",
     "desktop:check": "bash apps/desktop/scripts/desktop-check.sh",
-    "dev": "tsup --watch",
-    "start": "bun src/bin.ts",
+    "start": "cargo run --quiet --manifest-path rust/app/Cargo.toml --",
     "start:dist": "node dist/bin.js",
     "link": "bun run build && bun link",
     "unlink": "bun unlink",
@@ -62,7 +62,7 @@
     "check:copy-chars": "bun scripts/check-copy-chars.mjs --path DESIGN.md --path docs/design-decisions.md --path .cursor/rules --path .agents/skills/design-review",
     "check:design": "bun run check:raw-hex && bun run check:token-drift && bun run check:contrast && bun run check:copy-chars && bash test/scripts/design-checks/run.sh",
     "preflight": "bun run lint && bun run lint:css && bun run check:design && bun run check:cli-error-contract && bun run check:copy && bun run typecheck && bun run test:run && bun run build",
-    "prepublishOnly": "HT_RELEASE=1 bun run build",
+    "prepublishOnly": "bash scripts/check-npm-package.sh",
     "check:release-version": "bash scripts/check-release-version.sh",
     "docs:vhs": "bash scripts/generate-vhs-scenarios.sh",
     "check:scenario-docs": "bash scripts/check-scenario-docs.sh",
@@ -93,34 +93,29 @@
   "engines": {
     "node": ">=22.12.0"
   },
-  "dependencies": {
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.10",
     "@inquirer/core": "^10.3.2",
     "@inquirer/search": "^3.2.2",
+    "@inquirer/testing": "^3.3.8",
+    "@types/better-sqlite3": "^7.6.12",
+    "@types/node": "^22.10.0",
+    "@types/semver": "^7.7.1",
+    "ajv": "^8.20.0",
+    "better-sqlite3": "^12.11.1",
     "chalk": "^5.4.1",
     "cli-table3": "^0.6.5",
     "commander": "^13.1.0",
     "gray-matter": "^4.0.3",
+    "happy-dom": "17.4.4",
     "inquirer": "^12.3.0",
     "jsonc-parser": "^3.3.1",
     "ora": "^9.4.0",
     "picomatch": "^4.0.2",
     "semver": "^7.8.0",
     "smol-toml": "^1.3.1",
+    "typescript": "^5.7.0",
     "ulid": "^2.3.0",
     "yaml": "^2.7.0"
-  },
-  "optionalDependencies": {
-    "better-sqlite3": "^12.11.1"
-  },
-  "devDependencies": {
-    "@biomejs/biome": "^2.4.10",
-    "@inquirer/testing": "^3.3.8",
-    "@types/better-sqlite3": "^7.6.12",
-    "@types/node": "^22.10.0",
-    "@types/semver": "^7.7.1",
-    "ajv": "^8.20.0",
-    "happy-dom": "17.4.4",
-    "tsup": "^8.3.5",
-    "typescript": "^5.7.0"
   }
 }

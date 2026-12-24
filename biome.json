@@ -12,7 +12,6 @@
       "test/**/*.ts",
       "package.json",
       "tsconfig.json",
-      "tsup.config.ts",
       "builtin-plugins/**/*.json",
       "!dist",
       "!docs"

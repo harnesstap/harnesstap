@@ -108,7 +108,6 @@ jobs:
               - 'bun.lock'
               - 'tsconfig.json'
               - 'biome.json'
-              - 'tsup.config.ts'
               - 'bunfig.toml'
               - 'src/types.ts'
               - 'src/version.ts'
@@ -186,6 +185,8 @@ jobs:
               - 'apps/desktop/package.json'
               - 'apps/desktop/bun.lock'
               - 'apps/desktop/scripts/e2e-*.sh'
+              - 'rust/agent-server-rs/**'
+              - 'scripts/build-sidecar.sh'
               - '.github/workflows/ci.yml'
 
       - name: Resolve change flags
@@ -426,7 +427,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: apps/desktop/src-tauri
+          workspaces: |
+            apps/desktop/src-tauri
+            rust/agent-server-rs -> ../target
           shared-key: desktop-e2e
           save-if: ${{ github.event_name != 'merge_group' }}
       - name: Build + run E2E
@@ -444,7 +447,7 @@ jobs:
   desktop-sidecar:
     name: desktop-sidecar (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -456,10 +459,16 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.3.14
-      - run: bun install --frozen-lockfile
-      # Compiles the real ht-agent sidecar with scripts/build-sidecar.sh, then
-      # runs the binary: --version must print the package version and the agent
-      # must answer /v1/health. The source agent cannot catch compile-only bugs.
+      - name: Install Rust 1.90 (MSRV, ADR-013)
+        uses: dtolnay/rust-toolchain@1.90
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/agent-server-rs -> ../target
+          shared-key: sidecar
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # Builds the ht-agent sidecar with scripts/build-sidecar.sh, then runs it:
+      # --version must print the package version and the agent must answer
+      # /v1/health and /v1/status.
       - name: Build and run compiled sidecar
         shell: bash
         run: bun run check:compiled-sidecar
@@ -619,12 +628,11 @@ jobs:
       - name: Run type-check
         run: bun run typecheck
 
-      - name: Build distribution
-        run: bun run build
-
   pack-cli-tarball:
     name: Pack CLI tarball
     runs-on: ubuntu-26.04
+    env:
+      HT_RUST_TARGET: x86_64-unknown-linux-musl
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -633,7 +641,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: bun install --frozen-lockfile
+      - name: Install Rust 1.90 (MSRV, ADR-013)
+        uses: dtolnay/rust-toolchain@1.90
+        with:
+          targets: x86_64-unknown-linux-musl
+      # A static binary runs in every image of the Node matrix.
+      - name: Install the musl C compiler
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/app -> ../target
+          shared-key: npm-cli
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: bun run build
       - name: Pack npm tarball
         run: npm pack
@@ -644,10 +663,9 @@ jobs:
           name: harnesstap-npm-tarball
           path: harnesstap-*.tgz
           if-no-files-found: error
-      # npm publish rebuilds dist/ through prepublishOnly. Run that same
-      # rebuild and pack: the packed `ht --version` must print the plain
-      # package.json version, not `-dev+<sha>` (#501). Runs after the upload
-      # so the dev tarball above is unchanged.
+      # A release build must report the plain package.json version, not
+      # `-dev+<sha>` (#501). Runs after the upload so the dev tarball above is
+      # unchanged.
       - name: Release build reports the package version
         run: bun run check:release-version
 
@@ -659,30 +677,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # better-sqlite3 is optional (#501): Node 20 has no prebuild, its
-          # build fails, and the install still succeeds. Scripts stay on to
-          # prove that, and bun x runs the tarball too.
+          # Node only starts the binary, so releases older than `engines` run it too.
           - image: node:20-slim
-            supported: "false"
-            expect_install: "true"
-            check_gyp: "false"
-            ignore_scripts: "false"
             bunx_smoke: "true"
           - image: node:22.11-slim
-            supported: "false"
-            expect_install: "true"
-            check_gyp: "true"
-            ignore_scripts: "false"
           - image: node:22-slim
-            supported: "true"
-            expect_install: "true"
-            check_gyp: "true"
-            ignore_scripts: "false"
           - image: node:24-slim
-            supported: "true"
-            expect_install: "true"
-            check_gyp: "true"
-            ignore_scripts: "false"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -693,10 +693,6 @@ jobs:
         run: |
           chmod +x scripts/ci-node-version-matrix.sh
           docker run --rm \
-            -e SUPPORTED=${{ matrix.supported }} \
-            -e EXPECT_INSTALL=${{ matrix.expect_install }} \
-            -e CHECK_GYP=${{ matrix.check_gyp }} \
-            -e IGNORE_SCRIPTS=${{ matrix.ignore_scripts }} \
             -e BUNX_SMOKE=${{ matrix.bunx_smoke || 'false' }} \
             -v "$PWD/pack:/pack:ro" \
             -v "$PWD/scripts/ci-node-version-matrix.sh:/ci-node-version-matrix.sh:ro" \
