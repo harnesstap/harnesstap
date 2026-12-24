@@ -5,19 +5,16 @@
 //! `/fork`, `/duplicate` and `/detach` are in [`library_plugin_copy`], `/attachments` in
 //! [`library_plugin_attachments`].
 //!
-//! Held (`None`, the original answers), always before the first write: the imports and
-//! `/doctor`; a selector
-//! `decodeURIComponent` rejects; a library that cannot be read; a detail that would send
-//! telemetry; and a detail that would scan an installed package's tree
-//! (`ensureUpstreamPluginResources`).
+//! A detail only reads: it never attaches what an installed package holds
+//! (`ensureUpstreamPluginResources`), and `trackPluginUsed` is not sent. An inner `None` is a
+//! library that cannot be read or written, a 500.
 
-use apm_bundle_rs::ap_import::plugin_install_root_path;
 use js_json_rs::JsonValue;
 use models_rs::resource::{ResolveMode, ResourceLookup, resolve_resource};
 use plugin_model_rs::origin::{
     AuthoredCapability, assert_authored, get_plugin_origin, provenance_hints,
 };
-use plugin_model_rs::{AttachedResource, CreatePluginInput, Plugin};
+use plugin_model_rs::{CreatePluginInput, Plugin};
 use serde_json::{Map, Value, json};
 
 use crate::auth::require_agent_bearer_auth;
@@ -36,17 +33,24 @@ pub(crate) fn owns(pathname: &str) -> bool {
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
 }
 
-pub(crate) fn handle_library_plugins(
-    request: &Request,
-    pathname: &str,
-    ctx: &Ctx,
-) -> Option<Response> {
+pub(crate) fn handle_library_plugins(request: &Request, pathname: &str, ctx: &Ctx) -> Response {
+    route(request, pathname, ctx).unwrap_or_else(|| {
+        error(
+            500,
+            "library_unavailable",
+            "HarnessTap cannot read its library, or save in it.",
+        )
+    })
+}
+
+fn route(request: &Request, pathname: &str, ctx: &Ctx) -> Option<Response> {
+    let unknown = || Some(Response::json(404, &json!({"error": "not_found"})));
     let method = request.method.as_str();
     let remainder = pathname.strip_prefix(COLLECTION)?;
     let (selector, action) = match (method, remainder) {
         ("GET", "/heads") => return authorized(request, ctx, || heads(ctx)),
         ("POST", "") => return authorized(request, ctx, || create(request, ctx)),
-        ("POST", "/import-marketplace" | "/import-git") | (_, "" | "/" | "/heads") => return None,
+        (_, "" | "/" | "/heads") => return unknown(),
         _ => {
             let remainder = remainder.strip_prefix('/')?;
             match remainder.find('/') {
@@ -56,7 +60,13 @@ pub(crate) fn handle_library_plugins(
         }
     };
     // `matchSelectorPath` decodes the selector before the token is checked.
-    let selector = decode_uri_component(selector)?;
+    let Some(selector) = decode_uri_component(selector) else {
+        return Some(error(
+            400,
+            "invalid_selector",
+            "The plugin name in the address is not valid",
+        ));
+    };
     let selector = selector.as_str();
     match (method, action) {
         ("GET", "/versions") => authorized(request, ctx, || versions(selector, ctx)),
@@ -81,7 +91,8 @@ pub(crate) fn handle_library_plugins(
             library_plugin_attachments::patch(request, selector, ctx)
         }),
         ("PUT", "/excludes") => authorized(request, ctx, || excludes(request, selector, ctx)),
-        _ => None,
+        ("POST", "/doctor") => authorized(request, ctx, || doctor(request, selector, ctx)),
+        _ => unknown(),
     }
 }
 
@@ -338,32 +349,9 @@ fn import_diagnostics(metadata: &Value) -> Option<Value> {
     Some(out)
 }
 
-/// `ensureUpstreamPluginResources` where it only reads: `None` when it would look for the
-/// package's tree and attach what it finds.
-fn attached_resources(mctx: &models_rs::Ctx, plugin: &Plugin) -> Option<Vec<AttachedResource>> {
-    let attached = plugin_model_rs::get_plugin_resources(mctx, &plugin.id).ok()?;
-    let has_material = attached
-        .iter()
-        .any(|r| r.resource.resource_type != "plugin");
-    if has_material || plugin.origin == "authored" {
-        return Some(attached);
-    }
-    let recorded: bool = mctx
-        .db
-        .conn
-        .query_row(
-            "SELECT EXISTS (SELECT 1 FROM plugin_install_files WHERE plugin_name = ? AND plugin_version = ?)",
-            [&plugin.name, &plugin.version],
-            |row| row.get(0),
-        )
-        .ok()?;
-    let root = plugin_install_root_path(mctx, &plugin.name, &plugin.version);
-    (recorded && std::path::Path::new(&root).exists()).then_some(attached)
-}
-
 /// `buildPluginDetail`.
 pub(crate) fn plugin_detail(mctx: &models_rs::Ctx, ctx: &Ctx, plugin: &Plugin) -> Option<Value> {
-    let attached = attached_resources(mctx, plugin)?;
+    let attached = plugin_model_rs::get_plugin_resources(mctx, &plugin.id).ok()?;
     let origin = get_plugin_origin(mctx, &plugin.id).ok()?;
     let diagnostics =
         models_rs::imported_snapshot::get_latest_imported_snapshot(mctx, &plugin.name)
@@ -408,14 +396,36 @@ fn show(selector: &str, ctx: &Ctx) -> Option<Response> {
     let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, selector).ok()? else {
         return Some(not_found(selector));
     };
-    // `trackPluginUsed`: the event is not ported.
-    let env = |name: &str| ctx.env.var(name);
-    if telemetry_rs::is_telemetry_enabled(&env, &db_rs::paths::harnesstap_dir(ctx.env))
-        && telemetry_rs::resolve_posthog_project_api_key(&env).is_some()
-    {
-        return None;
-    }
     Some(Response::json(200, &plugin_detail(&mctx, ctx, &plugin)?))
+}
+
+fn doctor(request: &Request, selector: &str, ctx: &Ctx) -> Option<Response> {
+    let body = match optional_json(request) {
+        Ok(body) => body,
+        Err(response) => return Some(response),
+    };
+    let db = open_library(ctx.env).ok()?;
+    let mctx = model(&db, ctx.env);
+    let Some(plugin) = plugin_model_rs::resolve_plugin_selector(&mctx, selector).ok()? else {
+        return Some(not_found(selector));
+    };
+    let wanted = match (&body, body.get("check_ids")) {
+        (JsonValue::Null, _) | (JsonValue::Object(_), None) => Vec::new(),
+        (JsonValue::Object(_), ids) => match strings(ids) {
+            Some(ids) => ids,
+            None => return Some(invalid_body()),
+        },
+        _ => return Some(invalid_body()),
+    };
+    Some(
+        match crate::plugin_doctor::doctor_report(&mctx, &plugin, &wanted) {
+            Ok(report) => Response::json(200, &report),
+            Err(message) if message.starts_with("Unknown doctor check: ") => {
+                error(400, "unknown_check", &message)
+            }
+            Err(message) => error(400, "invalid_body", &message),
+        },
+    )
 }
 
 fn versions(selector: &str, ctx: &Ctx) -> Option<Response> {
@@ -613,6 +623,53 @@ mod tests {
         assert!(owns("/v1/library/plugins/kit/cut"));
         assert!(!owns("/v1/library/plugins-other"));
         assert!(!owns("/v1/library/resources"));
+    }
+
+    #[test]
+    fn a_doctor_report_names_its_findings_and_unknown_checks() {
+        let home = crate::test_support::Home::new("plugin-doctor");
+        home.sql(
+            "INSERT INTO plugins (id, name, version, origin, created_at, updated_at) VALUES
+               ('p1', 'kit', '1.0.0', 'authored', '', '')",
+        );
+        let target = "/v1/library/plugins/kit/doctor";
+        let (status, body) = home.json("POST", target, "");
+        assert_eq!((status, &body["valid"]), (200, &json!(true)));
+        assert_eq!(body["results"][0]["check"], "empty-plugin");
+        assert_eq!(body["checks"].as_array().map(Vec::len), Some(5));
+        let one = r#"{"check_ids":["skipped-files"]}"#;
+        assert_eq!(
+            home.json("POST", target, one).1["checks"],
+            json!(["skipped-files"])
+        );
+        for (body, status, code) in [
+            (r#"{"check_ids":["nope"]}"#, 400, "unknown_check"),
+            (r#"{"check_ids":"x"}"#, 400, "invalid_body"),
+            ("[]", 400, "invalid_body"),
+            ("{", 400, "invalid_json"),
+        ] {
+            let (got, answer) = home.json("POST", target, body);
+            assert_eq!((got, &answer["error"]), (status, &json!(code)), "{body}");
+        }
+        assert_eq!(
+            home.held("POST", "/v1/library/plugins/none/doctor", ""),
+            Some(404)
+        );
+    }
+
+    #[test]
+    fn unknown_plugin_routes_and_names_are_refused() {
+        let home = crate::test_support::Home::new("plugin-unknown");
+        for (method, path, status) in [
+            ("PUT", "", 404),
+            ("GET", "/", 404),
+            ("POST", "/heads", 404),
+            ("POST", "/kit/nope", 404),
+            ("GET", "/%E0%A4%A", 400),
+        ] {
+            let target = format!("/v1/library/plugins{path}");
+            assert_eq!(home.json(method, &target, "").0, status, "{method} {path}");
+        }
     }
 
     #[test]

@@ -547,7 +547,7 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         (_, path) if library_plugins::owns(path) => {
-            library_plugins::handle_library_plugins(request, path, ctx)?
+            library_plugins::handle_library_plugins(request, path, ctx)
         }
         ("PATCH" | "DELETE", path) if library_resource_edit::owns(path) => {
             library_resource_edit::handle_library_resource_edit(request, path, ctx)?

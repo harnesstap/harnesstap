@@ -193,7 +193,7 @@ mod tests {
             r#"{"selector":"dep","type":"plugin","sync":true}"#,
         ] {
             let body = format!(r#"{{"add":[{{"selector":"r1","type":"rule"}},{held}]}}"#);
-            assert_eq!(home.held("PATCH", target, &body), None, "{held}");
+            assert_eq!(home.held("PATCH", target, &body), Some(500), "{held}");
         }
         let body = r#"{"add":[{"selector":"r1","type":"rule"}]}"#;
         assert_eq!(home.call("PATCH", target, body), Some(200));
