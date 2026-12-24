@@ -11,6 +11,9 @@ use std::path::Path;
 
 use apm_bundle_rs::{BundleError, load_verified_package_files};
 use apm_rs::apply_gate::ExecutableTrustApplyResult;
+use apm_rs::executable_trust::{
+    EXEC_TYPES, ExecOutcome, ExecTypeDecision, evaluate_executable_type,
+};
 use apm_rs::project_config::find_project_config;
 use apm_rs::targets::{
     ResolveCompileTargetsInput, ResolvedCompileTargets, TargetError, resolve_compile_targets,
@@ -24,6 +27,7 @@ use plugin_model_rs::claude_pins::{
 };
 use plugin_model_rs::composition::find_plugin_resource_by_pin;
 use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
+use plugin_model_rs::origin_locator::{OriginLocator, recover_origin_locator};
 use plugin_model_rs::resolve::resolve_composition;
 use plugin_model_rs::{Plugin, get_plugin_by_id, merge_plugins_by_id};
 use resolve_rs::plugin_constraints::satisfies_constraint;
@@ -257,9 +261,12 @@ fn merge_claude_configs_for_resolution(
         .claude)
 }
 
-/// The Claude settings `bundle` may write into the project: a Claude plugin can run code, so in a
-/// project that approves its executables, a package that is not approved enables none and is not
-/// enabled. What is left out is added to the warnings of `trust`.
+/// The Claude settings `bundle` may write into the project. A Claude plugin can run code, so a
+/// project that approves its executables gets only: the settings of the applied plugins, and of
+/// the dependencies approved for every executable type; and in them, only the Claude plugins that
+/// are the exact origin of a package the trust gate cleared, or, when no package is, that the
+/// project approves by their full id or an applied plugin names and nothing denies. What is left
+/// out is added to the warnings of `trust`.
 pub fn approved_claude(
     ctx: &Ctx,
     bundle: &ApplyPlugins,
@@ -268,34 +275,64 @@ pub fn approved_claude(
     if !trust.opted_in || bundle.claude.is_none() {
         return Ok(bundle.claude.clone());
     }
-    let stopped: HashSet<&str> = trust
-        .reports
-        .iter()
-        .filter(|r| {
-            matches!(
-                r.exec_status,
-                ExecStatus::GatedPendingApproval | ExecStatus::Denied
-            )
-        })
-        .map(|r| r.name.as_str())
-        .collect();
     let resolution = &bundle.resolution;
-    let merged = |of: &dyn Fn(&SelectedPlugin) -> bool| {
-        merge_claude_configs_for_resolution(ctx, resolution, of)
+    let every = |decisions: &[ExecTypeDecision], outcome: ExecOutcome| {
+        decisions.iter().all(|d| d.outcome == outcome)
     };
-    let own = merged(&|p| p.depth == 0.0)?;
-    let kept = merged(&|p| p.depth == 0.0 || !stopped.contains(p.name.as_str()))?;
-    let reported: HashSet<&str> = trust.reports.iter().map(|r| r.name.as_str()).collect();
-    let approved = |id: &str| {
+    let denied =
+        |decisions: &[ExecTypeDecision]| decisions.iter().any(|d| d.outcome == ExecOutcome::Denied);
+    // The gate reports on the dependencies in this order.
+    let dependencies = resolution.selected.iter().filter(|p| p.depth > 0.0);
+    let mut trusted: HashSet<&str> = HashSet::new();
+    let mut origins: Vec<(String, bool)> = Vec::new();
+    for (plugin, report) in dependencies.zip(&trust.reports) {
+        if every(&report.decisions, ExecOutcome::Allowed) {
+            trusted.insert(&plugin.plugin_id);
+        }
+        let cleared = matches!(
+            report.exec_status,
+            ExecStatus::Deployed | ExecStatus::Absent
+        ) && !denied(&report.decisions);
+        let origin = match get_plugin_by_id(ctx, &plugin.plugin_id).map_err(ApplyError::error)? {
+            Some(stored) => recover_origin_locator(ctx, &stored).map_err(ApplyError::error)?,
+            None => None,
+        };
+        if let Some(OriginLocator::Marketplace { reference }) = origin {
+            origins.push((reference, cleared));
+        }
+    }
+    let own = merge_claude_configs_for_resolution(ctx, resolution, |p| p.depth == 0.0)?;
+    let kept = merge_claude_configs_for_resolution(ctx, resolution, |p| {
+        p.depth == 0.0 || trusted.contains(p.plugin_id.as_str())
+    })?;
+    let mut approved = HashSet::new();
+    for id in enabled(kept.as_ref()) {
+        let mut packages = origins.iter().filter(|(origin, _)| origin == id).peekable();
         let name = id.split('@').next().unwrap_or(id);
-        // What only a dependency names, and no package of the plan holds, nobody looked at.
-        !stopped.contains(name)
-            && (reported.contains(name) || enabled(own.as_ref()).any(|own| own == id))
-    };
-    let (claude, left_out) = only_approved(bundle.claude.as_ref(), kept, approved);
-    trust.warnings.extend(left_out.iter().map(|id| {
-        format!("Left out the Claude plugin {id}: the package it comes from is not approved here.")
-    }));
+        let judged = |ids: &[&str]| -> Result<Vec<ExecTypeDecision>, ApplyError> {
+            let judge = |t: &&'static str| evaluate_executable_type(&trust.context, ids, t);
+            let decisions: Result<_, _> = EXEC_TYPES.iter().map(judge).collect();
+            decisions.map_err(|e| ApplyError::error(e.to_string()))
+        };
+        let accepted = if packages.peek().is_some() {
+            packages.all(|(_, cleared)| *cleared)
+        } else {
+            // A denial of the bare name counts; an approval has to name the marketplace too.
+            !denied(&judged(&[id, name])?)
+                && (every(&judged(&[id])?, ExecOutcome::Allowed)
+                    || enabled(own.as_ref()).any(|own| own == id))
+        };
+        if accepted {
+            approved.insert(id.to_owned());
+        }
+    }
+    let (claude, left_out) =
+        only_approved(bundle.claude.as_ref(), kept, |id| approved.contains(id));
+    trust.warnings.extend(
+        left_out.iter().map(|what| {
+            format!("Left out {what}: the package it comes from is not approved here.")
+        }),
+    );
     Ok(claude)
 }
 
@@ -308,7 +345,7 @@ fn enabled(claude: Option<&Value>) -> impl Iterator<Item = &str> {
 }
 
 /// `kept` with only the plugins that are `approved`, without the marketplaces that only the others
-/// need; and the plugins of `all` that are not in it.
+/// need; and what of `all` is not in it.
 fn only_approved(
     all: Option<&Value>,
     kept: Option<Value>,
@@ -318,17 +355,23 @@ fn only_approved(
     if let Some(plugins) = kept.get_mut("plugins").and_then(Value::as_array_mut) {
         plugins.retain(|p| p["id"].as_str().is_some_and(&approved));
     }
-    let left_out: Vec<String> = enabled(all)
+    let plugins: Vec<&str> = enabled(all)
         .filter(|id| !enabled(Some(&kept)).any(|k| k == *id))
-        .map(str::to_owned)
         .collect();
     let market = |id: &str| id.split_once('@').map(|(_, market)| market.to_owned());
     let needed: HashSet<String> = enabled(Some(&kept)).filter_map(market).collect();
+    let explained: HashSet<String> = plugins.iter().filter_map(|id| market(id)).collect();
     if let Some(markets) = kept.get_mut("marketplaces").and_then(Value::as_object_mut) {
-        for name in left_out.iter().filter_map(|id| market(id)) {
-            if !needed.contains(&name) {
-                markets.remove(&name);
-            }
+        markets.retain(|name, _| needed.contains(name) || !explained.contains(name));
+    }
+    let mut left_out: Vec<String> = plugins
+        .iter()
+        .map(|id| format!("the Claude plugin {id}"))
+        .collect();
+    let markets = all.and_then(|all| all["marketplaces"].as_object());
+    for name in markets.into_iter().flat_map(|m| m.keys()) {
+        if kept["marketplaces"].get(name).is_none() && !explained.contains(name) {
+            left_out.push(format!("the Claude marketplace {name}"));
         }
     }
     let empty = |key: &str| match &kept[key] {
@@ -604,7 +647,7 @@ mod tests {
         });
         let approved = |id: &str| id != "b@bad" && id != "d@both";
         let (left, out) = only_approved(Some(&all), Some(all.clone()), approved);
-        assert_eq!(out, ["b@bad", "d@both"]);
+        assert_eq!(out, ["the Claude plugin b@bad", "the Claude plugin d@both"]);
         let left = left.unwrap();
         assert_eq!(
             enabled(Some(&left)).collect::<Vec<_>>(),
@@ -615,6 +658,13 @@ mod tests {
         // A package that was left out whole.
         let (left, out) = only_approved(Some(&all), None, |_| true);
         assert_eq!((left, out.len()), (None, 4));
+        // A marketplace no plugin needs is named too.
+        let alone = serde_json::json!({ "marketplaces": { "m": market("m") }, "plugins": [] });
+        let (left, out) = only_approved(Some(&alone), None, |_| true);
+        assert_eq!(
+            (left, out),
+            (None, vec!["the Claude marketplace m".to_owned()])
+        );
     }
 
     #[test]

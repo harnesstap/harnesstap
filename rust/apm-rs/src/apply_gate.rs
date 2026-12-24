@@ -191,6 +191,8 @@ pub fn report_for_plugin(
 #[derive(Clone, Debug, PartialEq)]
 pub struct ExecutableTrustApplyResult {
     pub opted_in: bool,
+    /// What the packages were judged by, for what else an apply enables.
+    pub context: ExecutableTrustContext,
     pub warnings: Vec<String>,
     pub resources: Vec<usize>,
     /// `{ ref, types }`, in the order the refs were first parked.
@@ -304,7 +306,8 @@ pub fn apply_executable_trust_gate(
     if !context.opted_in {
         return Ok(ExecutableTrustApplyResult {
             opted_in: false,
-            warnings: context.warnings,
+            warnings: context.warnings.clone(),
+            context,
             resources: (0..resources.len()).collect(),
             parked: Vec::new(),
             reports,
@@ -357,7 +360,8 @@ pub fn apply_executable_trust_gate(
     }
     Ok(ExecutableTrustApplyResult {
         opted_in: true,
-        warnings: context.warnings,
+        warnings: context.warnings.clone(),
+        context,
         resources: kept,
         parked,
         reports,
