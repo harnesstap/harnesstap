@@ -1,7 +1,6 @@
 //! `plugin editor [name]` (`handlePluginEditorCommand` in `src/cli/commands/plugin.ts`,
 //! `src/services/plugin-editor.ts`): writes the plugin's `.ap.json` definition in the
-//! HarnessTap folder and opens it. Hands back, before the file is written, the plugin picker
-//! and what `apm_bundle_rs::ap_build` holds. The version is part of the file name: the
+//! HarnessTap folder and opens it. The version is part of the file name: the
 //! manifest check refuses one that is not a semantic version before the file is written.
 
 use std::fs;
@@ -33,6 +32,9 @@ use crate::commander::ActionCall;
 fn start_opener(ctx: &Ctx, path: &str) -> Option<String> {
     let opener = if cfg!(target_os = "macos") {
         "open"
+    } else if cfg!(windows) {
+        // Opens the file with its associated program; the path meets no command interpreter.
+        "explorer"
     } else {
         "xdg-open"
     };
@@ -55,9 +57,6 @@ fn start_opener(ctx: &Ctx, path: &str) -> Option<String> {
 }
 
 pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    if cfg!(windows) {
-        return None;
-    }
     let json = matches!(strict_format(call)?, Format::Json);
     let host = ctx.host;
     let env = |n: &str| host.var(n);
@@ -87,9 +86,12 @@ pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ));
         };
         if let Err(message) = assert_authored(&mctx, &plugin.id, AuthoredCapability::Edit) {
-            return message
-                .contains(" plugin and cannot be ")
-                .then(|| fail(&undriven(&message), &[&fork_hint(&plugin.name)]));
+            let fork = fork_hint(&plugin.name);
+            let hints: &[&str] = match message.contains(" plugin and cannot be ") {
+                true => &[&fork],
+                false => &[],
+            };
+            return Some(fail(&undriven(&message), hints));
         }
         let envelope = given!(plugin_envelope(&mctx, &plugin, false));
         let mut out = Printed::styled();

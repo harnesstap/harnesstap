@@ -545,7 +545,7 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return None;
         }
         let Some(selector) = selector.filter(|n| !n.is_empty()) else {
-            return Some(if scripting || !list_plugins(&mctx).ok()?.is_empty() {
+            return Some(if scripting || !given!(list_plugins(&mctx)).is_empty() {
                 fail("missing required argument 'name'", &[])
             } else {
                 fail(
@@ -599,7 +599,7 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             applied,
         };
         let synced = script.synced();
-        // Nothing is fetched for a run that is handed back.
+        // Nothing is fetched for a run whose answer cannot be printed.
         if !synced.is_empty() && !ctx.answers(true) {
             return None;
         }

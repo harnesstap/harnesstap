@@ -1,7 +1,6 @@
 //! `plugin check [name]` and `plugin update [name]`
 //! (`src/cli/handlers/plugin-origin-update.ts`). The origins in a marketplace or a git repository
-//! are in `plugin_origin_git`. Hands back the prompts and output for a terminal it does not draw,
-//! before any request and any write. In a table, text other than printable ASCII is escaped.
+//! are in `plugin_origin_git`. In a table, text other than printable ASCII is escaped.
 
 use std::io::{ErrorKind, Write};
 use std::time::{Duration, Instant};
@@ -224,7 +223,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             );
             return ctx.answers(out.themed).then_some(out);
         };
-        let asked = !plan.asks.is_empty() || !catalog_queries(&mctx, name).ok()?.is_empty();
+        let asked = !plan.asks.is_empty() || !given!(catalog_queries(&mctx, name)).is_empty();
         let failed = |message: String| fail(&undriven(&message), &[]);
         let mut results = plan.rows;
         let mut links = Vec::new();
@@ -246,8 +245,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         let (tx, upstream) = match store() {
             Ok(stored) => stored,
-            Err(message) if asked => return Some(failed(message)),
-            Err(_) => return None,
+            Err(message) => return Some(failed(message)),
         };
         let mut out = if json {
             print_json(&json!({ "results": results, "upstream": upstream }))
@@ -313,7 +311,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return None;
         }
         if let Err(error) = tx.commit() {
-            return asked.then(|| failed(error.to_string()));
+            return Some(failed(error.to_string()));
         }
         if results.iter().any(|r| r.status == "error") {
             out.code = 1;
@@ -483,14 +481,16 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
         } else {
             let frozen = match name.filter(|_| plan.rows.is_empty()) {
-                Some(name) => frozen_row(&mctx, name).ok()?,
+                Some(name) => given!(frozen_row(&mctx, name)),
                 None => None,
             };
             let mut rows: Vec<OriginUpdateRow> = frozen.into_iter().collect();
             for check in &plan.rows {
                 match given!(update_step(&mctx, check, false)) {
                     UpdateStep::Done(row) => rows.push(row),
-                    UpdateStep::Apply(_) => return None,
+                    UpdateStep::Apply(plugin) => {
+                        rows.push(apply_failure_row(&plugin, "Its origin was not read."));
+                    }
                 }
             }
             rows

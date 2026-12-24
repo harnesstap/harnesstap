@@ -405,3 +405,41 @@ fn a_name_in_an_error_cannot_drive_the_terminal() {
     assert!(stderr.contains("leads outside its source"), "{stderr}");
     assert!(!stderr.contains('\u{1b}'), "{stderr}");
 }
+
+#[test]
+fn a_plugin_of_a_github_repository_is_imported_then_updated() {
+    let mut person = person();
+    let add = ["plugin", "add", "acme/kit"];
+    person.refused(&add, "No plugin.json found at the repository root");
+    assert_eq!(person.rows("SELECT name FROM plugins"), json!([]));
+
+    let kit = person.path("kit");
+    let manifest = |version: &str| format!(r#"{{"name":"kit","version":"{version}"}}"#);
+    write(kit.join("plugin.json"), &manifest("1.0.0"));
+    let sha = commit(&kit);
+    let out = person.json(&add);
+    assert_eq!(
+        out,
+        json!({
+            "name": "kit",
+            "version": "1.0.0",
+            "origin": "upstream",
+            "origin_locator": "https://github.com/acme/kit.git",
+            "origin_fingerprint": sha,
+            "created": true,
+        })
+    );
+    let skills = "SELECT name FROM resources WHERE type = 'skill' ORDER BY name";
+    assert!(!person.rows(skills).as_array().unwrap().is_empty());
+
+    write(kit.join("plugin.json"), &manifest("1.1.0"));
+    commit(&kit);
+    let (stdout, stderr, code) = person.run(&add);
+    assert_eq!(code, 0, "{stderr}");
+    assert!(stdout.contains("Updated plugin kit@1.1.0 from https://github.com/acme/kit.git"));
+    assert_eq!(person.rows("SELECT version FROM plugins"), json!(["1.1.0"]));
+    // A ref that is not there changes nothing.
+    let other = ["plugin", "add", "https://github.com/acme/kit/#nope"];
+    assert_eq!(person.run(&other).2, 1);
+    assert_eq!(person.rows("SELECT version FROM plugins"), json!(["1.1.0"]));
+}

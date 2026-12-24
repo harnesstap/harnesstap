@@ -1,7 +1,6 @@
 //! `plugin diff` (`handlePluginDiffCommand`, `services/plugin-diff.ts`) and `plugin doctor
 //! <name>` (`handlePluginDoctorCommand`, `services/plugin-doctor.ts` and its checks). Both only
-//! read. Hands back the doctor's plugin picker, its table on a terminal or with text other than
-//! printable ASCII. A package this port does not read, or with an MCP server it refuses, is
+//! read. A package this port does not read, or with an MCP server it refuses, is
 //! refused (ADR-021), and the doctor's report names such a server. The doctor only reads the
 //! library (ADR-026). Text the library or a package holds is printed in escaped form.
 
@@ -29,8 +28,8 @@ use super::scan::library;
 use super::{Ctx, Format, Printed, fail, print_json, table, theme};
 use crate::commander::ActionCall;
 
-/// A message the original throws, or `None` where this port leaves the run to it.
-type Thrown<T> = Result<T, Option<String>>;
+/// A value, or the message the command ends with.
+type Thrown<T> = Result<T, String>;
 
 /// `PluginView`. A resource's or pin's place is its index.
 struct View {
@@ -89,12 +88,12 @@ pub(super) fn refusal(error: &BundleError) -> String {
 }
 
 fn package_view(given: &str, resolved: &str) -> Thrown<View> {
-    let refused = |e| Some(refusal(&e));
+    let refused = |e| refusal(&e);
     let files = load_verified_package_files(resolved).map_err(refused)?;
     let parsed = parse_ap_package_files(&files).map_err(refused)?;
     // Compared without the server, the package would look like one that never had it.
     if let Some(message) = unsafe_servers(&parsed) {
-        return Err(Some(message));
+        return Err(message);
     }
     Ok(View {
         label: given.to_owned(),
@@ -127,29 +126,28 @@ fn package_view(given: &str, resolved: &str) -> Thrown<View> {
     })
 }
 
-/// What the original throws for a selector whose version is no range; `None` for any other
-/// error, which is the database's.
-pub(super) fn selector_message(error: impl std::fmt::Display) -> Option<String> {
-    Some(error.to_string()).filter(|m| m.starts_with("Invalid version constraint: "))
-}
+/// Shown when rows of the library do not have the form this port writes.
+const UNREADABLE: &str = "The plugin could not be read from the library.";
 
 /// `loadPluginView`.
 fn view(ctx: &Ctx, mctx: &ModelCtx, given: &str) -> Thrown<View> {
-    let resolved = ctx.resolve(given).ok_or(None)?;
+    let resolved = ctx
+        .resolve(given)
+        .ok_or("The current folder could not be read.")?;
     if is_package_path(given, &resolved) {
         return package_view(given, &resolved);
     }
     let plugin = get_plugin(mctx, given)
-        .map_err(selector_message)?
-        .ok_or_else(|| Some(format!("Plugin not found: {given}")))?;
-    let resources = get_plugin_resources(mctx, &plugin.id).map_err(|_| None)?;
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| format!("Plugin not found: {given}"))?;
+    let resources = get_plugin_resources(mctx, &plugin.id).map_err(|e| e.to_string())?;
     let pins = list_dependencies(mctx, &plugin.id)
-        .map_err(|_| None)?
+        .map_err(|e| e.to_string())?
         .into_iter()
         .map(|d| Some((d.reference, d.version_constraint.as_str()?.to_owned())))
         .collect::<Option<_>>()
-        .ok_or(None)?;
-    let dependencies = list_plugin_dependencies(mctx, &plugin.id).map_err(|_| None)?;
+        .ok_or(UNREADABLE)?;
+    let dependencies = list_plugin_dependencies(mctx, &plugin.id).map_err(|e| e.to_string())?;
     Ok(View {
         resources: resources
             .into_iter()
@@ -273,7 +271,7 @@ pub(super) fn diff(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let (left, right) = match views {
             Ok(views) => views,
             Err(message) => {
-                let out = fail(&undriven_lines(&message?), &[]);
+                let out = fail(&undriven_lines(&message), &[]);
                 return ctx.answers(out.themed).then_some(out);
             }
         };
@@ -344,7 +342,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if first_arg(call).is_none() && wizard(ctx, json) {
                 return None;
             }
-            return answer(if list_plugins(&mctx).ok()?.is_empty() {
+            return answer(if given!(list_plugins(&mctx)).is_empty() {
                 fail(
                     "No plugins found. Create one with `ht plugin create <name>` first.",
                     &[],
@@ -354,14 +352,15 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             });
         };
         let plugin = match get_plugin(&mctx, name) {
-            Err(e) => return answer(fail(&selector_message(e)?, &[])),
+            Err(e) => return answer(fail(&undriven_lines(&e.to_string()), &[])),
             Ok(Some(plugin)) => plugin,
-            Ok(None) => match find_local(&mctx, name, false)? {
-                Local::Found(plugin) => *plugin,
-                Local::Missing => {
+            Ok(None) => match find_local(&mctx, name, false) {
+                None => return answer(fail(UNREADABLE, &[])),
+                Some(Local::Found(plugin)) => *plugin,
+                Some(Local::Missing) => {
                     return answer(fail(&format!("Plugin not found: {name}"), &[]));
                 }
-                Local::Ambiguous(message, hint) => {
+                Some(Local::Ambiguous(message, hint)) => {
                     let message = message.split('\n').map(undriven).collect::<Vec<_>>();
                     let message = message.join("\n");
                     let hint = hint.replace("ht plugin show", "ht plugin doctor");
@@ -371,15 +370,13 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         let resources = given!(get_plugin_resources(&mctx, &plugin.id));
         // A check does not write: it reports the library as it is (ADR-026).
-        let package = match installed_package(&mctx, &plugin)? {
-            Ok(package) => package,
-            Err(message) => return answer(fail(&undriven(&message), &[])),
+        let package = match installed_package(&mctx, &plugin) {
+            None => return answer(fail(UNREADABLE, &[])),
+            Some(Ok(package)) => package,
+            Some(Err(message)) => return answer(fail(&undriven(&message), &[])),
         };
-        // A package with a refused server is never handed back (ADR-021).
-        let hold = || {
-            let message = unsafe_servers(package.as_ref()?)?;
-            answer(fail(&undriven(&message), &[]))
-        };
+        // A package with a refused server is refused with its reason (ADR-021).
+        let refused = || package.as_ref().and_then(unsafe_servers);
         if let Some(unknown) = wanted
             .iter()
             .find(|id| !DOCTOR_CHECKS.iter().any(|(known, _)| known == *id))
@@ -392,7 +389,8 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .filter(|id| wanted.is_empty() || wanted.contains(id))
             .collect();
         let Some(found) = findings(&plugin, &resources, package.as_ref()) else {
-            return hold();
+            let message = refused().unwrap_or_else(|| UNREADABLE.to_owned());
+            return answer(fail(&undriven(&message), &[]));
         };
         let results: Vec<Finding> = found
             .into_iter()
@@ -412,7 +410,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             report_text(&plugin.name, valid, &checks, &results, &counts)
         };
         out.code = u8::from(!valid);
-        answer(out).or_else(hold)
+        answer(out).or_else(|| answer(fail(&undriven(&refused()?), &[])))
     })
 }
 

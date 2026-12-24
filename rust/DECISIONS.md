@@ -261,4 +261,5 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - What `add` and `plugin create --from` still need is asked before anything is written.
 - `plugin edit --sync` fetches what the edit needs before it writes. A plugin that cannot be fetched is attached as it is, with a warning.
 - On a terminal, `plugin rollback` and `plugin update --all` ask first, and nothing changes without a yes. `plugin doctor` without a name asks which plugin.
+- `plugin add <GitHub repository>` reads and checks the whole repository before it writes. A library error in any `plugin` command is printed as its message.
 - An error of the library itself is reported and nothing is written. A lockfile that cannot be read is an error that names the file.

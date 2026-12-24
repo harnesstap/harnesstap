@@ -2,8 +2,7 @@
 //! (`src/cli/commands/plugin.ts`), `cut` (`handlePluginCutCommand`), `fork`
 //! (`handlers/plugin-fork.ts`) and `rollback` (`handlers/plugin-rollback.ts`). Each runs in one
 //! transaction on the library `scan::library` opens, committed only when Rust prints the
-//! outcome. Hands back the delete wizard, the rollback prompt and an error of the database itself. A name or version the
-//! library holds is printed in escaped form (`undriven`).
+//! outcome. A name or version the library holds is printed in escaped form (`undriven`).
 
 use emit_rs::js::truthy;
 use plugin_model_rs::fork::{ForkError, ForkOptions, fork_plugin};
@@ -206,7 +205,7 @@ pub(super) fn fork(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 }
 
 /// `rollbackConfirmMode` without `--yes`: whether the original refuses to go on without it.
-/// Otherwise it prompts.
+/// Otherwise `rollback` asks.
 fn requires_yes(ctx: &Ctx) -> bool {
     let host = ctx.host;
     let ci = host

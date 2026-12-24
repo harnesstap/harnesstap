@@ -3,8 +3,7 @@
 //! (`handlers/plugin-show-command.ts`, `services/plugin-show-render.ts`, with
 //! `findLocalPluginBySelector` from `services/profile-use-target.ts`), `versions`
 //! (`handlers/plugin-versions.ts`), `doctor --list-checks` and `why`
-//! (`handlers/plugin-why.ts`). For `publish` only the "Plugin not found" refusal, once the
-//! checks the original runs before its lookup pass; a plugin it finds goes to the original.
+//! (`handlers/plugin-why.ts`).
 //! Hands back: wizards and prompts, a `TZ` that names no zone file, timestamps not in
 //! `toISOString`'s form and a `show` the original would report to telemetry.
 
@@ -463,11 +462,10 @@ pub(super) fn show_named(
     active: Option<bool>,
 ) -> Option<Printed> {
     let host = ctx.host;
-    let env = |n: &str| host.var(n);
     let plugin = match get_plugin(mctx, name) {
         // `mine@bogus`: the original throws the resolver's message.
         Err(e) => {
-            let message = undriven_lines(&plugin_check::selector_message(e)?);
+            let message = undriven_lines(&e.to_string());
             return Some(super::thrown(&message));
         }
         Ok(Some(p)) => p,
@@ -749,9 +747,10 @@ pub(super) fn versions(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let db = open(host)?;
     let env = |n: &str| host.var(n);
-    let versions =
-        plugin_model_rs::versioning::list_plugin_version_history(&model_ctx(&db, &env), name)
-            .ok()?;
+    let versions = given!(plugin_model_rs::versioning::list_plugin_version_history(
+        &model_ctx(&db, &env),
+        name
+    ));
     if versions.is_empty() {
         let mut out = Printed::styled();
         out.danger(&format!("Plugin not found: {name}"));

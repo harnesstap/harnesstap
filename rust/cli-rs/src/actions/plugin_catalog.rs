@@ -658,9 +658,7 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         match tx.commit() {
             Ok(()) => Some(out),
-            // The registrations are written: too late for the original.
-            Err(error) if save => Some(fail(&error.to_string(), &[])),
-            Err(_) => None,
+            Err(error) => Some(fail(&error.to_string(), &[])),
         }
     })
 }

@@ -259,3 +259,29 @@ fn an_export_asks_what_goes_in() {
     let (text, code) = home.asked(&["migrate", "export"], &answers);
     assert_eq!(code, 0, "{text}");
 }
+
+#[test]
+fn a_plugin_goes_back_only_after_a_yes() {
+    let mut home = Home::new("rollback");
+    home.ok(&["plugin", "cut", "tools", "--version", "2.0.0"]);
+    let versions = home.ok(&["plugin", "versions", "tools"]);
+    let args = ["plugin", "rollback", "tools", "--to", "1.0.0"];
+    let ask = "Restore tools@1.0.0 onto 2.0.0?";
+    let (text, _) = home.asked(&args, &[(ask, "no")]);
+    assert!(!text.contains("Rolled back"), "{text}");
+    assert_eq!(home.ok(&["plugin", "versions", "tools"]), versions);
+    let (text, code) = home.asked(&args, &[(ask, "yes")]);
+    assert_eq!(code, 0, "{text}");
+
+    let ask = "Update every plugin that has a newer version?";
+    let (text, _) = home.asked(&["plugin", "update", "--all"], &[(ask, "no")]);
+    assert!(!text.contains("updated"), "{text}");
+}
+
+#[test]
+fn a_doctor_without_a_name_asks_which_plugin() {
+    let mut home = Home::new("doctor");
+    let answers = [("Which plugin do you want to check?", "tools@1.0.0")];
+    let (text, _) = home.asked(&["plugin", "doctor"], &answers);
+    assert!(text.contains("tools"), "{text}");
+}
