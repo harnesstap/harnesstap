@@ -94,37 +94,6 @@ fn gh_token(env: &dyn Env) -> Option<String> {
     (ok && !token.is_empty()).then(|| token.to_owned())
 }
 
-/// What a clone gave: the inspection of the checkout, or the error message.
-pub enum Refreshed<T> {
-    Done(T),
-    Failed(String),
-}
-
-/// `refreshGitSource({ url, targetDir })`. `inspect` reads the staged checkout and its commit
-/// before it replaces `target`; its `None` removes what this run made, leaving `target` as it was. `None` also when the staging
-/// folder cannot be made.
-pub fn refresh<T>(
-    env: &dyn Env,
-    url: &str,
-    target: &str,
-    token: Option<&str>,
-    inspect: impl FnOnce(&str, &str) -> Option<T>,
-) -> Option<Refreshed<T>> {
-    let staged = match stage(env, url, target, token)? {
-        Ok(staged) => staged,
-        Err(message) => return Some(Refreshed::Failed(message)),
-    };
-    let Some(found) = inspect(staged.root(), &staged.sha) else {
-        staged.discard();
-        return None;
-    };
-    if staged.swap().is_none() {
-        staged.discard();
-        return None;
-    }
-    Some(Refreshed::Done(found))
-}
-
 /// A checkout cloned to `<target>.incoming`, not in place yet.
 pub struct Staged {
     staging: String,
@@ -153,6 +122,18 @@ pub fn without_password(url: &str) -> String {
     let user = user.trim_end_matches(':');
     let mark = if user.is_empty() { "" } else { "@" };
     format!("{scheme}://{user}{mark}{}", &rest[at + 1..])
+}
+
+/// `url` without the user and password it holds: a user may be a token.
+pub fn without_user(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_owned();
+    };
+    let end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
+    match rest[..end].rfind('@') {
+        Some(at) if matches!(scheme, "http" | "https") => format!("{scheme}://{}", &rest[at + 1..]),
+        _ => url.to_owned(),
+    }
 }
 
 /// The clone and `rev-parse` of `refreshGitSource`: the staged checkout, or the error message.
@@ -317,6 +298,13 @@ pub fn stage_at(
     args.extend(["--", &remote, &staging]);
     let mut error = String::new();
     let cloned = git(env, token, &args, limit, Some(&mut error)).is_some_and(|(ok, _)| ok);
+    // The checkout stays on disk: it does not keep what signed the clone in.
+    let clean = without_user(&remote);
+    let cloned = cloned
+        && (clean == remote || {
+            let args = ["-C", &staging, "remote", "set-url", "origin", &clean];
+            git(env, None, &args, Duration::from_secs(60), None).is_some_and(|(ok, _)| ok)
+        });
     // `rev-parse` is no network call: its limit is the caller's 60 s, which
     // `HARNESSTAP_GIT_TIMEOUT_SECONDS` does not change. Its sha goes to `importSkillPackage`.
     let sha = cloned

@@ -7,7 +7,7 @@
 
 use std::fs;
 
-use agent_rs::clone::without_password;
+use agent_rs::clone::without_user;
 use agent_rs::skill_discovery::{Skill, Within, discover};
 use apm_rs::targets::assert_supported_harness_targets;
 use collate_rs::locale_compare;
@@ -49,7 +49,7 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx, source: &str, json: bool) -> Opt
     let flag = |key| call.opts().get(key).is_some_and(truthy);
     let opt = |key: &str| call.opts().get(key).and_then(Value::as_str);
     let mut request = Request {
-        source: without_password(source),
+        source: without_user(source),
         names: list(call, "skill"),
         all: flag("all"),
         global: flag("global"),
@@ -91,7 +91,10 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx, source: &str, json: bool) -> Opt
         } else if !scoped {
             return Some(thrown("Scope required. Pass --global or --project."));
         }
-        Some(install(ctx, db, &package, &request, json).unwrap_or_else(|e| thrown(&e)))
+        Some(
+            install(ctx, db, &package, &request, json)
+                .unwrap_or_else(|e| thrown(&undriven_lines(&e))),
+        )
     })
 }
 

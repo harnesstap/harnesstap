@@ -7,7 +7,7 @@ use std::path::Path;
 use collate_rs::locale_compare;
 use db_rs::paths::posix_join;
 use emit_rs::js::trim;
-use frontmatter_rs::{FrontmatterError, JsValue};
+use frontmatter_rs::JsValue;
 use models_rs::imported_snapshot::{
     ImportedSnapshot, NewImportedSnapshot, create_imported_snapshot,
 };
@@ -17,28 +17,10 @@ use models_rs::resource::{
 use models_rs::{Clock, SystemClock};
 use serde_json::{Map, Value, json};
 
-use crate::skill_discovery::Skill;
-
-/// `Object.prototype` names: `categories[name]` reads an inherited value there.
-const PROTO: [&str; 12] = [
-    "__proto__",
-    "constructor",
-    "__defineGetter__",
-    "__defineSetter__",
-    "hasOwnProperty",
-    "__lookupGetter__",
-    "__lookupSetter__",
-    "isPrototypeOf",
-    "propertyIsEnumerable",
-    "toString",
-    "valueOf",
-    "toLocaleString",
-];
+use crate::skill_discovery::{Skill, real_within};
 
 /// `importSkillPackage`, read before anything is written.
 pub struct Import<'a> {
-    /// The cache folder the original reads the checkout from: named in messages and links.
-    pub root: String,
     namespace: &'a str,
     plugin_display: &'a str,
     inputs: Vec<UpsertResourceInput>,
@@ -56,47 +38,44 @@ pub struct Package<'a> {
     pub sha: Option<&'a str>,
 }
 
-/// `importSkillPackage` of a package: what it writes, what it throws, or `None` for what the
-/// port does not read (a frontmatter or file it cannot read, a category named like an
-/// `Object.prototype` key, which crashes the original after its upserts).
+/// `importSkillPackage` of a source: what it writes, or what it throws.
 pub fn read_import<'a>(
     package: &Package,
     skills: &[Skill],
     namespace: &'a str,
-) -> Option<Result<Import<'a>, String>> {
-    let root = package.root.clone();
+) -> Result<Import<'a>, String> {
     let origin_ref = format!("{namespace}@{}", package.sha.unwrap_or("local"));
     let plugin_display = match namespace.rsplit('/').next().map(trim) {
         Some(segment) if !segment.is_empty() => segment,
         _ => namespace,
     };
     let imported_at = SystemClock.now_iso();
+    let real = fs::canonicalize(package.read_from)
+        .map_err(|_| format!("Couldn't read the folder {}.", package.root))?;
     let mut inputs = Vec::new();
     for skill in skills {
-        let read = (package.read_from, root.as_str());
-        match skill_resource(read, skill, namespace, plugin_display, &imported_at)? {
-            Ok(mut input) => {
-                input.origin_ref = origin_ref.clone();
-                inputs.push(input);
-            }
-            Err(message) => return Some(Err(message)),
-        }
+        let mut input = skill_resource(
+            package,
+            &real,
+            skill,
+            namespace,
+            plugin_display,
+            &imported_at,
+        )?;
+        input.origin_ref = origin_ref.clone();
+        inputs.push(input);
     }
-    let mut categories = Map::new();
+    let mut categories: Vec<(&str, Vec<&str>)> = Vec::new();
     for skill in skills {
-        if PROTO.contains(&skill.category.as_str()) {
-            return None;
+        match categories.iter_mut().find(|(c, _)| *c == skill.category) {
+            Some((_, names)) => names.push(&skill.name),
+            None => categories.push((&skill.category, vec![&skill.name])),
         }
-        categories
-            .entry(skill.category.clone())
-            .or_insert_with(|| json!([]))
-            .as_array_mut()?
-            .push(json!(skill.name));
     }
-    for names in categories.values_mut() {
-        names
-            .as_array_mut()?
-            .sort_by(|a, b| locale_compare(a.as_str().unwrap_or(""), b.as_str().unwrap_or("")));
+    let mut named = Map::new();
+    for (category, mut names) in categories {
+        names.sort_by(|a, b| locale_compare(a, b));
+        named.insert(category.to_owned(), json!(names));
     }
     let mut metadata = Map::new();
     if let Some(url) = &package.git_url {
@@ -105,15 +84,13 @@ pub fn read_import<'a>(
     if let Some(sha) = package.sha {
         metadata.insert("git_sha".into(), json!(sha));
     }
-    metadata.insert("categories".into(), Value::Object(categories));
-    let metadata = Value::Object(metadata);
-    Some(Ok(Import {
-        root,
+    metadata.insert("categories".into(), Value::Object(named));
+    Ok(Import {
         namespace,
         plugin_display,
         inputs,
-        metadata,
-    }))
+        metadata: Value::Object(metadata),
+    })
 }
 
 impl Import<'_> {
@@ -123,11 +100,11 @@ impl Import<'_> {
     }
 
     /// The resource upserts and the imported snapshot.
-    pub fn write(&self, model: &models_rs::Ctx) -> Option<ImportedSnapshot> {
+    pub fn write(&self, model: &models_rs::Ctx) -> Result<ImportedSnapshot, String> {
         let mut ids = Vec::new();
         for input in &self.inputs {
             let saved: Resource =
-                match upsert_resource(model, input, Some(ConflictPolicy::Overwrite), None).ok()? {
+                match upsert_resource(model, input, Some(ConflictPolicy::Overwrite), None)? {
                     UpsertResult::Skipped { existing } => existing,
                     UpsertResult::Created { resource }
                     | UpsertResult::Unchanged { resource }
@@ -146,32 +123,28 @@ impl Import<'_> {
                 metadata: &self.metadata,
             },
         )
-        .ok()
     }
 }
 
-/// `buildSkillResource` (without its `origin_ref`): the input, what it throws, or `None` for
-/// a frontmatter the port does not read or a file it cannot. `root` is where the checkout is
-/// read (staged) and where the original reads it (named in messages).
+/// `buildSkillResource` (without its `origin_ref`): the input, or what it throws.
 fn skill_resource(
-    (staged, root): (&str, &str),
+    package: &Package,
+    inside: &Path,
     skill: &Skill,
     namespace: &str,
     plugin_name: &str,
     imported_at: &str,
-) -> Option<Result<UpsertResourceInput, String>> {
+) -> Result<UpsertResourceInput, String> {
     let relative = format!("{}/SKILL.md", skill.dir);
-    let path = posix_join(&[root, &relative]);
-    let raw =
-        String::from_utf8_lossy(&fs::read(posix_join(&[staged, &relative])).ok()?).into_owned();
-    let malformed = || Some(Err(format!("Malformed resource frontmatter: {path}")));
-    let parsed = match frontmatter_rs::parse_frontmatter(&raw) {
-        Ok(parsed) => parsed,
-        Err(FrontmatterError::Unsupported(_)) => return None,
-        Err(_) => return malformed(),
-    };
+    let path = posix_join(&[&package.root, &relative]);
+    let bytes = real_within(&posix_join(&[package.read_from, &relative]), inside)
+        .and_then(|real| fs::read(real).ok())
+        .ok_or_else(|| format!("Couldn't read {path}."))?;
+    let raw = String::from_utf8_lossy(&bytes).into_owned();
+    let malformed = || format!("Malformed resource frontmatter: {path}");
+    let parsed = frontmatter_rs::parse_frontmatter(&raw).map_err(|_| malformed())?;
     if raw.starts_with("---") && parsed.content == raw {
-        return malformed();
+        return Err(malformed());
     }
     let field = |key| match parsed.data.get(key) {
         Some(JsValue::String(s)) => Some(s.clone()),
@@ -183,12 +156,11 @@ fn skill_resource(
         .unwrap_or_else(|| skill.name.clone());
     let safe = trim(&name);
     if safe.is_empty() || safe == "." || safe == ".." || safe.contains(['/', '\\']) {
-        return Some(Err(format!(
-            "Invalid imported resource name in {path}: {name}"
-        )));
+        return Err(format!("Invalid imported resource name in {path}: {name}"));
     }
     let listed = apm_rs::skill_auxiliary::skill_metadata_from_dir(Path::new(&posix_join(&[
-        staged, &skill.dir,
+        package.read_from,
+        &skill.dir,
     ])));
     let mut metadata = Map::new();
     for (key, list) in [
@@ -211,7 +183,7 @@ fn skill_resource(
             "imported_at": imported_at,
         }),
     );
-    Some(Ok(UpsertResourceInput {
+    Ok(UpsertResourceInput {
         resource_type: "skill".into(),
         name: safe.to_owned(),
         namespace: namespace.to_owned(),
@@ -221,5 +193,5 @@ fn skill_resource(
         source: relative,
         origin_kind: "local_snapshot".into(),
         origin_ref: String::new(),
-    }))
+    })
 }

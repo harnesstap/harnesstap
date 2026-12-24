@@ -428,7 +428,6 @@ impl SkillSource {
             sha: self.git.as_ref().map(|(_, staged)| staged.sha.as_str()),
         };
         read_import(&package, &self.skills, &self.label)
-            .unwrap_or_else(|| Err("A skill of the package cannot be read.".into()))
     }
 }
 
@@ -533,9 +532,7 @@ fn commit(ctx: &Ctx, mctx: &Model, input: &Input) -> Result<Value, String> {
             let (Some(package), Some(import)) = (&package, &import) else {
                 return Err("The source cannot be read.".into());
             };
-            let snapshot = import
-                .write(mctx)
-                .ok_or("The library refused the import.")?;
+            let snapshot = import.write(mctx)?;
             for name in import.names() {
                 attach(&format!("skill:{name}@{}", package.label), "skill")?;
             }

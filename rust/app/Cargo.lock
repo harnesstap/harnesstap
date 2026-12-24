@@ -307,6 +307,7 @@ dependencies = [
  "signal-hook",
  "telemetry-rs",
  "ui-rs",
+ "url",
 ]
 
 [[package]]

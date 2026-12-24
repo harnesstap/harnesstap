@@ -107,9 +107,13 @@ impl Within {
     }
 }
 
-/// The real path of `path`, when that is inside `root` (itself a real path).
+/// The real path of `path`, when that is inside `root` (itself a real path). The `.git` of a
+/// checkout is not a part of what it holds.
 pub fn real_within(path: &str, root: &Path) -> Option<PathBuf> {
-    fs::canonicalize(path).ok().filter(|p| p.starts_with(root))
+    let real = fs::canonicalize(path).ok()?;
+    let first = real.strip_prefix(root).ok()?.components().next();
+    let git = first.is_some_and(|c| c.as_os_str().eq_ignore_ascii_case(".git"));
+    (!git).then_some(real)
 }
 
 /// `readdirSync` without the dot entries, in libuv's byte order.

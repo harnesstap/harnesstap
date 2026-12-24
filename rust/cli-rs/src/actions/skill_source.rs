@@ -2,29 +2,32 @@
 //! (`src/services/source-resolver.ts`) and `resolveSkillPackageCheckout`
 //! (`src/services/skill-package-resolve.ts`).
 //!
-//! A git source is cloned beside its cache folder and read there; it replaces the cache folder,
-//! which installed links lead to, only once it holds skills that stay inside it. A link that
-//! leads out of a skill's source is refused, as in a plugin source (ADR-028).
+//! A git source is cloned beside its cache folder and read there. It replaces the cache folder,
+//! which installed links lead to, only when a run installs or imports skills that stay inside
+//! it. A link that leads out of a skill's source is refused, as in a plugin source (ADR-028).
 
 use std::fs;
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
+use std::time::SystemTime;
 
+use agent_rs::clone::{Staged, github_token, stage, without_user};
+use agent_rs::marketplace_refresh::folder_name;
+use agent_rs::skill_discovery::{Skill, Within, real_within};
 use db_rs::paths::posix_join;
 use emit_rs::js::trim;
 
 use super::add::{classify, unreachable};
+use super::mcp::undriven_lines;
 use super::{Ctx, Printed, thrown};
-use agent_rs::clone::{Refreshed, github_token, refresh, without_password};
-use agent_rs::marketplace_refresh::folder_name;
-use agent_rs::skill_discovery::{Skill, Within, real_within};
 
 /// `ResolvedRemoteSource`.
 #[derive(Debug, PartialEq)]
 enum Source {
     Git {
         url: String,
-        owner: String,
-        repo: String,
+        /// Its folder in the cache.
+        folder: String,
         label: String,
     },
     Local {
@@ -69,66 +72,133 @@ fn resolve(ctx: &Ctx, source: &str) -> Result<Source, String> {
         }
         return Ok(Source::Local { path, label });
     }
-    let git = |owner: &str, repo: &str, label: String, url: String| {
-        // They name the cache folder. The folders of a refresh end so.
-        let reserved = [".incoming", ".previous"].iter().any(|e| repo.ends_with(e));
-        if reserved || !folder_name(owner) || !folder_name(repo) {
-            return Err(format!("Invalid source: {label}"));
-        }
-        Ok(Source::Git {
-            url,
-            owner: owner.to_owned(),
-            repo: repo.to_owned(),
-            label,
-        })
-    };
     if let Some((owner, repo)) = shorthand(trimmed) {
         let url = format!("https://github.com/{owner}/{repo}.git");
-        return git(owner, repo, trimmed.to_owned(), url);
+        return remote("github.com", trimmed, url);
     }
-    if ["git@", "http://", "https://"]
-        .iter()
-        .any(|scheme| trimmed.starts_with(scheme))
+    let trimmed = trimmed.trim_end_matches('/');
+    let url = match trimmed.ends_with(".git") {
+        true => trimmed.to_owned(),
+        false => format!("{trimmed}.git"),
+    };
+    let invalid = || format!("Invalid source: {}", without_user(trimmed));
+    if let Some((host, path)) = trimmed
+        .strip_prefix("git@")
+        .and_then(|rest| rest.split_once(':'))
     {
-        let trimmed = trimmed.trim_end_matches('/');
-        let label = harness_rs::project_identity::project_name_from_url(&without_password(trimmed));
-        let (owner, repo) = label.split_once('/').unwrap_or_default();
-        if repo.split('/').any(|part| !folder_name(part)) {
-            return Err(format!("Invalid source: {label}"));
+        return remote(host, path, url);
+    }
+    if ["http://", "https://"]
+        .iter()
+        .any(|s| trimmed.starts_with(s))
+    {
+        let parsed = url::Url::parse(trimmed).map_err(|_| invalid())?;
+        if parsed.query().is_some() || parsed.fragment().is_some() {
+            return Err(invalid());
         }
-        // A repository in a group of a group has a cache folder of its own.
-        let repo = repo.replace('/', "--");
-        let url = if trimmed.ends_with(".git") {
-            trimmed.to_owned()
-        } else {
-            format!("{trimmed}.git")
+        let host = parsed.host_str().unwrap_or_default();
+        let host = match parsed.port() {
+            Some(port) => format!("{host}:{port}"),
+            None => host.to_owned(),
         };
-        return git(owner, &repo, label.clone(), url);
+        return remote(&host, parsed.path(), url);
     }
     Err(format!(
-        "Unrecognized source \"{source}\". Use owner/repo, a Git URL, or a local path."
+        "Unrecognized source \"{}\". Use owner/repo, a Git URL, or a local path.",
+        without_user(source)
     ))
+}
+
+/// The repository `path` of `host`. One of GitHub is known as `owner/repo`; the name and the
+/// cache folder of any other say the host, so that no two repositories share them.
+fn remote(host: &str, path: &str, url: String) -> Result<Source, String> {
+    let path = path.trim_start_matches('/');
+    let path = path.strip_suffix(".git").unwrap_or(path);
+    let parts: Vec<&str> = path.split('/').collect();
+    let github = matches!(host, "github.com" | "www.github.com");
+    let host_name = |b: u8| b.is_ascii_alphanumeric() || b".-_:[]".contains(&b);
+    // The folders of a refresh end so.
+    let reserved = [".incoming", ".previous"].iter().any(|e| path.ends_with(e));
+    if reserved
+        || host.is_empty()
+        || !host.bytes().all(host_name)
+        || !parts.iter().all(|part| folder_name(part))
+        || (github && parts.len() != 2)
+    {
+        return Err(format!("Invalid source: {}", without_user(&url)));
+    }
+    let (folder, label) = if github {
+        (path.to_owned(), path.to_owned())
+    } else {
+        let name = path.replace('%', "%25").replace('/', "%2F");
+        (format!("@{host}/{name}"), format!("{host}/{path}"))
+    };
+    Ok(Source::Git { url, folder, label })
 }
 
 /// `ResolvedSkillPackage`.
 pub(super) struct Package {
-    /// The folder its skills are read from and installed links lead to.
+    /// The folder installed links lead to.
     pub(super) root: String,
     /// Its label, the namespace of what it imports.
     pub(super) namespace: String,
-    /// The clone URL, without credentials, and the commit.
-    pub(super) git: Option<(String, String)>,
+    /// The clone URL, without credentials, and the checkout.
+    pub(super) git: Option<(String, Checkout)>,
     pub(super) skills: Vec<Skill>,
 }
 
-impl Package {
-    /// What an import records it came from.
-    pub(super) fn origin_ref(&self) -> String {
-        let sha = self.git.as_ref().map_or("local", |(_, sha)| sha);
-        format!("{}@{sha}", self.namespace)
+/// A checkout beside its cache folder. Dropped without [`Package::place`], it is taken away.
+pub(super) struct Checkout {
+    staged: Staged,
+    /// What tells its folder from one another run makes at the same path.
+    made: Option<(u64, SystemTime)>,
+}
+
+impl Checkout {
+    fn identity(&self) -> Option<(u64, SystemTime)> {
+        let folder = fs::symlink_metadata(self.staged.root()).ok()?;
+        Some((folder.ino(), folder.created().ok()?))
     }
 
-    /// A bound on what is read of it, and the folder it stays in.
+    fn is_own(&self) -> bool {
+        self.made.is_some() && self.identity() == self.made
+    }
+}
+
+impl Drop for Checkout {
+    fn drop(&mut self) {
+        if self.is_own() {
+            self.staged.discard();
+        }
+    }
+}
+
+impl Package {
+    /// The package as the import reads it.
+    pub(super) fn to_import(&self) -> agent_rs::skill_package::Package<'_> {
+        let git = self.git.as_ref();
+        agent_rs::skill_package::Package {
+            read_from: git.map_or(&self.root, |(_, checkout)| checkout.staged.root()),
+            root: self.root.clone(),
+            git_url: git.map(|(url, _)| url.clone()),
+            sha: git.map(|(_, checkout)| checkout.staged.sha.as_str()),
+        }
+    }
+
+    /// Puts the checkout in the cache folder, which skills installed before lead to: only for a
+    /// run that installs or imports.
+    pub(super) fn place(&self) -> Result<(), String> {
+        let Some((_, checkout)) = &self.git else {
+            return Ok(());
+        };
+        if !checkout.is_own() {
+            return Err("Another run took over the checkout. Try again.".into());
+        }
+        let placed = checkout.staged.swap();
+        placed.ok_or_else(|| format!("Couldn't replace the cached checkout {}.", self.root))
+    }
+
+    /// A bound on what is read of it, and the folder it stays in. Once in place.
     pub(super) fn within(&self) -> Result<Within, String> {
         let real = fs::canonicalize(&self.root)
             .map_err(|_| format!("Couldn't read the folder {}.", self.root))?;
@@ -185,53 +255,38 @@ fn stays_inside(dir: &str, shown: &str, within: &Within, depth: usize) -> Result
     Ok(())
 }
 
-/// The skills `source` gives, with its checkout in place, or what the run ends with.
+/// The skills `source` gives, or what the run ends with.
 pub(super) fn open(ctx: &Ctx, source: &str) -> Result<Package, Printed> {
-    let failed = |message: String| thrown(&message);
-    match resolve(ctx, source).map_err(failed)? {
-        Source::Local { path, label } => Ok(Package {
-            skills: read(&path, &label).map_err(failed)?,
-            root: path,
-            namespace: label,
-            git: None,
-        }),
-        Source::Git {
-            url,
-            owner,
-            repo,
-            label,
-        } => {
-            let dir = db_rs::paths::harnesstap_dir(ctx);
-            let root = posix_join(&[&dir, "cache", "sources", &owner, &repo]);
-            let token = github_token(ctx);
-            let mut refused = None;
-            let found = refresh(
-                ctx,
-                &url,
-                &root,
-                token.as_deref(),
-                |staged, sha| match read(staged, &repo) {
-                    Ok(skills) => Some((skills, sha.to_owned())),
-                    Err(message) => {
-                        refused = Some(message);
-                        None
-                    }
-                },
-            );
-            match found {
-                Some(Refreshed::Done((skills, sha))) => Ok(Package {
-                    root,
-                    namespace: label,
-                    git: Some((without_password(&url), sha)),
-                    skills,
-                }),
-                Some(Refreshed::Failed(message)) => Err(unreachable(&message)),
-                None => Err(failed(refused.unwrap_or_else(|| {
-                    format!("Couldn't replace the cached checkout {root}.")
-                }))),
-            }
+    // A message may hold a name of the source.
+    let failed = |message: String| thrown(&undriven_lines(&message));
+    let (url, folder, label) = match resolve(ctx, source).map_err(failed)? {
+        Source::Local { path, label } => {
+            return Ok(Package {
+                skills: read(&path, &label).map_err(failed)?,
+                root: path,
+                namespace: label,
+                git: None,
+            });
         }
-    }
+        Source::Git { url, folder, label } => (url, folder, label),
+    };
+    let dir = db_rs::paths::harnesstap_dir(ctx);
+    let root = posix_join(&[&dir, "cache", "sources", &folder]);
+    let token = github_token(ctx);
+    let shown = without_user(&url);
+    let staged = stage(ctx, &url, &root, token.as_deref())
+        .ok_or_else(|| format!("Couldn't make the folder of the checkout {root}."))
+        .map_err(failed)?
+        .map_err(|_| unreachable(&format!("Couldn't reach {shown}.")))?;
+    let mut checkout = Checkout { staged, made: None };
+    checkout.made = checkout.identity();
+    let name = label.rsplit('/').next().unwrap_or_default();
+    Ok(Package {
+        skills: read(checkout.staged.root(), name).map_err(failed)?,
+        root,
+        namespace: label,
+        git: Some((shown, checkout)),
+    })
 }
 
 /// Copies the folder `from`, which stays in `within`, into `to`, over what is there. A link is

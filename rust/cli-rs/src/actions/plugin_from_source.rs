@@ -11,6 +11,7 @@
 //! harness target leaves the plugin, the import and the attachments), Rust commits the same
 //! rows and prints the error.
 
+use agent_rs::clone::without_user;
 use emit_rs::js::{trim, truthy};
 use plugin_model_rs::profile::{PROFILE_PLUGIN_TAG, is_profile_plugin};
 use plugin_model_rs::{
@@ -26,14 +27,13 @@ use db_rs::connection::Db;
 use super::add::{ask_skills, list, project};
 use super::add_install::{attach, plan_install, read_import, record_install, select};
 use super::audit::count;
-use super::mcp::undriven;
+use super::mcp::{undriven, undriven_lines};
 use super::pack::shell_quote;
 use super::prompt::{Asked, left, select as choose};
 use super::resource::wizard;
 use super::skill_source::{self, Package};
 use super::{Ctx, Printed, print_json, theme, thrown};
 use crate::commander::ActionCall;
-use agent_rs::clone::without_password;
 
 /// `PluginSourceConflictPolicy`.
 #[derive(Clone, Copy, PartialEq)]
@@ -165,8 +165,9 @@ pub(super) fn from_source(
     if asks {
         ask(call, ctx, db, &package, &mut options).unwrap_or_else(|| Err(left()))?;
     }
-    let shown = without_password(source);
-    create(call, ctx, db, &shown, &options, &package).map_err(|message| thrown(&message))
+    let shown = without_user(source);
+    create(call, ctx, db, &shown, &options, &package)
+        .map_err(|message| thrown(&undriven_lines(&message)))
 }
 
 /// The name and version of the plugin to make.
@@ -310,6 +311,7 @@ fn create(
         _ => None,
     };
 
+    package.place()?;
     let tx = db.conn.unchecked_transaction().map_err(|e| e.to_string())?;
     // `resolvePluginForConflict`.
     let new_plugin = |description: Option<String>| {

@@ -336,21 +336,16 @@ fn a_pulled_profile_that_cannot_be_applied_here_says_so() {
     let out = cli(&mut home, &args).expect("answered: the library has changed");
     assert!(
         out.2 == 1
+            && out.1.contains("applying a profile that pins host plugins")
             && out
-                .1
-                .contains("Pulled profile solo from acme/tools/solo@1.4.0, but")
-            && out.1.contains("ht profile use solo"),
+                .0
+                .contains("Pulled profile solo from acme/tools/solo@1.4.0"),
         "{out:?}"
     );
     assert_eq!(plugins(&home).as_array().unwrap().len(), 1);
     assert_eq!(requests(&seen), [package_url("solo")]);
     // Asked again, it is a profile of the library: nothing is pulled.
-    assert!(
-        cli(
-            &mut home,
-            &["profile", "use", "solo", "--harness", "claude-code"]
-        )
-        .is_none()
-    );
+    let args = ["profile", "use", "solo", "--harness", "claude-code"];
+    assert_eq!(cli(&mut home, &args).expect("answered").2, 1);
     assert_eq!(requests(&seen).len(), 1);
 }
