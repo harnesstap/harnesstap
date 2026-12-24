@@ -1,5 +1,9 @@
 //! Replays `fixtures/lockfile.json`, recorded from the TypeScript by `make-fixtures.ts`.
 
+#[path = "../../serializers-rs/tests/macos/mod.rs"]
+mod macos;
+
+use macos::on_this_system;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -139,7 +143,8 @@ fn load() -> Fixtures {
         "/tests/fixtures/lockfile.json"
     ))
     .unwrap();
-    serde_json::from_str(&text).unwrap()
+    let fixtures = on_this_system(serde_json::from_str(&text).unwrap(), "lockfile");
+    serde_json::from_value(fixtures).unwrap()
 }
 
 fn error_name(e: &LockError) -> &'static str {

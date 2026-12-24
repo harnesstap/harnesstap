@@ -1,6 +1,6 @@
-//! `services/upstream-check.ts` for links to a parent in the library: the targets, how a
-//! version compares with its range, and the stored result (`upstream_checks`, and the
-//! notification of each new version). A catalog ref needs the network and is not checked here.
+//! `services/upstream-check.ts` around its request: the targets, what to ask a catalog
+//! ([`catalog_queries`]), how a version compares with its range, and the stored result
+//! (`upstream_checks`, and the notification of each new version).
 
 use models_rs::Ctx;
 use node_semver_rs::{self as semver, Options};
@@ -169,37 +169,90 @@ fn pending(row: &UpstreamCheckRow) -> Option<&str> {
     (row.dismissed_version != *version).then_some(version)
 }
 
-/// `runUpstreamCheck` without a catalog ref: `None` when a target has one, before any write.
-/// The caller holds the transaction.
-pub fn run_local_upstream_check(
-    ctx: &Ctx,
-    name: Option<&str>,
-) -> Result<Option<Vec<UpstreamCheckRow>>> {
+/// `UpstreamQuery`: what a catalog is asked about one ref.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CatalogQuery {
+    pub base: String,
+    pub version: String,
+    pub range: String,
+}
+
+/// `UpstreamLatest`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UpstreamLatest {
+    Versions(Vec<String>),
+    /// `unpublished` or `unreachable`, and why.
+    None(&'static str, String),
+}
+
+/// The targets of `runUpstreamCheck({ name })`.
+fn targets_of(ctx: &Ctx, name: Option<&str>) -> Result<Vec<UpstreamTarget>> {
     let mut targets = list_upstream_targets(ctx)?;
     targets.retain(|t| name.is_none_or(|n| t.plugin_name == n));
-    if targets
-        .iter()
-        .any(|t| is_catalog_upstream_ref(&t.reference))
-    {
-        return Ok(None);
+    Ok(targets)
+}
+
+/// The questions of `runUpstreamCheck({ name })`, one per ref and range. An error for a range
+/// that no version can be compared with.
+pub fn catalog_queries(ctx: &Ctx, name: Option<&str>) -> Result<Vec<CatalogQuery>> {
+    let mut queries: Vec<CatalogQuery> = Vec::new();
+    for target in targets_of(ctx, name)? {
+        if !is_catalog_upstream_ref(&target.reference) {
+            continue;
+        }
+        let query = CatalogQuery {
+            base: upstream_ref_base(&target.reference).to_owned(),
+            version: target.local_version,
+            range: upstream_ref_range(&target.reference),
+        };
+        pick_latest(&[], &query.range)?;
+        let same = |q: &&mut CatalogQuery| q.base == query.base && q.range == query.range;
+        match queries.iter_mut().find(same) {
+            Some(earlier) => *earlier = query,
+            None => queries.push(query),
+        }
     }
+    Ok(queries)
+}
+
+/// `runUpstreamCheck({ name })` once the catalog has answered [`catalog_queries`]. The caller
+/// holds the transaction.
+pub fn run_upstream_check(
+    ctx: &Ctx,
+    name: Option<&str>,
+    answers: &[(CatalogQuery, UpstreamLatest)],
+) -> Result<Vec<UpstreamCheckRow>> {
+    let targets = targets_of(ctx, name)?;
     let checked_at = ctx.clock.now_iso();
     let plugins = list_plugins(ctx)?;
     let previous = read_upstream_checks(ctx)?;
     for target in &targets {
         let base = upstream_ref_base(&target.reference);
-        let versions: Vec<String> = plugins
-            .iter()
-            .filter(|p| p.name == base)
-            .map(|p| p.version.clone())
-            .collect();
-        let (status, in_range, major, message) = if versions.is_empty() {
-            let message = format!("{base} is not in the Library.");
-            ("unpublished", String::new(), String::new(), message)
+        let range = upstream_ref_range(&target.reference);
+        let latest = if is_catalog_upstream_ref(&target.reference) {
+            let mut answers = answers.iter();
+            let answer = answers.find(|(q, _)| q.base == base && q.range == range);
+            answer.map(|(_, latest)| latest.clone()).unwrap_or_else(|| {
+                UpstreamLatest::None("unreachable", "No answer for this ref.".to_owned())
+            })
         } else {
-            let (in_range, major) = pick_latest(&versions, &upstream_ref_range(&target.reference))?;
-            let status = classify_upstream(&target.local_version, &in_range, &major);
-            (status, in_range, major, String::new())
+            let of_parent = plugins.iter().filter(|p| p.name == base);
+            let versions: Vec<String> = of_parent.map(|p| p.version.clone()).collect();
+            if versions.is_empty() {
+                UpstreamLatest::None("unpublished", format!("{base} is not in the Library."))
+            } else {
+                UpstreamLatest::Versions(versions)
+            }
+        };
+        let (status, in_range, major, message) = match latest {
+            UpstreamLatest::None(status, message) => {
+                (status, String::new(), String::new(), message)
+            }
+            UpstreamLatest::Versions(versions) => {
+                let (in_range, major) = pick_latest(&versions, &range)?;
+                let status = classify_upstream(&target.local_version, &in_range, &major);
+                (status, in_range, major, String::new())
+            }
         };
         ctx.db.run(
             "INSERT INTO upstream_checks
@@ -247,7 +300,7 @@ pub fn run_local_upstream_check(
             .map(|p| p.local_version.as_str());
         notify(ctx, row, extends, before);
     }
-    Ok(Some(rows))
+    Ok(rows)
 }
 
 /// `notifyUpstreamUpdates` for one row.

@@ -5,6 +5,9 @@
 //! A `-chain-` scenario serializes over the output of the call before it, with the record that
 //! call returned (`managedEntryRecords`).
 
+mod macos;
+
+use macos::on_this_system;
 use serde_json::Value;
 use serializers_rs::base::{SerializeOptions, SerializerTarget};
 use serializers_rs::codex::CodexSerializer;
@@ -65,7 +68,7 @@ fn replays_the_recorded_codex_calls() {
         "/tests/fixtures/codex.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "codex");
     let home = fixture["home"].as_str().unwrap();
     let serializer = CodexSerializer::new();
     let (mut checked, mut mismatched, mut warned, mut chained, mut failures) =

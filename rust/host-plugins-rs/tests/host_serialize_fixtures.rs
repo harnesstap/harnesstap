@@ -4,6 +4,8 @@
 //! `JSON.stringify` text, errors as `${name}: ${message}`; a case marked `held` must return a
 //! `Held:` error. Each home is rebuilt at the recorded path.
 
+mod common;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use host_plugins_rs::host_serialize::{
@@ -206,11 +208,17 @@ fn replays_shadowed_cursor_marketplace_names() {
     let home = format!("{}-shadow", fx["shadowHome"].as_str().unwrap());
     let original = fx["shadowHome"].as_str().unwrap();
     let mut failures = Vec::new();
-    for c in fx["shadowCases"].as_array().unwrap() {
+    let mut skipped = 0;
+    let cases = fx["shadowCases"].as_array().unwrap();
+    for c in cases {
         let scenario = &scenarios["scenarios"][c["scenario"].as_u64().unwrap() as usize];
         // Links and file contents name the original home; point them at this copy.
         let ops: Vec<Value> =
             serde_json::from_str(&scenario["tree"].to_string().replace(original, &home)).unwrap();
+        if !common::fits(ops.iter().filter_map(|op| op[1].as_str())) {
+            skipped += 1;
+            continue;
+        }
         build_tree(&home, &ops);
         let got = outcome(shadowed_cursor_marketplace_names(&home).map(Value::from))
             .to_string()
@@ -224,6 +232,7 @@ fn replays_shadowed_cursor_marketplace_names() {
         }
     }
     let _ = fs::remove_dir_all(&home);
+    common::check_skipped(skipped, cases.len());
     assert!(
         failures.is_empty(),
         "{} mismatches:\n{}",

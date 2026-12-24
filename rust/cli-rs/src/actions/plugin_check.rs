@@ -655,7 +655,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
         };
         out.code = u8::from(!valid);
-        answer(out)
+        answer(out).or_else(hold)
     })
 }
 

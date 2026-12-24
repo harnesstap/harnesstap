@@ -204,6 +204,11 @@ fn global_active_path(ctx: &Ctx) -> String {
     join(&[&dir, "active-environment.json"])
 }
 
+/// `getGlobalActiveEnvironmentName`; a file that cannot be read names none.
+pub(crate) fn global_active_name(ctx: &Ctx) -> Option<String> {
+    read_active_name(&global_active_path(ctx)).flatten()
+}
+
 /// `getLocalActiveEnvironmentName`.
 fn local_active_name(ctx: &Ctx) -> Option<Option<String>> {
     let set = |name: &str| ctx.env.var(name).filter(|v| !v.is_empty());
@@ -428,7 +433,7 @@ fn invalid(message: &str) -> Response {
 }
 
 /// `setGlobalActiveEnvironment`: the file it wrote.
-fn write_active(ctx: &Ctx, name: &str) -> Option<String> {
+pub(crate) fn write_active(ctx: &Ctx, name: &str) -> Option<String> {
     let path = global_active_path(ctx);
     let text = serde_json::to_string_pretty(&json!({ "name": name })).ok()?;
     std::fs::write(&path, format!("{text}\n")).ok()?;
