@@ -7,6 +7,7 @@
 mod catalogs;
 mod command;
 mod orgs;
+mod publish;
 mod pull;
 #[cfg(test)]
 mod test_support;
@@ -57,6 +58,14 @@ fn route(method: &str, (request, target): (&Request, &Target), ctx: &Ctx) -> Opt
             {
                 let change = (method == "PUT").then_some(request);
                 catalogs::bindings(change, name, ctx)
+            } else if let Some(name) = profile_segment(path, "/publish")
+                && method == "POST"
+            {
+                publish::publish(name, ctx)
+            } else if let Some(name) = profile_segment(path, "/publish/plan")
+                && method == "POST"
+            {
+                publish::plan(name, ctx)
             } else {
                 return None;
             }

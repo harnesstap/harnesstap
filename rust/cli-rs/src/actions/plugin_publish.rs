@@ -54,7 +54,7 @@ fn detach_hint(plugin: &Plugin) -> String {
 }
 
 /// `listUnpublishedDependencies`: the local plugins it needs that no catalog holds.
-fn unpublished(mctx: &ModelCtx, plugin: &Plugin) -> Result<Vec<String>, String> {
+pub fn unpublished(mctx: &ModelCtx, plugin: &Plugin) -> Result<Vec<String>, String> {
     let mut names = Vec::new();
     for dependency in list_dependencies(mctx, &plugin.id)? {
         if dependency.embed_on_export || dependency.source_kind != "local" {
@@ -133,6 +133,65 @@ fn targets_of(
         format!("Warning: skipping unregistered publish catalogs: {skipped}")
     });
     Ok((targets, warning))
+}
+
+/// `planPublish` for one catalog: the account's name when there is one, and the next version.
+pub fn next_version(
+    ctx: &Ctx,
+    asked: Option<&str>,
+    target: &RegisteredCatalog,
+    plugin: &Plugin,
+) -> (Option<String>, Result<String, String>) {
+    let mut account = asked.map(str::to_owned);
+    let next = with_session(ctx, asked, |session| {
+        let Some(mut session) = session else {
+            let label = target.selector();
+            return Err(format!("No cloud account configured for {label}").into());
+        };
+        account = Some(session.account().name.clone());
+        Ok(session.plan(&target.org, &target.catalog, &plugin.name)?)
+    });
+    (account, next.map_err(|e| failure_text(plugin, e, "")))
+}
+
+/// Publishes `package`, which [`packed`] made of `plugin`, to one catalog: its version there.
+pub fn publish_to(
+    ctx: &Ctx,
+    account: Option<&str>,
+    target: &RegisteredCatalog,
+    plugin: &Plugin,
+    package: &Value,
+) -> Result<String, String> {
+    let manifest = package["files"]["plugin.json"]["content"].as_str();
+    let manifest = manifest.and_then(|text| serde_json::from_str::<Value>(text).ok());
+    let summary = manifest.as_ref().and_then(|m| m["description"].as_str());
+    let summary = match summary.map(trim).filter(|text| !text.is_empty()) {
+        Some(summary) => summary.to_owned(),
+        None => format!("Published plugin {}", plugin.name),
+    };
+    let published = with_session(ctx, account, |session| {
+        let Some(mut session) = session else {
+            let message = format!(
+                "No cloud account configured for {}. Use `auth login` or pass --account.",
+                target.selector()
+            );
+            return Err(message.into());
+        };
+        session.publish(&Publication {
+            org: &target.org,
+            catalog: &target.catalog,
+            name: &plugin.name,
+            summary: &summary,
+            package,
+        })
+    });
+    published.map_err(|e| {
+        let taken = format!(
+            "plugin slug \"{}\" already exists in that catalog.",
+            plugin.name
+        );
+        failure_text(plugin, e, &taken)
+    })
 }
 
 /// `go` with the session of the account `target` is published with.
@@ -268,38 +327,10 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
             return refused(out, &error.to_string(), &[]);
         }
 
-        let manifest = package["files"]["plugin.json"]["content"].as_str();
-        let manifest = manifest.and_then(|text| serde_json::from_str::<Value>(text).ok());
-        let summary = manifest.as_ref().and_then(|m| m["description"].as_str());
-        let summary = match summary.map(trim).filter(|text| !text.is_empty()) {
-            Some(summary) => summary.to_owned(),
-            None => format!("Published plugin {}", plugin.name),
-        };
-        let taken = format!(
-            "plugin slug \"{}\" already exists in that catalog.",
-            plugin.name
-        );
-        let publish_to = |target: &RegisteredCatalog| {
-            with_session(ctx, account_of(call, target), |session| {
-                let Some(mut session) = session else {
-                    let message = format!(
-                        "No cloud account configured for {}. Use `auth login` or pass --account.",
-                        target.selector()
-                    );
-                    return Err(message.into());
-                };
-                session.publish(&Publication {
-                    org: &target.org,
-                    catalog: &target.catalog,
-                    name: &plugin.name,
-                    summary: &summary,
-                    package: &package,
-                })
-            })
-        };
         let mut results = Vec::new();
         for target in targets {
-            let outcome = publish_to(&target).map_err(|e| failure_text(&plugin, e, &taken));
+            let account = account_of(call, &target);
+            let outcome = publish_to(ctx, account, &target, &plugin, &package);
             results.push(Published { target, outcome });
         }
         let mut stored = Ok(false);
@@ -325,7 +356,11 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
 }
 
 /// The package of `plugin`, once it may be published, and what to warn about.
-fn packed(mctx: &ModelCtx, plugin: &Plugin, strict: bool) -> Result<(Value, Vec<String>), String> {
+pub fn packed(
+    mctx: &ModelCtx,
+    plugin: &Plugin,
+    strict: bool,
+) -> Result<(Value, Vec<String>), String> {
     let built = plugin_envelope(mctx, plugin)
         .map_err(|reason| format!("Plugin {} cannot be packaged: {reason}", plugin.name))?;
     let package: Value = serde_json::from_str(&built.text?).map_err(|e| e.to_string())?;
@@ -451,17 +486,7 @@ pub(super) fn plan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         // The account's name when there is one, and the next version.
         let mut plans = Vec::new();
         for target in &targets {
-            let asked = account_of(call, target);
-            let mut account = asked.map(str::to_owned);
-            let next = with_session(ctx, asked, |session| {
-                let Some(mut session) = session else {
-                    let label = target.selector();
-                    return Err(format!("No cloud account configured for {label}").into());
-                };
-                account = Some(session.account().name.clone());
-                Ok(session.plan(&target.org, &target.catalog, &plugin.name)?)
-            });
-            let next = next.map_err(|e| failure_text(&plugin, e, ""));
+            let (account, next) = next_version(ctx, account_of(call, target), target, &plugin);
             plans.push((target, account, next));
         }
         if matches!(format, Format::Json) {
