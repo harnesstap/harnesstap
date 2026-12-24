@@ -9,7 +9,8 @@
 //! - a token goes only to the server of its account, over `https:` (or to this machine);
 //! - an answer has a size limit, and its body a time limit of its own.
 //!
-//! [`Failure::Unsent`] is the only outcome a caller may hand back.
+//! A failure is the message the run ends with. The server may have received the request. Of
+//! what the environment tells Node, only the proxy (`NODE_USE_ENV_PROXY`) is followed.
 
 use std::io::ErrorKind;
 use std::thread::sleep;
@@ -21,7 +22,7 @@ use url::{Host, Url};
 
 use crate::{
     CONNECT_TIMEOUT, DEFAULT_RETRIES, DEFAULT_TIMEOUT, MAX_BODY_BYTES, MAX_HEADER_BYTES,
-    node_fetch_differs, refused_before_connect,
+    refused_before_connect,
 };
 
 /// `AP_PACKAGE_MEDIA_TYPE`.
@@ -54,6 +55,10 @@ pub struct Request<'a> {
     pub token: Option<Token<'a>>,
     /// Sent as `application/json`.
     pub json: Option<&'a Value>,
+    /// Sent as `application/x-www-form-urlencoded`, when there is no `json`.
+    pub form: Option<&'a [(&'a str, &'a str)]>,
+    /// A server that is not HarnessTap's: it is not told the versions of this CLI.
+    pub third_party: bool,
     /// A POST that changes nothing on the server.
     pub reads_only: bool,
     /// `If-None-Match`.
@@ -71,6 +76,8 @@ impl<'a> Request<'a> {
             accept: None,
             token: None,
             json: None,
+            form: None,
+            third_party: false,
             reads_only: method == Method::Get,
             etag: None,
             limit: MAX_BODY_BYTES,
@@ -99,14 +106,6 @@ impl Answer {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum Failure {
-    /// Nothing was sent, because Node would connect in a way this client does not.
-    Unsent,
-    /// The run ends with this message. The server may have received the request.
-    Failed(String),
-}
-
 enum Transport {
     TimedOut,
     Refused,
@@ -120,11 +119,8 @@ pub fn send(
     request: &Request,
     cli_version: &str,
     env: &dyn Fn(&str) -> Option<String>,
-) -> Result<Answer, Failure> {
-    if node_fetch_differs(env) {
-        return Err(Failure::Unsent);
-    }
-    let failed = |message: String| Err(Failure::Failed(message));
+) -> Result<Answer, String> {
+    let failed = |message: String| Err(message);
     let shown = request.url;
     let Some(mut url) = Url::parse(shown).ok().filter(|url| {
         matches!(url.scheme(), "http" | "https")
@@ -146,7 +142,7 @@ pub fn send(
     };
     let mut redirects = 0;
     let response = loop {
-        let response = match with_retries(request, &url, cli_version, attempts) {
+        let response = match with_retries(request, &url, cli_version, attempts, env) {
             Ok(response) => response,
             Err(error) => return failed(transport_text(&error, request, attempts)),
         };
@@ -170,9 +166,8 @@ pub fn send(
             _ => return failed(format!("The server redirects somewhere else: {shown}")),
         }
     };
-    let answer = read(response, request.limit)
-        .map_err(|reason| Failure::Failed(format!("{reason}: {shown}")))?;
-    if answer.status == 426 {
+    let answer = read(response, request.limit).map_err(|reason| format!("{reason}: {shown}"))?;
+    if answer.status == 426 && !request.third_party {
         return failed(too_old(&answer, cli_version));
     }
     Ok(answer)
@@ -214,27 +209,58 @@ fn with_retries(
     url: &Url,
     cli_version: &str,
     attempts: u64,
+    env: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Response<ureq::Body>, Transport> {
     let mut attempt = 0;
     loop {
         attempt += 1;
-        match once(request, url, cli_version) {
+        match once(request, url, cli_version, env) {
             Err(_) if attempt < attempts => sleep(Duration::from_millis(250 * attempt)),
             done => return done,
         }
     }
 }
 
+/// The proxy of `url`, as Node reads it with `NODE_USE_ENV_PROXY`.
+fn proxy(url: &Url, env: &dyn Fn(&str) -> Option<String>) -> Result<Option<ureq::Proxy>, ()> {
+    let set = |names: [&str; 2]| names.iter().find_map(|n| env(n).filter(|v| !v.is_empty()));
+    if env("NODE_USE_ENV_PROXY").as_deref() != Some("1") {
+        return Ok(None);
+    }
+    let names = match url.scheme() {
+        "https" => ["https_proxy", "HTTPS_PROXY"],
+        _ => ["http_proxy", "HTTP_PROXY"],
+    };
+    let Some(address) = set(names) else {
+        return Ok(None);
+    };
+    let host = url.host_str().unwrap_or_default();
+    let direct = set(["no_proxy", "NO_PROXY"]).unwrap_or_default();
+    let direct = direct
+        .split([',', ' '])
+        .filter(|n| !n.is_empty())
+        .any(|name| {
+            let name = name.trim_start_matches('*').trim_start_matches('.');
+            name.is_empty() || host == name || host.ends_with(&format!(".{name}"))
+        });
+    if direct {
+        return Ok(None);
+    }
+    ureq::Proxy::new(&address).map(Some).map_err(|_| ())
+}
+
 fn once(
     request: &Request,
     url: &Url,
     cli_version: &str,
+    env: &dyn Fn(&str) -> Option<String>,
 ) -> Result<Response<ureq::Body>, Transport> {
     if refused_before_connect(url.as_str()) {
         return Err(Transport::Refused);
     }
+    let proxy = proxy(url, env).map_err(|()| Transport::Other)?;
     let agent: ureq::Agent = ureq::Agent::config_builder()
-        .proxy(None)
+        .proxy(proxy)
         .max_redirects(0)
         .max_response_header_size(MAX_HEADER_BYTES)
         .http_status_as_error(false)
@@ -258,20 +284,34 @@ fn once(
         .header("accept", request.accept.unwrap_or("*/*"))
         .header("accept-language", "*")
         .header("sec-fetch-mode", "cors")
-        .header("user-agent", "node")
+        .header("user-agent", "node");
+    if !request.third_party {
         // `cloudRequestHeaders`.
-        .header("x-harnesstap-cli-version", cli_version)
-        .header("x-harnesstap-api-version", "1");
+        out = out
+            .header("x-harnesstap-cli-version", cli_version)
+            .header("x-harnesstap-api-version", "1");
+    }
     if let Some(token) = &request.token {
         out = out.header("authorization", format!("Bearer {}", token.value));
     }
     if let Some(etag) = request.etag {
         out = out.header("if-none-match", etag);
     }
-    let sent = match request.json {
-        Some(json) => out
-            .header("content-type", "application/json")
-            .body(json.to_string())
+    let body = match (request.json, request.form) {
+        (Some(json), _) => Some(("application/json", json.to_string())),
+        (None, Some(form)) => {
+            let mut pairs = url::form_urlencoded::Serializer::new(String::new());
+            Some((
+                "application/x-www-form-urlencoded",
+                pairs.extend_pairs(form).finish(),
+            ))
+        }
+        (None, None) => None,
+    };
+    let sent = match body {
+        Some((kind, body)) => out
+            .header("content-type", kind)
+            .body(body)
             .map_err(ureq::Error::from)
             .and_then(|r| agent.run(r)),
         None => out
@@ -367,13 +407,13 @@ mod tests {
         None
     }
 
-    fn go(request: &Request) -> Result<Answer, Failure> {
+    fn go(request: &Request) -> Result<Answer, String> {
         send(request, "1.2.3", &no_env)
     }
 
     fn message(request: &Request) -> String {
         match go(request) {
-            Err(Failure::Failed(message)) => message,
+            Err(message) => message,
             other => panic!("{other:?}"),
         }
     }
@@ -607,12 +647,27 @@ mod tests {
     }
 
     #[test]
-    fn sends_nothing_where_node_may_connect_another_way() {
-        let (addr, requests) = serve(Some(http("200 OK", "", 2, b"{}")));
-        let url = format!("http://{addr}/");
-        let env = |name: &str| (name == "NODE_OPTIONS").then(String::new);
-        let got = send(&Request::new(Method::Post, &url), "1", &env);
-        assert_eq!(got, Err(Failure::Unsent));
-        assert!(requests.try_recv().is_err());
+    fn a_proxy_is_used_when_node_is_told_to_use_it() {
+        let (addr, requests) = serve(Some(http("502 No", "", 0, b"")));
+        let env = |on: &'static str, direct: &'static str| {
+            move |name: &str| match name {
+                "NODE_USE_ENV_PROXY" => Some(on.to_owned()),
+                "HTTP_PROXY" => Some(format!("http://{addr}")),
+                "NO_PROXY" => Some(direct.to_owned()),
+                _ => None,
+            }
+        };
+        let url = Url::parse("http://catalog.invalid/").unwrap();
+        assert!(matches!(proxy(&url, &env("0", "")), Ok(None)));
+        assert!(matches!(
+            proxy(&url, &env("1", "a.test, .invalid")),
+            Ok(None)
+        ));
+        let _ = send(
+            &Request::new(Method::Post, url.as_str()),
+            "1",
+            &env("1", ""),
+        );
+        assert!(requests.recv().unwrap().contains("catalog.invalid"));
     }
 }

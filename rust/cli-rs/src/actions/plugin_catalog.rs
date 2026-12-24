@@ -1,15 +1,15 @@
 //! `plugin catalog` (`src/services/plugin-catalog.ts`, `plugin-catalog-bindings.ts` and
 //! `plugin-publish-targets.ts`) and `plugin auto-update` (`src/cli/handlers/plugin-auto-update.ts`):
-//! the user's own settings and the plugin's publish targets. Hands back `catalog connect`, which
-//! asks the catalog first, the wizards, `bindings` without a database, and a first write where
+//! the user's own settings and the plugin's publish targets. Hands back the wizards, `bindings` without a database, and a first write where
 //! the original also sets up the HarnessTap folder. Everything is worked out before the first write.
 
 use serde_json::{Map, Value, json};
 use settings_rs::{UpdateSettings, is_update_frequency, is_update_mode};
 
 use super::harness::ctx as model_ctx;
-use super::mcp::undriven;
+use super::mcp::{undriven, undriven_lines};
 use super::plugin::first_arg;
+use super::remote::{settings, with_run};
 use super::resource::wizard;
 use super::scan::library;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme};
@@ -18,6 +18,8 @@ use crate::catalog_config::{
     parse_with_account, plugin_selector, scope_label, slug,
 };
 use crate::commander::ActionCall;
+use cloud_rs::ListOptions;
+use cloud_rs::catalog::Catalog;
 use db_rs::connection::Db;
 use emit_rs::js::truthy;
 use plugin_model_rs::get_plugin;
@@ -211,9 +213,77 @@ fn target<'a>(call: &'a ActionCall, verb: &str) -> Result<(bool, &'a str), Print
         })
 }
 
-/// `plugin catalog connect`: only what is refused before the catalog is asked.
-pub(super) fn connect(call: &ActionCall) -> Option<Printed> {
-    target(call, "connect").err()
+/// `plugin catalog connect`: the public catalog is asked first, then the target is saved
+/// whether it knows it or not.
+pub(super) fn connect(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let (org, value) = match target(call, "connect") {
+        Ok(target) => target,
+        Err(printed) => return Some(printed),
+    };
+    Some(connected(call, ctx, org, value).unwrap_or_else(|e| fail(&undriven_lines(&e), &[])))
+}
+
+fn connected(call: &ActionCall, ctx: &Ctx, org: bool, value: &str) -> Result<Printed, String> {
+    let mut config = settings(ctx)?;
+    let wanted = if org {
+        slug(value)
+    } else {
+        plugin_selector(value)?
+    };
+    let asked = [wanted.as_str()];
+    let options = ListOptions {
+        limit: Some(1),
+        orgs: if org { &asked } else { &[] },
+        selectors: if org { &[] } else { &asked },
+        ..Default::default()
+    };
+    let rows = with_run(ctx, &config, opt_str(call, "baseUrl"), |root, _, run| {
+        Catalog::public(root, run).list(&options)
+    })?;
+    let known = rows.iter().any(|row| {
+        let text = |key: &str| row.get(key).and_then(Value::as_str);
+        let catalog = text("catalogSlug").unwrap_or("default");
+        let parts = [
+            text("orgSlug").unwrap_or_default(),
+            catalog,
+            text("slug").unwrap_or_default(),
+        ];
+        org || parts.join("/") == wanted
+    });
+    let held = if org {
+        &mut config.settings.connected_orgs
+    } else {
+        &mut config.settings.connected_plugins
+    };
+    // The default catalog is always read.
+    let always = org && OPEN_ORGS.contains(&wanted.as_str());
+    if !always && !held.contains(&wanted) {
+        held.push(wanted.clone());
+        held.sort();
+    }
+    config
+        .save()
+        .map_err(|e| format!("Could not save {}: {e}", config.path()))?;
+    let name = undriven(&wanted);
+    let mut out = Printed::styled();
+    match (org, known) {
+        (true, false) => out.warn(&format!(
+            "No public plugins found for org {name} yet. Connection saved anyway."
+        )),
+        (false, false) => out.warn(&format!(
+            "Public plugin {name} was not found. Connection saved anyway."
+        )),
+        (false, true) => out.success(&format!("Connected catalog plugin {}", accent(&name))),
+        (true, true) => {}
+    }
+    if org {
+        out.success(&format!("Connected catalog org {}", accent(&name)));
+        if !config.settings.connected_orgs.is_empty() {
+            let orgs = undriven(&config.settings.connected_orgs.join(", "));
+            out.log(&theme().style(Token::Muted, &format!("Connected orgs: {orgs}")));
+        }
+    }
+    Ok(out)
 }
 
 /// `plugin catalog disconnect`.
