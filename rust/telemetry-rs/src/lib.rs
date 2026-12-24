@@ -321,12 +321,7 @@ pub fn capture_event(s: &mut Startup, event: &str, properties: &[(&str, &str)]) 
     capture_product_event(s, "cli", event, properties);
 }
 
-fn capture_product_event(
-    s: &mut Startup,
-    product: &str,
-    event: &str,
-    properties: &[(&str, &str)],
-) {
+fn capture_product_event(s: &mut Startup, product: &str, event: &str, properties: &[(&str, &str)]) {
     if !is_telemetry_enabled(s.env, s.harnesstap_dir) {
         return;
     }

@@ -434,6 +434,7 @@ dependencies = [
  "db-rs",
  "emit-rs",
  "js-json-rs",
+ "libc",
  "models-rs",
  "platforms-rs",
  "serde_json",

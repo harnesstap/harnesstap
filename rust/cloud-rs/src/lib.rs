@@ -15,6 +15,7 @@
 pub mod account;
 pub mod catalog;
 pub mod client;
+pub mod device_login;
 
 use std::thread::sleep;
 use std::time::Duration;

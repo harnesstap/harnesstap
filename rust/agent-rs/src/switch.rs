@@ -476,7 +476,10 @@ pub fn handle_switch_cancel(request: &Request, id: &str, ctx: &Ctx) -> Response 
 
 /// `handleSwitchEvents` for a caller that cannot stream: every event so far. The server streams
 /// them with [`subscribe`] instead.
-pub fn handle_switch_events(id: &str, ctx: &Ctx) -> Response {
+pub fn handle_switch_events(request: &Request, id: &str, ctx: &Ctx) -> Response {
+    if let Some(denied) = auth::require_agent_bearer_auth(request, ctx.token) {
+        return denied;
+    }
     let events = std::sync::Arc::new(Mutex::new(Vec::new()));
     let sink = events.clone();
     let found = subscribe(
@@ -711,12 +714,11 @@ mod tests {
                 })
             ));
         });
-        let events = locked(&seen).clone();
-        events
+        std::mem::take(&mut *locked(&seen))
     }
 
     fn run_all(home: &Home, state: &AgentState) {
-        home.with(state, |ctx| run_pending(ctx));
+        home.with(state, run_pending);
     }
 
     fn active(home: &Home) -> Option<String> {

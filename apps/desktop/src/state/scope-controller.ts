@@ -445,6 +445,7 @@ export function useScopeController(input: ScopeControllerInput) {
         setSwitchId(id);
         subscribeSwitchEvents(
           client.baseUrl,
+          client.token,
           id,
           (event) => {
             setSwitchEvents((current) => [...current, event]);
