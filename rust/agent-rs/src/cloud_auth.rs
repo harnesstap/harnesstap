@@ -139,6 +139,12 @@ fn accounts_path(ctx: &Ctx) -> String {
     db_rs::paths::posix_join(&[&dir, "cloud-accounts.json"])
 }
 
+/// Whether `ensureCloudAccountAccess()` is `null` without the network. `false` also where the
+/// store is held.
+pub(crate) fn signed_out(ctx: &Ctx) -> bool {
+    status(&accounts_path(ctx)).is_some()
+}
+
 /// Whether the store holds no account at all, where `ensureCloudAccountAccess` is `null`
 /// whatever `default_account` says. `false` also where the store is held.
 pub(crate) fn no_accounts(ctx: &Ctx) -> bool {

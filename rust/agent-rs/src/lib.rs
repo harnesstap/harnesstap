@@ -14,6 +14,7 @@ pub mod body;
 pub mod boot;
 mod bootstrap;
 mod cloud_auth;
+mod cloud_signed_out;
 pub mod cors;
 mod discover_search;
 mod environments;
@@ -173,6 +174,15 @@ impl Target {
             .query_pairs()
             .find(|(key, _)| key == name)
             .map(|(_, value)| value.into_owned())
+    }
+
+    /// `url.searchParams.getAll(name)`.
+    pub fn params(&self, name: &str) -> Vec<String> {
+        self.url
+            .query_pairs()
+            .filter(|(key, _)| key == name)
+            .map(|(_, value)| value.into_owned())
+            .collect()
     }
 }
 
@@ -436,6 +446,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         // These compare `request.method` as it is: another case is handed back.
+        (_, path) if cloud_signed_out::owns(&request.method, path) => {
+            cloud_signed_out::handle_signed_out(request, &target, ctx)?
+        }
         ("POST", "/v1/approve") if request.method == "POST" => {
             executable_grant::handle_grant(request, GrantSide::Allow, ctx)?
         }
