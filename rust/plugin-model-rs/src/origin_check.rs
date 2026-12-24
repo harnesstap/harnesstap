@@ -340,8 +340,15 @@ fn is_material(resource_type: &str) -> bool {
     resource_type != "plugin" && LISTABLE_RESOURCE_TYPES.contains(&resource_type)
 }
 
+/// `remainingAttachers`.
+fn holders(ctx: &Ctx, resource_id: &str) -> Result<i64> {
+    let sql = "SELECT COUNT(*) FROM plugin_resources WHERE resource_id = ?";
+    let count = ctx.db.conn.query_row(sql, [resource_id], |r| r.get(0));
+    count.map_err(err)
+}
+
 /// `replacePluginAttachments`, which never writes over a resource that is neither this
-/// plugin's nor this origin's (ADR-ZZZ).
+/// plugin's alone nor this origin's (ADR-ZZZ).
 fn replace_attachments(
     ctx: &Ctx,
     plugin: &Plugin,
@@ -374,9 +381,11 @@ fn replace_attachments(
                         )
                         .optional()
                         .map_err(err)?;
-                    Ok(id.is_none_or(|id| {
-                        keep.contains(&id) || before.iter().any(|a| a.resource.id == id)
-                    }))
+                    let Some(id) = id.filter(|id| !keep.contains(id)) else {
+                        return Ok(true);
+                    };
+                    let attached = before.iter().any(|a| a.resource.id == id);
+                    Ok(attached && holders(ctx, &id)? == 1)
                 };
                 if ours(&resource.namespace)? {
                     resource.namespace.as_str()
@@ -411,16 +420,7 @@ fn replace_attachments(
             continue;
         }
         remove_resource_from_plugin(ctx, &plugin.id, &resource.id)?;
-        let others: i64 = ctx
-            .db
-            .conn
-            .query_row(
-                "SELECT COUNT(*) FROM plugin_resources WHERE resource_id = ?",
-                [&resource.id],
-                |r| r.get(0),
-            )
-            .map_err(err)?;
-        if others == 0 {
+        if holders(ctx, &resource.id)? == 0 {
             delete_resource(ctx, &resource.id)?;
         }
     }
