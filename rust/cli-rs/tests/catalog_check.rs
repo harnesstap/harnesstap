@@ -475,3 +475,17 @@ fn an_update_under_way_is_handed_back() {
     assert_eq!(after(&home), before);
     assert_eq!(seen.lock().unwrap().len(), 0);
 }
+
+/// Once the library has changed, the run is answered whatever version the package gives.
+#[test]
+fn an_update_to_any_version_text_is_answered() {
+    for version in ["1.4.0-\u{e9}", "1.4.0\n2", "1.4.0\u{1b}[2J"] {
+        let manifest = json!({ "name": "solo", "version": version }).to_string();
+        let files = json!({ "plugin.json": { "encoding": "utf8", "content": manifest } });
+        let (mut home, _seen) = start(&solo(), &offered(files));
+        let config = r#"{"catalog":{"connectedOrgs":["acme"]}}"#;
+        std::fs::write(home.dir.join(".harnesstap/config.jsonc"), config).unwrap();
+        let out = cli(&mut home, &["plugin", "update", "solo"]).expect("an answer");
+        assert!(!out.0.contains(version), "{}", out.0);
+    }
+}

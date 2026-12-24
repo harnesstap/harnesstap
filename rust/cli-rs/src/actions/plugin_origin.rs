@@ -482,7 +482,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 [
                     r.name.clone(),
                     r.status.to_owned(),
-                    r.local_version.clone(),
+                    text(&r.local_version),
                     text(r.message.as_deref().unwrap_or_default()),
                 ]
             })
