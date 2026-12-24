@@ -1,5 +1,2914 @@
 [
  {
+  "library": "held",
+  "args": [
+   "plugin",
+   "update",
+   "solo"
+  ],
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"},\"rules/linked.md\":{\"encoding\":\"utf8\",\"content\":\"new rule\\n\"},\"mcp.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"mcpServers\\\":{\\\"s\\\":{\\\"command\\\":\\\"npx\\\",\\\"args\\\":[\\\"-y\\\",\\\"x\\\"]}}}\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   },
+   {
+    "name": "other",
+    "version": "1.0.0",
+    "origin": "authored"
+   }
+  ],
+  "resources": [
+   {
+    "type": "skill",
+    "name": "kept",
+    "content": "old",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "dropped",
+    "content": "old",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "rule",
+    "name": "linked",
+    "namespace": "solo",
+    "content": "old",
+    "origin_kind": "marketplace_link",
+    "origin_ref": "acme/tools/solo",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "shared",
+    "content": "old",
+    "plugins": [
+     0,
+     1
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "apart",
+    "content": "old",
+    "plugins": []
+   }
+  ],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "+------------------------+--------------+--------------+-------------------------------------------+\n| NAME                   | STATUS       | LOCAL        | MESSAGE                                   |\n+------------------------+--------------+--------------+-------------------------------------------+\n| solo                   | failed       | 1.0.0        | <root>/api/public/acme... |\n+------------------------+--------------+--------------+-------------------------------------------+\n\n1 plugin\n0 updated · 0 skipped · 1 failed\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||",
+    "other|1.0.0|||"
+   ],
+   "resources": [
+    "rule|linked|solo||manual|marketplace_link|acme/tools/solo|{}|h2",
+    "skill|apart|||manual|local_snapshot||{}|h4",
+    "skill|dropped|||manual|local_snapshot||{}|h1",
+    "skill|kept|||manual|local_snapshot||{}|h0",
+    "skill|shared|||manual|local_snapshot||{}|h3"
+   ],
+   "attached": [
+    "solo|skill|kept||0|all",
+    "solo|skill|dropped||1|all",
+    "solo|rule|linked|solo|2|all",
+    "solo|skill|shared||3|all",
+    "other|skill|shared||3|all"
+   ],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "held",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"},\"rules/linked.md\":{\"encoding\":\"utf8\",\"content\":\"new rule\\n\"},\"mcp.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"mcpServers\\\":{\\\"s\\\":{\\\"command\\\":\\\"npx\\\",\\\"args\\\":[\\\"-y\\\",\\\"x\\\"]}}}\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   },
+   {
+    "name": "other",
+    "version": "1.0.0",
+    "origin": "authored"
+   }
+  ],
+  "resources": [
+   {
+    "type": "skill",
+    "name": "kept",
+    "content": "old",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "dropped",
+    "content": "old",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "rule",
+    "name": "linked",
+    "namespace": "solo",
+    "content": "old",
+    "origin_kind": "marketplace_link",
+    "origin_ref": "acme/tools/solo",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "shared",
+    "content": "old",
+    "plugins": [
+     0,
+     1
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "apart",
+    "content": "old",
+    "plugins": []
+   }
+  ],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||",
+    "other|1.0.0|||"
+   ],
+   "resources": [
+    "rule|linked|solo||manual|marketplace_link|acme/tools/solo|{}|h2",
+    "skill|apart|||manual|local_snapshot||{}|h4",
+    "skill|dropped|||manual|local_snapshot||{}|h1",
+    "skill|kept|||manual|local_snapshot||{}|h0",
+    "skill|shared|||manual|local_snapshot||{}|h3"
+   ],
+   "attached": [
+    "solo|skill|kept||0|all",
+    "solo|skill|dropped||1|all",
+    "solo|rule|linked|solo|2|all",
+    "solo|skill|shared||3|all",
+    "other|skill|shared||3|all"
+   ],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "mixed",
+  "args": [
+   "plugin",
+   "update",
+   "--all",
+   "--yes"
+  ],
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Folder": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"older\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"same\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fstored": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"stored\",\"latestVersion\":\"1.3.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fmoved": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"moved\",\"latestVersion\":\"2.0.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Ftwin": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"twin\",\"latestVersion\":\"1.1.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fslugged": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"slugged\",\"latestVersion\":\"1.0.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/older/versions/1.2.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/a/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: a\\ndescription: About a\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "GET /api/public/acme/tools/moved/versions/2.0.0/package": [
+    {
+     "status": 500
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "older",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/older"
+   },
+   {
+    "name": "same",
+    "version": "1.2.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/same"
+   },
+   {
+    "name": "stored",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/stored",
+    "origin_fingerprint": "1.3.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "moved",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/moved",
+    "origin_fingerprint": "1.0.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "twin-a",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "twin-b",
+    "version": "1.1.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "by-org",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "org_slug": "acme",
+    "catalog_slug": "tools",
+    "ap_name": "slugged"
+   },
+   {
+    "name": "nowhere",
+    "version": "1.0.0",
+    "origin": "upstream"
+   },
+   {
+    "name": "mine",
+    "version": "0.1.0",
+    "origin": "authored"
+   },
+   {
+    "name": "forked",
+    "version": "0.2.0",
+    "origin": "authored",
+    "upstream_kind": "fork",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   },
+   {
+    "name": "extended",
+    "version": "0.3.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.1.0"
+   },
+   {
+    "name": "child",
+    "version": "0.4.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "absent@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "+------------------------+--------------+--------------+-------------------------------------------+\n| NAME                   | STATUS       | LOCAL        | MESSAGE                                   |\n+------------------------+--------------+--------------+-------------------------------------------+\n| nowhere                | skipped      | 1.0.0        | no recoverable origin locator             |\n+------------------------+--------------+--------------+-------------------------------------------+\n| by-org                 | skipped      | 1.0.0        |                                           |\n+------------------------+--------------+--------------+-------------------------------------------+\n| moved                  | failed       | 1.0.0        | Failed to download acme/tools/moved: 500  |\n+------------------------+--------------+--------------+-------------------------------------------+\n| older                  | failed       | 1.0.0        | <root>/api/public/acme... |\n+------------------------+--------------+--------------+-------------------------------------------+\n| same                   | skipped      | 1.2.0        |                                           |\n+------------------------+--------------+--------------+-------------------------------------------+\n| stored                 | skipped      | 1.0.0        |                                           |\n+------------------------+--------------+--------------+-------------------------------------------+\n| twin-b                 | skipped      | 1.1.0        |                                           |\n+------------------------+--------------+--------------+-------------------------------------------+\n| twin-a                 | skipped      | 1.0.0        | another working head owns this origin     |\n+------------------------+--------------+--------------+-------------------------------------------+\n\n8 plugins\n0 updated · 6 skipped · 2 failed\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fslugged",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fmoved",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Folder",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fstored",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Ftwin",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/moved/versions/2.0.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/older/versions/1.2.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin|1.1.0|catalog_version",
+    "by-org|1.0.0|acme/tools/slugged|1.0.0|catalog_version",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "mixed",
+  "args": [
+   "plugin",
+   "update",
+   "--all",
+   "--yes",
+   "--format",
+   "json"
+  ],
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Folder": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"older\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"same\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fstored": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"stored\",\"latestVersion\":\"1.3.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fmoved": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"moved\",\"latestVersion\":\"2.0.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Ftwin": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"twin\",\"latestVersion\":\"1.1.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fslugged": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"slugged\",\"latestVersion\":\"1.0.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/older/versions/1.2.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/a/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: a\\ndescription: About a\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "GET /api/public/acme/tools/moved/versions/2.0.0/package": [
+    {
+     "status": 500
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "older",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/older"
+   },
+   {
+    "name": "same",
+    "version": "1.2.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/same"
+   },
+   {
+    "name": "stored",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/stored",
+    "origin_fingerprint": "1.3.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "moved",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/moved",
+    "origin_fingerprint": "1.0.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "twin-a",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "twin-b",
+    "version": "1.1.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "by-org",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "org_slug": "acme",
+    "catalog_slug": "tools",
+    "ap_name": "slugged"
+   },
+   {
+    "name": "nowhere",
+    "version": "1.0.0",
+    "origin": "upstream"
+   },
+   {
+    "name": "mine",
+    "version": "0.1.0",
+    "origin": "authored"
+   },
+   {
+    "name": "forked",
+    "version": "0.2.0",
+    "origin": "authored",
+    "upstream_kind": "fork",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   },
+   {
+    "name": "extended",
+    "version": "0.3.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.1.0"
+   },
+   {
+    "name": "child",
+    "version": "0.4.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "absent@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000007\",\n      \"name\": \"nowhere\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"no recoverable origin locator\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000006\",\n      \"name\": \"by-org\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.0.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000003\",\n      \"name\": \"moved\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to download acme/tools/moved: 500\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"older\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/older/versions/1.2.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000001\",\n      \"name\": \"same\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.2.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000002\",\n      \"name\": \"stored\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.0.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000005\",\n      \"name\": \"twin-b\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.1.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000004\",\n      \"name\": \"twin-a\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"another working head owns this origin\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 6,\n    \"failed\": 2\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fslugged",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fmoved",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Folder",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fstored",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Ftwin",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/moved/versions/2.0.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/older/versions/1.2.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin|1.1.0|catalog_version",
+    "by-org|1.0.0|acme/tools/slugged|1.0.0|catalog_version",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "mixed",
+  "args": [
+   "plugin",
+   "update",
+   "--all",
+   "--yes",
+   "--force",
+   "--format",
+   "json"
+  ],
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Folder": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"older\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"same\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fstored": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"stored\",\"latestVersion\":\"1.3.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fmoved": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"moved\",\"latestVersion\":\"2.0.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Ftwin": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"twin\",\"latestVersion\":\"1.1.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fslugged": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"slugged\",\"latestVersion\":\"1.0.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/older/versions/1.2.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/older/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: older\\ndescription: About older\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "GET /api/public/acme/tools/same/versions/1.2.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/same/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: same\\ndescription: About same\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "GET /api/public/acme/tools/stored/versions/1.3.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.3.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/stored/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: stored\\ndescription: About stored\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "GET /api/public/acme/tools/moved/versions/2.0.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"2.0.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/moved/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: moved\\ndescription: About moved\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "GET /api/public/acme/tools/twin/versions/1.1.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.1.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/twin/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: twin\\ndescription: About twin\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "GET /api/public/acme/tools/slugged/versions/1.0.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/slugged/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: slugged\\ndescription: About slugged\\n---\\nnew\\n\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "older",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/older"
+   },
+   {
+    "name": "same",
+    "version": "1.2.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/same"
+   },
+   {
+    "name": "stored",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/stored",
+    "origin_fingerprint": "1.3.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "moved",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/moved",
+    "origin_fingerprint": "1.0.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "twin-a",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "twin-b",
+    "version": "1.1.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "by-org",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "org_slug": "acme",
+    "catalog_slug": "tools",
+    "ap_name": "slugged"
+   },
+   {
+    "name": "nowhere",
+    "version": "1.0.0",
+    "origin": "upstream"
+   },
+   {
+    "name": "mine",
+    "version": "0.1.0",
+    "origin": "authored"
+   },
+   {
+    "name": "forked",
+    "version": "0.2.0",
+    "origin": "authored",
+    "upstream_kind": "fork",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   },
+   {
+    "name": "extended",
+    "version": "0.3.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.1.0"
+   },
+   {
+    "name": "child",
+    "version": "0.4.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "absent@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000007\",\n      \"name\": \"nowhere\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"no recoverable origin locator\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000006\",\n      \"name\": \"by-org\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/slugged/versions/1.0.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000003\",\n      \"name\": \"moved\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/moved/versions/2.0.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"older\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/older/versions/1.2.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000001\",\n      \"name\": \"same\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.2.0\",\n      \"message\": \"<root>/api/public/acme/tools/same/versions/1.2.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000002\",\n      \"name\": \"stored\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/stored/versions/1.3.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000005\",\n      \"name\": \"twin-b\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.1.0\",\n      \"message\": \"<root>/api/public/acme/tools/twin/versions/1.1.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000004\",\n      \"name\": \"twin-a\",\n      \"status\": \"skipped\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"another working head owns this origin\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 2,\n    \"failed\": 6\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fslugged",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fmoved",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Folder",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fstored",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Ftwin",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/slugged/versions/1.0.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/moved/versions/2.0.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/older/versions/1.2.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/same/versions/1.2.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/stored/versions/1.3.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/twin/versions/1.1.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin|1.1.0|catalog_version",
+    "by-org|1.0.0|acme/tools/slugged|1.0.0|catalog_version",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "mixed",
+  "args": [
+   "layer",
+   "update",
+   "same"
+  ],
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Folder": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"older\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"same\",\"latestVersion\":\"1.2.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fstored": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"stored\",\"latestVersion\":\"1.3.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fmoved": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"moved\",\"latestVersion\":\"2.0.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Ftwin": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"twin\",\"latestVersion\":\"1.1.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fslugged": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"slugged\",\"latestVersion\":\"1.0.0\"}],\"nextCursor\":null}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "older",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/older"
+   },
+   {
+    "name": "same",
+    "version": "1.2.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/same"
+   },
+   {
+    "name": "stored",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/stored",
+    "origin_fingerprint": "1.3.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "moved",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/moved",
+    "origin_fingerprint": "1.0.0",
+    "origin_fingerprint_kind": "catalog_version"
+   },
+   {
+    "name": "twin-a",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "twin-b",
+    "version": "1.1.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/twin"
+   },
+   {
+    "name": "by-org",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "org_slug": "acme",
+    "catalog_slug": "tools",
+    "ap_name": "slugged"
+   },
+   {
+    "name": "nowhere",
+    "version": "1.0.0",
+    "origin": "upstream"
+   },
+   {
+    "name": "mine",
+    "version": "0.1.0",
+    "origin": "authored"
+   },
+   {
+    "name": "forked",
+    "version": "0.2.0",
+    "origin": "authored",
+    "upstream_kind": "fork",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   },
+   {
+    "name": "extended",
+    "version": "0.3.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "acme/tools/base@^1.0.0",
+    "upstream_version_at_link": "1.1.0"
+   },
+   {
+    "name": "child",
+    "version": "0.4.0",
+    "origin": "authored",
+    "upstream_kind": "extends",
+    "upstream_ref": "absent@^1.0.0",
+    "upstream_version_at_link": "1.0.0"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "⚠ ht layer is now ht plugin. The old spelling works for one release.\n+------------------------+--------------+--------------+------------------------------------------+\n| NAME                   | STATUS       | LOCAL        | MESSAGE                                  |\n+------------------------+--------------+--------------+------------------------------------------+\n| same                   | skipped      | 1.2.0        |                                          |\n+------------------------+--------------+--------------+------------------------------------------+\n\n1 plugin\n0 updated · 1 skipped · 0 failed\n",
+  "stderr": "",
+  "code": 0,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsame",
+    "accept": "*/*",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo"
+  ],
+  "note": "not in scope",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {},
+  "stdout": "+------------------------+--------------+--------------+-------------------------------------------+\n| NAME                   | STATUS       | LOCAL        | MESSAGE                                   |\n+------------------------+--------------+--------------+-------------------------------------------+\n| solo                   | failed       | 1.0.0        | Plugin acme/tools/solo is not in your ... |\n+------------------------+--------------+--------------+-------------------------------------------+\n\n1 plugin\n0 updated · 0 skipped · 1 failed\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "not in scope",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {},
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Plugin acme/tools/solo is not in your catalog scope.\\nConnect the org: ht plugin catalog connect org <slug>\\nConnect one lib: ht plugin catalog connect plugin acme/tools/solo\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a connected plugin",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedPlugins\":[\"acme/tools/solo\"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "plain",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a connected plugin of the default catalog",
+  "stub": {
+   "GET /api/public/plugins?catalog=default&limit=50&org=acme&selector=acme%2Fdefault%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"default\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/default/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedPlugins\":[\"acme/default/solo\"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Plugin acme/solo is not in your catalog scope.\\nConnect the org: ht plugin catalog connect org <slug>\\nConnect one lib: ht plugin catalog connect plugin acme/solo\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=default&limit=50&org=acme&selector=acme%2Fdefault%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/default/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "open",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=harnesstap-cloud&selector=harnesstap-cloud%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"harnesstap-cloud\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/harnesstap-cloud/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "harnesstap-cloud/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {},
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/harnesstap-cloud/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=harnesstap-cloud&selector=harnesstap-cloud%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/harnesstap-cloud/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|harnesstap-cloud/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "signed in",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/catalog/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "authorization": "Bearer fake-1",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-1",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a renewed token",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 401
+    },
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"}}}"
+    }
+   ],
+   "POST /api/cli/token/refresh": [
+    {
+     "body": "{\"access_token\":\"fake-2\",\"refresh_token\":\"fake-r2\"}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/catalog/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "authorization": "Bearer fake-1",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-1",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "POST /api/cli/token/refresh",
+    "accept": "*/*",
+    "type": "application/json",
+    "body": "{\"refresh_token\":\"fake-r1\"}"
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-2",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": "{\n  \"default_account\": \"me\",\n  \"accounts\": {\n    \"me\": {\n      \"cloudBaseUrl\": \"<root>\",\n      \"accessToken\": \"fake-2\",\n      \"refreshToken\": \"fake-r2\",\n      \"accessTokenExpiresAt\": <ts>\n    }\n  }\n}",
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a token that is not renewed",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 401
+    }
+   ],
+   "POST /api/cli/token/refresh": [
+    {
+     "status": 401
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to download acme/tools/solo: 401; sign in required to update this catalog plugin\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "authorization": "Bearer fake-1",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-1",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "POST /api/cli/token/refresh",
+    "accept": "*/*",
+    "type": "application/json",
+    "body": "{\"refresh_token\":\"fake-r1\"}"
+   }
+  ],
+  "after": {
+   "accounts": "{\n  \"default_account\": \"me\",\n  \"accounts\": {\n    \"me\": {\n      \"cloudBaseUrl\": \"<root>\"\n    }\n  }\n}",
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "not in the account's catalogs",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 404
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}",
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "authorization": "Bearer fake-1",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-1",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "not in the account's catalogs nor in scope",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 404
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Plugin acme/tools/solo is not in your catalog scope.\\nConnect the org: ht plugin catalog connect org <slug>\\nConnect one lib: ht plugin catalog connect plugin acme/tools/solo\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "authorization": "Bearer fake-1",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-1",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "refused",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 403,
+     "body": "no"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to download acme/tools/solo: 403\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "authorization": "Bearer fake-1",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-1",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "yanked for the account",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/catalog/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 410,
+     "body": "{\"error\":\"yanked\",\"reason\":\" Broken \"}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"acme/tools/solo@1.4.0 is yanked: Broken\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/catalog/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "authorization": "Bearer fake-1",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/catalog/acme/tools/solo/versions/1.4.0/package",
+    "authorization": "Bearer fake-1",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "not found",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 404
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Catalog package not found: acme/tools/solo@1.4.0\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "yanked {\"error\":\"yanked\",\"reason\":\"Bad build\"}",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 410,
+     "body": "{\"error\":\"yanked\",\"reason\":\"Bad build\"}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"acme/tools/solo@1.4.0 is yanked: Bad build\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "yanked {\"error\":\"yanked\"}",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 410,
+     "body": "{\"error\":\"yanked\"}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"acme/tools/solo@1.4.0 was yanked and is no longer installable.\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "yanked {\"error\":\"other\",\"reason\":\"x\"}",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 410,
+     "body": "{\"error\":\"other\",\"reason\":\"x\"}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"acme/tools/solo@1.4.0 was yanked and is no longer installable.\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "yanked ",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 410,
+     "body": ""
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"acme/tools/solo@1.4.0 was yanked and is no longer installable.\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo"
+  ],
+  "note": "a failed download",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 500
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "+------------------------+--------------+--------------+------------------------------------------+\n| NAME                   | STATUS       | LOCAL        | MESSAGE                                  |\n+------------------------+--------------+--------------+------------------------------------------+\n| solo                   | failed       | 1.0.0        | Failed to download acme/tools/solo: 500  |\n+------------------------+--------------+--------------+------------------------------------------+\n\n1 plugin\n0 updated · 0 skipped · 1 failed\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a failed download",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "status": 500
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to download acme/tools/solo: 500\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "another schema",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"x\",\"files\":{}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema x; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a list",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "[]"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package must be a JSON object\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "no manifest",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a path outside",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"../x\":{\"encoding\":\"utf8\",\"content\":\"x\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "another version in the package",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.3.9\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/a/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: a\\ndescription: About a\\n---\\nnew\\n\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "held",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "no resources",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   },
+   {
+    "name": "other",
+    "version": "1.0.0",
+    "origin": "authored"
+   }
+  ],
+  "resources": [
+   {
+    "type": "skill",
+    "name": "kept",
+    "content": "old",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "dropped",
+    "content": "old",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "rule",
+    "name": "linked",
+    "namespace": "solo",
+    "content": "old",
+    "origin_kind": "marketplace_link",
+    "origin_ref": "acme/tools/solo",
+    "plugins": [
+     0
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "shared",
+    "content": "old",
+    "plugins": [
+     0,
+     1
+    ]
+   },
+   {
+    "type": "skill",
+    "name": "apart",
+    "content": "old",
+    "plugins": []
+   }
+  ],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||",
+    "other|1.0.0|||"
+   ],
+   "resources": [
+    "rule|linked|solo||manual|marketplace_link|acme/tools/solo|{}|h2",
+    "skill|apart|||manual|local_snapshot||{}|h4",
+    "skill|dropped|||manual|local_snapshot||{}|h1",
+    "skill|kept|||manual|local_snapshot||{}|h0",
+    "skill|shared|||manual|local_snapshot||{}|h3"
+   ],
+   "attached": [
+    "solo|skill|kept||0|all",
+    "solo|skill|dropped||1|all",
+    "solo|rule|linked|solo|2|all",
+    "solo|skill|shared||3|all",
+    "other|skill|shared||3|all"
+   ],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "frozen",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a frozen cut of that version",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "body": "{\"plugins\":[{\"orgSlug\":\"acme\",\"catalogSlug\":\"tools\",\"slug\":\"solo\",\"latestVersion\":\"1.4.0\"}],\"nextCursor\":null}"
+    }
+   ],
+   "GET /api/public/acme/tools/solo/versions/1.4.0/package": [
+    {
+     "body": "{\"schema\":\"https://harnesstap.com/schemas/ap-package/v1\",\"files\":{\"plugin.json\":{\"encoding\":\"utf8\",\"content\":\"{\\\"name\\\":\\\"solo\\\",\\\"version\\\":\\\"1.4.0\\\",\\\"description\\\":\\\"One\\\"}\"},\"skills/kept/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: kept\\ndescription: About kept\\n---\\nnew\\n\"},\"skills/added/SKILL.md\":{\"encoding\":\"utf8\",\"content\":\"---\\nname: added\\ndescription: About added\\n---\\nnew\\n\"}}}"
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   },
+   {
+    "name": "solo",
+    "version": "1.4.0",
+    "origin": "catalog",
+    "frozen_at": "2026-01-01"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"<root>/api/public/acme/tools/solo/versions/1.4.0/package declares schema https://harnesstap.com/schemas/ap-package/v1; expected urn:harnesstap:ap-package:v1\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   },
+   {
+    "request": "GET /api/public/acme/tools/solo/versions/1.4.0/package",
+    "accept": "application/vnd.harnesstap.ap-package+json",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||",
+    "solo|1.4.0|||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a list that fails",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "status": 503
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 503\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
+  "library": "one",
+  "args": [
+   "plugin",
+   "update",
+   "solo",
+   "--format",
+   "json"
+  ],
+  "note": "a list that needs an account",
+  "stub": {
+   "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo": [
+    {
+     "status": 401
+    }
+   ]
+  },
+  "plugins": [
+   {
+    "name": "solo",
+    "version": "1.0.0",
+    "origin": "catalog",
+    "origin_locator": "acme/tools/solo"
+   }
+  ],
+  "resources": [],
+  "before": {
+   "config": "{\"catalog\":{\"connectedOrgs\":[\"Acme \"]}}"
+  },
+  "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"status\": \"failed\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 401; sign in required to check this catalog plugin\"\n    }\n  ],\n  \"summary\": {\n    \"updated\": 0,\n    \"skipped\": 0,\n    \"failed\": 1\n  }\n}\n",
+  "stderr": "",
+  "code": 1,
+  "requests": [
+   {
+    "request": "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo",
+    "accept": "*/*",
+    "body": ""
+   }
+  ],
+  "after": {
+   "accounts": null,
+   "cache": null,
+   "plugins": [
+    "solo|1.0.0|acme/tools/solo||"
+   ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
+   "checks": [],
+   "notifications": []
+  }
+ },
+ {
   "library": "empty",
   "args": [
    "plugin",
@@ -7,6 +2916,7 @@
   ],
   "stub": {},
   "plugins": [],
+  "resources": [],
   "before": {},
   "stdout": "No syncable working heads.\n",
   "stderr": "",
@@ -16,6 +2926,9 @@
    "accounts": null,
    "cache": null,
    "plugins": [],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [],
    "notifications": []
   }
@@ -30,6 +2943,7 @@
   ],
   "stub": {},
   "plugins": [],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [],\n  \"upstream\": []\n}\n",
   "stderr": "",
@@ -39,6 +2953,9 @@
    "accounts": null,
    "cache": null,
    "plugins": [],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [],
    "notifications": []
   }
@@ -173,6 +3090,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| nowhere                |                              | unknown      | 1.0.0        |            |\n+------------------------+------------------------------+--------------+--------------+------------+\n| by-org                 | acme/tools/slugged           | current      | 1.0.0        | 1.0.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n| moved                  | acme/tools/moved             | outdated     | 1.0.0        | 2.0.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n| older                  | acme/tools/older             | outdated     | 1.0.0        | 1.2.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n| same                   | acme/tools/same              | current      | 1.2.0        | 1.2.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n| stored                 | acme/tools/stored            | current      | 1.0.0        | 1.3.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n| twin-b                 | acme/tools/twin              | current      | 1.1.0        | 1.1.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n| twin-a                 | acme/tools/twin              | current      | 1.0.0        |            |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n8 plugins\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE         |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| by-org             | acme/tools/slugged@^1.0.0      | unpublished | 1.0.0    | acme/tools/slu... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| child              | absent@^1.0.0                  | unpublished | 1.0.0    | absent is not ... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| extended           | acme/tools/base@^1.0.0         | major       | 1.1.0    | 2.0.0 (major)     |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| forked             | acme/tools/base@^1.0.0         | update      | 1.0.0    | 1.1.0             |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| moved              | acme/tools/moved@^1.0.0        | unpublished | 1.0.0    | acme/tools/mov... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| older              | acme/tools/older@^1.0.0        | update      | 1.0.0    | 1.2.0             |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| same               | acme/tools/same@^1.2.0         | unpublished | 1.2.0    | acme/tools/sam... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| stored             | acme/tools/stored@^1.0.0       | unpublished | 1.0.0    | acme/tools/sto... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| twin-a             | acme/tools/twin@^1.0.0         | unpublished | 1.0.0    | acme/tools/twi... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| twin-b             | acme/tools/twin@^1.1.0         | unpublished | 1.1.0    | acme/tools/twi... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n\n10 upstream links. A major version is never installed automatically.\n",
   "stderr": "",
@@ -219,19 +3137,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/slugged\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/base\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/moved\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/older\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/same\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"constraint\\\":\\\"^1.2.0\\\"},{\\\"ref\\\":\\\"acme/tools/stored\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.1.0\\\",\\\"constraint\\\":\\\"^1.1.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same|1.2.0|catalog_version",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin|1.1.0|catalog_version",
-    "by-org|acme/tools/slugged|1.0.0|catalog_version",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin|1.1.0|catalog_version",
+    "by-org|1.0.0|acme/tools/slugged|1.0.0|catalog_version",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "by-org|acme/tools/slugged@^1.0.0|1.0.0|||unpublished||acme/tools/slugged is not published.",
     "child|absent@^1.0.0|1.0.0|||unpublished||absent is not in the Library.",
@@ -383,6 +3304,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000007\",\n      \"name\": \"nowhere\",\n      \"origin_locator\": \"\",\n      \"status\": \"unknown\",\n      \"local_version\": \"1.0.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000006\",\n      \"name\": \"by-org\",\n      \"origin_locator\": \"acme/tools/slugged\",\n      \"status\": \"current\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.0.0\",\n      \"origin_fingerprint\": \"1.0.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000003\",\n      \"name\": \"moved\",\n      \"origin_locator\": \"acme/tools/moved\",\n      \"status\": \"outdated\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"2.0.0\",\n      \"origin_fingerprint\": \"2.0.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"older\",\n      \"origin_locator\": \"acme/tools/older\",\n      \"status\": \"outdated\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.2.0\",\n      \"origin_fingerprint\": \"1.2.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000001\",\n      \"name\": \"same\",\n      \"origin_locator\": \"acme/tools/same\",\n      \"status\": \"current\",\n      \"local_version\": \"1.2.0\",\n      \"origin_version\": \"1.2.0\",\n      \"origin_fingerprint\": \"1.2.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000002\",\n      \"name\": \"stored\",\n      \"origin_locator\": \"acme/tools/stored\",\n      \"status\": \"current\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.3.0\",\n      \"origin_fingerprint\": \"1.3.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000005\",\n      \"name\": \"twin-b\",\n      \"origin_locator\": \"acme/tools/twin\",\n      \"status\": \"current\",\n      \"local_version\": \"1.1.0\",\n      \"origin_version\": \"1.1.0\",\n      \"origin_fingerprint\": \"1.1.0\"\n    },\n    {\n      \"plugin_id\": \"P0000000000000000000000004\",\n      \"name\": \"twin-a\",\n      \"origin_locator\": \"acme/tools/twin\",\n      \"status\": \"current\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"another working head owns this origin\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"by-org\",\n      \"ref\": \"acme/tools/slugged@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/slugged is not published.\"\n    },\n    {\n      \"plugin_name\": \"child\",\n      \"ref\": \"absent@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"absent is not in the Library.\"\n    },\n    {\n      \"plugin_name\": \"extended\",\n      \"ref\": \"acme/tools/base@^1.0.0\",\n      \"local_version\": \"1.1.0\",\n      \"latest_in_range\": \"1.1.0\",\n      \"latest_major\": \"2.0.0\",\n      \"status\": \"major\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    },\n    {\n      \"plugin_name\": \"forked\",\n      \"ref\": \"acme/tools/base@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"1.1.0\",\n      \"latest_major\": \"2.0.0\",\n      \"status\": \"update\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    },\n    {\n      \"plugin_name\": \"moved\",\n      \"ref\": \"acme/tools/moved@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/moved is not published.\"\n    },\n    {\n      \"plugin_name\": \"older\",\n      \"ref\": \"acme/tools/older@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"1.2.0\",\n      \"latest_major\": \"\",\n      \"status\": \"update\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    },\n    {\n      \"plugin_name\": \"same\",\n      \"ref\": \"acme/tools/same@^1.2.0\",\n      \"local_version\": \"1.2.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/same is not published.\"\n    },\n    {\n      \"plugin_name\": \"stored\",\n      \"ref\": \"acme/tools/stored@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/stored is not published.\"\n    },\n    {\n      \"plugin_name\": \"twin-a\",\n      \"ref\": \"acme/tools/twin@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/twin is not published.\"\n    },\n    {\n      \"plugin_name\": \"twin-b\",\n      \"ref\": \"acme/tools/twin@^1.1.0\",\n      \"local_version\": \"1.1.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/twin is not published.\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -429,19 +3351,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/slugged\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/base\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/moved\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/older\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/same\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"constraint\\\":\\\"^1.2.0\\\"},{\\\"ref\\\":\\\"acme/tools/stored\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.1.0\\\",\\\"constraint\\\":\\\"^1.1.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same|1.2.0|catalog_version",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin|1.1.0|catalog_version",
-    "by-org|acme/tools/slugged|1.0.0|catalog_version",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin|1.1.0|catalog_version",
+    "by-org|1.0.0|acme/tools/slugged|1.0.0|catalog_version",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "by-org|acme/tools/slugged@^1.0.0|1.0.0|||unpublished||acme/tools/slugged is not published.",
     "child|absent@^1.0.0|1.0.0|||unpublished||absent is not in the Library.",
@@ -592,6 +3517,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| older                  | acme/tools/older             | outdated     | 1.0.0        | 1.2.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n+--------------------+--------------------------------+-------------+----------+------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE        |\n+--------------------+--------------------------------+-------------+----------+------------------+\n| older              | acme/tools/older@^1.0.0        | update      | 1.0.0    | 1.2.0            |\n+--------------------+--------------------------------+-------------+----------+------------------+\n\n1 upstream link\n",
   "stderr": "",
@@ -613,19 +3539,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/older\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "older|acme/tools/older@^1.0.0|1.0.0|1.2.0||update||"
    ],
@@ -767,6 +3696,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"older\",\n      \"origin_locator\": \"acme/tools/older\",\n      \"status\": \"outdated\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.2.0\",\n      \"origin_fingerprint\": \"1.2.0\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"older\",\n      \"ref\": \"acme/tools/older@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"1.2.0\",\n      \"latest_major\": \"\",\n      \"status\": \"update\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -788,19 +3718,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/older\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "older|acme/tools/older@^1.0.0|1.0.0|1.2.0||update||"
    ],
@@ -910,6 +3843,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| twin-a                 | acme/tools/twin              | current      | 1.0.0        |            |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE         |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| twin-a             | acme/tools/twin@^1.0.0         | unpublished | 1.0.0    | acme/tools/twi... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n\n1 upstream link\n",
   "stderr": "",
@@ -926,19 +3860,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "twin-a|acme/tools/twin@^1.0.0|1.0.0|||unpublished||acme/tools/twin is not published."
    ],
@@ -1048,6 +3985,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000004\",\n      \"name\": \"twin-a\",\n      \"origin_locator\": \"acme/tools/twin\",\n      \"status\": \"current\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"another working head owns this origin\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"twin-a\",\n      \"ref\": \"acme/tools/twin@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/twin is not published.\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -1064,19 +4002,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "twin-a|acme/tools/twin@^1.0.0|1.0.0|||unpublished||acme/tools/twin is not published."
    ],
@@ -1184,6 +4125,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| forked                 |                              | unknown      | 0.2.0        |            |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n+--------------------+--------------------------------+-------------+----------+------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE        |\n+--------------------+--------------------------------+-------------+----------+------------------+\n| forked             | acme/tools/base@^1.0.0         | update      | 1.0.0    | 1.1.0            |\n+--------------------+--------------------------------+-------------+----------+------------------+\n\n1 upstream link\n",
   "stderr": "",
@@ -1200,19 +4142,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/base\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "forked|acme/tools/base@^1.0.0|1.0.0|1.1.0|2.0.0|update||"
    ],
@@ -1313,6 +4258,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| mine                   |                              | unknown      | 0.1.0        |            |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n",
   "stderr": "",
@@ -1322,19 +4268,22 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [],
    "notifications": []
   }
@@ -1470,6 +4419,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "⚠ ht layer is now ht plugin. The old spelling works for one release.\n+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| older                  | acme/tools/older             | outdated     | 1.0.0        | 1.2.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n+--------------------+--------------------------------+-------------+----------+------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE        |\n+--------------------+--------------------------------+-------------+----------+------------------+\n| older              | acme/tools/older@^1.0.0        | update      | 1.0.0    | 1.2.0            |\n+--------------------+--------------------------------+-------------+----------+------------------+\n\n1 upstream link\n",
   "stderr": "",
@@ -1491,19 +4441,22 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/older\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "older|acme/tools/older@^1.0.0|1.0.0|1.2.0||update||"
    ],
@@ -1604,6 +4557,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "",
   "stderr": "Error: Plugin not found: nobody.\n",
@@ -1613,19 +4567,22 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same||",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin||",
-    "by-org|||",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same||",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin||",
+    "by-org|1.0.0|||",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [],
    "notifications": []
   }
@@ -1760,6 +4717,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
   },
@@ -1815,19 +4773,22 @@
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
    "cache": "{\"<root>\\nauth\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/slugged\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/base\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/moved\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/older\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/same\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"constraint\\\":\\\"^1.2.0\\\"},{\\\"ref\\\":\\\"acme/tools/stored\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.1.0\\\",\\\"constraint\\\":\\\"^1.1.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same|1.2.0|catalog_version",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin|1.1.0|catalog_version",
-    "by-org|acme/tools/slugged|1.0.0|catalog_version",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin|1.1.0|catalog_version",
+    "by-org|1.0.0|acme/tools/slugged|1.0.0|catalog_version",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "by-org|acme/tools/slugged@^1.0.0|1.0.0|||unpublished||acme/tools/slugged is not published.",
     "child|absent@^1.0.0|1.0.0|||unpublished||absent is not in the Library.",
@@ -1979,6 +4940,7 @@
     "upstream_version_at_link": "1.0.0"
    }
   ],
+  "resources": [],
   "before": {
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
   },
@@ -2034,19 +4996,22 @@
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
    "cache": "{\"<root>\\nauth\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/slugged\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/base\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/moved\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/older\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/same\\\",\\\"version\\\":\\\"1.2.0\\\",\\\"constraint\\\":\\\"^1.2.0\\\"},{\\\"ref\\\":\\\"acme/tools/stored\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/twin\\\",\\\"version\\\":\\\"1.1.0\\\",\\\"constraint\\\":\\\"^1.1.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/older\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.2.0\"},{\"ref\":\"acme/tools/base\",\"latest_in_range\":\"1.1.0\",\"latest_major\":\"2.0.0\"}]}}",
    "plugins": [
-    "older|acme/tools/older||",
-    "same|acme/tools/same|1.2.0|catalog_version",
-    "stored|acme/tools/stored|1.3.0|catalog_version",
-    "moved|acme/tools/moved|1.0.0|catalog_version",
-    "twin-a|acme/tools/twin||",
-    "twin-b|acme/tools/twin|1.1.0|catalog_version",
-    "by-org|acme/tools/slugged|1.0.0|catalog_version",
-    "nowhere|||",
-    "mine|||",
-    "forked|||",
-    "extended|||",
-    "child|||"
+    "older|1.0.0|acme/tools/older||",
+    "same|1.2.0|acme/tools/same|1.2.0|catalog_version",
+    "stored|1.0.0|acme/tools/stored|1.3.0|catalog_version",
+    "moved|1.0.0|acme/tools/moved|1.0.0|catalog_version",
+    "twin-a|1.0.0|acme/tools/twin||",
+    "twin-b|1.1.0|acme/tools/twin|1.1.0|catalog_version",
+    "by-org|1.0.0|acme/tools/slugged|1.0.0|catalog_version",
+    "nowhere|1.0.0|||",
+    "mine|0.1.0|||",
+    "forked|0.2.0|||",
+    "extended|0.3.0|||",
+    "child|0.4.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "by-org|acme/tools/slugged@^1.0.0|1.0.0|||unpublished||acme/tools/slugged is not published.",
     "child|absent@^1.0.0|1.0.0|||unpublished||absent is not in the Library.",
@@ -2124,6 +5089,7 @@
     "upstream_version_at_link": ""
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "No syncable working heads.\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE         |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| any                | acme/tools/any@nonsense        | update      |          | 0.0.1             |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| gone               | acme/tools/gone@^1.0.0         | unpublished | 1.0.0    | acme/tools/gon... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| major              | acme/tools/major@^1.0.0        | major       | 1.0.0    | 3.0.0 (major)     |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| minor              | acme/tools/minor@^1.0.0        | update      | 1.0.0    | 1.5.0             |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| yanked             | acme/tools/yanked@^1.0.0       | current     | 1.0.0    |                   |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n\n5 upstream links. A major version is never installed automatically.\n",
   "stderr": "",
@@ -2140,12 +5106,15 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/any\\\",\\\"version\\\":\\\"\\\",\\\"constraint\\\":\\\"*\\\"},{\\\"ref\\\":\\\"acme/tools/gone\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/major\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/minor\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/yanked\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/minor\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.5.0\",\"latest_major\":\"2.0.0\"},{\"ref\":\"acme/tools/major\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.0.0\",\"latest_major\":\"3.0.0\"},{\"ref\":\"acme/tools/yanked\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.9.0\",\"latest_in_range_yanked\":true},{\"ref\":\"acme/tools/gone\",\"constraint\":\"^9.0.0\",\"latest_in_range\":\"9.0.0\"},{\"ref\":\"acme/tools/any\",\"latest_in_range\":\"0.0.1\",\"latest_major\":\"not-a-version\"}]}}",
    "plugins": [
-    "minor|||",
-    "major|||",
-    "yanked|||",
-    "gone|||",
-    "any|||"
+    "minor|0.1.0|||",
+    "major|0.1.0|||",
+    "yanked|0.1.0|||",
+    "gone|0.1.0|||",
+    "any|0.1.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "any|acme/tools/any@nonsense||0.0.1||update||",
     "gone|acme/tools/gone@^1.0.0|1.0.0|||unpublished||acme/tools/gone is not published.",
@@ -2220,6 +5189,7 @@
     "upstream_version_at_link": ""
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"any\",\n      \"ref\": \"acme/tools/any@nonsense\",\n      \"local_version\": \"\",\n      \"latest_in_range\": \"0.0.1\",\n      \"latest_major\": \"\",\n      \"status\": \"update\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    },\n    {\n      \"plugin_name\": \"gone\",\n      \"ref\": \"acme/tools/gone@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/gone is not published.\"\n    },\n    {\n      \"plugin_name\": \"major\",\n      \"ref\": \"acme/tools/major@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"1.0.0\",\n      \"latest_major\": \"3.0.0\",\n      \"status\": \"major\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    },\n    {\n      \"plugin_name\": \"minor\",\n      \"ref\": \"acme/tools/minor@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"1.5.0\",\n      \"latest_major\": \"2.0.0\",\n      \"status\": \"update\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    },\n    {\n      \"plugin_name\": \"yanked\",\n      \"ref\": \"acme/tools/yanked@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"current\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -2236,12 +5206,15 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/any\\\",\\\"version\\\":\\\"\\\",\\\"constraint\\\":\\\"*\\\"},{\\\"ref\\\":\\\"acme/tools/gone\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/major\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/minor\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"},{\\\"ref\\\":\\\"acme/tools/yanked\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/minor\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.5.0\",\"latest_major\":\"2.0.0\"},{\"ref\":\"acme/tools/major\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.0.0\",\"latest_major\":\"3.0.0\"},{\"ref\":\"acme/tools/yanked\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.9.0\",\"latest_in_range_yanked\":true},{\"ref\":\"acme/tools/gone\",\"constraint\":\"^9.0.0\",\"latest_in_range\":\"9.0.0\"},{\"ref\":\"acme/tools/any\",\"latest_in_range\":\"0.0.1\",\"latest_major\":\"not-a-version\"}]}}",
    "plugins": [
-    "minor|||",
-    "major|||",
-    "yanked|||",
-    "gone|||",
-    "any|||"
+    "minor|0.1.0|||",
+    "major|0.1.0|||",
+    "yanked|0.1.0|||",
+    "gone|0.1.0|||",
+    "any|0.1.0|||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "any|acme/tools/any@nonsense||0.0.1||update||",
     "gone|acme/tools/gone@^1.0.0|1.0.0|||unpublished||acme/tools/gone is not published.",
@@ -2291,6 +5264,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| solo                   | acme/tools/solo              | outdated     | 1.0.0        | 1.4.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n+--------------------+--------------------------------+-------------+----------+------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE        |\n+--------------------+--------------------------------+-------------+----------+------------------+\n| solo               | acme/tools/solo@^1.0.0         | update      | 1.0.0    | 1.4.0            |\n+--------------------+--------------------------------+-------------+----------+------------------+\n\n1 upstream link\n",
   "stderr": "",
@@ -2317,8 +5291,11 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.4.0\",\"latest_major\":null}]}}",
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.4.0||update||"
    ],
@@ -2365,6 +5342,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
   },
@@ -2402,8 +5380,11 @@
    "accounts": "{\n  \"default_account\": \"me\",\n  \"accounts\": {\n    \"me\": {\n      \"cloudBaseUrl\": \"<root>\",\n      \"accessToken\": \"fake-2\",\n      \"refreshToken\": \"fake-r2\",\n      \"accessTokenExpiresAt\": <ts>\n    }\n  }\n}",
    "cache": "{\"<root>\\nauth\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.4.0\",\"latest_major\":null}]}}",
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.4.0||update||"
    ],
@@ -2449,6 +5430,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
   },
@@ -2479,8 +5461,11 @@
    "accounts": "{\n  \"default_account\": \"me\",\n  \"accounts\": {\n    \"me\": {\n      \"cloudBaseUrl\": \"<root>\"\n    }\n  }\n}",
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.4.0\",\"latest_major\":null}]}}",
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.4.0||update||"
    ],
@@ -2519,6 +5504,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}"
   },
@@ -2544,8 +5530,11 @@
    "accounts": "{\"default_account\":\"me\",\"accounts\":{\"me\":{\"cloudBaseUrl\":\"<root>\",\"accessToken\":\"fake-1\",\"refreshToken\":\"fake-r1\"}}}",
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 401 Token expired"
    ],
@@ -2580,6 +5569,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| solo                   | acme/tools/solo              | outdated     | 1.0.0        | 1.4.0      |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n+--------------------+--------------------------------+-------------+----------+------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE        |\n+--------------------+--------------------------------+-------------+----------+------------------+\n| solo               | acme/tools/solo@^1.0.0         | update      | 1.0.0    | 1.4.0            |\n+--------------------+--------------------------------+-------------+----------+------------------+\n\n1 upstream link\n",
   "stderr": "",
@@ -2606,8 +5596,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.4.0||update||"
    ],
@@ -2646,6 +5639,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"outdated\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.4.0\",\n      \"origin_fingerprint\": \"1.4.0\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"1.4.0\",\n      \"latest_major\": \"\",\n      \"status\": \"update\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -2672,8 +5666,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.4.0||update||"
    ],
@@ -2711,6 +5708,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Catalog plugin not found: acme/tools/solo\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/solo is not published.\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -2737,8 +5735,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unpublished||acme/tools/solo is not published."
    ],
@@ -2778,6 +5779,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 501\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Failed to list public plugins: 501\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -2804,8 +5806,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Failed to list public plugins: 501"
    ],
@@ -2847,6 +5852,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "+------------------------+------------------------------+--------------+--------------+------------+\n| NAME                   | ORIGIN                       | STATUS       | LOCAL        | ORIGIN REF |\n+------------------------+------------------------------+--------------+--------------+------------+\n| solo                   | acme/tools/solo              | error        | 1.0.0        |            |\n+------------------------+------------------------------+--------------+--------------+------------+\n\n1 plugin\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| NAME               | UPSTREAM                       | STATUS      | LOCAL    | AVAILABLE         |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n| solo               | acme/tools/solo@^1.0.0         | unreachable | 1.0.0    | Cloud answered... |\n+--------------------+--------------------------------+-------------+----------+-------------------+\n\n1 upstream link\n",
   "stderr": "",
@@ -2868,8 +5874,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 500 (request r-9)"
    ],
@@ -2909,6 +5918,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 403\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud answered 403 No access (request r-1)\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -2930,8 +5940,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 403 No access (request r-1)"
    ],
@@ -2971,6 +5984,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 403\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud answered 403 bad\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -2992,8 +6006,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 403 bad"
    ],
@@ -3033,6 +6050,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 403\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud answered 403 Later (request r-2)\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3054,8 +6072,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 403 Later (request r-2)"
    ],
@@ -3095,6 +6116,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 403\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud answered 403\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3116,8 +6138,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 403"
    ],
@@ -3157,6 +6182,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 403\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud answered 403\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3178,8 +6204,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 403"
    ],
@@ -3219,6 +6248,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 404\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud could not find the catalog for this check.\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3240,8 +6270,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud could not find the catalog for this check."
    ],
@@ -3281,6 +6314,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 404\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud could not find the catalog for this check: acme/tools\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3302,8 +6336,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud could not find the catalog for this check: acme/tools"
    ],
@@ -3343,6 +6380,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 404\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud could not find what this check asked for: x (request r-3)\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3364,8 +6402,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud could not find what this check asked for: x (request r-3)"
    ],
@@ -3405,6 +6446,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"error\",\n      \"local_version\": \"1.0.0\",\n      \"message\": \"Failed to list public plugins: 404\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud could not find what this check asked for.\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3426,8 +6468,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud could not find what this check asked for."
    ],
@@ -3463,6 +6508,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"outdated\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.4.0\",\n      \"origin_fingerprint\": \"1.4.0\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unpublished\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"acme/tools/solo is not published.\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3484,8 +6530,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unpublished||acme/tools/solo is not published."
    ],
@@ -3521,6 +6570,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {
    "cache": "{\"older\":{\"etag\":\"x\",\"items\":[]},\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e0\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.4.0\"}]}}"
   },
@@ -3545,8 +6595,11 @@
    "accounts": null,
    "cache": "{\"older\":{\"etag\":\"x\",\"items\":[]},\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e0\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.4.0\"}]}}",
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.4.0||update||"
    ],
@@ -3587,6 +6640,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {
    "cache": "{\"older\":{\"etag\":\"x\",\"items\":[]},\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e0\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.4.0\"}]}}"
   },
@@ -3611,8 +6665,11 @@
    "accounts": null,
    "cache": "{\"older\":{\"etag\":\"x\",\"items\":[]},\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.5.0\",\"latest_major\":null}]}}",
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.5.0||update||"
    ],
@@ -3650,6 +6707,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"outdated\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.4.0\",\n      \"origin_fingerprint\": \"1.4.0\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"\",\n      \"latest_major\": \"\",\n      \"status\": \"unreachable\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"Cloud answered 304\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3671,8 +6729,11 @@
    "accounts": null,
    "cache": null,
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|||unreachable||Cloud answered 304"
    ],
@@ -3711,6 +6772,7 @@
     "origin_locator": "acme/tools/solo"
    }
   ],
+  "resources": [],
   "before": {},
   "stdout": "{\n  \"results\": [\n    {\n      \"plugin_id\": \"P0000000000000000000000000\",\n      \"name\": \"solo\",\n      \"origin_locator\": \"acme/tools/solo\",\n      \"status\": \"outdated\",\n      \"local_version\": \"1.0.0\",\n      \"origin_version\": \"1.4.0\",\n      \"origin_fingerprint\": \"1.4.0\"\n    }\n  ],\n  \"upstream\": [\n    {\n      \"plugin_name\": \"solo\",\n      \"ref\": \"acme/tools/solo@^1.0.0\",\n      \"local_version\": \"1.0.0\",\n      \"latest_in_range\": \"1.4.0\",\n      \"latest_major\": \"\",\n      \"status\": \"update\",\n      \"checked_at\": \"<ts>\",\n      \"dismissed_version\": \"\",\n      \"message\": \"\"\n    }\n  ]\n}\n",
   "stderr": "",
@@ -3732,8 +6794,11 @@
    "accounts": null,
    "cache": "{\"<root>\\npublic\\n{\\\"selectors\\\":[{\\\"ref\\\":\\\"acme/tools/solo\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"constraint\\\":\\\"^1.0.0\\\"}]}\":{\"etag\":\"\\\"e1\\\"\",\"items\":[{\"ref\":\"acme/tools/solo\",\"constraint\":\"^1.0.0\",\"latest_in_range\":\"1.4.0\",\"latest_major\":null}]}}",
    "plugins": [
-    "solo|acme/tools/solo||"
+    "solo|1.0.0|acme/tools/solo||"
    ],
+   "resources": [],
+   "attached": [],
+   "lock": null,
    "checks": [
     "solo|acme/tools/solo@^1.0.0|1.0.0|1.4.0||update||"
    ],

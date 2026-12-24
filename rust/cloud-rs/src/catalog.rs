@@ -1,5 +1,5 @@
-//! What the catalog says about published plugins: `fetchCatalogPlugin`
-//! (`src/services/catalog-client.ts`) and `defaultFetchUpstreamLatest`
+//! What the catalog says about published plugins, and their packages: `fetchCatalogPlugin` and
+//! `downloadCatalogPackage` (`src/services/catalog-client.ts`), and `defaultFetchUpstreamLatest`
 //! (`src/services/upstream-check.ts`), over [`crate::client`] and [`crate::account`].
 //!
 //! [`Catalog::open`] is the only call that hands back. A lookup always ends in an answer or a
@@ -7,12 +7,17 @@
 
 use std::path::Path;
 
+use emit_rs::js::trim;
 use emit_rs::json::stringify;
 use serde_json::{Map, Value, json};
 
 use crate::account::{Account, Run, ensure, force_refresh};
-use crate::client::{Answer, Failure, Method, Request, Token, send};
-use crate::{ListOptions, node_fetch_differs, public_plugins_url, search_params};
+use crate::client::{
+    AP_PACKAGE_MEDIA_TYPE, Answer, Failure, MAX_PACKAGE_BYTES, Method, Request, Token, send,
+};
+use crate::{
+    ListOptions, encode_uri_component, node_fetch_differs, public_plugins_url, search_params,
+};
 
 /// `CATALOG_LIST_TIMEOUT_MESSAGE`.
 const TIMEOUT_MESSAGE: &str =
@@ -42,6 +47,15 @@ pub enum Latest {
     Versions(Vec<String>),
     Unpublished(String),
     Unreachable(String),
+}
+
+/// A package as the catalog gives it, unread.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Package {
+    /// The text of its envelope.
+    pub text: String,
+    /// Where it came from, for messages.
+    pub url: String,
 }
 
 /// The catalog of a run, with the default account when it is signed in.
@@ -153,16 +167,88 @@ impl<'a> Catalog<'a> {
         self.send(&request)
     }
 
+    /// [`Catalog::send_plain`] with `formatCatalogRequestError`.
     fn send(&self, request: &Request) -> Result<Answer, String> {
-        send(request, self.run.cli_version, self.run.env).map_err(|failure| match failure {
-            // formatCatalogRequestError
-            Failure::Failed(m) if m.starts_with("Request timed out after") => {
-                TIMEOUT_MESSAGE.to_owned()
+        self.send_plain(request).map_err(|message| {
+            if message.starts_with("Request timed out after") {
+                return TIMEOUT_MESSAGE.to_owned();
             }
-            Failure::Failed(message) => message,
-            // `open` has looked at the same environment.
-            Failure::Unsent => "The catalog request could not be sent".to_owned(),
+            message
         })
+    }
+
+    fn send_plain(&self, request: &Request) -> Result<Answer, String> {
+        send(request, self.run.cli_version, self.run.env).map_err(plain)
+    }
+
+    /// `downloadCatalogPackage(...)` of `[org, catalog, slug]`. `in_scope`: whether the user's
+    /// catalogs include the plugin, without which only a signed-in user may ask for it.
+    pub fn download(
+        &mut self,
+        plugin: [&str; 3],
+        version: &str,
+        in_scope: bool,
+    ) -> Result<Package, String> {
+        let [org, catalog, slug] = plugin;
+        let signed_in = self.account.as_ref().map_err(Clone::clone)?.is_some();
+        // formatPublishedSelector
+        let short = match catalog {
+            "default" => format!("{org}/{slug}"),
+            _ => format!("{org}/{catalog}/{slug}"),
+        };
+        // formatOutOfScopeMessage
+        let outside = || {
+            Err(format!(
+                "Plugin {short} is not in your catalog scope.\nConnect the org: ht plugin catalog connect org <slug>\nConnect one lib: ht plugin catalog connect plugin {short}"
+            ))
+        };
+        if !in_scope && !signed_in {
+            return outside();
+        }
+        let name = format!("{org}/{catalog}/{slug}");
+        // A URL drops these segments, and the request would go to another address.
+        if [org, catalog, slug, version]
+            .iter()
+            .any(|part| matches!(*part, "" | "." | ".."))
+        {
+            return Err(format!("Not a plugin of a catalog: {name}@{version}"));
+        }
+        let path = [org, catalog, slug].map(encode_uri_component).join("/");
+        let path = format!("{path}/versions/{}/package", encode_uri_component(version));
+        if signed_in {
+            let url = format!("{}/api/catalog/{path}", self.root);
+            let mut answer = self.package(&url, true)?;
+            if answer.status == 401
+                && let Some(account) =
+                    force_refresh(self.accounts, None, &self.run).map_err(plain)?
+            {
+                self.account = Ok(Some(account));
+                answer = self.package(&url, true)?;
+            }
+            if answer.status != 404 {
+                return read_package(&answer, url, &name, version);
+            }
+            if !in_scope {
+                return outside();
+            }
+        }
+        let url = format!("{}/api/public/{path}", self.root);
+        let answer = self.package(&url, false)?;
+        if answer.status == 404 {
+            return Err(format!("Catalog package not found: {name}@{version}"));
+        }
+        read_package(&answer, url, &name, version)
+    }
+
+    fn package(&self, url: &str, signed_in: bool) -> Result<Answer, String> {
+        let account = self.account.as_ref().map_err(Clone::clone)?;
+        let request = Request {
+            accept: Some(AP_PACKAGE_MEDIA_TYPE),
+            token: account.as_ref().filter(|_| signed_in).map(token),
+            limit: MAX_PACKAGE_BYTES,
+            ..Request::new(Method::Get, url)
+        };
+        self.send_plain(&request)
     }
 
     /// `defaultFetchUpstreamLatest(queries)`: one answer per query, in order, and the text of
@@ -260,6 +346,41 @@ impl<'a> Catalog<'a> {
             Err(message) => Latest::Unreachable(message),
         }
     }
+}
+
+fn plain(failure: Failure) -> String {
+    match failure {
+        Failure::Failed(message) => message,
+        // `open` has looked at the same environment and accounts.
+        Failure::Unsent => "The catalog request could not be sent".to_owned(),
+    }
+}
+
+/// `throwIfCatalogPackageYanked`, then the text of a package.
+fn read_package(
+    answer: &Answer,
+    url: String,
+    name: &str,
+    version: &str,
+) -> Result<Package, String> {
+    if answer.status == 410 {
+        let body = answer.json().unwrap_or_default();
+        let yanked = body.get("error").and_then(Value::as_str) == Some("yanked");
+        let reason = body.get("reason").and_then(Value::as_str).map(trim);
+        return Err(match reason.filter(|r| yanked && !r.is_empty()) {
+            Some(reason) => {
+                let reason: String = reason.chars().take(MAX_SERVER_TEXT).collect();
+                format!("{name}@{version} is yanked: {reason}")
+            }
+            None => format!("{name}@{version} was yanked and is no longer installable."),
+        });
+    }
+    if !answer.ok() {
+        return Err(format!("Failed to download {name}: {}", answer.status));
+    }
+    let text = String::from_utf8_lossy(&answer.body);
+    let text = text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned();
+    Ok(Package { text, url })
 }
 
 enum Batch {
@@ -636,5 +757,60 @@ mod tests {
                 ]
             );
         });
+    }
+
+    #[test]
+    fn a_package_comes_from_the_public_address_without_the_token() {
+        let (root, requests) = script(vec![
+            answer("404 No", "", ""),
+            answer("200 OK", "", "the package"),
+            answer("404 No", "", ""),
+        ]);
+        let dir = std::env::temp_dir().join(format!("cloud-rs-package-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cloud-accounts.json");
+        let account = json!({ "cloudBaseUrl": root, "accessToken": "a1" });
+        let store = json!({ "default_account": "me", "accounts": { "me": account } });
+        std::fs::write(&path, store.to_string()).unwrap();
+        with(&root, &path, |catalog| {
+            let mut get = |in_scope| catalog.download(["o", "c", "s"], "1.0.0", in_scope);
+            let package = get(true).unwrap();
+            assert_eq!(package.text, "the package");
+            assert_eq!(
+                package.url,
+                format!("{root}/api/public/o/c/s/versions/1.0.0/package")
+            );
+            // Out of scope, only the account's own catalogs are asked.
+            assert!(get(false).is_err_and(|m| m.contains("is not in your catalog scope")));
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+        let got: Vec<String> = requests.try_iter().map(|r| r.to_lowercase()).collect();
+        let asked: Vec<(&str, bool)> = got
+            .iter()
+            .map(|r| (r.split(' ').nth(1).unwrap(), r.contains("bearer a1")))
+            .collect();
+        assert_eq!(
+            asked,
+            [
+                ("/api/catalog/o/c/s/versions/1.0.0/package", true),
+                ("/api/public/o/c/s/versions/1.0.0/package", false),
+                ("/api/catalog/o/c/s/versions/1.0.0/package", true),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_name_that_would_change_the_address_is_not_asked() {
+        let (root, requests) = script(vec![]);
+        with(&root, &no_account(), |catalog| {
+            for (plugin, version) in [
+                (["o", "..", "s"], "1.0.0"),
+                (["o", "c", ""], "1.0.0"),
+                (["o", "c", "s"], "."),
+            ] {
+                assert!(catalog.download(plugin, version, true).is_err());
+            }
+        });
+        assert_eq!(requests.try_iter().count(), 0);
     }
 }
