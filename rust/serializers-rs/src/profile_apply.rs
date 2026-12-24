@@ -426,7 +426,8 @@ fn prepare(
         return Err(held("that pins host plugins"));
     }
 
-    let resolution = resolve_composition(ctx, std::slice::from_ref(&profile.name), None)
+    // By its id: another plugin may have the same name.
+    let resolution = resolve_composition(ctx, std::slice::from_ref(&profile.id), None)
         .map_err(resolve_error)?;
     warnings.extend(resolution.warnings.iter().cloned());
     // Deeper plugins first, so nearer ones win.

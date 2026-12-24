@@ -885,19 +885,16 @@ fn use_local(
         Err(refused) => return failed(out, &agent_rs::lock_error(refused), &[]),
     };
     if policy == "prompt" && !dry_run {
-        let check = ProfileApplyOptions {
-            plan_plugin_folders: true,
-            ..options
-        };
-        // What it throws, the apply throws too.
-        if let Ok(planned) = dry_run_profile(mctx, &profile.id, &check, &mut Vec::new())
-            && !planned.conflicts.is_empty()
-        {
-            options.conflict_policy = ask_conflicts(ctx, &mut out, &planned.conflicts);
-        }
+        let check = options;
+        options.conflict_policy = asked_policy(ctx, mctx, &mut out, &profile.id, &check);
     }
     if let (Some(selector), Some(sigint)) = (switch_to, sigint) {
-        return switch_local(ctx, mctx, out, selector, &options, json, &sigint);
+        let target = Target {
+            id: &profile.id,
+            shown: selector,
+            asks: policy == "prompt" && !dry_run,
+        };
+        return switch_local(ctx, mctx, out, &target, &options, json, &sigint);
     }
     let mut warnings = Vec::new();
     let run = apply_or_dry_run(mctx, &profile.id, &options, &mut warnings);
@@ -905,6 +902,35 @@ fn use_local(
         out.stderr.push_str(&format!("{warning}\n"));
     }
     report_use(ctx, out, run, &options, dry_run, json, pulled)
+}
+
+/// What to do with the files `profile` would replace that were changed outside HarnessTap: asked
+/// when there are any. What the plan throws, the apply throws too.
+fn asked_policy(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    out: &mut Printed,
+    profile: &str,
+    options: &ProfileApplyOptions,
+) -> ConflictPolicy {
+    let check = ProfileApplyOptions {
+        plan_plugin_folders: true,
+        conflict_policy: ConflictPolicy::Cancel,
+        ..*options
+    };
+    match dry_run_profile(mctx, profile, &check, &mut Vec::new()) {
+        Ok(planned) if !planned.conflicts.is_empty() => ask_conflicts(ctx, out, &planned.conflicts),
+        _ => ConflictPolicy::Cancel,
+    }
+}
+
+/// The profile `profile switch` applies.
+struct Target<'a> {
+    id: &'a str,
+    /// The name it was typed with.
+    shown: &'a str,
+    /// Whether files changed outside HarnessTap are asked about.
+    asks: bool,
 }
 
 /// `applyProfilePlugin`: `plan_plugin_folders` is what a dry run of the CLI asks for.
@@ -1031,17 +1057,18 @@ fn record_use(
 }
 
 /// `switchProfile` under the apply lock, and what `profile switch` prints of it: the target
-/// is applied by the name typed, as the original does (which refuses a shared profile it finds by
-/// its short name), and the profile active before is applied again when that fails.
+/// is the plugin that was found and asked about, and the profile active before is applied again
+/// when that fails.
 fn switch_local(
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
     mut out: Printed,
-    selector: &str,
+    target: &Target,
     options: &ProfileApplyOptions,
     json: bool,
     sigint: &Sigint,
 ) -> Printed {
+    let selector = target.shown;
     let dry_run = options.plan_plugin_folders;
     let previous = active_profile_name(ctx).flatten();
     let back_to = previous.as_deref().filter(|p| *p != selector);
@@ -1072,7 +1099,7 @@ fn switch_local(
                 .push_str("Cancel is disabled while an apply step is running\n");
         }
     };
-    let applied = use_unlocked(ctx, mctx, &mut out, selector, options);
+    let applied = use_unlocked(ctx, mctx, &mut out, target.id, options);
     // Nothing is written yet, so there is nothing to restore.
     if let Err(e @ ProfileApplyError::Held(_)) = applied {
         return failed(out, &agent_rs::apply_error(e), &[]);
@@ -1113,6 +1140,16 @@ fn switch_local(
     };
     events
         .push(json!({ "step": "restore_previous", "status": "started", "profile_name": back_to }));
+    // The answer given for the other profile's files says nothing of these.
+    let conflict_policy = if target.asks {
+        asked_policy(ctx, mctx, &mut out, back_to, options)
+    } else {
+        options.conflict_policy
+    };
+    let options = &ProfileApplyOptions {
+        conflict_policy,
+        ..*options
+    };
     let restored = use_unlocked(ctx, mctx, &mut out, back_to, options);
     ignored_sigint(&mut out);
     let restored = match restored {

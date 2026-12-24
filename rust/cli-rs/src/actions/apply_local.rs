@@ -259,12 +259,12 @@ pub(super) fn manifest_is_local(config: &ResolvedProjectConfig, dry_run: bool) -
 }
 
 /// What the run printed so far: `console.log` and `ui.*` lines on stdout, `console.warn` and
-/// `fail` lines on stderr.
+/// `fail` lines on stderr. The summary has no colors, so nothing in it may drive the terminal.
 pub(super) fn lines(out: &mut Printed, lines: Vec<Line>) {
     for line in lines {
         match line {
-            Line::Log(text) => out.log(&text),
-            Line::Warn(text) => out.warn(&text),
+            Line::Log(text) => out.log(&undriven_lines(&text)),
+            Line::Warn(text) => out.warn(&undriven_lines(&text)),
         }
     }
 }
