@@ -1,6 +1,6 @@
-//! `executeProjectUse` (`src/services/project-config-use.ts`) as the sidecar calls it: no
-//! prompts, no pull, conflicts replaced. A profile of the project's `apm.yml` becomes the active
-//! profile.
+//! `executeProjectUse` (`src/services/project-config-use.ts`): a profile of the project's `apm.yml`
+//! becomes the active profile. The sidecar runs it with no prompts, no pull and conflicts
+//! replaced ([`execute`]); the CLI says what it asks and pulls ([`ProjectUse`]).
 //!
 //! Every refusal that needs no write comes first; the original imports the project's environments
 //! before some of them.
@@ -23,7 +23,11 @@ use plugin_model_rs::{
 };
 use serde_json::{Map, Value, json};
 use serializers_rs::global_profile_drift::load_global_drift;
-use serializers_rs::profile_apply::{CLEARED_GLOBAL_PROFILE_NAME, clear_global_profile_apply};
+use serializers_rs::materialize::ConflictPolicy as ApplyPolicy;
+use serializers_rs::profile_apply::{
+    CLEARED_GLOBAL_PROFILE_NAME, ProfileApply, ProfileApplyOptions, clear_global_profile_apply,
+    dry_run_profile,
+};
 
 use crate::switch::{apply_error, cwd, lock_error, replace_options, use_unlocked};
 use crate::{Ctx, environments, stash};
@@ -34,7 +38,30 @@ fn text(e: impl std::fmt::Display) -> String {
     e.to_string()
 }
 
-/// `ProjectUseResult`.
+/// Decides what becomes of the unsaved changes of the active profile before `target` replaces it.
+/// `false`: stop.
+pub type BeforeSwitch<'a> = &'a mut dyn FnMut(&models_rs::Ctx, &str) -> Result<bool, String>;
+/// What to do with files changed outside HarnessTap. `None`: stop.
+pub type OnConflict<'a> = &'a mut dyn FnMut(&[String]) -> Option<ApplyPolicy>;
+/// Brings a published profile into the library.
+pub type Pull<'a> = &'a mut dyn FnMut(&models_rs::Ctx, &str) -> Result<(), String>;
+
+/// How a project's profile is applied.
+pub struct ProjectUse<'a> {
+    pub harness: Option<&'a str>,
+    pub dry_run: bool,
+    /// Apply even when the profile is already active and in sync.
+    pub force: bool,
+    pub policy: ApplyPolicy,
+    /// `None`: unsaved changes stop the run.
+    pub before_switch: Option<BeforeSwitch<'a>>,
+    /// `None`: `policy` decides.
+    pub on_conflict: Option<OnConflict<'a>>,
+    /// `None`: a profile the library does not hold is refused.
+    pub pull: Option<Pull<'a>>,
+}
+
+/// `ProjectUseResult`, for the sidecar.
 pub(crate) fn execute(
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
@@ -42,8 +69,37 @@ pub(crate) fn execute(
     project: &str,
     harness: Option<&str>,
 ) -> Done<Value> {
+    let options = ProjectUse {
+        harness,
+        dry_run: false,
+        force: false,
+        policy: ApplyPolicy::Replace,
+        before_switch: None,
+        on_conflict: None,
+        pull: None,
+    };
+    execute_with(ctx, mctx, profile, project, options)
+}
+
+/// `ProjectUseResult`.
+pub fn execute_with(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    profile: &str,
+    project: &str,
+    use_options: ProjectUse,
+) -> Done<Value> {
+    let ProjectUse {
+        harness,
+        dry_run,
+        force,
+        policy,
+        before_switch,
+        on_conflict,
+        pull,
+    } = use_options;
     if profile == CLEARED_GLOBAL_PROFILE_NAME {
-        return leave_profile(ctx, mctx, harness);
+        return leave_profile(ctx, mctx, harness, dry_run);
     }
     let resolved = find_project_config(Path::new(project))
         .map_err(|e| e.message)?
@@ -65,7 +121,8 @@ pub(crate) fn execute(
         }
         out
     };
-    if drift.active_profile.as_deref() == Some(&expected)
+    if !force
+        && drift.active_profile.as_deref() == Some(&expected)
         && environments::global_active_name(ctx).as_deref() == environment
         && !drift.has_drift
         && (drift.stack_in_sync || drift.applied)
@@ -73,19 +130,42 @@ pub(crate) fn execute(
         return Ok(Value::Object(head(true, &expected)));
     }
 
+    let mut options = ProfileApplyOptions {
+        conflict_policy: policy,
+        plan_plugin_folders: dry_run,
+        ..replace_options(harness, false, &cwd)
+    };
+    let answer = |run: ProfileApply| {
+        let mut out = head(false, &expected);
+        if let Value::Object(applied) = run.to_value(dry_run) {
+            out.extend(applied);
+        }
+        Ok(Value::Object(out))
+    };
+    if dry_run {
+        let mut warnings = Vec::new();
+        let run = dry_run_profile(mctx, &expected, &options, &mut warnings);
+        for warning in &warnings {
+            eprintln!("{warning}");
+        }
+        return answer(run.map_err(apply_error)?);
+    }
+
     let table = match entry.source {
         ProfileSource::Inline => Some(inline_table(config, entry)?),
         ProfileSource::Catalog | ProfileSource::Local => {
+            let selector = entry.selector.as_deref().unwrap_or_default();
+            if let Some(pull) = pull.filter(|_| entry.source == ProfileSource::Catalog)
+                && resolve_plugin_selector(mctx, selector)
+                    .map_err(text)?
+                    .is_none()
+            {
+                pull(mctx, selector)?;
+            }
             check_library_profile(mctx, entry)?;
             None
         }
     };
-    if drift.active_profile.is_some()
-        && drift.active_profile.as_deref() != Some(&expected)
-        && drift.changes.iter().any(|c| !is_host_plugin_view(&c.path))
-    {
-        return Err("Profile switch cancelled.".to_owned());
-    }
     if let Some(name) = environment
         && !config.environments.iter().any(|e| e.name == name)
         && env_model::get_environment_by_name(mctx, name)
@@ -93,6 +173,17 @@ pub(crate) fn execute(
             .is_none()
     {
         return Err(format!("Environment not found: {name}"));
+    }
+    let go_on = match before_switch {
+        Some(before_switch) => before_switch(mctx, &expected)?,
+        None => {
+            drift.active_profile.is_none()
+                || drift.active_profile.as_deref() == Some(&expected)
+                || drift.changes.iter().all(|c| is_host_plugin_view(&c.path))
+        }
+    };
+    if !go_on {
+        return Err("Profile switch cancelled.".to_owned());
     }
 
     let _lock = ProfileApplyLock::acquire(ctx.env).map_err(lock_error)?;
@@ -102,42 +193,61 @@ pub(crate) fn execute(
         import_inline_plugin(mctx, &expected, table)?;
     }
     tx.commit().map_err(text)?;
+    if let Some(on_conflict) = on_conflict {
+        let check = ProfileApplyOptions {
+            conflict_policy: ApplyPolicy::Cancel,
+            plan_plugin_folders: true,
+            ..options
+        };
+        let planned = dry_run_profile(mctx, &expected, &check, &mut Vec::new());
+        let conflicts = planned.map_err(apply_error)?.conflicts;
+        if !conflicts.is_empty() {
+            options.conflict_policy = on_conflict(&conflicts).ok_or("Profile apply cancelled.")?;
+        }
+    }
+    // The environment is made active only once the apply can no longer be refused by a question.
     if let Some(name) = environment {
         environments::write_active(ctx, name)
             .ok_or("active-environment.json could not be written")?;
     }
-    let run = use_unlocked(ctx, mctx, &expected, &replace_options(harness, false, &cwd))?;
-    let mut out = head(false, &expected);
-    if let Value::Object(applied) = run.to_value(false) {
-        out.extend(applied);
-    }
-    Ok(Value::Object(out))
+    answer(use_unlocked(ctx, mctx, &expected, &options)?)
 }
 
 /// The built-in `empty` profile: what the active profile does not hold goes to the stash, then the
 /// files HarnessTap applied are taken away. Nothing to stash is no reason to stop.
-fn leave_profile(ctx: &Ctx, mctx: &models_rs::Ctx, harness: Option<&str>) -> Done<Value> {
+fn leave_profile(
+    ctx: &Ctx,
+    mctx: &models_rs::Ctx,
+    harness: Option<&str>,
+    dry_run: bool,
+) -> Done<Value> {
     let cwd = cwd();
     let options = replace_options(harness, false, &cwd);
     // What it refuses comes before the stash takes any file away.
-    clear_global_profile_apply(mctx, &options, true, &mut Vec::new()).map_err(apply_error)?;
-    let stashed = match stash::push(ctx, harness, false) {
+    let planned =
+        clear_global_profile_apply(mctx, &options, true, &mut Vec::new()).map_err(apply_error)?;
+    let stashed = match stash::push(ctx, harness, dry_run) {
         Ok(stashed) => Some(stashed["entry"].clone()),
         Err(stash::Failure::Refused(_)) => None,
         Err(stash::Failure::Failed(message)) => return Err(message),
     };
-    let _lock = ProfileApplyLock::acquire(ctx.env).map_err(lock_error)?;
-    let mut warnings = Vec::new();
-    let cleared = clear_global_profile_apply(mctx, &options, false, &mut warnings);
-    for warning in &warnings {
-        eprintln!("{warning}");
-    }
-    let cleared = cleared.map_err(apply_error)?;
-    let path = posix_join(&[&harnesstap_dir(ctx.env), "active-profile.json"]);
-    match std::fs::remove_file(path) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
-        _ => {}
-    }
+    let cleared = if dry_run {
+        planned
+    } else {
+        let _lock = ProfileApplyLock::acquire(ctx.env).map_err(lock_error)?;
+        let mut warnings = Vec::new();
+        let cleared = clear_global_profile_apply(mctx, &options, false, &mut warnings);
+        for warning in &warnings {
+            eprintln!("{warning}");
+        }
+        let cleared = cleared.map_err(apply_error)?;
+        let path = posix_join(&[&harnesstap_dir(ctx.env), "active-profile.json"]);
+        match std::fs::remove_file(path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.to_string()),
+            _ => {}
+        }
+        cleared
+    };
     let mut out = Map::new();
     out.insert("skipped".to_owned(), json!(false));
     let key = stashed.as_ref().map(|entry| entry["profile_name"].clone());
