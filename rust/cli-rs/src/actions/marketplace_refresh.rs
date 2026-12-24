@@ -620,7 +620,7 @@ fn enrich(checkout: &Checkout, mut plugin: Plugin) -> Option<Plugin> {
         plugin.insert("tags".into(), json!(tags));
     }
     let mut contents = Vec::new();
-    for skill in discover(root, Some(&checkout.within))? {
+    for skill in discover(root, &checkout.within)? {
         contents.push(content("skill", &skill.name, &skill.description));
     }
     commands(checkout, root, &mut contents)?;

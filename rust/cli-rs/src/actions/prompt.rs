@@ -93,6 +93,11 @@ pub(super) fn multi_select(
 
 /// A line of text that is not blank, without the spaces around it.
 pub(super) fn text(ctx: &Ctx, message: &str) -> Option<Asked<String>> {
+    text_or(ctx, message, "")
+}
+
+/// [`text`], where Enter alone answers `default`, unless that is empty.
+pub(super) fn text_or(ctx: &Ctx, message: &str, default: &str) -> Option<Asked<String>> {
     let message = undriven(message);
     if let Some(given) = given(ctx, &message) {
         return Some(given.map_or(Asked::Left, Asked::Answer));
@@ -100,7 +105,11 @@ pub(super) fn text(ctx: &Ctx, message: &str) -> Option<Asked<String>> {
     if !ctx.host.prompts() {
         return None;
     }
-    let answer = Text::new(&message)
+    let mut question = Text::new(&message);
+    if !default.is_empty() {
+        question = question.with_default(default);
+    }
+    let answer = question
         .with_validator(|typed: &str| {
             Ok(if typed.trim().is_empty() {
                 Validation::Invalid("A value is required.".into())
