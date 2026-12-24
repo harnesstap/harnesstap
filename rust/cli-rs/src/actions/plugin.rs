@@ -30,7 +30,7 @@ use super::harness::{ctx as model_ctx, open};
 use super::mcp::{undriven, undriven_lines};
 use super::plugin_check;
 use super::remote_list::collect;
-use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id, wizard};
+use super::resource::{Clock, parse_iso_ms, quote_name, shorten_id};
 use ui_rs::{Token, render_danger, render_header, render_panel, render_subheader};
 
 use super::table::{render_styled, render_table};
@@ -140,9 +140,7 @@ pub(super) fn remote_only(call: &ActionCall, ctx: &Ctx, tag: Option<&str>) -> Op
         Err(printed) => return Some(printed),
     };
     let json = matches!(format, Format::Json);
-    let searched = opt_str(call, "search").is_some_and(|q| !trim(q).is_empty());
-    // shouldUseInteractiveRemoteSearch.
-    if (searched && wizard(ctx, json)) || !ctx.answers(!json && uncolored()) {
+    if !ctx.answers(!json && uncolored()) {
         return None;
     }
     Some(match collect(call, ctx, tag) {
@@ -173,7 +171,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
     };
     let json = matches!(format, Format::Json);
-    if !json && (browses(call, ctx) || !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
@@ -1014,9 +1012,4 @@ pub(super) fn why(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// The first positional argument, when it is a string.
 pub(super) fn first_arg(call: &ActionCall) -> Option<&str> {
     call.args.first().and_then(Value::as_str)
-}
-
-/// `shouldUseInteractivePluginListBrowse` of a human run: a search prints a list instead.
-pub(super) fn browses(call: &ActionCall, ctx: &Ctx) -> bool {
-    opt_str(call, "search").is_none_or(|q| trim(q).is_empty()) && wizard(ctx, false)
 }

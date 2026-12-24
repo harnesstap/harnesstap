@@ -566,8 +566,6 @@ fn run(
     }
     let bundle = match resolve_apply_plugins(mctx, roots, locked.as_ref()) {
         Ok(bundle) => bundle,
-        // `offerConstraintRecovery` and `offerConflictScaffold` ask what to do.
-        Err(_) if super::resource::wizard(ctx, json) => return None,
         Err(e) => return reported(out, e),
     };
     if !collect_plugin_pins_for_prepare(mctx, &bundle.configured_plugin_ids)

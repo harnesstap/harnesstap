@@ -21,8 +21,7 @@ use ui_rs::{Column, TableOptions, render_table};
 
 use super::marketplace_refresh;
 use super::mcp::undriven;
-use super::resource::wizard;
-use super::{Ctx, Format, Printed, fail, output_format, print_json, theme};
+use super::{Ctx, Format, Printed, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 /// The marketplace `listCatalogSearchMarketplaces` adds to the registered ones.
@@ -218,9 +217,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             .collect::<Option<_>>()?,
         Some(_) => return None,
     };
-    if wizard(ctx, json) {
-        return None;
-    }
     if json {
         let mut out = Map::new();
         out.insert("name".into(), json!(name));
@@ -331,9 +327,9 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if !call.opts().get("refresh").is_some_and(truthy) {
         let stored = |name: &str| stored_catalog(&dir, name);
-        return search_in(call, ctx, json, &marketplaces, stored);
+        return search_in(call, json, &marketplaces, stored);
     }
-    if wizard(ctx, json) || !ctx.answers(!json) || !super::add::root_locale(ctx) {
+    if !ctx.answers(!json) || !super::add::root_locale(ctx) {
         return None;
     }
     marketplace_refresh::supported(&marketplaces)?;
@@ -351,7 +347,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     // A catalog a checkout brings is refused, never handed back, when it cannot be listed.
     let one = |entry: &PluginMarketplaceEntry, path: &str| {
         let entry = std::slice::from_ref(entry);
-        search_in(call, ctx, json, entry, |_| stored_catalog_at(path)).is_some()
+        search_in(call, json, entry, |_| stored_catalog_at(path)).is_some()
     };
     let mut unlisted: Vec<&str> = Vec::new();
     for (entry, next) in marketplaces.iter().zip(&mut prepared) {
@@ -371,7 +367,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let fresh = prepared.iter().find(|p| p.name == name)?.catalog();
         fresh.map_or_else(|| stored_catalog(&dir, name), |p| stored_catalog_at(&p))
     };
-    let Some(mut out) = search_in(call, ctx, json, &marketplaces, stored) else {
+    let Some(mut out) = search_in(call, json, &marketplaces, stored) else {
         prepared.iter().for_each(|p| p.discard());
         return None;
     };
@@ -401,7 +397,6 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// marketplace's catalog.
 fn search_in(
     call: &ActionCall,
-    ctx: &Ctx,
     json: bool,
     marketplaces: &[PluginMarketplaceEntry],
     stored: impl Fn(&str) -> Option<Option<Map<String, Value>>>,
@@ -418,16 +413,6 @@ fn search_in(
                 plugins.push(plugin);
             }
         }
-    }
-    if wizard(ctx, json) {
-        // With nothing to pick from, the original does not ask. It asks only where both ends
-        // are a terminal, and prints the table elsewhere.
-        let both = ctx.host.stdin_is_tty() == ctx.host.stdout_is_tty();
-        let out = fail(
-            "No plugins found. Try plugin search <query> --refresh.",
-            &[],
-        );
-        return (plugins.is_empty() && both && ctx.answers(out.themed)).then_some(out);
     }
     if json {
         return Some(print_json(&json!({ "plugins": plugins })));

@@ -19,6 +19,7 @@ mod add;
 mod add_install;
 mod apply;
 mod apply_local;
+mod ask;
 mod audit;
 mod auth;
 mod clone;
@@ -203,7 +204,19 @@ pub fn run(
     shown: Shown,
 ) -> Option<Printed> {
     take_refusal();
-    let printed = answer(call, host, args, shown);
+    let next = ask::fill(call, &Ctx { host, args, shown });
+    let mut args = args.to_vec();
+    let asked = match next {
+        None => None,
+        Some(ask::Next::Stop(printed)) => return Some(printed),
+        Some(ask::Next::Run { call, settled }) => {
+            if settled {
+                args.push("--no-interactive".to_owned());
+            }
+            Some(call)
+        }
+    };
+    let printed = answer(asked.as_ref().unwrap_or(call), host, &args, shown);
     let Some(refusal) = take_refusal() else {
         return printed;
     };

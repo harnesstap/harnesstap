@@ -124,6 +124,15 @@ pub(super) fn list(call: &ActionCall) -> Option<Printed> {
     Some(out)
 }
 
+/// The harnesses that can be registered: slug and name.
+pub(super) fn native() -> Vec<(&'static str, &'static str)> {
+    let platforms = platforms_rs::get_all_platforms();
+    let native = platforms
+        .iter()
+        .filter(|p| NATIVE_HARNESS_IDS.contains(&p.id));
+    native.map(|p| (p.id, p.name)).collect()
+}
+
 /// `shouldUseWizard` for `harness set` and `harness project set`.
 fn prompts(call: &ActionCall, cli: &super::Ctx) -> bool {
     let given = |name: &str| opt(call.opts(), name).is_some_and(|v| !v.is_empty());

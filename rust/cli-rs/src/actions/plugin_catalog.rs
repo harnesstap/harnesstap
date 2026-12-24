@@ -75,6 +75,12 @@ fn shown(catalog: &RegisteredCatalog) -> String {
     undriven(&catalog.selector())
 }
 
+/// The registered publish catalogs, as `--add` takes them.
+pub(super) fn selectors(ctx: &Ctx) -> Option<Vec<String>> {
+    let registered = load(ctx)?.settings.registered;
+    Some(registered.iter().map(RegisteredCatalog::selector).collect())
+}
+
 /// `plugin auto-update`.
 pub(super) fn auto_update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let format = match output_format(call) {

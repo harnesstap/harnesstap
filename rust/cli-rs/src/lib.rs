@@ -53,6 +53,11 @@ pub trait Host {
     fn prompts(&self) -> bool {
         false
     }
+    /// The answer to a question of [`Host::prompts`], for a host that answers by itself: `yes`,
+    /// the text of a choice, several choices split by `|`, or `<left>` to leave the question.
+    fn answer(&self, _question: &str) -> Option<String> {
+        None
+    }
     /// `process.cwd()`; `None` sends actions that resolve paths to the original.
     fn cwd(&self) -> Option<String> {
         None

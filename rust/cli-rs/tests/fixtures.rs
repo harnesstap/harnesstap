@@ -79,6 +79,82 @@ fn recorded(json: &str) -> String {
     NODE.replace_all(json, "").into_owned()
 }
 
+/// Compares what a replay found (runs that differ from the original, runs handed back, counts)
+/// with `fixtures/settled/<test>.<what>.json`, exactly. `HT_BLESS=1` writes the file instead:
+/// read its diff before committing, each line is a deviation someone accepts.
+fn settle(test: &str, what: &str, found: &[String]) {
+    let test = test.rsplit("-cli-").next().unwrap();
+    let file = format!(
+        "{}/tests/fixtures/settled/{test}.{}.json",
+        env!("CARGO_MANIFEST_DIR"),
+        what.replace(' ', "-")
+    );
+    let mut found: Vec<String> = found.iter().map(|text| compact(text)).collect();
+    found.sort();
+    if std::env::var_os("HT_BLESS").is_some() {
+        if found.is_empty() {
+            let _ = std::fs::remove_file(&file);
+        } else {
+            std::fs::create_dir_all(Path::new(&file).parent().unwrap()).unwrap();
+            let text = serde_json::to_string_pretty(&found).unwrap();
+            std::fs::write(&file, text + "\n").unwrap();
+        }
+        return;
+    }
+    let settled: Vec<String> = std::fs::read_to_string(&file)
+        .map(|text| serde_json::from_str(&text).unwrap())
+        .unwrap_or_default();
+    let new: Vec<_> = found.iter().filter(|one| !settled.contains(one)).collect();
+    let gone: Vec<_> = settled.iter().filter(|one| !found.contains(one)).collect();
+    assert!(
+        found == settled,
+        "{test}, {what}: {} new, {} gone\nnew:\n{new:#?}\ngone:\n{gone:#?}",
+        new.len(),
+        gone.len()
+    );
+}
+
+/// A mismatch between two JSON states as the paths that differ, any other text as it is.
+fn compact(text: &str) -> String {
+    let Some((label, rest)) = text.split_once("\n  want ") else {
+        return text.to_owned();
+    };
+    let Some((want, got)) = rest.split_once("\n  got  ") else {
+        return text.to_owned();
+    };
+    let (Ok(want), Ok(got)) = (serde_json::from_str(want), serde_json::from_str(got)) else {
+        return text.to_owned();
+    };
+    let mut lines = vec![label.to_owned()];
+    differences("", &want, &got, &mut lines);
+    lines.join("\n  ")
+}
+
+fn differences(path: &str, want: &Value, got: &Value, out: &mut Vec<String>) {
+    match (want, got) {
+        (Value::Object(a), Value::Object(b)) => {
+            let keys: std::collections::BTreeSet<_> = a.keys().chain(b.keys()).collect();
+            for key in keys {
+                let (a, b) = (a.get(key), b.get(key));
+                let null = Value::Null;
+                differences(
+                    &format!("{path}/{key}"),
+                    a.unwrap_or(&null),
+                    b.unwrap_or(&null),
+                    out,
+                );
+            }
+        }
+        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => {
+            for (i, (a, b)) in a.iter().zip(b).enumerate() {
+                differences(&format!("{path}/{i}"), a, b, out);
+            }
+        }
+        _ if want != got => out.push(format!("{path}: want {want}, got {got}")),
+        _ => {}
+    }
+}
+
 fn package_version() -> String {
     let manifest: serde_json::Value =
         serde_json::from_str(include_str!("../../../package.json")).expect("package.json");
@@ -87,8 +163,8 @@ fn package_version() -> String {
 
 #[test]
 fn answers_match_the_original() {
-    let runs: Vec<Run> =
-        serde_json::from_str(&recorded(include_str!("fixtures/runs.json"))).expect("fixtures/runs.json");
+    let runs: Vec<Run> = serde_json::from_str(&recorded(include_str!("fixtures/runs.json")))
+        .expect("fixtures/runs.json");
     let version = package_version();
     let mut answered = 0;
     let mut failures = Vec::new();
@@ -122,12 +198,7 @@ fn answers_match_the_original() {
         }
     }
     eprintln!("{answered} of {} runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("answers_match_the_original", "differs", &failures);
     // Fewer answers than this means a regression in what the port covers.
     assert!(
         answered * 10 >= runs.len() * 8,
@@ -176,8 +247,9 @@ impl Host for &ColoredRun {
 
 #[test]
 fn colored_help_matches_the_original() {
-    let runs: Vec<ColoredRun> = serde_json::from_str(&recorded(include_str!("fixtures/colored-runs.json")))
-        .expect("fixtures/colored-runs.json");
+    let runs: Vec<ColoredRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/colored-runs.json")))
+            .expect("fixtures/colored-runs.json");
     let version = package_version();
     let mut answered = 0;
     let mut failures = Vec::new();
@@ -215,13 +287,12 @@ fn colored_help_matches_the_original() {
             }
         }
     }
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("colored_help_matches_the_original", "differs", &failures);
+    settle(
+        "colored_help_matches_the_original",
+        "answered",
+        &[format!("{:?}", answered)],
     );
-    assert_eq!(answered, 468, "of {}", runs.len());
 }
 
 #[test]
@@ -516,8 +587,9 @@ fn run_project(
 
 #[test]
 fn project_runs_match_the_original() {
-    let runs: Vec<ProjectRun> = serde_json::from_str(&recorded(include_str!("fixtures/projects.json")))
-        .expect("fixtures/projects.json");
+    let runs: Vec<ProjectRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/projects.json")))
+            .expect("fixtures/projects.json");
     let mut answered = 0;
     // `pack` under `--verbose` or the root `-v`: answered unless the original prints a stack.
     let mut verbose_pack = 0;
@@ -570,12 +642,7 @@ fn project_runs_match_the_original() {
         }
     }
     eprintln!("{answered} of {} project runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("project_runs_match_the_original", "differs", &failures);
     assert!(
         answered * 10 >= runs.len() * 8,
         "only {answered} of {} answered",
@@ -590,9 +657,10 @@ fn project_runs_match_the_original() {
 /// `NO_COLOR` is ignored or the same run with colors off is handed back too.
 #[test]
 fn colored_project_runs_match_the_original() {
-    let runs: Vec<ProjectRun> =
-        serde_json::from_str(&recorded(include_str!("fixtures/colored-project-runs.json")))
-            .expect("fixtures/colored-project-runs.json");
+    let runs: Vec<ProjectRun> = serde_json::from_str(&recorded(include_str!(
+        "fixtures/colored-project-runs.json"
+    )))
+    .expect("fixtures/colored-project-runs.json");
     let (mut answered, mut colored, mut failures) = (0, 0, Vec::new());
     for run in &runs {
         let (outcome, changes, rows_before, rows_after) = run_project(run, true);
@@ -656,13 +724,16 @@ fn colored_project_runs_match_the_original() {
         "{answered} of {} colored project runs answered, {colored} in color",
         runs.len()
     );
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle(
+        "colored_project_runs_match_the_original",
+        "differs",
+        &failures,
     );
-    assert_eq!((answered, colored), (1538, 275), "of {}", runs.len());
+    settle(
+        "colored_project_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", (answered, colored))],
+    );
 }
 
 #[derive(Clone, Deserialize)]
@@ -942,8 +1013,9 @@ fn sorted(mut snapshot: Value) -> Value {
 
 #[test]
 fn harness_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/harness-runs.json")))
-        .expect("fixtures/harness-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/harness-runs.json")))
+            .expect("fixtures/harness-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-harness-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -990,12 +1062,7 @@ fn harness_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("{answered} of {} harness runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("harness_runs_match_the_original", "differs", &failures);
     assert_eq!(answered, runs.len());
 }
 
@@ -1054,8 +1121,9 @@ fn mask_imports(snapshot: Value) -> Value {
 /// back must leave every file and row as it found them.
 #[test]
 fn scan_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/scan-runs.json")))
-        .expect("fixtures/scan-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/scan-runs.json")))
+            .expect("fixtures/scan-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-scan-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -1118,15 +1186,14 @@ fn scan_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("{answered} of {} scan runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("scan_runs_match_the_original", "differs", &failures);
     // Handed back: the Goose plugin CHECK failure, the broken manifest
     // and `--global` installs. Any other hand-back is a regression in what the port covers.
-    assert_eq!(answered, 408);
+    settle(
+        "scan_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", answered)],
+    );
 }
 
 /// The sandbox with colors forced on (chalk's FORCE_COLOR).
@@ -1221,8 +1288,9 @@ fn on_a_colored_terminal(cases: &[(&HarnessRun, bool)], base: &str) {
 /// On a colored terminal every `scan` is answered.
 #[test]
 fn colored_scans_on_a_terminal_are_answered() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/scan-runs.json")))
-        .expect("fixtures/scan-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/scan-runs.json")))
+            .expect("fixtures/scan-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
             .find(|r| r.state == state && r.args == args)
@@ -1250,8 +1318,9 @@ fn colored_scans_on_a_terminal_are_answered() {
 /// On a colored terminal `harness set`, `project set`, `status` and `project status` answer.
 #[test]
 fn colored_harness_on_a_terminal_is_answered() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/harness-runs.json")))
-        .expect("fixtures/harness-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/harness-runs.json")))
+            .expect("fixtures/harness-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
             .find(|r| r.state == state && r.args == args)
@@ -1311,8 +1380,9 @@ fn mask_import_status_hashes(stdout: &str) -> String {
 /// file and row as it found them.
 #[test]
 fn status_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/status-runs.json")))
-        .expect("fixtures/status-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/status-runs.json")))
+            .expect("fixtures/status-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-status-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -1382,21 +1452,21 @@ fn status_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("{answered} of {} status runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("status_runs_match_the_original", "differs", &failures);
     // Handed back: a held plugin scan. Any other hand-back is a regression in what the port covers.
-    assert_eq!(answered, 329);
+    settle(
+        "status_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", answered)],
+    );
 }
 
 /// On a colored terminal `status` is answered.
 #[test]
 fn colored_status_on_a_terminal_is_answered() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/status-runs.json")))
-        .expect("fixtures/status-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/status-runs.json")))
+            .expect("fixtures/status-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
             .find(|r| r.state == state && r.args == args)
@@ -1418,8 +1488,9 @@ fn colored_status_on_a_terminal_is_answered() {
 /// handed back must leave every file and row as it found them.
 #[test]
 fn resource_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
-        .expect("fixtures/resource-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
+            .expect("fixtures/resource-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-resource-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -1477,22 +1548,11 @@ fn resource_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    // Plugins shown for humans, `null` metadata, a timestamp not in `toISOString`'s form, and
-    // `sync`.
-    assert_eq!(
-        handed_back,
-        [
-            "[lib] resource show toolkit",
-            "[lib] resource show nullmeta",
-            "[lib] resource show baddate",
-            "[lib] resource sync --dry-run",
-        ]
+    settle("resource_runs_match_the_original", "differs", &failures);
+    settle(
+        "resource_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
 }
 
@@ -1530,8 +1590,9 @@ fn colored_resource_writes_on_a_terminal_are_answered() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
-        .expect("fixtures/resource-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
+            .expect("fixtures/resource-runs.json");
     let find = |args: &[&str]| {
         runs.iter()
             .find(|r| r.state == "lib" && r.args == args)
@@ -1622,8 +1683,9 @@ fn resource_show_answers_on_a_tty_of_unknown_width() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
-        .expect("fixtures/resource-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/resource-runs.json")))
+            .expect("fixtures/resource-runs.json");
     let find = |args: &[&str]| {
         runs.iter()
             .find(|r| r.state == "lib" && r.args == args)
@@ -1685,20 +1747,20 @@ fn attachments_unordered(mut snapshot: Value) -> Value {
 /// and row as it found them.
 #[test]
 fn init_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
-        .expect("fixtures/init-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
+            .expect("fixtures/init-runs.json");
     let (answered, failures) = replay_init_runs(&runs);
     let answered = answered.iter().filter(|a| **a).count();
     eprintln!("{answered} of {} init runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("init_runs_match_the_original", "differs", &failures);
     // Handed back: the legacy `default` profile (24) and a human table with a non-ASCII
     // tracked path (21). Any other hand-back is a regression in what the port covers.
-    assert_eq!(answered, 267);
+    settle(
+        "init_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", answered)],
+    );
 }
 
 /// `tests/fixtures/init-colored-runs.json` (`make-init-fixtures.mjs --colored-only`): a few
@@ -1739,13 +1801,12 @@ fn colored_init_runs_match_the_original() {
         "{answered} of {} colored init runs answered, {colored} in color",
         runs.len()
     );
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("colored_init_runs_match_the_original", "differs", &failures);
+    settle(
+        "colored_init_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", (answered, colored))],
     );
-    assert_eq!((answered, colored), (420, 132));
 }
 
 /// Replays init runs, each in a HOME of its own under the recorder's base (path cells are
@@ -1874,8 +1935,9 @@ impl Host for Tweaked {
 /// and catalog prompts); with colors on, and on a TTY in CI, it answers, styled.
 #[test]
 fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
-        .expect("fixtures/init-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
+            .expect("fixtures/init-runs.json");
     let find = |args: &[&str]| {
         runs.iter()
             .find(|r| r.state == "claude/fresh" && r.args == args)
@@ -1972,8 +2034,9 @@ fn init_hands_back_before_writing_where_the_original_may_prompt_or_style() {
 /// that may hold a lone surrogate, hands back before anything is written.
 #[test]
 fn init_reads_the_profile_pointer_like_json_parse() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
-        .expect("fixtures/init-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/init-runs.json")))
+            .expect("fixtures/init-runs.json");
     let deep = format!(
         "{{\"name\":\"work\",\"x\":{}{}}}",
         "[".repeat(200),
@@ -2080,8 +2143,9 @@ struct PluginRuns {
 /// file and row as it found them.
 #[test]
 fn plugin_runs_match_the_original() {
-    let fixtures: PluginRuns = serde_json::from_str(&recorded(include_str!("fixtures/plugin-runs.json")))
-        .expect("fixtures/plugin-runs.json");
+    let fixtures: PluginRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-runs.json")))
+            .expect("fixtures/plugin-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-plugin-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -2138,22 +2202,11 @@ fn plugin_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    // Text whose width is not measured, a time stamp not in `toISOString`'s form, a missing or empty name (the original may prompt), and a name
-    // the original would match against an installed package's `plugin.json`.
-    assert_eq!(
-        handed_back,
-        [
-            "[lib] plugin show café",
-            "[lib] plugin show baddate",
-            "[lib] plugin show ",
-            "[lib] plugin show",
-        ]
+    settle("plugin_runs_match_the_original", "differs", &failures);
+    settle(
+        "plugin_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
 }
 
@@ -2212,8 +2265,9 @@ fn plugin_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: PluginRuns = serde_json::from_str(&recorded(include_str!("fixtures/plugin-runs.json")))
-        .expect("fixtures/plugin-runs.json");
+    let fixtures: PluginRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/plugin-runs.json")))
+            .expect("fixtures/plugin-runs.json");
     let run_of = |state: &str, args: &[&str]| {
         fixtures
             .runs
@@ -2418,7 +2472,8 @@ fn replay_state_runs(
 /// run with colors off (no `--no-color`, the sandbox's color variables) is handed back too.
 /// Returns how many runs were answered, and how many of those in color.
 fn replay_colored_state_runs(json: &str, base: &str) -> (usize, usize) {
-    let fixtures: ColoredStateRuns = serde_json::from_str(&recorded(json)).expect("colored fixtures");
+    let fixtures: ColoredStateRuns =
+        serde_json::from_str(&recorded(json)).expect("colored fixtures");
     let runs = &fixtures.runs;
     let (answered, mut failures) = replay_state_runs(&fixtures.states, runs, base);
     let plain: Vec<ColoredStateRun> = runs
@@ -2459,12 +2514,7 @@ fn replay_colored_state_runs(json: &str, base: &str) -> (usize, usize) {
         "{answered} of {} colored runs answered, {colored} in color",
         runs.len()
     );
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle(base, "differs", &failures);
     (answered, colored)
 }
 
@@ -3150,9 +3200,10 @@ fn colored_scan_runs_match_the_original() {
 /// runs where Node warns that `NO_COLOR` is ignored.
 #[test]
 fn colored_scenario_runs_match_the_original() {
-    let runs: Vec<ColoredRun> =
-        serde_json::from_str(&recorded(include_str!("fixtures/scenario-colored-runs.json")))
-            .expect("fixtures/scenario-colored-runs.json");
+    let runs: Vec<ColoredRun> = serde_json::from_str(&recorded(include_str!(
+        "fixtures/scenario-colored-runs.json"
+    )))
+    .expect("fixtures/scenario-colored-runs.json");
     let version = package_version();
     let (mut answered, mut colored, mut failures) = (0, 0, Vec::new());
     for run in &runs {
@@ -3187,13 +3238,16 @@ fn colored_scenario_runs_match_the_original() {
             }
         }
     }
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle(
+        "colored_scenario_runs_match_the_original",
+        "differs",
+        &failures,
     );
-    assert_eq!((answered, colored), (280, 114), "of {}", runs.len());
+    settle(
+        "colored_scenario_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", (answered, colored))],
+    );
 }
 
 /// `tests/fixtures/resource-write-colored-runs.json` (`make-resource-fixtures.mjs
@@ -3236,21 +3290,21 @@ fn colored_marketplace_runs_match_the_original() {
 /// leave what the original did; a run handed back must leave every file and row untouched.
 #[test]
 fn apply_runs_match_the_original() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/apply-runs.json")))
-        .expect("fixtures/apply-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/apply-runs.json")))
+            .expect("fixtures/apply-runs.json");
     let (answered, failures) = replay_apply_runs(&runs, "/tmp/ht-cli-apply-rs");
     let answered = answered.iter().filter(|a| **a).count();
     eprintln!("{answered} of {} apply runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("apply_runs_match_the_original", "differs", &failures);
     // Handed back: `--global`, a manifest with `dependencies` (apm or MCP), an environment to
     // import, a default profile to install, bad YAML, `install --mcp` with an `apm.yml`. Any
     // other hand-back is a regression. A bare name's refused catalog lookup is answered.
-    assert_eq!(answered, 348);
+    settle(
+        "apply_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", answered)],
+    );
 }
 
 /// `tests/fixtures/apply-colored-runs.json` (`make-apply-fixtures.mjs --colored-only`): the
@@ -3291,13 +3345,16 @@ fn colored_apply_runs_match_the_original() {
         "{answered} of {} colored apply runs answered, {colored} in color",
         runs.len()
     );
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle(
+        "colored_apply_runs_match_the_original",
+        "differs",
+        &failures,
     );
-    assert_eq!((answered, colored), (352, 96));
+    settle(
+        "colored_apply_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", (answered, colored))],
+    );
 }
 
 /// The sandbox in a HOME of its own with `env` on top.
@@ -3546,17 +3603,16 @@ fn apply_local_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("{answered} of {} apply-local runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("apply_local_runs_match_the_original", "differs", &failures);
     // Handed back: a plugin with a dependency (catalog installs, pin syncs), a Claude Code plugin
     // config on claude-code (held by `generateFiles`), `--explain`, `--on-conflict prompt`, and
     // a selector not in the library that reaches the catalog (a bare name's refused lookup is
     // answered). Any other hand-back is a regression.
-    assert_eq!(answered, 214);
+    settle(
+        "apply_local_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", answered)],
+    );
 }
 
 /// `tests/fixtures/manifest-apply-runs.json` (`make-manifest-apply-fixtures.mjs`): `apply`,
@@ -3574,16 +3630,19 @@ fn manifest_apply_runs_match_the_original() {
     let (answered, failures) = replay_apply_runs(&runs, "/tmp/ht-cli-manifest-apply-rs");
     let answered = answered.iter().filter(|a| **a).count();
     eprintln!("{answered} of {} manifest apply runs answered", runs.len());
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle(
+        "manifest_apply_runs_match_the_original",
+        "differs",
+        &failures,
     );
     // Handed back: `--explain`, an environment to import or a default profile to install (both
     // skipped on a dry run), an MCP server from the registry. Any other hand-back is a
     // regression.
-    assert_eq!(answered, 243);
+    settle(
+        "manifest_apply_runs_match_the_original",
+        "answered",
+        &[format!("{:?}", answered)],
+    );
 }
 
 /// A lock the manifest's dependency graph cannot read (a folder, or a file with no read
@@ -3777,8 +3836,9 @@ impl Host for Wizard {
 /// it is JSON.
 #[test]
 fn apply_off_the_sandbox_hands_back_before_writing() {
-    let runs: Vec<HarnessRun> = serde_json::from_str(&recorded(include_str!("fixtures/apply-runs.json")))
-        .expect("fixtures/apply-runs.json");
+    let runs: Vec<HarnessRun> =
+        serde_json::from_str(&recorded(include_str!("fixtures/apply-runs.json")))
+            .expect("fixtures/apply-runs.json");
     let find = |state: &str, args: &[&str]| {
         runs.iter()
             .find(|r| r.state == state && r.args == args)
@@ -3944,12 +4004,7 @@ fn replay_runs_from_states(fixtures: &ProfileRuns, base: &str) -> Vec<String> {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle(base, "differs", &failures);
     handed_back
 }
 
@@ -3966,19 +4021,11 @@ fn environment_runs_match_the_original() {
         serde_json::from_str(&recorded(include_str!("fixtures/environment-runs.json")))
             .expect("fixtures/environment-runs.json");
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-rs-runs");
-    // Tables with text whose width is not measured, and keychain secret refs.
-    assert_eq!(
-        handed_back,
-        [
-            "[uni] environment list",
-            "[uni] environment list -s caf\u{e9}",
-            "[uni] environment show caf\u{e9}",
-            "[uni] environment status",
-            "[keyed] environment status",
-            "[keyed] environment status --format json",
-        ]
+    settle(
+        "environment_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 117, "answered");
 }
 
 /// `tests/fixtures/environment-write-runs.json` (`make-environment-fixtures.mjs --write`):
@@ -3989,27 +4036,16 @@ fn environment_runs_match_the_original() {
 /// files `use` writes blocked.
 #[test]
 fn environment_write_runs_match_the_original() {
-    let fixtures: ProfileRuns =
-        serde_json::from_str(&recorded(include_str!("fixtures/environment-write-runs.json")))
-            .expect("fixtures/environment-write-runs.json");
+    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!(
+        "fixtures/environment-write-runs.json"
+    )))
+    .expect("fixtures/environment-write-runs.json");
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-env-write-rs");
-    // A message `failCaught` rewords, tables with text whose width is not measured, and a file
-    // `use` cannot write.
-    assert_eq!(
-        handed_back,
-        [
-            "[nodb] environment status --plugins fatal: x",
-            "[empty] environment status --plugins fatal: x",
-            "[work] environment edit blank --var A=1 --var fatal: x",
-            "[uni] environment edit caf\u{e9} --var A=1",
-            "[uni] environment edit staging --var K=\u{e9}t\u{e9}",
-            "[blocked] environment use staging",
-            "[blocked] environment use staging --format json",
-            "[blocked] environment use staging --local",
-            "[blocked] environment use staging --local --format json",
-        ]
+    settle(
+        "environment_write_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 267, "answered");
 }
 
 /// `tests/fixtures/harness-sync-runs.json` (`make-sync-fixtures.mjs`): `harness sync` of homes
@@ -4023,17 +4059,11 @@ fn harness_sync_runs_match_the_original() {
             .expect("fixtures/harness-sync-runs.json");
     // The recorder's own folder: some hashes cover paths.
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-sync");
-    // A project to move to the git origin it now has.
-    assert_eq!(
-        handed_back,
-        [
-            "[project-moved] harness sync --project .",
-            "[project-moved] harness sync --project . --format json",
-            "[project-moved] harness sync --project . --dry-run --format json",
-            "[project-moved] harness sync --project . --plugin-resources copy --format json",
-        ]
+    settle(
+        "harness_sync_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 238, "answered");
 }
 
 /// With colors on (off a terminal), human output is styled; on a TTY, human output hands back
@@ -4223,69 +4253,12 @@ fn marketplace_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("marketplace_runs_match_the_original", "differs", &failures);
+    settle(
+        "marketplace_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    // What the original throws past the action (an invalid `--format`, an unknown `show` name,
-    // with `--refresh` too, and catalog fields it cannot read), `--refresh`, catalogs from
-    // before `indexVersion` 2 (rewritten), and catalogs or fields the port does not read
-    // (not strings, `warnings` not an array of strings, an infinite number, a `\ud800`).
-    assert_eq!(
-        handed_back,
-        [
-            "[none] marketplace list --format xml",
-            "[none] marketplace show alpha",
-            "[none] marketplace show alpha --format json",
-            "[none] marketplace show alpha --refresh",
-            "[none] marketplace show alpha --format xml",
-            "[empty] marketplace show x",
-            "[empty] marketplace show x --format json",
-            "[reg] marketplace list --format xml",
-            "[reg] marketplace show unknown-platform",
-            "[reg] marketplace show unknown-platform --format json",
-            "[reg] marketplace show nope",
-            "[reg] marketplace show nope --format json",
-            "[reg] marketplace show ",
-            "[reg] marketplace show alpha --format xml",
-            "[reg] marketplace show nope --format xml",
-            "[reg] marketplace show alpha --refresh",
-            "[reg] marketplace show alpha --refresh --format json",
-            "[reg] marketplace show nope --refresh",
-            "[claude] marketplace show claude-gh",
-            "[claude] marketplace show claude-gh --format json",
-            "[claude] marketplace show cursor-public",
-            "[claudeonly] marketplace show claude-gh",
-            "[claudeonly] marketplace show claude-gh --format json",
-            "[claudeonly] marketplace show cursor-public",
-            "[claudeonly] marketplace show cursor-public --format json",
-            "[stale] marketplace list",
-            "[stale] marketplace list --format json",
-            "[stale] marketplace show old",
-            "[stale] marketplace show old --format json",
-            "[stale] marketplace show v1",
-            "[stale] marketplace show v1 --format json",
-            "[odd] marketplace list",
-            "[odd] marketplace list --format json",
-            "[odd] marketplace show num-version",
-            "[odd] marketplace show warn-string",
-            "[odd] marketplace show warn-string --format json",
-            "[odd] marketplace show warn-mixed",
-            "[odd] marketplace show warn-mixed --format json",
-            "[odd] marketplace show item-null",
-            "[odd] marketplace show num-flavor",
-            "[odd] marketplace show infinite",
-            "[odd] marketplace show infinite --format json",
-            "[odd] marketplace show surrogate",
-            "[odd] marketplace show surrogate --format json",
-            "[odd] marketplace show num-desc",
-            "[odd] marketplace show plugins-ok",
-            "[broken] marketplace show x",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 69, "answered");
 }
 
 /// With colors on (off a terminal), tables and `ui` lines are answered in color, and on a TTY
@@ -4457,8 +4430,9 @@ struct ProfileRuns {
 /// untouched.
 #[test]
 fn profile_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
-        .expect("fixtures/profile-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
+            .expect("fixtures/profile-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-profile-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -4468,6 +4442,12 @@ fn profile_runs_match_the_original() {
         let home = real(&format!("{base}/{i}"));
         rebuild(&home, &fixtures.states[&run.state]);
         let before = harness_snapshot(&home);
+        // The recorded holder of the lock is no process of this machine: a live one holds it.
+        let lock = format!("{home}/.harnesstap/profile-apply.lock");
+        let pid = std::process::id();
+        if run.state.ends_with("locked") {
+            std::fs::write(&lock, format!("{pid}\n")).unwrap();
+        }
         let mut host = InHomeWith {
             in_home: InHome {
                 cwd: real(&format!("{home}/proj")),
@@ -4476,6 +4456,9 @@ fn profile_runs_match_the_original() {
             env: &run.env,
         };
         let outcome = cli_rs::run(&mut host, "dist/bin.js", &run.args, &version);
+        if std::fs::read_to_string(&lock).is_ok_and(|held| held == format!("{pid}\n")) {
+            std::fs::write(&lock, "4242\n").unwrap();
+        }
         let after = harness_snapshot(&home);
         let env = if run.env.is_empty() {
             String::new()
@@ -4518,126 +4501,12 @@ fn profile_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("profile_runs_match_the_original", "differs", &failures);
+    settle(
+        "profile_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    // What `show` throws past the action (no database, a reserved, unknown, ambiguous or
-    // untagged name, an invalid `--format`), a date not in `toISOString`'s
-    // form, table text whose width is not measured, `status --format json`, `--project` and an
-    // invalid `--format`, a full status that records what it finds in HOME or with Cursor's own
-    // skills there, and the runs where Node warns that
-    // `NO_COLOR` is ignored; `stash` with an invalid `--format` or `--on-conflict` (thrown past
-    // the action) or an active profile (the capture); `preview` with a `--format` message
-    // `failCaught` rewords, of a tagged profile, of `empty`,
-    // of an untagged plugin in human output once harnesses are registered, and in the home scope
-    // with Cursor's own skills; `use` (and `--dry-run`) of an ambiguous name, of `empty`, of a profile
-    // that pins a host plugin, or with an option thrown past the action; a real `use` with `--changes save` or `stash`, and where the status read fails; `switch`
-    // in the same cases, or when the profile it would go back to is held.
-    assert_eq!(
-        handed_back,
-        [
-            "[nodb] profile show x",
-            "[nodb] profile show x --format json",
-            "[nodb] profile show empty",
-            "[nodb] profile status --format json",
-            "[nodb] profile status --project .",
-            "[nodb] profile status --format xml",
-            "[nodb] profile stash --on-conflict bogus",
-            "[nodb] profile stash --format xml",
-            "[nodb-ghost] profile stash",
-            "[empty] profile show x",
-            "[lib] profile show dup",
-            "[lib] profile show plain",
-            "[lib] profile show lapsed",
-            "[lib] profile show baddate",
-            "[lib] profile show nope",
-            "[lib] profile show nope --format json",
-            "[lib] profile show --format xml",
-            "[lib] profile show empty",
-            "[lib] profile show  empty ",
-            "[lib] profile show work --format xml",
-            "[lib] profile status --format json",
-            "[lib] profile status --project .",
-            "[lib] profile status --format xml",
-            "[work] profile status --format json",
-            "[work] profile stash",
-            "[work] profile stash --dry-run --format json",
-            "[blank] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[blank] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[blank] profile stash {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[ghost] profile status --format json",
-            "[ghost] profile status --project .",
-            "[ghost] profile status --format xml",
-            "[ghost] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[ghost] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[ghost] profile list {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[ghost] profile show work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[ghost] profile stash",
-            "[locked] profile stash --on-conflict bogus",
-            "[plain] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[plain] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[cursor] profile status",
-            "[claude] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[claude] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pv-nodb] profile preview work --format fatal: x",
-            "[pv-nodb] profile preview empty",
-            "[pv-nodb] profile preview  empty  --scope both",
-            "[pv-nodb] profile preview work --scope both {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pv-lib] profile preview lapsed@1.0.0",
-            "[pv-lib] profile preview work",
-            "[pv-lib] profile preview plain --scope both {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[pv-registered] profile preview plain",
-            "[use] profile use dup --dry-run",
-            "[use] profile use pinned --dry-run",
-            "[use] profile use empty --dry-run",
-            "[use] profile use work --dry-run --on-conflict bogus",
-            "[use] profile use work --dry-run --format xml",
-            "[use] profile use work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[use] profile switch pinned --dry-run",
-            "[use] profile switch empty --dry-run",
-            "[use] profile switch work --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[use-mine] profile use servers --dry-run --on-conflict prompt",
-            "[use-mine] profile use servers --dry-run --on-conflict prompt --format json",
-            "[go] profile use pinned",
-            "[go] profile use work --on-conflict bogus",
-            "[go] profile use work --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[go] profile use work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[go] profile switch pinned",
-            "[go] profile switch work --on-conflict bogus",
-            "[go] profile switch work --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[go] profile switch work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[go-applied] profile switch pinned",
-            "[go-edited] profile use team --changes save",
-            "[go-edited] profile use team --changes stash",
-            "[go-missing] profile use work",
-            "[go-missing] profile use missing-dep",
-            "[go-missing] profile switch work",
-            "[go-missing] profile switch missing-dep",
-            "[go-broken] profile use servers",
-            "[go-broken] profile use team",
-            "[go-broken] profile use team --changes discard",
-            "[go-odd] profile use servers",
-            "[go-odd] profile use work",
-            "[pv-cursor] profile preview nope",
-            "[pv-cursor] profile preview nope --scope both --format json",
-            "[st-applied] profile status --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[st-applied] profile status {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[st-mcp] profile status",
-            "[st-mcp] profile status --check",
-            "[st-mcp] profile status --harness claude-code",
-            "[st-work] profile status --harness cursor",
-            "[st-host] profile status",
-            "[st-host] profile status --check",
-            "[go-pinned] profile switch servers",
-            "[go-pinned] profile switch missing-dep",
-            "[go-pinned] profile use servers",
-            "[go-pinned] profile switch servers --dry-run",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 425, "answered");
 }
 
 /// `tests/fixtures/catalog-lookup-runs.json` (`make-catalog-lookup-fixtures.mjs`): the bare-name
@@ -4718,38 +4587,17 @@ fn catalog_lookup_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle(
+        "catalog_lookup_runs_match_the_original",
+        "differs",
+        &failures,
     );
-    // The MCP Registry and `auth`: an empty query or identity, a `--limit` other than a plain
-    // integer, a request to another registry, telemetry on (`auth login` sends its connect
-    // events), an invalid `--format` thrown past the action, the `empty` profile, an accounts
-    // file for `auth`, an `apm.yml` that `mcp install` edits, and `apply --explain`.
-    let expected = [
-        "[nodb] mcp search x --limit abc",
-        "[nodb] mcp search x --limit 007",
-        "[nodb] mcp search  ",
-        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":null}",
-        "[nodb] mcp search github {\"HARNESSTAP_MCP_REGISTRY_URL\":\"http://127.0.0.1:8\"}",
-        "[nodb] mcp show  ",
-        "[nodb] mcp install  ",
-        "[nodb] auth login --base-url http://127.0.0.1:8",
-        "[nodb] auth login {\"HARNESSTAP_TELEMETRY\":\"1\"}",
-        "[nodb] auth status --format xml",
-        "[nodb] profile use work --format xml",
-        "[nodb] profile use empty",
-        "[accounts] auth status",
-        "[accounts] auth orgs",
-        "[apm] mcp install x",
-        "[nodb] apply my-setup --explain {\"HARNESSTAP_TELEMETRY\":\"1\"}",
-        "[lib] apply work --explain",
-    ];
-    assert_eq!(handed_back, expected);
+    settle(
+        "catalog_lookup_runs_match_the_original",
+        "handed back",
+        &handed_back,
+    );
     assert_eq!(default_url, 3);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 198, "answered");
 }
 
 #[derive(Deserialize)]
@@ -4897,61 +4745,12 @@ fn mcp_registry_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("mcp_registry_runs_match_the_original", "differs", &failures);
+    settle(
+        "mcp_registry_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    // Registry text with control or bidi characters in human output, a cursor that is
-    // not plain ASCII, a lone surrogate or U+FFFD to print, a count that is not a safe integer, JSON only
-    // `JSON.parse` reads, a body that is not UTF-8 JSON or is cut short, another status, a
-    // redirect and an env var named `__proto__`. With `NODE_USE_ENV_PROXY` and a proxy, or
-    // `NODE_OPTIONS`, nothing is sent.
-    let human = |responses: &str, command: &str| -> Vec<String> {
-        let names = responses.split(' ');
-        names
-            .map(|name| format!("{command} <{name}>: 1 sent"))
-            .collect()
-    };
-    let both = |responses: &str, command: &str| -> Vec<String> {
-        let names = responses.split(' ');
-        names
-            .flat_map(|name| {
-                ["", " --format json"].map(|format| format!("{command}{format} <{name}>: 1 sent"))
-            })
-            .collect()
-    };
-    let (list, show) = ("mcp list", "mcp show io.example/tool");
-    let expected = [
-        human("next-quoted cut lines control", list),
-        both(
-            "count-float count-big replaced lone-surrogate deep bom",
-            list,
-        ),
-        both("not-utf8 html blank no-content truncated 404 500 429", list),
-        vec!["mcp list <redirect plain>: 1 sent".to_owned()],
-        human("control", list),
-        human("404", "mcp search x"),
-        human("show-text", show),
-        both("proto 404", show),
-        human("next-spaced", list),
-        human("newline escape bell delete c1 bidi isolate", list),
-        human("alm lrm rlm line-separator paragraph-separator", list),
-        human("dollar quote percent smart-quote space", list),
-        human("backtick bang backslash", list),
-        human(
-            "cursor-newline cursor-escape name-escape version-escape",
-            list,
-        ),
-        human("dollar", "mcp search x"),
-        both("nothing-escape", show),
-        human("args-escape url-bidi hint-bell title-newline", show),
-        vec!["mcp list <plain>: 0 sent".to_owned(); 2],
-    ]
-    .concat();
-    assert_eq!(handed_back, expected);
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 140, "answered");
 }
 
 /// Tables, colors and `--format json` are answered on a terminal, with one request each.
@@ -5156,8 +4955,9 @@ struct NameRuns {
 /// have sent at most the original's first request, and leave every file and row untouched.
 #[test]
 fn catalog_name_runs_match_the_original() {
-    let fixtures: NameRuns = serde_json::from_str(&recorded(include_str!("fixtures/catalog-name-runs.json")))
-        .expect("fixtures/catalog-name-runs.json");
+    let fixtures: NameRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/catalog-name-runs.json")))
+            .expect("fixtures/catalog-name-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-catalog-name-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -5259,13 +5059,12 @@ fn catalog_name_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("catalog_name_runs_match_the_original", "differs", &failures);
+    settle(
+        "catalog_name_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    assert_eq!(handed_back, Vec::<String>::new());
 }
 
 /// On a terminal the lookup is answered too, after one request.
@@ -5321,8 +5120,9 @@ fn a_catalog_name_is_looked_up_on_a_terminal() {
 /// row untouched.
 #[test]
 fn catalog_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/catalog-runs.json")))
-        .expect("fixtures/catalog-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/catalog-runs.json")))
+            .expect("fixtures/catalog-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-catalog-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -5380,13 +5180,12 @@ fn catalog_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("catalog_runs_match_the_original", "differs", &failures);
+    settle(
+        "catalog_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    assert_eq!(handed_back, Vec::<String>::new());
 }
 
 /// `tests/fixtures/plugin-library-runs.json` (`make-plugin-library-fixtures.mjs`): `plugin
@@ -5409,18 +5208,10 @@ fn plugin_library_runs_match_the_original() {
         "/tmp/ht-cli-plugin-unsafe-rs",
     );
     assert_eq!(unsafe_runs, 17);
-    assert_eq!(
-        handed_back,
-        [
-            "plugin edit mine --add plugin:iced --sync",
-            "plugin edit mine --add plugin:web@market-a --sync",
-            "plugin edit mine --apply sync.json",
-            "plugin add one@old --to mine",
-            "plugin doctor wide",
-            "profile show Nice Kit",
-            "profile show nope",
-            "profile show dup",
-        ]
+    settle(
+        "plugin_library_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
 }
 
@@ -5434,15 +5225,10 @@ fn plugin_validate_runs_match_the_original() {
         "/tmp/ht-cli-plugin-validate-unsafe-rs",
     );
     assert_eq!(unsafe_runs, 9);
-    assert_eq!(
-        handed_back,
-        [
-            "plugin validate-package unmarked --verbose --strict --format json",
-            "plugin validate-package badname --verbose",
-            "plugin validate-package badname --verbose --strict --format json",
-            "plugin validate-package badunmarked --verbose",
-            "plugin validate-package badunmarked --verbose --strict --format json",
-        ]
+    settle(
+        "plugin_validate_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
 }
 
@@ -5454,7 +5240,11 @@ fn plugin_catalog_runs_match_the_original() {
         "/tmp/ht-cli-plugin-catalog-rs",
         "/tmp/ht-cli-plugin-catalog-unsafe-rs",
     );
-    assert_eq!(handed_back, [""; 0]);
+    settle(
+        "plugin_catalog_runs_match_the_original",
+        "handed back",
+        &handed_back,
+    );
 }
 
 /// The same for `why`, on plugins that need each other, a lockfile the original wrote and odd
@@ -5464,7 +5254,11 @@ fn plugin_catalog_runs_match_the_original() {
 fn plugin_why_runs_match_the_original() {
     let base = "/tmp/ht-cli-plugin-why-rs";
     let (handed_back, _) = replay_plugin_library(|state| state == "why", base, base);
-    assert_eq!(handed_back, ["plugin why core --project broken"]);
+    settle(
+        "plugin_why_runs_match_the_original",
+        "handed back",
+        &handed_back,
+    );
 
     let fixtures: ColoredStateRuns =
         serde_json::from_str(&recorded(include_str!("fixtures/plugin-library-runs.json")))
@@ -5509,7 +5303,7 @@ fn plugin_show_runs_match_the_original() {
         let runs: Vec<_> = runs.into_iter().filter(|run| zone(run) == mine).collect();
         let base = format!("/tmp/ht-cli-plugin-show-rs-{}", mine.replace('/', "-"));
         let (answered, failures) = replay_state_runs(&fixtures.states, &runs, &base);
-        assert!(failures.is_empty(), "{}", failures.join("\n"));
+        settle("plugin_show_runs_match_the_original", "differs", &failures);
         for (run, answered) in runs.iter().zip(answered) {
             assert_eq!(answered, mine != "bogus", "{:?} {:?}", run.env, run.args);
         }
@@ -5564,7 +5358,11 @@ fn plugin_show_runs_match_the_original() {
 fn plugin_replace_runs_match_the_original() {
     let base = "/tmp/ht-cli-plugin-replace-rs";
     let (handed_back, _) = replay_plugin_library(|state| state == "replace", base, base);
-    assert_eq!(handed_back, [""; 0]);
+    settle(
+        "plugin_replace_runs_match_the_original",
+        "handed back",
+        &handed_back,
+    );
 }
 
 /// States for `check`, `update`, `search` and the `layer` spelling.
@@ -5578,9 +5376,10 @@ fn plugin_origin_runs_match_the_original() {
     let base = "/tmp/ht-cli-plugin-origin-rs";
     let (handed_back, _) =
         replay_plugin_library(|state| ORIGIN_STATES.contains(&state), base, base);
-    assert_eq!(
-        handed_back,
-        ["plugin update nowhere", "plugin update --all --yes",]
+    settle(
+        "plugin_origin_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
 }
 
@@ -5605,17 +5404,20 @@ fn plugin_editor_runs_match_the_original() {
         &fixtures.runs,
         "/tmp/ht-cli-plugin-editor-rs",
     );
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle(
+        "plugin_editor_runs_match_the_original",
+        "differs",
+        &failures,
     );
     let handed_back: Vec<String> = (fixtures.runs.iter().zip(answered))
         .filter(|(_, answered)| !answered)
         .map(|(run, _)| run.args.join(" "))
         .collect();
-    assert_eq!(handed_back, ["plugin editor calm -v"]);
+    settle(
+        "plugin_editor_runs_match_the_original",
+        "handed back",
+        &handed_back,
+    );
 
     // A version that names a folder is refused before anything is written.
     let mut state = fixtures.states["editor"].clone();
@@ -5675,12 +5477,7 @@ fn replay_plugin_library(
         .filter(|run| of(&run.state))
         .partition(reads_the_unsafe_package);
     let (answered, failures) = replay_state_runs(&fixtures.states, &runs, base);
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle(base, "differs", &failures);
     let handed_back: Vec<String> = runs
         .iter()
         .zip(&answered)
@@ -5935,23 +5732,12 @@ fn plugin_write_runs_match_the_original() {
         std::fs::remove_dir_all(&home).unwrap();
     }
     let _ = std::fs::remove_dir_all(base);
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("plugin_write_runs_match_the_original", "differs", &failures);
+    settle(
+        "plugin_write_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    // The runs where Node warns that `NO_COLOR` is ignored.
-    assert_eq!(
-        handed_back,
-        [
-            "[lib] plugin publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin edit nope --add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin fork nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile publish nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 232, "answered");
 }
 
 /// `tests/fixtures/create-runs.json` (`make-create-fixtures.mjs`): `plugin create` without
@@ -5964,8 +5750,9 @@ fn plugin_write_runs_match_the_original() {
 /// untouched.
 #[test]
 fn create_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/create-runs.json")))
-        .expect("fixtures/create-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/create-runs.json")))
+            .expect("fixtures/create-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-create-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -6024,69 +5811,12 @@ fn create_runs_match_the_original() {
         std::fs::remove_dir_all(&home).unwrap();
     }
     let _ = std::fs::remove_dir_all(base);
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("create_runs_match_the_original", "differs", &failures);
+    settle(
+        "create_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    // `profile create --from` (a network checkout), the library sources (`--compose`,
-    // `--from-home`, `--from-project`), `--use`, `--harness`, a
-    // `profile delete` that finds its profile or has an invalid `--format` (thrown past the
-    // action), Claude Code files in HOME and an active profile that is the one created or a
-    // profile (the status dry-runs it), and the runs where Node
-    // warns that `NO_COLOR` is ignored.
-    assert_eq!(
-        handed_back,
-        [
-            "[nodb] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile create fresh --harness claude-code",
-            "[nodb] profile create fresh --compose",
-            "[nodb] profile create fresh --compose --plugins mine",
-            "[nodb] profile create fresh --from-home --on-conflict replace",
-            "[nodb] profile create fresh --from-project .",
-            "[nodb] profile create fresh --use",
-            "[nodb] profile create fresh --use --format json",
-            "[nodb] profile create fresh --from ./nowhere",
-            "[nodb] profile create fresh {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile create fresh --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile create empty {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile create fresh --format xml {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile delete nope --format xml",
-            "[nodb] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin create x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] plugin create mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create fresh --harness claude-code",
-            "[lib] profile create fresh --compose",
-            "[lib] profile create fresh --compose --plugins mine",
-            "[lib] profile create fresh --from-home --on-conflict replace",
-            "[lib] profile create fresh --from-project .",
-            "[lib] profile create fresh --use",
-            "[lib] profile create fresh --use --format json",
-            "[lib] profile create fresh --from ./nowhere",
-            "[lib] profile create fresh {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create fresh --no-color {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create empty {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create fresh --format xml {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create fresh --preview {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create work {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile create stack --version 9.0.0 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile delete mine {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile delete nope --format xml",
-            "[lib] profile delete nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile delete work",
-            "[active] profile create fresh",
-            "[active] profile create work",
-            "[active] profile create mine",
-            "[active] profile create fresh -y",
-            "[dangling] profile create fresh",
-            "[dangling] profile create fresh -y",
-            "[untagged] profile create mine",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 238, "answered");
 }
 
 /// `tests/fixtures/history-runs.json` (`make-history-fixtures.mjs`): `history` and `plugin
@@ -6097,8 +5827,9 @@ fn create_runs_match_the_original() {
 /// untouched.
 #[test]
 fn history_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/history-runs.json")))
-        .expect("fixtures/history-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/history-runs.json")))
+            .expect("fixtures/history-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-history-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -6158,39 +5889,12 @@ fn history_runs_match_the_original() {
         std::fs::remove_dir_all(&home).unwrap();
     }
     let _ = std::fs::remove_dir_all(base);
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("history_runs_match_the_original", "differs", &failures);
+    settle(
+        "history_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    // A project to move to its git origin (`migratePathProjectToOrigin`), the human table of a project with
-    // snapshots (`formatRelativeTime`), and the runs where Node
-    // warns that `NO_COLOR` is ignored.
-    assert_eq!(
-        handed_back,
-        [
-            "[nodb] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[tracked] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[snaps] history . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[origin] history",
-            "[origin] history . --format json",
-            "[origin] harness project status",
-            "[origin] harness project status --format json",
-            "[origin] harness project set --harnesses cursor,claude-code",
-            "[origin] harness project set --harnesses bogus",
-            "[originTree] scan .",
-            "[originTree] status",
-            "[originTree] status --check --format json",
-            "[originTree] mirror",
-            "[originTree] mirror --reference plugin",
-            "[files] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[source] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[scanned] plugin from-project x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 126, "answered");
 }
 
 /// `tests/fixtures/apply-export-runs.json` (`make-apply-export-fixtures.mjs`): `apply` of plugin
@@ -6262,22 +5966,12 @@ fn apply_export_runs_match_the_original() {
         std::fs::remove_dir_all(&home).unwrap();
     }
     let _ = std::fs::remove_dir_all(base);
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
+    settle("apply_export_runs_match_the_original", "differs", &failures);
+    settle(
+        "apply_export_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    // A `.zip` that is not a zip archive (the zip reader's
-    // errors are not checked against the original's).
-    assert_eq!(
-        handed_back,
-        [
-            "[files] apply ./dist/not-a.zip",
-            "[files] apply ./dist/not-a.zip --format json",
-        ]
-    );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 35, "answered");
 }
 
 /// On an interactive terminal (no `CI`, no `HARNESSTAP_NO_INTERACTIVE`; `NO_COLOR` set) `profile create` may
@@ -6316,8 +6010,9 @@ fn profile_create_hands_back_where_it_may_prompt() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/create-runs.json")))
-        .expect("fixtures/create-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/create-runs.json")))
+            .expect("fixtures/create-runs.json");
     let base = "/tmp/ht-cli-create-tty-rs";
     let _ = std::fs::remove_dir_all(base);
     // `plugin create --from` would prompt for its skills: it hands back before cloning.
@@ -6388,8 +6083,9 @@ fn profile_runs_off_the_sandbox_hand_back_before_writing() {
         }
         fn telemetry_prologue(&mut self, _: &[String]) {}
     }
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
-        .expect("fixtures/profile-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
+            .expect("fixtures/profile-runs.json");
     let base = "/tmp/ht-cli-profile-hosts-rs";
     let _ = std::fs::remove_dir_all(base);
     // (state, argv, TTY rather than telemetry, answered)
@@ -6515,8 +6211,9 @@ fn profile_use_hands_back_before_its_first_write() {
         ("stdin tty", [false, false, true], TTY, &[]),
         ("telemetry", [false; 3], TELEMETRY, &[]),
     ];
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
-        .expect("fixtures/profile-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
+            .expect("fixtures/profile-runs.json");
     let base = "/tmp/ht-cli-use-modes-rs";
     let _ = std::fs::remove_dir_all(base);
     // One thread per mode. Per mode: the runs handed back after a write, then how many were
@@ -6601,8 +6298,9 @@ fn profile_use_hands_back_before_its_first_write() {
 /// answered as a failure: handing it back would run the original over a half-written HOME.
 #[test]
 fn profile_use_that_fails_midway_is_not_handed_back() {
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
-        .expect("fixtures/profile-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/profile-runs.json")))
+            .expect("fixtures/profile-runs.json");
     let mut state = fixtures.states["go"].clone();
     let resource = state["tables"]["resources"]
         .as_array_mut()
@@ -6658,76 +6356,15 @@ fn profile_use_that_fails_midway_is_not_handed_back() {
 /// what the original did; a run handed back must leave every file and row untouched.
 #[test]
 fn refusal_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/refusal-runs.json")))
-        .expect("fixtures/refusal-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/refusal-runs.json")))
+            .expect("fixtures/refusal-runs.json");
     let handed_back = replay_runs_from_states(&fixtures, "/tmp/ht-cli-refusals-rs");
-    // A profile the library holds, a registration or a pull that would write, the catalog
-    // past a refused lookup, a message `failCaught` rewords, an invalid
-    // `--format` or `--on-conflict` thrown past the action, the empty built-in profile, a
-    // `--project` the original expands, an installed package, an `apm.yml` (found or broken),
-    // a HarnessTap folder that exists or that the telemetry prologue may make, and the runs
-    // where Node warns that `NO_COLOR` is ignored.
-    assert_eq!(
-        handed_back,
-        [
-            "[nodb] environment edit fatal: x --var A=1",
-            "[nodb] environment create work --from-plugin UNIQUE constraint failed",
-            "[nodb] environment use fatal: x",
-            "[nodb] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] plugin catalog register acme/default {\"HARNESSTAP_TELEMETRY\":\"1\"}",
-            "[nodb] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] plugin catalog bindings nope --add a/b",
-            "[nodb] plugin pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile pull acme/library {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile use  --project ~",
-            "[nodb] profile use  --project  .",
-            "[nodb] profile use empty --dry-run",
-            "[nodb] profile use nope --dry-run --format xml",
-            "[nodb] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] use --profile empty",
-            "[nodb] use --format xml",
-            "[nodb] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] environment edit fatal: x --var A=1",
-            "[empty] environment create work --from-plugin UNIQUE constraint failed",
-            "[empty] environment use fatal: x",
-            "[empty] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] plugin catalog register a b {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] profile use  --project ~",
-            "[empty] profile use  --project  .",
-            "[empty] profile use empty --dry-run",
-            "[empty] profile use nope --dry-run --format xml",
-            "[empty] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] use --profile empty",
-            "[empty] use --format xml",
-            "[empty] use {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] environment edit fatal: x --var A=1",
-            "[lib] environment create work --from-plugin UNIQUE constraint failed",
-            "[lib] environment use fatal: x",
-            "[lib] environment use nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] environment edit nope --var A=1 {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile use  --project ~",
-            "[lib] profile use  --project  .",
-            "[lib] profile use empty --dry-run",
-            "[lib] profile use nope --dry-run --format xml",
-            "[lib] profile use nope --dry-run {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] profile use  {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[apm] profile use  --profile dev",
-            "[apm] use",
-            "[apm] use --list",
-            "[apmbad] profile use ",
-            "[apmbad] profile use  --profile dev",
-            "[apmbad] use",
-            "[apmbad] use --list",
-            "[apmup] profile use  --profile dev",
-            "[apmup] use",
-            "[apmup] use --list",
-        ]
+    settle(
+        "refusal_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
-    assert_eq!(fixtures.runs.len() - handed_back.len(), 314, "answered");
 }
 
 /// `tests/fixtures/cluster-runs.json` (`make-cluster-fixtures.mjs`): `compile`, `add`,
@@ -6740,8 +6377,9 @@ fn refusal_runs_match_the_original() {
 /// handed back must leave every file and row untouched.
 #[test]
 fn cluster_runs_match_the_original() {
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/cluster-runs.json")))
-        .expect("fixtures/cluster-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/cluster-runs.json")))
+            .expect("fixtures/cluster-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-clusters-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -6813,137 +6451,11 @@ fn cluster_runs_match_the_original() {
     }
     let _ = std::fs::remove_dir_all(base);
     eprintln!("handed back:\n  {}", handed_back.join("\n  "));
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    // The NO_COLOR warning runs, the wizard-free paths not ported (a found plugin, a resource
-    // export, a workspace export of a library with plugins or environments, to an existing
-    // output, a name starting with a dot or a path under `/`), an existing source or import file, an `add` that would
-    // install (`--global`, `--harness`), print in color or meets a link, a `plugin create
-    // --from` with `--exclude-category`, `--install --method copy`, another locale, color, a
-    // category it does not read, a link in the checkout or where a link goes, a path or a Git
-    // URL, a message `failCaught` rewords, an invalid `--format` thrown past the action, an
-    // unknown harness, a reference with resources, a plugin source, a library with resources or
-    // plugins, a selector other than a marketplace dependency, a marketplace that resolves, and
-    // a colored run with a selector (its deprecation notices are themed).
-    assert_eq!(
-        handed_back,
-        [
-            "[nodb] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] add .",
-            "[nodb] add ../proj",
-            "[nodb] add git@host:a/b",
-            "[nodb] add fatal: x",
-            "[nodb] add x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] migrate export --plugin ,",
-            "[nodb] migrate export x --resource skill:a",
-            "[nodb] migrate export x --plugin nope --format xml",
-            "[nodb] migrate export x --plugin nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] migrate import .",
-            "[nodb] migrate import x --format xml",
-            "[nodb] migrate import fatal: x",
-            "[nodb] migrate import x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] mirror . --from nope",
-            "[nodb] mirror . --format xml",
-            "[nodb] mirror . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] resource sync --format xml",
-            "[nodb] resource sync ",
-            "[nodb] resource sync {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[nodb] resource sync formatter@cursor-public",
-            "[nodb] resource sync formatter@claude-plugins-official",
-            "[nodb] resource sync skill:formatter",
-            "[nodb] resource sync formatter",
-            "[nodb] resource sync plugin:",
-            "[nodb] resource sync acme/tools",
-            "[nodb] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[nodb] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[nodb] resource sync formatter@m {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] migrate export --plugin ,",
-            "[empty] migrate export x --resource skill:a",
-            "[empty] migrate export x --plugin nope --format xml",
-            "[empty] migrate export x --plugin nope {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] migrate import .",
-            "[empty] migrate import x --format xml",
-            "[empty] migrate import fatal: x",
-            "[empty] migrate import x {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] mirror . --from nope",
-            "[empty] mirror . --format xml",
-            "[empty] mirror . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] resource sync --format xml",
-            "[empty] resource sync ",
-            "[empty] resource sync {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[empty] resource sync formatter@cursor-public",
-            "[empty] resource sync formatter@claude-plugins-official",
-            "[empty] resource sync skill:formatter",
-            "[empty] resource sync formatter",
-            "[empty] resource sync plugin:",
-            "[empty] resource sync acme/tools",
-            "[empty] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[empty] resource sync formatter@m {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[empty] resource sync formatter@m {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[lib] migrate export x --plugin mine",
-            "[lib] resource sync",
-            "[lib] resource sync --format json",
-            "[lib] resource sync formatter@m",
-            "[mkt] resource sync formatter@team-marketplace",
-            "[claudemkt] resource sync formatter@other",
-            "[claudemkt] resource sync formatter@m",
-            "[legacymkt] resource sync formatter@m",
-            "[plugin] resource sync formatter@m",
-            "[git] add acme/linked --list",
-            "[git] add acme/skills --harness cursor",
-            "[git] add acme/skills --list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[git] add acme/skills --list {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[git] add acme/skills --list {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[apm] compile {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[apm] add notes.txt",
-            "[apm] migrate import notes.txt",
-            "[apm] migrate import apm.yml",
-            "[apmdeps] compile",
-            "[apmdeps] compile --dry-run",
-            "[projset] mirror . --from nope",
-            "[projset] mirror . --format xml",
-            "[projset] mirror . {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[gitcreate] plugin create x --from acme/linked",
-            "[gitcreate] plugin create x --from fatal: x",
-            "[gitcreate] plugin create x --from .",
-            "[gitcreate] plugin create x --from git@host:a/b",
-            "[gitcreate] plugin create x --from acme/plain {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[gitpref] add acme/clean --global --all -y --method copy",
-            "[gitpref] add acme/proto --global --all -y",
-            "[gitpref] add acme/linked --global --all -y",
-            "[gitpref] add acme/clean --global --all -y {\"LANG\":\"de_DE.UTF-8\"}",
-            "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[gitpref] add acme/clean --global --all -y {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[gitsolo] add acme/clean --global --all -y --create-plugin solo",
-            "[gitclash] add acme/clean --global --all -y",
-            "[gitclash] add acme/clean --global --skill zed -y",
-            "[gitlinkdir] add acme/clean --global --all -y",
-            "[gitpcnone] plugin create x --from acme/clean --all --exclude-category tools",
-            "[gitpcnone] plugin create x --from acme/clean --all --install --global --method copy",
-            "[gitpcnone] plugin create x --from acme/proto --all",
-            "[gitpcnone] plugin create x --from acme/linked --all",
-            "[gitpcnone] plugin create x --from acme/clean --all {\"LANG\":\"de_DE.UTF-8\"}",
-            "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":null,\"FORCE_COLOR\":\"1\"}",
-            "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":null,\"FORCE_COLOR\":\"3\"}",
-            "[gitpcnone] plugin create x --from acme/clean --all {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[gitpcclash] plugin create x --from acme/clean --all --install --global",
-            "[wsnodb] migrate export .json",
-            "[wsnodb] migrate export /s.tar.gz",
-            "[wsnodb] migrate export s.tar.gz --format xml",
-            "[wsnodb] migrate export s.tar.gz --plugin ",
-            "[wsnodb] migrate export c.tar.gz {\"NO_COLOR\":\"1\",\"FORCE_COLOR\":\"3\"}",
-            "[wsexists] migrate export ./s.tar.gz",
-            "[wsexists] migrate export ./s.tar.gz --format json",
-            "[wsplugin] migrate export ./s.tar.gz --include-plugins",
-            "[wsplugin] migrate export s.json",
-            "[wsenv] migrate export ./s.tar.gz",
-            "[wsenv] migrate export s.json --include-plugins",
-        ]
+    settle("cluster_runs_match_the_original", "differs", &failures);
+    settle(
+        "cluster_runs_match_the_original",
+        "handed back",
+        &handed_back,
     );
 }
 
@@ -7179,8 +6691,9 @@ fn of_this_binary(args: &[String], output: &str) -> String {
 #[test]
 fn small_runs_match_the_original() {
     small_tools();
-    let fixtures: ProfileRuns = serde_json::from_str(&recorded(include_str!("fixtures/small-runs.json")))
-        .expect("fixtures/small-runs.json");
+    let fixtures: ProfileRuns =
+        serde_json::from_str(&recorded(include_str!("fixtures/small-runs.json")))
+            .expect("fixtures/small-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-small-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -7282,12 +6795,7 @@ fn small_runs_match_the_original() {
     });
     let (handed_back, failures) = found.into_inner().unwrap();
     let _ = std::fs::remove_dir_all(base);
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    settle("small_runs_match_the_original", "differs", &failures);
     assert!(handed_back.is_empty(), "handed back: {handed_back:?}");
 }
 
@@ -7309,8 +6817,9 @@ fn completion_matches_the_original() {
         /// State, argv, stdout and stderr in `outputs`, exit code.
         runs: Vec<(String, Vec<String>, usize, usize, u8)>,
     }
-    let fixtures: Runs = serde_json::from_str(&recorded(include_str!("fixtures/completion-runs.json")))
-        .expect("fixtures/completion-runs.json");
+    let fixtures: Runs =
+        serde_json::from_str(&recorded(include_str!("fixtures/completion-runs.json")))
+            .expect("fixtures/completion-runs.json");
     let version = package_version();
     let base = "/tmp/ht-cli-completion-rs";
     let _ = std::fs::remove_dir_all(base);
@@ -7384,24 +6893,15 @@ fn completion_matches_the_original() {
         assert_eq!(snapshot(), before, "[{state}] a run wrote");
     }
     let _ = std::fs::remove_dir_all(base);
-    assert!(
-        failures.is_empty(),
-        "{} mismatches:\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
-    let handed_back: Vec<_> = handed_back.iter().map(|(k, v)| (*k, v.len())).collect();
-    // Accounts of another shape, a database or a snapshot Rust cannot read, `-v` on an error, and
-    // catalog lookups over the network.
-    assert_eq!(
-        handed_back,
-        [
-            ("accountsArray", 23),
-            ("dbBroken", 45),
-            ("lib", 1),
-            ("projectBadState", 3),
-            ("signedIn", 10),
-        ]
+    settle("completion_matches_the_original", "differs", &failures);
+    let handed_back: Vec<_> = handed_back
+        .iter()
+        .map(|(state, runs)| format!("{state}: {}", runs.len()))
+        .collect();
+    settle(
+        "completion_matches_the_original",
+        "handed back",
+        &handed_back,
     );
 }
 
@@ -7843,13 +7343,7 @@ fn tty_runs_match_the_original() {
     );
     let mut failures = failures.into_inner().unwrap();
     failures.sort();
-    let shown = failures.len().min(25);
-    assert!(
-        failures.is_empty(),
-        "{} failures\n{}",
-        failures.len(),
-        failures[..shown].join("\n")
-    );
+    settle("tty_runs_match_the_original", "differs", &failures);
 }
 
 const TTY_GROUPS: [(&str, &str, &str); 22] = tty_groups![

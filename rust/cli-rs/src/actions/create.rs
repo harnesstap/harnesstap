@@ -211,23 +211,17 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             if conflicts + new == 0 {
                 return answer(ctx, thrown(&format!("Plugin already exists: {name}")));
             }
-            let format = match output_format(call) {
-                Ok(format) => format,
-                Err(printed) => return answer(ctx, printed),
-            };
-            if wizard(ctx, matches!(format, Format::Json)) {
-                return None;
-            }
             let parts: Vec<String> = [(conflicts, "conflicting resource"), (new, "new resource")]
                 .into_iter()
                 .filter(|(n, _)| *n > 0)
                 .map(|(n, what)| count(n, what))
                 .collect();
             let message = format!(
-                "Plugin \"{name}\" already exists with {}. Use --interactive to resolve conflicts.",
+                "Plugin \"{name}\" already exists with {}.",
                 parts.join(" and ")
             );
-            return answer(ctx, fail(&message, &[]));
+            let edit = format!("ht plugin edit {}", super::plugin_write::quoted_name(name));
+            return answer(ctx, fail(&message, &[&edit]));
         }
         // The success line is `ui` only: a colored run Rust cannot style hands back unwritten.
         if !ctx.answers(uncolored()) {

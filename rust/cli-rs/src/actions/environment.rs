@@ -87,7 +87,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let json = matches!(format, Format::Json);
     let search = opt_str(call, "search").filter(|s| !s.is_empty());
     // shouldUseInteractiveEnvironmentList.
-    if (search.is_none() && wizard(ctx, json)) || (!json && !ctx.answers(uncolored())) {
+    if !json && !ctx.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
