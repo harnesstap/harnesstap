@@ -262,7 +262,7 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, name).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, name)) else {
             let message = format!("Plugin not found: {}", undriven(name));
             return Some(match profile {
                 true => fail(&message, &[]),
@@ -275,7 +275,7 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
         };
         let mut out = Printed::styled();
         if profile {
-            warn_profile(&mctx, &mut out, &plugin).ok()?;
+            given!(warn_profile(&mctx, &mut out, &plugin));
         }
         let refused = |mut out: Printed, message: &str, hints: &[&str]| {
             let refusal = danger(&undriven_lines(message), hints);
@@ -296,7 +296,7 @@ fn run(call: &ActionCall, ctx: &Ctx, profile: bool) -> Option<Printed> {
             }
             Ok(_) => {}
         }
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         let version = opt_str(call, "version").filter(|v| !v.is_empty());
         let plugin = match version {
             Some(version) => match cut_plugin_version(&mctx, &plugin.id, version) {
@@ -450,7 +450,7 @@ pub(super) fn plan(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, name).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, name)) else {
             return Some(danger(
                 &format!("Plugin not found: {}", undriven(name)),
                 &[],

@@ -15,6 +15,19 @@ use ui_rs::{Theme, Token, render_danger, render_hint, render_kv, render_success,
 use crate::Host;
 use crate::commander::ActionCall;
 
+/// What a service gave; its error ends the command with that message.
+macro_rules! given {
+    ($result:expr) => {
+        match $result {
+            Ok(value) => value,
+            Err(error) => {
+                let message = $crate::actions::mcp::undriven_lines(&error.to_string());
+                return Some($crate::actions::thrown(&message));
+            }
+        }
+    };
+}
+
 pub mod add;
 mod add_install;
 mod apply;

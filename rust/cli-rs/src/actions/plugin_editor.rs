@@ -66,7 +66,7 @@ pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         // An empty name is not prompted for.
         let selector = first_arg(call);
         let Some(selector) = selector.filter(|n| !n.is_empty()) else {
-            let empty = list_plugins(&mctx).ok()?.is_empty();
+            let empty = given!(list_plugins(&mctx)).is_empty();
             // With nothing to pick from, the original does not ask.
             if selector.is_none() && !empty && wizard(ctx, json) {
                 return None;
@@ -80,7 +80,7 @@ pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 fail("error: missing required argument 'name'", &[])
             });
         };
-        let Some(plugin) = get_plugin(&mctx, selector).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, selector)) else {
             return Some(fail(
                 &format!("Plugin not found: {}", undriven(selector)),
                 &[],
@@ -91,7 +91,7 @@ pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 .contains(" plugin and cannot be ")
                 .then(|| fail(&undriven(&message), &[&fork_hint(&plugin.name)]));
         }
-        let envelope = plugin_envelope(&mctx, &plugin, false).ok()?;
+        let envelope = given!(plugin_envelope(&mctx, &plugin, false));
         let mut out = Printed::styled();
         // Nothing is written before this.
         if !ctx.answers(out.themed) {
@@ -99,7 +99,7 @@ pub(super) fn editor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
 
         let folder = posix_join(&[&harnesstap_dir(ctx), "plugins"]);
-        fs::create_dir_all(&folder).ok()?;
+        given!(fs::create_dir_all(&folder));
         for warning in &envelope.warnings {
             out.stderr
                 .push_str(&format!("warning: {}\n", undriven(warning)));

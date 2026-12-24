@@ -297,6 +297,30 @@ fn install_rows(ctx: &Ctx, name: &str, version: &str) -> Result<Vec<(String, Str
         .map_err(|e| e.to_string())
 }
 
+/// Whether the plugin `name` was installed from a package with these files and no other.
+pub fn installed_from(
+    ctx: &Ctx,
+    name: &str,
+    version: &str,
+    files: &ApPackageFiles,
+) -> Result<bool, String> {
+    let mut packed: Vec<(String, String)> = files
+        .iter()
+        .map(|(path, entry)| (path.clone(), hash_bytes(&entry_bytes(entry))))
+        .collect();
+    packed.sort();
+    let mut held = install_rows(ctx, name, version)?;
+    held.sort();
+    Ok(held == packed)
+}
+
+fn entry_bytes(entry: &ApPackageFile) -> Vec<u8> {
+    match entry.encoding {
+        ApEncoding::Base64 => from_base64(&entry.content),
+        ApEncoding::Utf8 => entry.content.as_bytes().to_vec(),
+    }
+}
+
 /// `installAgentPluginPackage`, decided without writing.
 fn plan_install(ctx: &Ctx, name: &str, version: &str, files: &ApPackageFiles) -> R<InstallPlan> {
     let mut plan = InstallPlan::default();
@@ -310,10 +334,7 @@ fn plan_install(ctx: &Ctx, name: &str, version: &str, files: &ApPackageFiles) ->
         if !is_contained(relative) {
             continue;
         }
-        let bytes = match entry.encoding {
-            ApEncoding::Base64 => from_base64(&entry.content),
-            ApEncoding::Utf8 => entry.content.as_bytes().to_vec(),
-        };
+        let bytes = entry_bytes(entry);
         let path = format!("{root}/{relative}");
         let hash = hash_bytes(&bytes);
         match in_install_root(&root, relative)? {

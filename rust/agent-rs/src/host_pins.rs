@@ -14,7 +14,7 @@ use models_rs::Ctx as Model;
 use models_rs::resource::{ConflictPolicy, Resource, ResourceUpdate, update_resource};
 use node_semver_rs::Options as Semver;
 use plugin_model_rs::composition::{
-    assert_no_marketplace_plugin_name_collision, ensure_plugin_resource,
+    CompositionHost, assert_no_marketplace_plugin_name_collision, ensure_plugin_resource,
     find_plugin_resource_by_pin,
 };
 use plugin_model_rs::dependency::{list_dependencies, parse_dependency_ref};
@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 
 pub use crate::git::shown;
 use crate::host_plugin_source::Host;
-use crate::resource_sync::{Options, materialize, sync_plugin};
+use crate::resource_sync::{Options, SidecarHost, bare, materialize, sync_plugin};
 use crate::{Ctx, git, library_plugin_import, marketplace_catalog, marketplaces};
 
 /// A pin of the profile, and the version it now has.
@@ -55,6 +55,34 @@ impl PinError {
             PinError::Failed(message) => message,
         }
     }
+}
+
+/// Fetches the plugins a composition attaches with `--sync`, given as selector and version, then
+/// runs it: a composition is one transaction, and the network has no place in it. `run` also gets
+/// what could not be fetched; the sync then uses what is on this machine.
+pub fn with_synced<T>(
+    ctx: &Ctx,
+    mctx: &Model,
+    wanted: &[(String, Option<String>)],
+    run: impl FnOnce(&dyn CompositionHost, &[String]) -> T,
+) -> T {
+    let sources = Host::of(ctx);
+    let host = SidecarHost {
+        host: &sources,
+        mctx,
+        fetched: Default::default(),
+    };
+    let failed: Vec<String> = wanted
+        .iter()
+        .filter_map(|(selector, version)| {
+            let reason = host.prepare(selector, version.as_deref()).err()?;
+            Some(format!(
+                "Could not fetch {}: {reason}",
+                shown(bare(selector))
+            ))
+        })
+        .collect();
+    run(&host, &failed)
 }
 
 /// How far to go.

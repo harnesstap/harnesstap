@@ -133,6 +133,9 @@ pub(super) fn fill(call: &ActionCall, ctx: &Ctx) -> Option<Next> {
         ["plugin", "show"] if bare => (Kind::Plugin, "Which plugin do you want to show?"),
         ["plugin", "delete"] if bare => (Kind::Plugin, "Which plugin do you want to delete?"),
         ["plugin", "editor"] if bare => (Kind::Plugin, "Which plugin do you want to open?"),
+        ["plugin", "doctor"] if bare && !flag("listChecks") => {
+            (Kind::Plugin, "Which plugin do you want to check?")
+        }
         ["plugin", "validate"] if bare => (Kind::Plugin, "Which plugin do you want to validate?"),
         ["plugin", "edit"] if bare && !scripted(call) => {
             (Kind::Plugin, "Which plugin do you want to edit?")

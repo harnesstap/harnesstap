@@ -334,3 +334,124 @@ fn a_cached_package_only_gets_links_that_stay_in_it() {
         assert_eq!(beside.count(), 1, "{link}");
     }
 }
+
+/// `solo` in a marketplace the settings name, and the authored plugin `mine`.
+fn offered() -> (Home, PathBuf) {
+    let mut home = home();
+    let repo = repository(&home);
+    let list = json!({ "name": "market", "owner": { "name": "o" }, "plugins": [
+        { "name": "solo", "source": "./solo", "version": "1.0.0" }
+    ] });
+    write(
+        repo.join(".claude-plugin/marketplace.json"),
+        &list.to_string(),
+    );
+    plugin(&repo.join("solo"), "1.0.0", "one");
+    commit(&repo);
+    git(&repo, &["tag", "v1.0.0"]);
+    let config = json!({ "plugins": { "marketplaces": [
+        { "name": "market", "url": repo.to_str().unwrap(), "platforms": ["claude-code"] }
+    ] } });
+    write(
+        home.dir.join(".harnesstap/config.jsonc"),
+        &config.to_string(),
+    );
+    let made = cli(&mut home, &["plugin", "create", "mine"]).expect("answered");
+    assert_eq!(made.2, 0, "{made:?}");
+    (home, repo)
+}
+
+const SKILLS: &str = "SELECT trim(content) FROM resources WHERE type = 'skill'";
+
+#[test]
+fn an_edit_with_sync_brings_what_the_plugin_holds() {
+    let applied = |home: &Home| {
+        let spec = json!({ "attachments": [{ "key": "plugin:solo@market", "sync": true }] });
+        write(home.dir.join("edit.json"), &spec.to_string());
+        home.dir.join("edit.json").display().to_string()
+    };
+    for from_file in [false, true] {
+        let (mut home, _) = offered();
+        let file = applied(&home);
+        let args = if from_file {
+            // A file attaches what the library already knows.
+            let add = ["plugin", "edit", "mine", "--add", "plugin:solo@market"];
+            cli(&mut home, &add).expect("answered");
+            let remove = ["plugin", "edit", "mine", "--remove", "plugin:solo@market"];
+            cli(&mut home, &remove).expect("answered");
+            vec!["plugin", "edit", "mine", "--apply", &file]
+        } else {
+            vec![
+                "plugin",
+                "edit",
+                "mine",
+                "--add",
+                "plugin:solo@market",
+                "--sync",
+            ]
+        };
+        assert_eq!(rows(&library(&home), SKILLS), json!([]));
+        let dry = [&args[..], &["--dry-run"]].concat();
+        assert_eq!(cli(&mut home, &dry).expect("answered").2, 0);
+        assert_eq!(rows(&library(&home), SKILLS), json!([]));
+        let (stdout, stderr, code) = cli(&mut home, &args).expect("answered");
+        assert_eq!((stderr.as_str(), code), ("", 0), "{stdout}");
+        let skills = rows(&library(&home), SKILLS);
+        assert!(skills[0].as_str().unwrap().contains("one"), "{skills}");
+    }
+}
+
+#[test]
+fn an_edit_whose_sync_cannot_fetch_says_so() {
+    let (mut home, repo) = offered();
+    std::fs::remove_dir_all(repo).unwrap();
+    let args = [
+        "plugin",
+        "edit",
+        "mine",
+        "--add",
+        "plugin:solo@market",
+        "--sync",
+    ];
+    let (stdout, stderr, code) = cli(&mut home, &args).expect("answered");
+    assert_eq!(code, 0, "{stderr}");
+    assert!(stdout.contains("Attached plugin solo@market"), "{stdout}");
+    let warned = "Could not fetch solo@market: ";
+    assert!(stdout.contains(warned), "{stdout}");
+}
+
+#[test]
+fn an_edit_whose_sync_is_refused_brings_nothing() {
+    let (mut home, repo) = offered();
+    symlink("/etc/hosts", repo.join("solo/skills/a/hosts")).unwrap();
+    commit(&repo);
+    let args = [
+        "plugin",
+        "edit",
+        "mine",
+        "--add",
+        "plugin:solo@market",
+        "--sync",
+    ];
+    let (stdout, stderr, _) = cli(&mut home, &args).expect("answered");
+    assert_eq!(rows(&library(&home), SKILLS), json!([]), "{stdout}{stderr}");
+    assert!(stdout.contains("leads outside its folder"), "{stdout}");
+}
+
+#[test]
+fn an_edit_file_that_cannot_be_read_is_an_error() {
+    let (mut home, _) = offered();
+    let file = home.dir.join("edit.json");
+    let deep = format!(
+        "{{\"attachments\":{}1{}}}",
+        "[".repeat(9999),
+        "]".repeat(9999)
+    );
+    let odd = r#"{"attachments":[{"key":"plugin:solo@market","version_constraint":1}]}"#;
+    for text in [deep.as_str(), odd, "{"] {
+        write(file.clone(), text);
+        let args = ["plugin", "edit", "mine", "--apply", file.to_str().unwrap()];
+        let (stdout, stderr, code) = cli(&mut home, &args).expect("answered");
+        assert_eq!((stdout.as_str(), code), ("", 1), "{stderr}");
+    }
+}

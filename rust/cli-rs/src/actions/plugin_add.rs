@@ -200,7 +200,7 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             ctx.answers(out.themed).then_some(out)
         };
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, &target).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, &target)) else {
             return answer(fail(&format!("Plugin not found: {target}"), &[]));
         };
         let parsed = parse_dependency_ref(reference);
@@ -242,7 +242,7 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 ));
             }
         }
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         let added = add_dependency(
             &mctx,
             &plugin.id,
@@ -269,7 +269,7 @@ pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 out
             }
         })?;
-        tx.commit().ok()?;
+        given!(tx.commit());
         Some(out)
     })
 }

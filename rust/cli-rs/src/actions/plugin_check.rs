@@ -23,7 +23,7 @@ use ui_rs::{ChangeEntry, ChangeKind, Column, TableOptions, render_change_list};
 
 use super::harness::ctx as model_ctx;
 use super::mcp::{undriven, undriven_lines};
-use super::plugin::{Local, count, find_local, first_arg, narrow, strict_format};
+use super::plugin::{Local, count, find_local, first_arg, strict_format};
 use super::resource::wizard;
 use super::scan::library;
 use super::{Ctx, Format, Printed, fail, print_json, table, theme};
@@ -369,7 +369,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 }
             },
         };
-        let resources = get_plugin_resources(&mctx, &plugin.id).ok()?;
+        let resources = given!(get_plugin_resources(&mctx, &plugin.id));
         // A check does not write: it reports the library as it is (ADR-026).
         let package = match installed_package(&mctx, &plugin)? {
             Ok(package) => package,
@@ -409,10 +409,7 @@ pub(super) fn doctor(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 &counts,
             ))
         } else {
-            match report_text(&plugin.name, valid, &checks, &results, &counts) {
-                Some(report) => report,
-                None => return hold(),
-            }
+            report_text(&plugin.name, valid, &checks, &results, &counts)
         };
         out.code = u8::from(!valid);
         answer(out).or_else(hold)
@@ -425,15 +422,12 @@ fn report_text(
     checks: &[&str],
     results: &[Finding],
     counts: &[(&str, usize, usize)],
-) -> Option<Printed> {
+) -> Printed {
     let mut rows: Vec<Vec<String>> = Vec::new();
     for check in checks {
         let before = rows.len();
         for f in results.iter().filter(|f| f.check == *check) {
             let message = undriven(&f.message);
-            if !narrow(&message) {
-                return None;
-            }
             let result = if f.error {
                 "\u{2717} error"
             } else {
@@ -488,5 +482,5 @@ fn report_text(
         counted.join(", ")
     };
     out.info(&format!("Resources, imported of discovered: {counted}"));
-    Some(out)
+    out
 }

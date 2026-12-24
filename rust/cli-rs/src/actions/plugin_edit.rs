@@ -2,14 +2,10 @@
 //! `handlePluginHideOptions` in `handlers/profile-duplicate.ts`) without its wizard.
 //!
 //! The original commits each step on its own, so what it wrote before an error stays. Here the
-//! steps run in one transaction, committed with the error once every step is known to be
-//! answered; anything else drops it, so a hand-back comes before the first write. Hands back
-//! `--sync` of an added plugin (the marketplace clone and the
-//! scanner), an `--apply` file the port does not read the same way, and an error of the
-//! database itself.
+//! steps run in one transaction, committed with an error the services word; any other error
+//! drops it. The plugins `--sync` needs are fetched before it.
 
-use std::cell::Cell;
-
+use agent_rs::host_pins::with_synced;
 use emit_rs::js::truthy;
 use models_rs::environment::{EnvironmentLookup, resolve_environment_selector};
 use models_rs::resource::{LISTABLE_RESOURCE_TYPES, Resource};
@@ -18,7 +14,7 @@ use plugin_model_rs::composition::{
 };
 use plugin_model_rs::edit::{
     ApplyAttachment, EditRow, Scripting, apply_plugin_edit, apply_plugin_edit_scripting,
-    build_plugin_edit_candidates, pending_from_apply_spec,
+    build_plugin_edit_candidates, pending_from_apply_spec, plugin_edit_diff,
 };
 use plugin_model_rs::extends::{list_plugin_excludes, set_plugin_excludes};
 use plugin_model_rs::origin::{AuthoredCapability, assert_authored};
@@ -37,26 +33,18 @@ use super::plugin::first_arg;
 use super::plugin_write::{danger, fork_hint, label, quoted_name};
 use super::resource::wizard;
 use super::scan::library;
+use super::sidecar::with_service;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, print_json, theme};
 use crate::commander::ActionCall;
 
 const PROFILE_TAG: &str = "profile";
 
-/// The marketplace catalogs on disk. The clone and the scanner are not ported: reaching them
-/// sets `held`, and the run hands back.
-#[derive(Default)]
-struct Catalogs {
-    held: Cell<bool>,
+/// The marketplace catalogs on disk, and the service that syncs a plugin.
+struct Catalogs<'a> {
+    sync: &'a dyn CompositionHost,
 }
 
-impl Catalogs {
-    fn hold<T>(&self) -> Result<T, String> {
-        self.held.set(true);
-        Err("held".into())
-    }
-}
-
-impl CompositionHost for Catalogs {
+impl CompositionHost for Catalogs<'_> {
     fn marketplace_catalog_warnings(&self, dir: &str, name: &str) -> Result<Vec<String>, String> {
         let stored = checked_catalog(dir, name)?;
         let warnings = stored.as_ref().and_then(|raw| raw.get("warnings"));
@@ -74,19 +62,25 @@ impl CompositionHost for Catalogs {
             .collect())
     }
 
-    fn install_marketplace_pin_into_cache(&self, _: &str, _: &str, _: &str) -> Result<(), String> {
-        self.hold()
+    fn install_marketplace_pin_into_cache(
+        &self,
+        reference: &str,
+        constraint: &str,
+        home: &str,
+    ) -> Result<(), String> {
+        self.sync
+            .install_marketplace_pin_into_cache(reference, constraint, home)
     }
 
-    fn sync_plugin_resource(&self, _: &models_rs::Ctx, _: &Resource) -> Result<(), String> {
-        self.hold()
+    fn sync_plugin_resource(&self, ctx: &models_rs::Ctx, pin: &Resource) -> Result<(), String> {
+        self.sync.sync_plugin_resource(ctx, pin)
     }
 }
 
 /// What stops a step.
 struct Thrown {
     message: String,
-    /// The original prints this message; else the run hands back.
+    /// The services word it: what was written before it stays, as in the original.
     known: bool,
 }
 
@@ -99,8 +93,7 @@ impl From<String> for Thrown {
     }
 }
 
-/// Whether the services wrote this message; any other error is the database's, or a value the
-/// port does not read as the original does.
+/// Whether the services wrote this message; any other error is the database's or the sync's.
 fn worded(message: &str) -> bool {
     [
         "--embed is only supported ",
@@ -154,10 +147,10 @@ fn hide(call: &ActionCall, ctx: &Ctx, hide: &[&str], unhide: &[&str]) -> Option<
             return answer(danger("Name the profile to edit.", &[]));
         };
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, name).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, name)) else {
             return answer(danger(&format!("Plugin not found: {name}"), &[]));
         };
-        let mut next = list_plugin_excludes(&mctx, &plugin.id).ok()?;
+        let mut next = given!(list_plugin_excludes(&mctx, &plugin.id));
         for entry in hide.iter().map(|e| emit_rs::js::trim(e)) {
             if !next.iter().any(|e| e == entry) {
                 next.push(entry.to_owned());
@@ -166,7 +159,7 @@ fn hide(call: &ActionCall, ctx: &Ctx, hide: &[&str], unhide: &[&str]) -> Option<
         for entry in unhide.iter().map(|e| emit_rs::js::trim(e)) {
             next.retain(|e| e != entry);
         }
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         let entries = match set_plugin_excludes(&mctx, &plugin.id, &next) {
             Ok(entries) => entries,
             Err(message) => {
@@ -200,13 +193,13 @@ fn hide(call: &ActionCall, ctx: &Ctx, hide: &[&str], unhide: &[&str]) -> Option<
             }
         };
         let out = answer(out)?;
-        tx.commit().ok()?;
+        given!(tx.commit());
         Some(out)
     })
 }
 
-/// What the `--apply` file gives: its attachments, or the message the original prints. `None`
-/// hands back.
+/// What the `--apply` file gives: its attachments, or why it is refused. `None`: there is no
+/// current folder to find it from.
 fn read_apply_file(ctx: &Ctx, path: &str) -> Option<Result<Vec<ApplyAttachment>, String>> {
     let bytes = match std::fs::read(ctx.resolve(path)?) {
         Ok(bytes) => bytes,
@@ -218,13 +211,18 @@ fn read_apply_file(ctx: &Ctx, path: &str) -> Option<Result<Vec<ApplyAttachment>,
         Err(error) if error.kind() == std::io::ErrorKind::IsADirectory => {
             return Some(Err("EISDIR: illegal operation on a directory, read".into()));
         }
-        Err(_) => return None,
+        Err(error) => return Some(Err(format!("Could not read {path}: {error}"))),
     };
-    let raw = String::from_utf8(bytes).ok()?;
-    let parsed = match js_json_rs::parse_bounded(&raw)? {
-        Ok(parsed) => parsed.to_value()?,
+    let raw = String::from_utf8_lossy(&bytes);
+    let unread = || Some(Err(format!("Could not read {path} as JSON")));
+    let parsed = match js_json_rs::parse_bounded(&raw) {
+        None => return unread(),
+        Some(Ok(parsed)) => match parsed.to_value() {
+            Some(parsed) => parsed,
+            None => return unread(),
+        },
         // An excerpt of the file is part of the message.
-        Err(error) => return Some(Err(undriven(&error.message))),
+        Some(Err(error)) => return Some(Err(error.message)),
     };
     let of_null = |key: &str| {
         Some(Err(format!(
@@ -241,14 +239,16 @@ fn read_apply_file(ctx: &Ctx, path: &str) -> Option<Result<Vec<ApplyAttachment>,
     };
     let mut attachments = Vec::with_capacity(entries.len());
     for entry in entries {
-        let flag = |key: &str| match entry.get(key) {
-            None | Some(Value::Null) => Some(false),
-            Some(value) => value.as_bool(),
-        };
-        let (embed, sync) = (flag("embed")?, flag("sync")?);
+        let flag = |key: &str| entry.get(key).is_some_and(truthy);
+        let (embed, sync) = (flag("embed"), flag("sync"));
         let version_constraint = match entry.get("version_constraint") {
             None | Some(Value::Null) => None,
-            Some(value) => Some(value.as_str()?.to_owned()),
+            Some(Value::String(version)) => Some(version.clone()),
+            Some(_) => {
+                return Some(Err(
+                    "Invalid apply file: a version_constraint is not text".into()
+                ));
+            }
         };
         match entry.get("key") {
             Some(Value::String(key)) => attachments.push(ApplyAttachment {
@@ -314,19 +314,48 @@ fn change_environment(
 /// The scripting flags of a run on a plugin found.
 struct Script<'a> {
     call: &'a ActionCall,
-    ctx: &'a Ctx<'a>,
     mctx: &'a models_rs::Ctx<'a>,
-    host: &'a Catalogs,
     format: Format,
     selector: &'a str,
     plugin: &'a Plugin,
     candidates: &'a [EditRow],
+    /// The rows of the `--apply` file.
+    applied: Option<Result<Vec<EditRow>, String>>,
 }
 
 impl Script<'_> {
-    /// Runs the steps in the original's order, printing to `out`. `Ok(None)` hands back, `Err`
-    /// is what it throws.
-    fn run(&self, out: &mut Printed) -> Result<Option<()>, Thrown> {
+    /// The plugins to fetch before the steps run: those added with `sync`, and their version.
+    fn synced(&self) -> Vec<(String, Option<String>)> {
+        let call = self.call;
+        if flag(call, "dryRun") {
+            return Vec::new();
+        }
+        match &self.applied {
+            Some(Ok(pending)) => plugin_edit_diff(self.candidates, pending)
+                .0
+                .into_iter()
+                .filter(|row| row.sync && row.resource_type == "plugin")
+                .map(|row| (row.selector(), row.version_constraint.clone()))
+                .collect(),
+            Some(Err(_)) => Vec::new(),
+            None if !flag(call, "sync") => Vec::new(),
+            None => {
+                let typed = opt_str(call, "type").is_some_and(|t| t.starts_with("plugin"));
+                let prefixed = |s: &str| s.starts_with("plugin:") || s.starts_with("plugin_pin:");
+                list(call, "add")
+                    .into_iter()
+                    .filter(|selector| typed || prefixed(selector))
+                    .map(|selector| {
+                        let version = opt_str(call, "version").map(str::to_owned);
+                        (selector.to_owned(), version)
+                    })
+                    .collect()
+            }
+        }
+    }
+
+    /// Runs the steps in the original's order, printing to `out`. `Err` is what it throws.
+    fn run(&self, host: &dyn CompositionHost, out: &mut Printed) -> Result<(), Thrown> {
         let (call, mctx, plugin) = (self.call, self.mctx, self.plugin);
         let dry_run = flag(call, "dryRun");
         let json = matches!(self.format, Format::Json);
@@ -383,32 +412,27 @@ impl Script<'_> {
             }
         }
 
-        if let Some(path) = text(call, "apply") {
-            let Some(file) = read_apply_file(self.ctx, path) else {
-                return Ok(None);
-            };
-            let attachments = file.map_err(|message| Thrown {
-                message,
+        if let Some(applied) = &self.applied {
+            let pending = applied.as_ref().map_err(|message| Thrown {
+                message: message.clone(),
                 known: true,
             })?;
-            let pending = pending_from_apply_spec(self.candidates, &attachments);
-            let counts =
-                apply_plugin_edit(mctx, self.host, plugin, self.candidates, &pending, dry_run)?;
+            let counts = apply_plugin_edit(mctx, host, plugin, self.candidates, pending, dry_run)?;
             summary(out, plugin, counts, dry_run);
-            return Ok(Some(()));
+            return Ok(());
         }
         let (adds, removes) = (list(call, "add"), list(call, "remove"));
         if adds.is_empty() && removes.is_empty() {
-            return Ok(Some(()));
+            return Ok(());
         }
         let resource_type = validate_plugin_attachment_type(opt_str(call, "type"))?;
         if dry_run {
             summary(out, plugin, (adds.len(), removes.len()), true);
-            return Ok(Some(()));
+            return Ok(());
         }
         let messages = apply_plugin_edit_scripting(
             mctx,
-            self.host,
+            host,
             plugin,
             &Scripting {
                 adds,
@@ -423,7 +447,7 @@ impl Script<'_> {
         for message in messages {
             out.success(&theme().style(Token::Accent, &undriven(&message)));
         }
-        Ok(Some(()))
+        Ok(())
     }
 }
 
@@ -530,15 +554,16 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 )
             });
         };
-        let Some(plugin) = get_plugin(&mctx, selector).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, selector)) else {
             return Some(fail(&format!("Plugin not found: {selector}"), &[]));
         };
         if let Err(message) = assert_authored(&mctx, &plugin.id, AuthoredCapability::Edit) {
-            return message
-                .contains(" plugin and cannot be ")
-                .then(|| fail(&undriven(&message), &[&fork_hint(&plugin.name)]));
+            let hint = fork_hint(&plugin.name);
+            let other = message.contains(" plugin and cannot be ");
+            let hints: &[&str] = if other { &[&hint] } else { &[] };
+            return Some(fail(&undriven(&message), hints));
         }
-        let candidates = build_plugin_edit_candidates(&mctx, &plugin).ok()?;
+        let candidates = given!(build_plugin_edit_candidates(&mctx, &plugin));
         if !scripting && json {
             return Some(snapshot(&plugin, &candidates));
         }
@@ -557,39 +582,55 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         };
         let call = asked.as_ref().unwrap_or(call);
 
-        let catalogs = Catalogs::default();
-        let mut out = Printed::styled();
-        let tx = db.conn.unchecked_transaction().ok()?;
-        let ran = Script {
+        let applied = match text(call, "apply") {
+            Some(path) => Some(
+                read_apply_file(ctx, path)?
+                    .map(|attachments| pending_from_apply_spec(&candidates, &attachments)),
+            ),
+            None => None,
+        };
+        let script = Script {
             call,
-            ctx,
             mctx: &mctx,
-            host: &catalogs,
             format,
             selector,
             plugin: &plugin,
             candidates: &candidates,
-        }
-        .run(&mut out);
-        if catalogs.held.get() {
+            applied,
+        };
+        let synced = script.synced();
+        // Nothing is fetched for a run that is handed back.
+        if !synced.is_empty() && !ctx.answers(true) {
             return None;
         }
-        match ran {
-            Ok(done) => done?,
-            Err(Thrown { known: false, .. }) => return None,
-            Err(Thrown { message, .. }) => {
-                let error = step_error(&message, &plugin.name);
-                out.stderr.push_str(&error.stderr);
-                out.code = error.code;
-            }
-        }
-        // Nothing colored in what a refusal or a JSON run prints.
-        out.themed = out.themed && !out.stdout.is_empty();
-        if !ctx.answers(out.themed) {
-            return None;
-        }
-        tx.commit().ok()?;
-        Some(out)
+        with_service(ctx, |service| {
+            with_synced(service, &mctx, &synced, |sync, unfetched| {
+                let mut out = Printed::styled();
+                let tx = given!(db.conn.unchecked_transaction());
+                match script.run(&Catalogs { sync }, &mut out) {
+                    Ok(()) => {
+                        for line in unfetched {
+                            out.warn(&undriven(line));
+                        }
+                    }
+                    Err(Thrown { message, known }) => {
+                        let error = step_error(&message, &plugin.name);
+                        if !known {
+                            return Some(error);
+                        }
+                        out.stderr.push_str(&error.stderr);
+                        out.code = error.code;
+                    }
+                }
+                // Nothing colored in what a refusal or a JSON run prints.
+                out.themed = out.themed && !out.stdout.is_empty();
+                if !ctx.answers(out.themed) {
+                    return None;
+                }
+                given!(tx.commit());
+                Some(out)
+            })
+        })
     })
 }
 

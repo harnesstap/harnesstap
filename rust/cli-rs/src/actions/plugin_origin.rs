@@ -29,6 +29,7 @@ use super::mcp::{undriven, undriven_lines};
 use super::plugin::{count, first_arg, strict_format};
 use super::plugin_origin_git::{Remotes, holds};
 use super::plugin_write::danger;
+use super::prompt::{Asked, confirm, left};
 use super::remote::with_catalog;
 use super::scan::library;
 use super::table::render_table;
@@ -216,7 +217,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plan) = plan_origins(&mctx, name).ok()? else {
+        let Some(plan) = given!(plan_origins(&mctx, name)) else {
             let out = fail(
                 &format!("Plugin not found: {}", undriven(name.unwrap_or_default())),
                 &[],
@@ -440,16 +441,15 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             _ => {}
         }
         if all && !set("yes") {
-            if !requires_yes(ctx) {
-                return None;
+            if requires_yes(ctx) {
+                return answer(danger("Pass --yes to update without a prompt.", &[]));
             }
-            return answer(danger("Pass --yes to update without a prompt.", &[]));
+            match confirm(ctx, "Update every plugin that has a newer version?", false)? {
+                Asked::Answer(true) => {}
+                Asked::Answer(false) | Asked::Left => return Some(left()),
+            }
         }
         let dir = db_rs::paths::harnesstap_dir(ctx);
-        // `maybePromptKeepUpToDate` asks once, on a terminal.
-        if all && !json && !requires_yes(ctx) && !settings_rs::load_update_settings(&dir).prompted {
-            return None;
-        }
         if !ctx.answers(!json && uncolored()) {
             return None;
         }
@@ -459,7 +459,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             Err(message) => return Some(danger(&undriven(&message), &[])),
         };
         let mctx = model_ctx(db, &env);
-        let Some(plan) = plan_origins(&mctx, name).ok()? else {
+        let Some(plan) = given!(plan_origins(&mctx, name)) else {
             let name = undriven(name.unwrap_or_default());
             return answer(danger(&format!("Plugin not found: {name}"), &[]));
         };
@@ -488,7 +488,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             };
             let mut rows: Vec<OriginUpdateRow> = frozen.into_iter().collect();
             for check in &plan.rows {
-                match update_step(&mctx, check, false).ok()? {
+                match given!(update_step(&mctx, check, false)) {
                     UpdateStep::Done(row) => rows.push(row),
                     UpdateStep::Apply(_) => return None,
                 }

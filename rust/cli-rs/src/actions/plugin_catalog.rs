@@ -571,10 +571,10 @@ pub(super) fn bindings(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let env = |n: &str| host.var(n);
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        let Some(plugin) = get_plugin(&mctx, name).ok()? else {
+        let Some(plugin) = given!(get_plugin(&mctx, name)) else {
             return Some(fail(&format!("Plugin not found: {}", undriven(name)), &[]));
         };
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         // What was printed and changed before an error stays, as in the original.
         let mut out = Printed::styled();
         let mut error = None;

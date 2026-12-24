@@ -118,7 +118,7 @@ pub(crate) fn patch(request: &Request, selector: &str, ctx: &Ctx) -> Option<Resp
         .iter()
         .filter(|e| e.sync && is_plugin(e.kind.as_deref()))
     {
-        host.prepare(&entry.selector, entry.version.as_deref());
+        let _ = host.prepare(&entry.selector, entry.version.as_deref());
     }
 
     // Dropped without a commit, it rolls back.

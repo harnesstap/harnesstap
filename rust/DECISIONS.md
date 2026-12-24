@@ -242,7 +242,7 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - A checkout replaces the cached one as it is: a `catalog.json` left by an earlier version goes. Only the refresh of a marketplace keeps the catalog it had.
 - `plugin update` waits up to 5 minutes for another update. A lock whose process is gone is cleared.
 - An account store that cannot be read is a clear error. Server error text is cut at 500 characters.
-- Network commands send no telemetry event of their own.
+- Network commands and `plugin show` send no telemetry event of their own.
 - `apply` of a URL downloads only over https (or from this machine), follows no redirect to another host, and sends no account.
 - `apply` of a package, from a URL or a file, checks its hashes first. A package that holds a part HarnessTap does not import is refused, and so is one whose name and version are in the library with other content.
 - `plugin catalog` makes the HarnessTap folder on a first run, and says so when there is no plugin to publish. Settings that cannot be read or saved are an error.
@@ -259,3 +259,6 @@ Consequences: The differences decided before are in ADR-020 to ADR-032. The othe
 - `--method copy` copies what a link inside the source leads to, not the link.
 - `--create-plugin` with a name already taken is refused before the import.
 - What `add` and `plugin create --from` still need is asked before anything is written.
+- `plugin edit --sync` fetches what the edit needs before it writes. A plugin that cannot be fetched is attached as it is, with a warning.
+- On a terminal, `plugin rollback` and `plugin update --all` ask first, and nothing changes without a yes. `plugin doctor` without a name asks which plugin.
+- An error of the library itself is reported and nothing is written. A lockfile that cannot be read is an error that names the file.

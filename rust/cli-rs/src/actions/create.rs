@@ -18,6 +18,7 @@ use ui_rs::Token;
 
 use super::audit::count;
 use super::harness::{ctx as model_ctx, open};
+use super::mcp::undriven_lines;
 use super::resource::{quote_name, wizard};
 use super::scan::library;
 use super::targets::resolve_user_path;
@@ -87,7 +88,7 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             tags.push(PROFILE_PLUGIN_TAG.to_owned());
         }
         // getPluginByName(name, "") reads the latest version, as it does here.
-        let existing = get_plugin_by_name(&mctx, name, Some(version)).ok()?;
+        let existing = given!(get_plugin_by_name(&mctx, name, Some(version)));
         let on_conflict = opt_str(call, "onConflict").filter(|v| !v.is_empty());
         if existing.is_some() && !matches!(on_conflict, Some("replace" | "overwrite")) {
             let out = match on_conflict {
@@ -105,9 +106,9 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             return answer(ctx, out);
         }
         // One transaction: when the creation fails, the plugin it replaces stays.
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         if let Some(existing) = existing {
-            delete_plugin(&mctx, &existing.id).ok()?;
+            given!(delete_plugin(&mctx, &existing.id));
         }
         let plugin = create_plugin(
             &mctx,
@@ -134,7 +135,7 @@ pub(super) fn plugin_create(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         if !ctx.answers(out.themed) {
             return None;
         }
-        tx.commit().ok()?;
+        given!(tx.commit());
         Some(out)
     })
 }
@@ -148,7 +149,11 @@ pub(super) fn plugin_from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printe
 /// Why the project could not be read.
 fn unread(ctx: &Ctx, call: &ActionCall, error: &str) -> Printed {
     let refusal = opt_str(call, "project").and_then(|p| super::scan::source_refusal(ctx, p));
-    refusal.unwrap_or_else(|| thrown(error.strip_prefix("Error: ").unwrap_or(error)))
+    refusal.unwrap_or_else(|| {
+        thrown(&undriven_lines(
+            error.strip_prefix("Error: ").unwrap_or(error),
+        ))
+    })
 }
 
 fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
@@ -183,7 +188,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let harness = opt_str(call, "harness").filter(|s| !s.is_empty());
     library(ctx, |db| {
         let mctx = model_ctx(db, &env);
-        if let Some(existing) = get_plugin(&mctx, name).ok()? {
+        if let Some(existing) = given!(get_plugin(&mctx, name)) {
             // `previewPluginFromProject`; a plugin that is there is changed with `plugin edit`.
             let (harness, plugin) = match scan_project_with_plugin_source(&mctx, &root, harness) {
                 Ok(scan) => scan,
@@ -193,7 +198,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             for result in &plugin {
                 scanned.extend(result.get("resources")?.as_array()?);
             }
-            let held = get_plugin_resources(&mctx, &existing.id).ok()?;
+            let held = given!(get_plugin_resources(&mctx, &existing.id));
             let (mut conflicts, mut new) = (0, 0);
             for one in scanned {
                 let field = |key: &str| one.get(key).and_then(Value::as_str);
@@ -229,7 +234,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         if !ctx.answers(uncolored()) {
             return None;
         }
-        let tx = db.conn.unchecked_transaction().ok()?;
+        let tx = given!(db.conn.unchecked_transaction());
         let persisted = persist_merged_project_scan(
             &mctx,
             &root,
@@ -256,7 +261,12 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         )
         .ok()?;
         for resource in &resources {
-            add_resource_to_plugin(&mctx, &plugin.id, &resource.id, None).ok()?;
+            given!(add_resource_to_plugin(
+                &mctx,
+                &plugin.id,
+                &resource.id,
+                None
+            ));
         }
         let mut out = Printed::styled();
         out.success(&format!(
@@ -264,7 +274,7 @@ fn from_project(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             accent(&plugin.name),
             count(resources.len(), "resource")
         ));
-        tx.commit().ok()?;
+        given!(tx.commit());
         Some(out)
     })
 }
