@@ -1,0 +1,1 @@
+{"name":"up-child","version":"1.0.0","mode":"inherit","linked_to":"acme/main/upst@1.0.0","upstream":{"kind":"extends","ref":"acme/main/upst@^1.0.0","version_at_link":"1.0.0"}}
