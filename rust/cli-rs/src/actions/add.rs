@@ -1,63 +1,237 @@
-//! `add <owner/repo>` (`handleAddCommand` in `src/cli/commands/init.ts`) past its option
-//! checks: `resolveSkillPackageCheckout` (`src/services/skill-package-resolve.ts`), which clones
-//! the repository (`clone::refresh`), then `classifyRepo` (`src/services/repo-profile.ts`) and
-//! `discoverSkillPackage` (`src/services/skill-discovery.ts`).
-//!
-//! Answered: a clone that fails, a repository that is not a skill package, `--list` (human or
-//! JSON) and a run with no scope that does not prompt ("Scope required"). `--global` or
-//! `--project` go to the install (`add_install`). The rest is decided from the options and
-//! handed back before anything is cloned: `--harness` with no scope, a run that may prompt, a
-//! human `--list` the original would print in color and a `--list` under a locale other than C,
-//! POSIX or English. Past the clone, Rust
-//! still hands back (and the original clones again) on a link in the checkout (a marketplace
-//! refresh follows those that stay inside it, see `discover`), a name that is
-//! not UTF-8 or reads as U+FFFD, a `---js` frontmatter, a folder it cannot list, a failed rename
-//! or catalog copy and a database that does not open.
-//! `plugin create --from` reuses the checkout (`plugin_create_from`, `plugin_from_source`).
+//! `add <source>` (`handleAddCommand` in `src/cli/commands/init.ts`): the source
+//! (`skill_source`), `--list`, then what the options leave out, asked on a terminal
+//! (`src/services/wizards/add-package.ts`), and the install (`add_install`). Also what both
+//! that and `plugin create --from` read of a source: `classifyRepo`
+//! (`src/services/repo-profile.ts`) and `discoverSkillPackage`
+//! (`src/services/skill-discovery.ts`).
 
 use std::fs;
 
-use agent_rs::clone::{Refreshed, Staged, github_token, refresh, stage};
-use agent_rs::skill_discovery::{Skill, discover, has_link};
+use agent_rs::clone::without_password;
+use agent_rs::skill_discovery::{Skill, Within, discover};
+use apm_rs::targets::assert_supported_harness_targets;
+use collate_rs::locale_compare;
 use emit_rs::js::{trim, truthy};
+use models_rs::harness::{get_harness_preference, normalize_registered_harnesses};
 use serde_json::{Value, json};
 use ui_rs::{Token, render_subheader};
 
+use super::add_install::{Request, install};
+use super::mcp::{undriven, undriven_lines};
+use super::prompt::{Asked, confirm, left, multi_select, select, text, text_or};
 use super::resource::wizard;
+use super::skill_source::{self, Package};
 use super::{Ctx, Printed, fail, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
-/// The GitHub shorthand `owner/repo` (a source that is not a path on disk).
-pub(super) fn from_github(
-    call: &ActionCall,
-    ctx: &Ctx,
-    source: &str,
-    owner: &str,
-    repo: &str,
-    json: bool,
-) -> Option<Printed> {
-    let opt = |key| call.opts().get(key).filter(|v| !v.is_null());
-    let flag = |key| opt(key).is_some_and(truthy);
-    let list = flag("list");
-    if list {
-        if !json && !ctx.answers(true) {
-            return None;
-        }
-    } else if flag("global") || opt("project").is_some() {
-        return super::add_install::install(call, ctx, source, owner, repo, json);
-    } else if opt("harness").is_some() || (!flag("yes") && wizard(ctx, json)) {
+/// `parseCommaSeparatedList` of an option.
+pub(super) fn list(call: &ActionCall, key: &str) -> Option<Vec<String>> {
+    let text = call.opts().get(key).and_then(Value::as_str)?;
+    let items: Vec<String> = text
+        .split(',')
+        .map(|e| trim(e).to_owned())
+        .filter(|e| !e.is_empty())
+        .collect();
+    (!items.is_empty()).then_some(items)
+}
+
+/// `--project`'s folder (`.` without one).
+pub(super) fn project(call: &ActionCall) -> Option<String> {
+    match call.opts().get("project") {
+        Some(Value::String(path)) => Some(path.clone()),
+        Some(Value::Bool(true)) => Some(".".into()),
+        _ => None,
+    }
+}
+
+/// `add <source>` past its option checks.
+pub(super) fn add(call: &ActionCall, ctx: &Ctx, source: &str, json: bool) -> Option<Printed> {
+    let flag = |key| call.opts().get(key).is_some_and(truthy);
+    let opt = |key: &str| call.opts().get(key).and_then(Value::as_str);
+    let mut request = Request {
+        source: without_password(source),
+        names: list(call, "skill"),
+        all: flag("all"),
+        global: flag("global"),
+        project: project(call),
+        harnesses: list(call, "harness"),
+        copy: opt("method") == Some("copy"),
+        create: opt("createPlugin").map(str::to_owned),
+        plugin: opt("plugin").map(str::to_owned),
+        dry_run: flag("dryRun"),
+    };
+    let scoped = request.global || request.project.is_some();
+    let named = request.all || request.names.is_some();
+    let settled = flag("list") || flag("yes") || (scoped && named);
+    let asks = !settled && wizard(ctx, json);
+    if !ctx.answers(!json) || (asks && !ctx.host.prompts()) {
         return None;
     }
-    let skills = match checkout(ctx, owner, repo)? {
-        Ok(skills) => skills,
+    let package = match skill_source::open(ctx, source) {
+        Ok(package) => package,
         Err(out) => return Some(out),
     };
-    let namespace = trim(source);
-    if !list {
-        // `getDb()` and `initializeSchema`, then `runAddPackageWizard` with no scope.
-        super::harness::open(ctx.host)?;
-        return Some(thrown("Scope required. Pass --global or --project."));
+    if flag("list") {
+        return Some(listed(&request.source, &package, json));
     }
+    super::scan::library(ctx, |db| {
+        if request.global && request.project.is_some() {
+            return Some(thrown("Pass only one of --global or --project."));
+        }
+        let harnesses = request.harnesses.as_deref();
+        if let Some(Err(e)) = harnesses.map(assert_supported_harness_targets) {
+            return Some(thrown(e.message()));
+        }
+        let model = super::harness::ctx(db, ctx);
+        if asks {
+            match ask(ctx, &model, &package, &mut request)? {
+                Ok(()) => {}
+                Err(out) => return Some(out),
+            }
+        } else if !scoped {
+            return Some(thrown("Scope required. Pass --global or --project."));
+        }
+        Some(install(ctx, db, &package, &request, json).unwrap_or_else(|e| thrown(&e)))
+    })
+}
+
+/// `buildSkillChoices`: the skills by category, then by name, as a list shows them.
+pub(super) fn choices(skills: &[Skill]) -> Vec<(String, &Skill)> {
+    let category = |skill: &Skill| match skill.category.as_str() {
+        "" => "general".to_owned(),
+        category => category.to_owned(),
+    };
+    let mut sorted: Vec<&Skill> = skills.iter().collect();
+    sorted.sort_by(|a, b| {
+        locale_compare(&category(a), &category(b)).then_with(|| locale_compare(&a.name, &b.name))
+    });
+    sorted
+        .into_iter()
+        .map(|skill| (format!("[{}] {}", category(skill), skill.name), skill))
+        .collect()
+}
+
+/// Takes the answer of a question, or ends the run of someone who left it.
+macro_rules! answer {
+    ($asked:expr) => {
+        match $asked? {
+            Asked::Answer(answer) => answer,
+            Asked::Left => return Some(Err(left())),
+        }
+    };
+}
+
+/// The names of the skills to take, or that it is all of them.
+type Picked = (Option<Vec<String>>, bool);
+
+/// Asks which skills to take.
+pub(super) fn ask_skills(
+    ctx: &Ctx,
+    message: &str,
+    skills: &[Skill],
+    checked: impl Fn(&Skill) -> bool,
+) -> Option<Result<Picked, Printed>> {
+    let choices = choices(skills);
+    let labels: Vec<String> = choices.iter().map(|(label, _)| label.clone()).collect();
+    let checked: Vec<usize> = (0..choices.len())
+        .filter(|i| checked(choices[*i].1))
+        .collect();
+    let picked = answer!(multi_select(ctx, message, &labels, &checked));
+    Some(match picked.len() {
+        0 => Err(thrown("No skills selected.")),
+        n if n == skills.len() => Ok((None, true)),
+        _ => {
+            let names = picked.iter().map(|i| choices[*i].1.name.clone());
+            Ok((Some(names.collect()), false))
+        }
+    })
+}
+
+/// `runAddPackageWizard` on a terminal: fills in what `request` leaves out.
+fn ask(
+    ctx: &Ctx,
+    model: &models_rs::Ctx,
+    package: &Package,
+    request: &mut Request,
+) -> Option<Result<(), Printed>> {
+    if !request.all && request.names.is_none() {
+        let message = "Which skills do you want to install?";
+        match ask_skills(ctx, message, &package.skills, |_| true)? {
+            Ok((names, all)) => (request.names, request.all) = (names, all),
+            Err(out) => return Some(Err(out)),
+        }
+    }
+    if request.harnesses.is_none() {
+        let platforms = platforms_rs::get_all_platforms();
+        let registered = get_harness_preference(model)
+            .ok()?
+            .map(|p| normalize_registered_harnesses(&p.registered_harnesses))
+            .unwrap_or_default();
+        let labels: Vec<String> = platforms
+            .iter()
+            .map(|p| format!("{} ({})", p.name, p.id))
+            .collect();
+        let checked: Vec<usize> = (0..platforms.len())
+            .filter(|i| registered.iter().any(|id| id == platforms[*i].id))
+            .collect();
+        let message = "Which harnesses should receive the installed skills?";
+        let picked = answer!(multi_select(ctx, message, &labels, &checked));
+        let picked: Vec<String> = picked.iter().map(|i| platforms[*i].id.to_owned()).collect();
+        request.harnesses = (!picked.is_empty()).then_some(picked);
+    }
+    if !request.global && request.project.is_none() {
+        let choices = ["Global (user home)", "Project directory"].map(str::to_owned);
+        let scope = answer!(select(ctx, "Where should skills be installed?", &choices));
+        request.global = scope == 0;
+        if !request.global {
+            request.project = Some(answer!(text_or(ctx, "Project directory", ".")));
+        }
+    }
+    let named = |name: &Option<String>| name.as_deref().is_some_and(|n| !n.is_empty());
+    if !named(&request.create) && !named(&request.plugin) {
+        let choices =
+            ["Skip", "Create a new plugin", "Add to an existing plugin"].map(str::to_owned);
+        match answer!(select(ctx, "Attach skills to a plugin?", &choices)) {
+            0 => {}
+            1 => {
+                let mut name = String::new();
+                for c in package.namespace.chars() {
+                    match c.is_ascii_alphanumeric() || matches!(c, '_' | '-') {
+                        true => name.push(c),
+                        false if name.ends_with('-') => {}
+                        false => name.push('-'),
+                    }
+                }
+                let default = name.trim_matches('-');
+                request.create = Some(answer!(text_or(ctx, "New plugin name", default)));
+            }
+            _ => {
+                let plugins = plugin_model_rs::list_plugins(model).ok()?;
+                request.plugin = Some(if plugins.is_empty() {
+                    answer!(text(ctx, "Existing plugin name"))
+                } else {
+                    let labels: Vec<String> = plugins
+                        .iter()
+                        .map(|p| format!("{}@{}", p.name, p.version))
+                        .collect();
+                    plugins[answer!(select(ctx, "Which plugin?", &labels))]
+                        .name
+                        .clone()
+                });
+            }
+        }
+    }
+    if !answer!(confirm(ctx, "Proceed with installation?", true)) {
+        let mut out = Printed::styled();
+        out.warn("Installation cancelled.");
+        return Some(Err(out));
+    }
+    Some(Ok(()))
+}
+
+/// `add <source> --list`.
+fn listed(source: &str, package: &Package, json: bool) -> Printed {
+    let skills = &package.skills;
     if json {
         let skills: Vec<Value> = skills
             .iter()
@@ -71,52 +245,29 @@ pub(super) fn from_github(
                 })
             })
             .collect();
-        return Some(print_json(&json!({
+        return print_json(&json!({
             "source": source,
-            "namespace": namespace,
+            "namespace": package.namespace,
             "primary": "skill-package",
             "skills": skills,
-        })));
+        }));
     }
     let theme = theme();
     let mut out = Printed::ui();
     out.log(&render_subheader(&theme, "DISCOVERED SKILLS"));
     out.log("");
-    for skill in &skills {
+    for skill in skills {
         out.log(&format!(
             "  {} {}",
-            theme.style(Token::Accent, &skill.name),
-            theme.style(Token::Muted, &format!("[{}]", skill.category))
+            theme.style(Token::Accent, &undriven(&skill.name)),
+            theme.style(Token::Muted, &format!("[{}]", undriven(&skill.category)))
         ));
         let description = trim(&skill.description);
         if !description.is_empty() {
-            out.info(&format!("    {description}"));
+            out.info(&format!("    {}", undriven_lines(description)));
         }
     }
-    Some(out)
-}
-
-/// `resolveSkillPackageCheckout` of a GitHub shorthand: the skills, or what it throws.
-fn checkout(ctx: &Ctx, owner: &str, repo: &str) -> Option<Result<Vec<Skill>, Printed>> {
-    let token = github_token(ctx);
-    let (url, target) = source_paths(ctx, owner, repo);
-    let inspect = |root: &str| classify(root, repo);
-    Some(
-        match refresh(ctx, &url, &target, token.as_deref(), inspect)? {
-            Refreshed::Failed(message) => Err(unreachable(&message)),
-            Refreshed::Done(Err(primary)) => Err(not_a_package(primary)),
-            Refreshed::Done(Ok(skills)) => Ok(skills),
-        },
-    )
-}
-
-/// The clone URL and the cache folder of `owner/repo`.
-fn source_paths(ctx: &Ctx, owner: &str, repo: &str) -> (String, String) {
-    let dir = db_rs::paths::harnesstap_dir(ctx);
-    (
-        format!("https://github.com/{owner}/{repo}.git"),
-        format!("{dir}/cache/sources/{owner}/{repo}"),
-    )
+    out
 }
 
 /// A clone that fails.
@@ -127,99 +278,20 @@ pub(super) fn unreachable(message: &str) -> Printed {
     )
 }
 
-fn not_a_package(primary: &str) -> Printed {
-    thrown(&format!(
-        "Source is not a skill package (detected: {primary}). Use a repo with skills/ or .agents/skills/ containing SKILL.md files."
-    ))
-}
-
-/// [`checkout`] for a run that decides more before the checkout replaces the cache folder:
-/// the staged checkout and its skills, or what the original throws (after the swap, as there).
-/// Hands back on any link in the checkout (but its `.git`): such a run reads every skill folder.
-pub(super) fn staged_checkout(
-    ctx: &Ctx,
-    owner: &str,
-    repo: &str,
-) -> Option<Result<(Staged, Vec<Skill>), Printed>> {
-    let token = github_token(ctx);
-    let (url, target) = source_paths(ctx, owner, repo);
-    let staged = match stage(ctx, &url, &target, token.as_deref())? {
-        Ok(staged) => staged,
-        Err(message) => return Some(Err(unreachable(&message))),
-    };
-    let found = match has_link(staged.root(), 0) {
-        Some(false) => classify(staged.root(), repo),
-        _ => None,
-    };
-    match found {
-        None => {
-            staged.discard();
-            None
-        }
-        Some(Err(primary)) => {
-            staged.swap()?;
-            Some(Err(not_a_package(primary)))
-        }
-        Some(Ok(skills)) => Some(Ok((staged, skills))),
-    }
-}
-
-/// `plugin create <name> --from <source>` (`handlePluginCreateCommand`) past the name checks.
-/// The database is opened first, as the original does, and removed by `scan::library` on a
-/// hand-back. Then the option checks (`plugin_from_source::options`), an unrecognized source,
-/// and with `--all` or `--skill` the import (`plugin_from_source::create`); without them and
-/// no prompt, a clone that fails, a repository that is not a skill package and "No skills
-/// selected". Handed back: a run that may prompt for the skills, a path and a Git URL.
-pub(super) fn plugin_create_from(call: &ActionCall, ctx: &Ctx, json: bool) -> Option<Printed> {
-    let opt = |key: &str| call.opts().get(key).filter(|v| !v.is_null());
-    let flag = |key: &str| opt(key).is_some_and(truthy);
-    if !ctx.answers(false) {
-        return None;
-    }
-    let source = opt("from").and_then(Value::as_str)?;
-    // `parseCommaSeparatedList(opts.skill)`.
-    let skills = opt("skill")
-        .and_then(Value::as_str)
-        .is_some_and(|s| s.split(',').any(|e| !trim(e).is_empty()));
-    let import = flag("all") || skills;
-    let clone = import || flag("yes") || !wizard(ctx, json);
-    super::scan::library(ctx, |db| {
-        let options = match super::plugin_from_source::options(call)? {
-            Ok(options) => options,
-            Err(message) => return (!super::reworded(&message)).then(|| thrown(&message)),
-        };
-        let (owner, repo) = match super::init::github_source(ctx, source)? {
-            Ok(pair) => pair,
-            Err(out) => return (!super::reworded(&out.stderr)).then_some(out),
-        };
-        if import {
-            let source = (source, owner, repo);
-            return super::plugin_from_source::create(call, ctx, db, json, source, &options);
-        }
-        if !clone {
-            return None;
-        }
-        Some(match checkout(ctx, owner, repo)? {
-            Ok(_) => thrown("No skills selected. Pass --skill <names>, --all, or use the wizard."),
-            Err(out) => out,
-        })
-    })
-}
-
 /// `classifyRepo(root).primary` when it is not `skill-package` (`Err`), else the skills
-/// `discoverSkillPackage` finds. `root` is the staged checkout of `repo`, read before it
-/// replaces the cache folder: `isPluginSourcePath` reads the folder's name.
-fn classify(root: &str, repo: &str) -> Option<Result<Vec<Skill>, &'static str>> {
-    let skills = discover(root, None)?;
+/// `discoverSkillPackage` finds. `name` is the folder's once in place: `isPluginSourcePath`
+/// reads it. `None` as [`discover`].
+pub(super) fn classify(
+    root: &str,
+    name: &str,
+    within: &Within,
+) -> Option<Result<Vec<Skill>, &'static str>> {
+    let skills = discover(root, within)?;
     if !skills.is_empty() {
         return Some(Ok(skills));
     }
-    // The layout checks below follow links out of the checkout, as the original does.
-    if has_link(root, 0)? {
-        return None;
-    }
     let primary =
-        if repo == "marketplace.json" || serializers_rs::scanner::has_plugin_source_layout(root) {
+        if name == "marketplace.json" || serializers_rs::scanner::has_plugin_source_layout(root) {
             "plugin-source"
         } else if fs::metadata(format!("{root}/apm.yml")).is_ok() {
             "project-config"

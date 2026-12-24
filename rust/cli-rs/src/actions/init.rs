@@ -363,15 +363,8 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     })
 }
 
-/// `add <source>` (`handleAddCommand`) up to `resolveRemoteSource`: its option checks and the
-/// "Unrecognized source" refusal, through `failCaught`, then a GitHub shorthand
-/// (`add::from_github`). A path that exists and a Git URL hand back.
+/// `add <source>` (`handleAddCommand`): its option checks, then [`super::add::add`].
 pub(super) fn add(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let out = add_refusal(call, ctx)?;
-    (!super::reworded(&out.stderr)).then_some(out)
-}
-
-fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let format = match output_format(call) {
         Ok(format) => format,
         Err(printed) => return Some(printed),
@@ -380,60 +373,15 @@ fn add_refusal(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if set("plugin") && set("createPlugin") {
         return Some(thrown("Pass only one of --plugin or --create-plugin."));
     }
-    match call.opts().get("method") {
-        Some(Value::String(m)) if m == "copy" || m == "symlink" || m.is_empty() => {}
-        None | Some(Value::Null) => {}
-        Some(Value::String(m)) => {
-            return Some(thrown(&format!(
-                "Invalid --method value: {m}. Use symlink or copy."
-            )));
-        }
-        Some(_) => return None,
+    if let Some(method) = call.opts().get("method").and_then(Value::as_str)
+        && !matches!(method, "copy" | "symlink" | "")
+    {
+        return Some(thrown(&format!(
+            "Invalid --method value: {method}. Use symlink or copy."
+        )));
     }
     let source = call.args.first().and_then(Value::as_str)?;
-    match github_source(ctx, source)? {
-        Ok((owner, repo)) => {
-            let json = matches!(format, Format::Json);
-            super::add::from_github(call, ctx, source, owner, repo, json)
-        }
-        Err(out) => Some(out),
-    }
-}
-
-/// `resolveRemoteSource` (`services/source-resolver.ts`): a GitHub shorthand's owner and repo,
-/// or the "Unrecognized source" it throws; `None` for a path that exists or a Git URL.
-pub(super) fn github_source<'a>(
-    ctx: &Ctx,
-    source: &'a str,
-) -> Option<Result<(&'a str, &'a str), Printed>> {
-    let trimmed = trim(source);
-    // `existsSync` walks `..` through links; a lexical resolve would not.
-    if trimmed.split('/').any(|part| part == "..") {
-        return None;
-    }
-    if !trimmed.is_empty() && Path::new(&ctx.resolve(trimmed)?).exists() {
-        return None;
-    }
-    let part = |s: &str| {
-        !s.is_empty()
-            && s.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
-    };
-    if let Some((owner, repo)) = trimmed.split_once('/')
-        && part(owner)
-        && part(repo)
-    {
-        return Some(Ok((owner, repo)));
-    }
-    if ["git@", "http://", "https://"]
-        .iter()
-        .any(|p| trimmed.starts_with(p))
-    {
-        return None;
-    }
-    Some(Err(thrown(&format!(
-        "Unrecognized source \"{source}\". Use owner/repo, a Git URL, or a local path."
-    ))))
+    super::add::add(call, ctx, source, matches!(format, Format::Json))
 }
 
 #[cfg(test)]

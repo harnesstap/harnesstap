@@ -100,26 +100,28 @@ pub enum Refreshed<T> {
     Failed(String),
 }
 
-/// `refreshGitSource({ url, targetDir })`. `inspect` reads the staged checkout before it
-/// replaces `target` (what the original reads at `target` once it has); its `None` removes
-/// what this run made and hands back, leaving `target` as it was. `None` also when the staging
+/// `refreshGitSource({ url, targetDir })`. `inspect` reads the staged checkout and its commit
+/// before it replaces `target`; its `None` removes what this run made, leaving `target` as it was. `None` also when the staging
 /// folder cannot be made.
 pub fn refresh<T>(
     env: &dyn Env,
     url: &str,
     target: &str,
     token: Option<&str>,
-    inspect: impl FnOnce(&str) -> Option<T>,
+    inspect: impl FnOnce(&str, &str) -> Option<T>,
 ) -> Option<Refreshed<T>> {
     let staged = match stage(env, url, target, token)? {
         Ok(staged) => staged,
         Err(message) => return Some(Refreshed::Failed(message)),
     };
-    let Some(found) = inspect(staged.root()) else {
+    let Some(found) = inspect(staged.root(), &staged.sha) else {
         staged.discard();
         return None;
     };
-    staged.swap()?;
+    if staged.swap().is_none() {
+        staged.discard();
+        return None;
+    }
     Some(Refreshed::Done(found))
 }
 

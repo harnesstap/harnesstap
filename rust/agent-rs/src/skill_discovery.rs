@@ -19,13 +19,10 @@ pub struct Skill {
     pub dir: String,
 }
 
-/// Folders deeper than this hand back.
-const MAX_DEPTH: usize = 64;
-/// The same for [`discover`] when it follows links.
-const MAX_LINKED_DEPTH: usize = 512;
+/// Folders deeper than this are not read.
+const MAX_DEPTH: usize = 512;
 /// How many entries [`discover`] reads in one checkout, hidden ones too, all its plugins
-/// together. Each
-/// 4 KiB of a `SKILL.md` counts as one more.
+/// together. Each 4 KiB of a `SKILL.md` counts as one more.
 const MAX_STEPS: u64 = 100_000;
 
 /// Whether the checkout (but its `.git`) holds a link; `None` past [`MAX_DEPTH`] or a folder
@@ -51,20 +48,18 @@ pub fn has_link(dir: &str, depth: usize) -> Option<bool> {
     Some(false)
 }
 
-/// `discoverSkillPackage`; `None` where the original throws (a folder it cannot list), reads
-/// a name differently (not UTF-8, a lone surrogate), or follows a link (`statSync`,
-/// `readFileSync`), which could lead out of the checkout: Rust never follows one, unless
-/// `within` names the checkout. Then a link that stays inside it is followed and any other
-/// counts as missing.
-pub fn discover(root: &str, within: Option<&Within>) -> Option<Vec<Skill>> {
+/// `discoverSkillPackage` of a checkout. A link that stays inside it is followed, any other
+/// counts as missing. `None` for a folder that cannot be listed, a name that is not UTF-8, and
+/// past the bounds of `within`.
+pub fn discover(root: &str, within: &Within) -> Option<Vec<Skill>> {
     let mut found = Vec::new();
     for skill_root in SKILL_ROOTS {
         // `.agents` itself must not be a link either.
-        if skill_root == ".agents/skills" && !is_dir(&format!("{root}/.agents"), within)? {
+        if skill_root == ".agents/skills" && !is_dir(&format!("{root}/.agents"), within) {
             continue;
         }
         let dir = format!("{root}/{skill_root}");
-        if !is_dir(&dir, within)? {
+        if !is_dir(&dir, within) {
             continue;
         }
         for entry in entries(&dir, within)? {
@@ -83,17 +78,10 @@ pub fn discover(root: &str, within: Option<&Within>) -> Option<Vec<Skill>> {
     Some(skills)
 }
 
-/// `isDirectory` (`statSync`) of a path that is no link; `None` for a link without `within`.
-fn is_dir(path: &str, within: Option<&Within>) -> Option<bool> {
-    match fs::symlink_metadata(path) {
-        Ok(m) if m.file_type().is_symlink() => {
-            let inside = real_within(path, &within?.real).is_some();
-            // By the path itself: `realpath` may follow more links than a folder opens with.
-            Some(inside && Path::new(path).is_dir())
-        }
-        Ok(m) => Some(m.is_dir()),
-        Err(_) => Some(false),
-    }
+/// `isDirectory` (`statSync`) of a path inside the checkout.
+fn is_dir(path: &str, within: &Within) -> bool {
+    // By the path itself too: `realpath` may follow more links than a folder opens with.
+    real_within(path, &within.real).is_some() && Path::new(path).is_dir()
 }
 
 /// A checkout whose links are followed, and how much more of it may be read: links can lead
@@ -113,7 +101,7 @@ impl Within {
     }
 
     /// Counts `steps`; `None` once the checkout has used all of its own.
-    fn spend(&self, steps: u64) -> Option<()> {
+    pub fn spend(&self, steps: u64) -> Option<()> {
         self.left.set(self.left.get().checked_sub(steps)?);
         Some(())
     }
@@ -125,12 +113,10 @@ pub fn real_within(path: &str, root: &Path) -> Option<PathBuf> {
 }
 
 /// `readdirSync` without the dot entries, in libuv's byte order.
-fn entries(dir: &str, within: Option<&Within>) -> Option<Vec<String>> {
+fn entries(dir: &str, within: &Within) -> Option<Vec<String>> {
     let mut names = Vec::new();
     for entry in fs::read_dir(dir).ok()? {
-        if let Some(within) = within {
-            within.spend(1)?;
-        }
+        within.spend(1)?;
         let name = entry.ok()?.file_name().into_string().ok()?;
         if !name.starts_with('.') {
             names.push(name);
@@ -146,13 +132,13 @@ fn walk(
     current: &str,
     found: &mut Vec<Skill>,
     depth: usize,
-    within: Option<&Within>,
+    within: &Within,
 ) -> Option<()> {
     // A folder that links to one above it ends where the system stops following links.
-    if depth > within.map_or(MAX_DEPTH, |_| MAX_LINKED_DEPTH) {
+    if depth > MAX_DEPTH {
         return None;
     }
-    if !is_dir(current, within)? {
+    if !is_dir(current, within) {
         return Some(());
     }
     if let Some((name, description)) = read_skill_md(current, within)? {
@@ -185,14 +171,14 @@ fn walk(
 
 /// `readSkillMd`: the name (the folder's when the frontmatter has none) and description, or
 /// `Some(None)` when there is no readable `SKILL.md`.
-fn read_skill_md(dir: &str, within: Option<&Within>) -> Option<Option<(String, String)>> {
+fn read_skill_md(dir: &str, within: &Within) -> Option<Option<(String, String)>> {
     let path = format!("{dir}/SKILL.md");
     if fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_symlink())
-        && real_within(&path, &within?.real).is_none()
+        && real_within(&path, &within.real).is_none()
     {
         return Some(None);
     }
-    if let (Some(within), Ok(file)) = (within, fs::metadata(&path)) {
+    if let Ok(file) = fs::metadata(&path) {
         within.spend(file.len() / 4096)?;
     }
     let Ok(bytes) = fs::read(&path) else {
@@ -207,14 +193,9 @@ fn read_skill_md(dir: &str, within: Option<&Within>) -> Option<Option<(String, S
             };
             (field("name"), field("description"))
         }
-        // The `javascript` engine and what else the port does not reproduce.
-        Err(frontmatter_rs::FrontmatterError::Unsupported(_)) => return None,
-        Err(_) => fallback(&raw)?,
+        // `---js` too: a frontmatter is never run.
+        Err(_) => fallback(&raw),
     };
-    // A lone surrogate reads as U+FFFD here; the original keeps it.
-    if name.contains('\u{FFFD}') || description.contains('\u{FFFD}') {
-        return None;
-    }
     let dir_name = dir.rsplit(['/', '\\']).next().unwrap_or("skill");
     let name = if name.is_empty() {
         dir_name.to_owned()
@@ -224,22 +205,17 @@ fn read_skill_md(dir: &str, within: Option<&Within>) -> Option<Option<(String, S
     Some(Some((name, description)))
 }
 
-/// `parseSkillFrontmatterFallback`'s name and description. `None` when its UTF-16 slice
-/// splits a character.
-fn fallback(raw: &str) -> Option<(String, String)> {
+/// `parseSkillFrontmatterFallback`'s name and description.
+fn fallback(raw: &str) -> (String, String) {
     let (mut name, mut description) = (String::new(), String::new());
     if !raw.starts_with("---") {
-        return Some((name, description));
+        return (name, description);
     }
     let Some(end) = raw[3..].find("\n---").map(|i| i + 3) else {
-        return Some((name, description));
+        return (name, description);
     };
-    // `raw.slice(4, end)`: past the first UTF-16 unit after `---`.
-    let first = raw[3..].chars().next()?;
-    if first.len_utf16() != 1 {
-        return None;
-    }
-    let start = 3 + first.len_utf8();
+    // `raw.slice(4, end)`: past the first character after `---`.
+    let start = 3 + raw[3..].chars().next().map_or(0, char::len_utf8);
     let block = if start <= end { &raw[start..end] } else { "" };
     for line in block.split('\n') {
         let Some(separator) = line.find(':').filter(|i| *i > 0) else {
@@ -258,64 +234,54 @@ fn fallback(raw: &str) -> Option<(String, String)> {
             _ => {}
         }
     }
-    Some((name, description))
+    (name, description)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{discover, fallback, read_skill_md};
+    use super::{Within, discover, fallback, read_skill_md};
 
     #[test]
-    fn a_javascript_frontmatter_hands_back() {
+    fn a_frontmatter_is_never_run() {
         let dir = std::env::temp_dir().join(format!("ht-add-js-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
+        let within = Within::new(std::fs::canonicalize(&dir).unwrap());
         std::fs::write(dir.join("SKILL.md"), "---js\n{ name: 'x' }\n---\n").unwrap();
-        assert!(read_skill_md(dir.to_str().unwrap(), None).is_none());
-        std::fs::write(dir.join("SKILL.md"), "---\nname: x\n---\n").unwrap();
-        assert!(read_skill_md(dir.to_str().unwrap(), None).is_some());
+        let (name, _) = read_skill_md(dir.to_str().unwrap(), &within)
+            .unwrap()
+            .unwrap();
+        assert!(name.starts_with("ht-add-js-"), "{name}");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
-    fn a_link_in_the_checkout_hands_back_without_being_followed() {
+    fn a_link_out_of_the_checkout_is_not_followed() {
         let root = std::env::temp_dir().join(format!("ht-add-links-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let skill = root.join("skills/a");
         std::fs::create_dir_all(&skill).unwrap();
         std::fs::write(skill.join("SKILL.md"), "---\nname: a\n---\n").unwrap();
-        let root_str = root.to_str().unwrap();
-        assert_eq!(discover(root_str, None).map(|s| s.len()), Some(1));
-        for (link, target) in [
-            ("skills/out", "/etc"),
-            ("skills/a/SKILL.md", "/etc/hostname"),
-            ("skills/loop", "."),
-        ] {
-            let path = root.join(link);
-            let _ = std::fs::remove_file(&path);
-            std::os::unix::fs::symlink(target, &path).unwrap();
-            assert!(discover(root_str, None).is_none(), "{link}");
-            std::fs::remove_file(&path).unwrap();
-            if link.ends_with("SKILL.md") {
-                std::fs::write(&path, "---\nname: a\n---\n").unwrap();
-            }
-        }
+        std::os::unix::fs::symlink("/etc", root.join("skills/out")).unwrap();
         std::os::unix::fs::symlink("skills", root.join(".agents")).unwrap();
-        assert!(discover(root_str, None).is_none(), ".agents");
+        let within = Within::new(std::fs::canonicalize(&root).unwrap());
+        let found = discover(root.to_str().unwrap(), &within).unwrap();
+        assert_eq!(found.len(), 1);
+        std::fs::remove_file(skill.join("SKILL.md")).unwrap();
+        std::os::unix::fs::symlink("/etc/hosts", skill.join("SKILL.md")).unwrap();
+        assert!(
+            discover(root.to_str().unwrap(), &within)
+                .unwrap()
+                .is_empty()
+        );
         std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
     fn the_fallback_reads_flat_lines_like_the_original() {
+        let pair = |name: &str, description: &str| (name.to_owned(), description.to_owned());
         let raw = "---\nname: \"a: b\"\ndescription: x: y\n---\nbody";
-        assert_eq!(fallback(raw), Some(("a: b".into(), "x: y".into())));
-        assert_eq!(
-            fallback("---\nname: \"\n---\n"),
-            Some((String::new(), String::new()))
-        );
-        assert_eq!(fallback("---\u{1F600}name: a\n---\n"), None);
-        assert_eq!(
-            fallback("---é\nname: a\n---\n"),
-            Some(("a".into(), String::new()))
-        );
+        assert_eq!(fallback(raw), pair("a: b", "x: y"));
+        assert_eq!(fallback("---\nname: \"\n---\n"), pair("", ""));
+        assert_eq!(fallback("---é\nname: a\n---\n"), pair("a", ""));
     }
 }

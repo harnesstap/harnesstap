@@ -436,7 +436,7 @@ impl SkillSource {
 fn package_skills(folder: &str, root: &str) -> Result<Vec<Skill>, String> {
     let unreadable = || format!("{root} cannot be read, or leads outside its folder.");
     let real = std::fs::canonicalize(folder).map_err(|_| unreadable())?;
-    let skills = discover(folder, Some(&Within::new(real))).ok_or_else(unreadable)?;
+    let skills = discover(folder, &Within::new(real)).ok_or_else(unreadable)?;
     if skills.is_empty() {
         let detected = if has_plugin_source_layout(folder) {
             "plugin-source"

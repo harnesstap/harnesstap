@@ -69,6 +69,7 @@ pub(crate) mod resource;
 mod resource_show;
 mod scan;
 mod sidecar;
+mod skill_source;
 mod status;
 mod table;
 mod targets;
