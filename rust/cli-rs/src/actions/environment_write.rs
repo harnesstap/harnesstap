@@ -40,7 +40,7 @@ use super::{
 use crate::commander::ActionCall;
 
 /// The strings of an array option (`collectRepeatedOption`, or a variadic one).
-fn strings<'a>(call: &'a ActionCall, key: &str) -> Vec<&'a str> {
+pub(super) fn strings<'a>(call: &'a ActionCall, key: &str) -> Vec<&'a str> {
     call.opts()
         .get(key)
         .and_then(Value::as_array)

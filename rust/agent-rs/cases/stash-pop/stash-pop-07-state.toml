@@ -1,3 +1,4 @@
+# The stash file is not the recorded one: a pop keeps the other entries as they are (ADR-033).
 [request]
 method = "GET"
 path = "/__replay/state"

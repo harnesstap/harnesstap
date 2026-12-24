@@ -196,6 +196,7 @@ mod tests {
             port: 7474,
             version: "0.0.0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let file = home.join("notes/a.md").to_string_lossy().into_owned();
@@ -260,6 +261,7 @@ mod tests {
             port: 7474,
             version: "0.0.0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let reveal = |p: &str| send(&ctx, &json!({ "path": p, "reveal": true }).to_string());

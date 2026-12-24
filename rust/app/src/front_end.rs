@@ -26,6 +26,9 @@ impl Host for ProcessHost {
     fn stdin_is_tty(&self) -> bool {
         std::io::stdin().is_terminal()
     }
+    fn prompts(&self) -> bool {
+        std::io::stdin().is_terminal() && std::io::stdout().is_terminal()
+    }
     fn cwd(&self) -> Option<String> {
         std::env::current_dir()
             .ok()
@@ -41,6 +44,16 @@ impl Host for ProcessHost {
     }
     fn telemetry_prologue(&mut self, args: &[String]) {
         telemetry_prologue(args);
+    }
+    fn ask(&self, question: &str) -> Option<String> {
+        self.show_now(question);
+        let mut line = String::new();
+        let read = std::io::stdin().read_line(&mut line).ok()?;
+        (read > 0).then(|| line.trim().to_owned())
+    }
+    fn show_now(&self, text: &str) {
+        let mut out = std::io::stdout();
+        let _ = out.write_all(text.as_bytes()).and_then(|()| out.flush());
     }
 }
 

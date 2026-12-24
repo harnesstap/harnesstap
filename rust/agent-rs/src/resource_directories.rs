@@ -300,6 +300,7 @@ mod tests {
             port: 7474,
             version: "0.0.0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let request = Request {
@@ -335,6 +336,7 @@ mod tests {
             port: 7474,
             version: "0.0.0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let send = |method: &str, path: &str| {

@@ -94,11 +94,8 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         return Some(fail(&message, &[]));
     }
     let json = matches!(format, Format::Json);
-    if !json {
-        // shouldUseInteractiveResourceList.
-        if (search.is_none() && wizard(ctx, false)) || !ctx.answers(uncolored()) {
-            return None;
-        }
+    if !json && !ctx.answers(uncolored()) {
+        return None;
     }
     let resource_type = match resolve_type(positional, flag) {
         TypeFilter::One(t) => Some(t),

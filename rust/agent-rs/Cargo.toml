@@ -8,7 +8,9 @@ description = "The Desktop sidecar's routes (src/agent/), ported route by route 
 
 [dependencies]
 apm-bundle-rs = { path = "../apm-bundle-rs" }
+apm-import-rs = { path = "../apm-import-rs" }
 apm-rs = { path = "../apm-rs" }
+cloud-rs = { path = "../cloud-rs" }
 collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }
@@ -29,6 +31,7 @@ settings-rs = { path = "../settings-rs" }
 telemetry-rs = { path = "../telemetry-rs" }
 serde_json = { version = "1", features = ["preserve_order"] }
 url = "2"
+uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 rusqlite = { version = "0.37", features = ["bundled"] }

@@ -2,26 +2,30 @@
 //! `src/services/global-profile-drift.ts`): whether the home still holds what applying the active
 //! profile would write, and which files do not. Nothing is written.
 //!
-//! Held (`Held:`): what [`dry_run_profile`] holds, expected files in Claude Code's plugin folders
-//! (`hostPluginFolderChanges`, `claudeChangedMarketplaceEntries`; only a pinned host plugin emits
-//! them), and JSON nested too deep to compare. `affected_resources` is left out of the changes.
+//! Held (`Held:`): what [`dry_run_profile`] holds, and JSON nested too deep to compare.
+//! `affected_resources` is left out of the changes: the sidecar adds them.
 
 use crate::HELD_PREFIX;
 use crate::base::SerializerTarget;
+use crate::harness_live_status::{StatusRow, declared_mcp_from_files, harness_live_status};
 use crate::managed_paths::resource_key_from_managed_path;
 use crate::materialize::{
     ConflictPolicy, file_contents_equivalent_for_drift, is_native_agent_plugin_cache_path,
 };
-use crate::profile_apply::{ProfileApply, ProfileApplyError, ProfileApplyOptions, dry_run_profile};
-use crate::scan_persist::is_live_library_ref;
-use crate::scanner::scan_home_defaults;
+use crate::plugin_folder_drift::{
+    claude_changed_marketplace_entries, host_plugin_folder_changes, is_host_plugin_view_path,
+};
+use crate::profile_apply::{
+    CLEARED_GLOBAL_PROFILE_NAME, ProfileApply, ProfileApplyError, ProfileApplyOptions,
+    clear_global_profile_apply, dry_run_profile,
+};
 use crate::shared_emit_paths::{parse_skill_emit_path, skill_consume_dirs};
+use fs_layer_rs::claude_marketplace_registration::HARNESSTAP_CLAUDE_MARKETPLACES_ROOT;
 use fs_layer_rs::js_bytes::{from_base64, utf8_lossy};
 use fs_layer_rs::safe_removal::hash_on_disk_file;
 use harness_scope_rs::port::resource_harness_scope;
 use models_rs::Ctx;
 use models_rs::global_apply_snapshot::get_latest_global_apply_snapshot_for_profile;
-use models_rs::resource::find_resource_by_key;
 use models_rs::resource_materialization::list_materializations_for_root_path;
 use plugin_model_rs::apply_merge::merge_plugins_for_apply;
 use plugin_model_rs::claude_pins::resolve_home_root;
@@ -29,23 +33,40 @@ use plugin_model_rs::profile::{
     active_profile_name, collect_profile_plugin_ids, status_warning_before_dry_run,
 };
 use plugin_model_rs::resolve_plugin_selector;
-use serde_json::{Map, Value, json};
-use serializer_services_rs::mcp_config_bridge::{
-    mcp_server_metadata_equivalent, parse_mcp_servers_document,
-};
+use serde_json::{Value, json};
 use std::collections::HashMap;
 
 /// `DriftFileChange`, without its `affected_resources`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DriftChange {
     pub path: String,
     /// `type`: `modified` or `deleted`.
     pub kind: &'static str,
     /// `owned_modified` or `unmanaged`: apply keeps the file.
     pub removal_group: Option<&'static str>,
+    /// The harness that changed a file HarnessTap wrote.
+    pub changed_by: Option<&'static str>,
+    pub detail: Option<String>,
 }
 
 impl DriftChange {
+    pub fn new(path: String, kind: &'static str) -> Self {
+        DriftChange {
+            path,
+            kind,
+            ..DriftChange::default()
+        }
+    }
+
+    /// A file HarnessTap wrote that Claude Code changed since: apply keeps it.
+    pub fn by_claude_code(path: String) -> Self {
+        DriftChange {
+            removal_group: Some("owned_modified"),
+            changed_by: Some("claude-code"),
+            ..DriftChange::new(path, "modified")
+        }
+    }
+
     /// `driftChangeIsKept`.
     pub fn is_kept(&self) -> bool {
         self.removal_group.is_some()
@@ -55,6 +76,12 @@ impl DriftChange {
         let mut o = json!({ "path": self.path, "type": self.kind });
         if let Some(group) = self.removal_group {
             o["removal_group"] = json!(group);
+        }
+        if let Some(by) = self.changed_by {
+            o["changed_by"] = json!(by);
+        }
+        if let Some(detail) = &self.detail {
+            o["detail"] = json!(detail);
         }
         o
     }
@@ -119,7 +146,7 @@ fn platforms_consuming(dir: &str) -> Vec<(&'static str, Vec<String>)> {
 }
 
 /// `liveSkillCopiesForMissingPath`.
-fn live_skill_copies(home: &str, path: &str, harnesses: &[String]) -> Vec<String> {
+pub fn live_skill_copies(home: &str, path: &str, harnesses: &[String]) -> Vec<String> {
     let Some(parsed) = parse_skill_emit_path(path) else {
         return Vec::new();
     };
@@ -142,7 +169,7 @@ fn live_skill_copies(home: &str, path: &str, harnesses: &[String]) -> Vec<String
 
 /// `isTransparentCrossHarnessGap`: another copy on disk already covers the missing one. `scope`
 /// is the subset of harnesses the resource is for, `None` for all of them.
-fn covered_by_another_copy(path: &str, on_disk: &[String], scope: Option<&[String]>) -> bool {
+pub fn covered_by_another_copy(path: &str, on_disk: &[String], scope: Option<&[String]>) -> bool {
     if on_disk.is_empty() {
         return false;
     }
@@ -163,7 +190,7 @@ fn covered_by_another_copy(path: &str, on_disk: &[String], scope: Option<&[Strin
 }
 
 /// `resourceScopesForPlugins`: by `type:name`, the harnesses of a resource that is not for all.
-fn resource_scopes(
+pub fn resource_scopes(
     ctx: &Ctx,
     plugin_ids: &[String],
 ) -> Result<HashMap<String, Option<Vec<String>>>, ProfileApplyError> {
@@ -191,6 +218,55 @@ fn resource_scopes(
     Ok(scopes)
 }
 
+/// The built-in `empty` profile: no file to expect.
+fn empty_drift(
+    ctx: &Ctx,
+    base: GlobalDrift,
+    harness: Option<&str>,
+    cwd: &str,
+    warnings: &mut Vec<String>,
+) -> Result<GlobalDrift, ProfileApplyError> {
+    let snapshot = get_latest_global_apply_snapshot_for_profile(ctx, CLEARED_GLOBAL_PROFILE_NAME)
+        .map_err(thrown)?;
+    let base = GlobalDrift {
+        applied: snapshot.is_some(),
+        snapshot_id: snapshot.as_ref().map(|s| s.id.clone()),
+        snapshot_at: snapshot.as_ref().map(|s| s.created_at.clone()),
+        ..base
+    };
+    match clear_global_profile_apply(ctx, &dry_run_options(harness, cwd), true, warnings) {
+        Ok(_) => {}
+        Err(held @ ProfileApplyError::Held(_)) => return Err(held),
+        Err(ProfileApplyError::Thrown { message, .. }) => {
+            return Ok(GlobalDrift {
+                warning: Some(message),
+                ..base
+            });
+        }
+    }
+    let stack_in_sync = snapshot.is_some_and(|s| s.plugin_ids == json!([]));
+    Ok(GlobalDrift {
+        stack_in_sync,
+        has_drift: !base.applied || !stack_in_sync,
+        ..base
+    })
+}
+
+fn dry_run_options<'a>(harness: Option<&'a str>, cwd: &'a str) -> ProfileApplyOptions<'a> {
+    ProfileApplyOptions {
+        harness,
+        conflict_policy: ConflictPolicy::Replace,
+        pull: Some(false),
+        any_plugin: false,
+        force_unicode: false,
+        force_remove: false,
+        pin_skill_emits: Some(false),
+        merge_live_skill_markdown: Some(false),
+        plan_plugin_folders: false,
+        cwd,
+    }
+}
+
 /// `loadDriftCore({ harness })`. `warnings` gets what the dry run prints to stderr.
 pub fn load_global_drift(
     ctx: &Ctx,
@@ -209,6 +285,12 @@ pub fn load_global_drift(
         has_drift: true,
         ..GlobalDrift::default()
     };
+    let missing = resolve_plugin_selector(ctx, &active)
+        .map_err(thrown)?
+        .is_none();
+    if missing && active == CLEARED_GLOBAL_PROFILE_NAME {
+        return empty_drift(ctx, base, harness, cwd, warnings);
+    }
     if let Some((exists, warning)) = status_warning_before_dry_run(ctx, &active).map_err(thrown)? {
         return Ok(GlobalDrift {
             profile_exists: exists,
@@ -227,23 +309,7 @@ pub fn load_global_drift(
         plugin_ids: collect_profile_plugin_ids(ctx, &plugin).map_err(thrown)?,
         ..base
     };
-    let run = dry_run_profile(
-        ctx,
-        &active,
-        &ProfileApplyOptions {
-            harness,
-            conflict_policy: ConflictPolicy::Replace,
-            pull: Some(false),
-            any_plugin: false,
-            force_unicode: false,
-            force_remove: false,
-            pin_skill_emits: Some(false),
-            merge_live_skill_markdown: Some(false),
-            plan_plugin_folders: false,
-            cwd,
-        },
-        warnings,
-    );
+    let run = dry_run_profile(ctx, &active, &dry_run_options(harness, cwd), warnings);
     let run = match run {
         Ok(run) => run,
         Err(held @ ProfileApplyError::Held(_)) => return Err(held),
@@ -267,20 +333,6 @@ pub fn load_global_drift(
     })
 }
 
-/// `readGlobalMcpServers`: the MCP servers in a harness's own config.
-fn live_mcp_servers(home: &str, path: &str) -> Result<Map<String, Value>, ProfileApplyError> {
-    let Some(text) = read_global_file(home, path) else {
-        return Ok(Map::new());
-    };
-    match serde_json::from_str(&text) {
-        Ok(document) => Ok(parse_mcp_servers_document(&document)),
-        Err(_) if js_json_rs::only_json_parse_reads(&text) => {
-            Err(held(format!("of {path}, which only JSON.parse reads")))
-        }
-        Err(_) => Ok(Map::new()),
-    }
-}
-
 /// A plugin or MCP server of the profile that a harness lacks.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MissingRow {
@@ -290,11 +342,9 @@ pub struct MissingRow {
     pub id: String,
 }
 
-/// `listMissingHarnessRows` of a full status: the pinned plugins Claude Code has not installed,
-/// and the declared MCP servers Claude Code's and Cursor's own configs lack or hold otherwise.
-/// Held where the harnesses' installed plugins would be read ([`live_plugins_in_home`]), or the
-/// profile pins a marketplace plugin, which the apply may have written as files. Empty without an
-/// apply to compare with: the status only prints its warning then.
+/// `listMissingHarnessRows` of a full status: the pinned plugins Claude Code or Cursor has not
+/// installed, and the declared MCP servers their own configs lack or hold otherwise. Empty
+/// without an apply to compare with: the status only prints its warning then.
 pub fn missing_harness_rows(
     ctx: &Ctx,
     drift: &GlobalDrift,
@@ -302,132 +352,30 @@ pub fn missing_harness_rows(
     let Some(run) = &drift.expected_apply else {
         return Ok(Vec::new());
     };
-    let home = resolve_home_root(ctx.env);
-    if live_plugins_in_home(&home) {
-        return Err(held("with plugins or Cursor skills in the home"));
-    }
     let pins = merge_plugins_for_apply(ctx, &drift.plugin_ids)
         .map_err(thrown)?
         .plugin_pins;
-    if pins.iter().any(|pin| pin.reference.contains('@')) {
-        return Err(held("of a profile that pins a marketplace plugin"));
-    }
-    // Nothing is installed: every pin is missing in Claude Code, and none shows in Cursor.
-    let mut missing: Vec<MissingRow> = pins
-        .into_iter()
-        .map(|pin| MissingRow {
-            harness: "claude-code",
-            kind: "plugin",
-            id: pin.reference,
-        })
-        .collect();
-    for (harness, path) in [
-        ("claude-code", ".claude.json"),
-        ("cursor", ".cursor/mcp.json"),
-    ] {
-        if !run.harnesses.iter().any(|h| h == harness) {
-            continue;
-        }
-        let declared = run
-            .expected_files
-            .iter()
-            .filter(|f| f["path"] == path)
-            .filter_map(|f| serde_json::from_str(f["content"].as_str()?).ok())
-            .flat_map(|document: Value| parse_mcp_servers_document(&document));
-        let live = live_mcp_servers(&home, path)?;
-        for (id, expected) in declared {
-            let same = live.get(&id).is_some_and(|live| {
-                let fields = |v: &Value| v.as_object().cloned().unwrap_or_default();
-                mcp_server_metadata_equivalent(&fields(&expected), &fields(live))
-            });
-            if !same {
-                missing.push(MissingRow {
-                    harness,
-                    kind: "mcp",
-                    id,
-                });
-            }
-        }
+    let declared = declared_mcp_from_files(&run.harnesses, &run.expected_files);
+    let home = resolve_home_root(ctx.env);
+    let rows =
+        harness_live_status(ctx, &home, &pins, Some(&run.resolution), &declared).map_err(thrown)?;
+    let mut missing = Vec::new();
+    for harness in rows {
+        let mut add = |kind: &'static str, rows: Vec<StatusRow>| {
+            missing.extend(
+                rows.into_iter()
+                    .filter(|r| ["missing", "mismatch"].contains(&r.state))
+                    .map(|r| MissingRow {
+                        harness: harness.harness,
+                        kind,
+                        id: r.id,
+                    }),
+            );
+        };
+        add("plugin", harness.plugins);
+        add("mcp", harness.mcp);
     }
     Ok(missing)
-}
-
-/// Holds where a full status of the profile `drift` was read for would write: it scans the whole
-/// home (`detectNotStagedProfileResources`) and `ensureLiveLibraryRef` records each resource the
-/// library lacks, or moves a live one's source. A file the profile writes for a resource under
-/// another name (its rules in Codex's instructions) is left out. Stricter than the original, which
-/// also leaves out what the profile holds and, with `--harness`, the other harnesses. A scan that
-/// warns is held.
-pub fn check_home_scan_records_nothing(
-    ctx: &Ctx,
-    drift: &GlobalDrift,
-) -> Result<(), ProfileApplyError> {
-    if drift.plugin_ids.is_empty() {
-        return Ok(());
-    }
-    let home = resolve_home_root(ctx.env);
-    let (scanned, warnings) = scan_home_defaults(ctx, None, &home).map_err(held)?;
-    if !warnings.is_empty() {
-        return Err(held("where the home scan skips a harness"));
-    }
-    let tracked = merge_plugins_for_apply(ctx, &drift.plugin_ids)
-        .map_err(thrown)?
-        .resources;
-    let written = drift.expected_apply.as_ref().map(|run| &run.files);
-    for resource in scanned.iter().flat_map(|result| &result.resources) {
-        let text = |key: &str| {
-            resource
-                .get(key)
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-        };
-        let (kind, name) = (text("type"), text("name"));
-        if kind == "plugin" {
-            continue;
-        }
-        // `profileOwnedPaths`, not for what shares a file (`isMergedContainerResource`).
-        let shared = ["mcp_server", "permission", "env_var", "hook"].contains(&kind);
-        let source = text("source").replace('\\', "/");
-        let source = source
-            .strip_prefix("~/")
-            .or_else(|| source.strip_prefix(&format!("{home}/")))
-            .unwrap_or(&source);
-        if !shared
-            && written.is_some_and(|files| files.iter().any(|path| path == source))
-            && !tracked
-                .iter()
-                .any(|t| t.resource.resource_type == kind && t.resource.name == name)
-        {
-            continue;
-        }
-        let row = find_resource_by_key(ctx, kind, name, text("namespace")).map_err(held)?;
-        let kept = row.is_some_and(|row| match is_live_library_ref(&row) {
-            Some(false) => true,
-            Some(true) => {
-                row.origin_ref == home && [row.source.as_str(), ""].contains(&text("source"))
-            }
-            None => false,
-        });
-        if !kept {
-            return Err(held(format!("that records {kind} {name} in the library")));
-        }
-    }
-    Ok(())
-}
-
-/// Whether a full status reads what is not ported in `home`: Claude Code's and Cursor's installed
-/// plugins and their MCP folders, Cursor's user data, and Cursor's own skills.
-pub fn live_plugins_in_home(home: &str) -> bool {
-    [
-        ".claude/plugins",
-        ".cursor/plugins",
-        ".cursor/projects",
-        ".cursor/skills-cursor",
-        ".config/Cursor",
-        "Library/Application Support/Cursor",
-    ]
-    .iter()
-    .any(|path| std::fs::symlink_metadata(format!("{home}/{path}")).is_ok())
 }
 
 /// The expected files the home does not hold as they are.
@@ -463,8 +411,9 @@ fn file_changes(
         if is_native_agent_plugin_cache_path(path) {
             continue;
         }
-        if path.replace('\\', "/").starts_with(".claude/plugins/") {
-            return Err(held("of Claude Code's plugin folders"));
+        // Compared as whole folders below.
+        if is_host_plugin_view_path(path) {
+            continue;
         }
         let full = format!("{home}/{path}");
         if text("encoding") == "base64"
@@ -496,11 +445,7 @@ fn file_changes(
                 covered_by_another_copy(path, &on_disk, scope)
             };
             if !owned.is_empty() || !transparent() {
-                changes.push(DriftChange {
-                    path: path.to_owned(),
-                    kind: "deleted",
-                    removal_group: None,
-                });
+                changes.push(DriftChange::new(path.to_owned(), "deleted"));
             }
             continue;
         };
@@ -518,11 +463,22 @@ fn file_changes(
         {
             continue;
         }
+        // Apply keeps a marketplace file HarnessTap wrote that changed since.
+        if !owned.is_empty() && path.starts_with(&format!("{HARNESSTAP_CLAUDE_MARKETPLACES_ROOT}/"))
+        {
+            changes.push(DriftChange::by_claude_code(path.to_owned()));
+            continue;
+        }
         changes.push(DriftChange {
-            path: path.to_owned(),
-            kind: "modified",
             removal_group: kept(path),
+            ..DriftChange::new(path.to_owned(), "modified")
         });
     }
+    let folders =
+        host_plugin_folder_changes(ctx, &home, &run.expected_files, &changes).map_err(thrown)?;
+    changes.extend(folders);
+    changes.extend(
+        claude_changed_marketplace_entries(ctx, &home, &run.expected_files).map_err(thrown)?,
+    );
     Ok(changes)
 }

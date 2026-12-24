@@ -7,6 +7,7 @@ publish = false
 description = "The CLI front end of `ht`: src/bin.ts and src/cli/runtime.ts before the action runs, on a port of commander 13's parser over the original's dumped command tree"
 
 [dependencies]
+agent-rs = { path = "../agent-rs" }
 apm-bundle-rs = { path = "../apm-bundle-rs" }
 apm-import-rs = { path = "../apm-import-rs" }
 apm-rs = { path = "../apm-rs" }
@@ -34,6 +35,7 @@ telemetry-rs = { path = "../telemetry-rs" }
 serializers-rs = { path = "../serializers-rs" }
 serializer-services-rs = { path = "../serializer-services-rs" }
 ui-rs = { path = "../ui-rs" }
+inquire = "0.9"
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }

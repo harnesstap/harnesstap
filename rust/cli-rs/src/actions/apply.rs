@@ -14,6 +14,7 @@ use serde_json::Value;
 
 use super::apply_local::{Opts, Selectors, apply_local, manifest_is_local};
 use super::harness::open;
+use super::prompt::{Asked, left};
 use super::resource::wizard;
 use super::targets::resolve_user_path;
 use super::{Ctx, Format, Printed, fail, opt_str, output_format, uncolored};
@@ -111,7 +112,15 @@ fn run_apply(call: &ActionCall, ctx: &Ctx, plugins: &[&str]) -> Option<Printed> 
             return apply_local(ctx, out, &root, Selectors::Manifest, &opts);
         }
         if wizard(ctx, json) {
-            return None;
+            let kind = super::ask::Kind::Plugin;
+            match super::ask::pick(ctx, &kind, "Which plugin should be applied?")? {
+                Asked::Left => return Some(left()),
+                Asked::Answer(Some((_, name))) => {
+                    let opts = Opts::from(call, format);
+                    return apply_local(ctx, out, &root, Selectors::Given(&[name]), &opts);
+                }
+                Asked::Answer(None) => {}
+            }
         }
         fail(NOTHING_TO_APPLY, &["ht apply <plugin>", "ht config init"])
     } else if flag(call, "strictPluginVersions") && flag(call, "ignorePluginVersions") {

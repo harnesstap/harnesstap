@@ -135,7 +135,7 @@ pub(super) struct Staged {
 }
 
 /// `url` as a message shows it: without the credentials a URL may hold (`https://user:pw@`).
-fn without_password(url: &str) -> String {
+pub(super) fn without_password(url: &str) -> String {
     let Some((scheme, rest)) = url.split_once("://") else {
         return url.to_owned();
     };

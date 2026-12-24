@@ -18,6 +18,7 @@ fn main() {
         port: 7474,
         version: &args[2],
         first_run,
+        state: &Default::default(),
         env: &ProcessEnv,
     };
     let answers: Vec<Value> = requests

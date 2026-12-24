@@ -4,7 +4,7 @@
 //! The original commits each step on its own, so what it wrote before an error stays. Here the
 //! steps run in one transaction, committed with the error once every step is known to be
 //! answered; anything else drops it, so a hand-back comes before the first write. Hands back
-//! the wizard and its name prompt, `--sync` of an added plugin (the marketplace clone and the
+//! `--sync` of an added plugin (the marketplace clone and the
 //! scanner), an `--apply` file the port does not read the same way, and an error of the
 //! database itself.
 
@@ -539,18 +539,23 @@ pub(super) fn edit(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
                 .then(|| fail(&undriven(&message), &[&fork_hint(&plugin.name)]));
         }
         let candidates = build_plugin_edit_candidates(&mctx, &plugin).ok()?;
-        if !scripting {
-            if json {
-                return Some(snapshot(&plugin, &candidates));
+        if !scripting && json {
+            return Some(snapshot(&plugin, &candidates));
+        }
+        let asked = if scripting {
+            None
+        } else if wizard(ctx, false) {
+            match super::ask::plugin_edits(call, ctx, &candidates)? {
+                Ok(filled) => Some(filled),
+                Err(printed) => return Some(printed),
             }
-            if wizard(ctx, false) {
-                return None;
-            }
+        } else {
             return Some(fail(
                 "plugin edit requires an interactive terminal, or use `ht plugin edit <name> --add <selector> --type <type>`, `--remove`, `--apply <file>`, `--environment <name>`, or `--clear-environment` for scripting.",
                 &[],
             ));
-        }
+        };
+        let call = asked.as_ref().unwrap_or(call);
 
         let catalogs = Catalogs::default();
         let mut out = Printed::styled();

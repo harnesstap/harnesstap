@@ -770,6 +770,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let get = |target: &str| {
@@ -870,6 +871,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let call = |method: &str, target: &str, body: &str| {
@@ -986,6 +988,7 @@ mod tests {
             port: 0,
             version: "0",
             first_run: false,
+            state: &Default::default(),
             env: &env,
         };
         let call = |name: &str| {

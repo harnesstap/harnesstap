@@ -1,1 +1,1 @@
-{"path":"/tmp/ht-agent-projects/profile-file-diff/claude/.claude/agents/helper.md","absolute_path":"/tmp/ht-agent-projects/profile-file-diff/claude/.claude/agents/helper.md","expected":"---\nname: helper\n---\nHelps with \"quotes\" and \\ backslashes.\n","current":"---\nname: helper\n---\nHelps with \"quotes\" and \\ backslashes.\n"}
+{"error":"file_diff_failed","message":"Path is not a managed file for this profile: ../claude/.claude/agents/helper.md"}

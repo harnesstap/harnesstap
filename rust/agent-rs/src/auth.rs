@@ -40,9 +40,19 @@ pub fn unauthorized_agent_response() -> Response {
 /// `requireAgentBearerAuth`: `None` when the request carries the token, else the 401.
 pub fn require_agent_bearer_auth(request: &Request, expected_token: &str) -> Option<Response> {
     match parse_bearer_token(request.header("authorization")) {
-        Some(token) if token == expected_token => None,
+        Some(token) if same_text(token, expected_token) => None,
         _ => Some(unauthorized_agent_response()),
     }
+}
+
+/// Compares every byte whatever the first difference, so the time taken tells nothing about it.
+fn same_text(given: &str, expected: &str) -> bool {
+    given.len() == expected.len()
+        && given
+            .bytes()
+            .zip(expected.bytes())
+            .fold(0, |difference, (a, b)| difference | (a ^ b))
+            == 0
 }
 
 #[cfg(test)]

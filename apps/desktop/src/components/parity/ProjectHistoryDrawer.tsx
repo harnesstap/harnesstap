@@ -80,7 +80,7 @@ export function ProjectHistoryDrawer({
     setError(null);
     setFilter("");
     setPending(null);
-    void fetchProjectHistory(baseUrl, projectPath)
+    void fetchProjectHistory(baseUrl, token, projectPath)
       .then((result) => {
         if (cancelled) {
           return;
@@ -102,7 +102,7 @@ export function ProjectHistoryDrawer({
     return () => {
       cancelled = true;
     };
-  }, [baseUrl, open, projectPath]);
+  }, [baseUrl, open, projectPath, token]);
 
   const filtered = useMemo(() => {
     const query = filter.trim().toLowerCase();
@@ -119,7 +119,7 @@ export function ProjectHistoryDrawer({
       return;
     }
     setLoading(true);
-    void fetchProjectHistory(baseUrl, projectPath)
+    void fetchProjectHistory(baseUrl, token, projectPath)
       .then((result) => {
         setSnapshots(result.snapshots);
         setProjectLinked(result.project_linked);

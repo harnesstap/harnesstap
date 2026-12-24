@@ -128,16 +128,6 @@ fn text_of_the_server_is_escaped() {
     }
 }
 
-/// What the original has to answer is known before the first request.
-#[test]
-fn nothing_is_asked_when_the_run_is_handed_back() {
-    let (mut home, seen) = start(&solo(), &json!({}));
-    let before = after(&home);
-    assert!(cli(&mut home, &["plugin", "check", "-v"]).is_none());
-    assert_eq!(after(&home), before);
-    assert_eq!(seen.lock().unwrap().len(), 0);
-}
-
 /// Text of the library that the table cannot hold is escaped.
 #[test]
 fn a_name_that_is_not_ascii_is_escaped() {

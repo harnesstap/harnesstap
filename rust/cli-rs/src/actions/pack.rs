@@ -121,8 +121,6 @@ pub(super) fn pack(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     let verbose = flag("verbose") || ctx.args.iter().any(|a| a == "-v" || a == "--verbose");
     let format = match output_format(call) {
         Ok(f) => f,
-        // renderCliError prints the stack under verbose.
-        Err(_) if verbose => return None,
         Err(p) => return Some(p),
     };
     let mut options = PackOptions {

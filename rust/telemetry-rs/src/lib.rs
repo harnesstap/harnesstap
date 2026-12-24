@@ -318,6 +318,10 @@ pub fn maybe_warn_cli_telemetry(s: &mut Startup) {
 // ponytail: `sanitizeTelemetryProps` is left out: the CLI startup properties are fixed keys
 // with no secret-like names, emails or 200+ character values. Port it with the next caller.
 pub fn capture_event(s: &mut Startup, event: &str, properties: &[(&str, &str)]) {
+    capture_product_event(s, "cli", event, properties);
+}
+
+fn capture_product_event(s: &mut Startup, product: &str, event: &str, properties: &[(&str, &str)]) {
     if !is_telemetry_enabled(s.env, s.harnesstap_dir) {
         return;
     }
@@ -328,7 +332,7 @@ pub fn capture_event(s: &mut Startup, event: &str, properties: &[(&str, &str)]) 
         return;
     };
     let mut props = Map::new();
-    props.insert("product".into(), "cli".into());
+    props.insert("product".into(), product.into());
     props.insert("app_version".into(), s.version.into());
     props.insert("os".into(), s.platform.into());
     props.insert("$lib".into(), "harnesstap".into());
@@ -377,6 +381,35 @@ pub fn track_cli_startup(s: &mut Startup) {
     let _ = update_telemetry_state(&patch, s.harnesstap_dir, s.new_uuid);
 }
 
+/// `trackDesktopStartup`: `desktop_opened`, and `desktop_installed` and `desktop_first_open` the
+/// first time, then their timestamps.
+pub fn track_desktop_startup(s: &mut Startup) {
+    if !is_telemetry_enabled(s.env, s.harnesstap_dir) {
+        return;
+    }
+    let state = load_telemetry_state(s.harnesstap_dir, s.new_uuid);
+    let (version, platform) = (s.version.to_owned(), s.platform.to_owned());
+    let mut capture = |event: &str, properties: &[(&str, &str)]| {
+        capture_product_event(s, "desktop", event, properties);
+    };
+    capture("desktop_opened", &[("version", &version)]);
+    let mut first = Vec::new();
+    if !state.contains_key("desktop_installed_at") {
+        capture(
+            "desktop_installed",
+            &[("version", &version), ("os", &platform)],
+        );
+        first.push("desktop_installed_at");
+    }
+    if !state.contains_key("desktop_first_open_at") {
+        capture("desktop_first_open", &[("version", &version)]);
+        first.push("desktop_first_open_at");
+    }
+    let now = (s.now)();
+    let patch: Vec<_> = first.into_iter().map(|key| (key, now.as_str())).collect();
+    let _ = update_telemetry_state(&patch, s.harnesstap_dir, s.new_uuid);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -387,6 +420,51 @@ mod tests {
         assert!(argv_requests_json(&argv(&["ht", "--format", "json"])));
         assert!(!argv_requests_json(&argv(&["ht", "--format", "--json=1"])));
         assert!(!argv_requests_json(&argv(&["ht", "--format"])));
+    }
+
+    struct Sent(Vec<Value>);
+    impl Transport for Sent {
+        fn send(&mut self, _url: &str, body: &str) {
+            self.0.push(serde_json::from_str(body).unwrap());
+        }
+    }
+
+    #[test]
+    fn the_desktop_start_is_sent_with_consent_only() {
+        let dir = std::env::temp_dir().join(format!("telemetry-rs-desktop-{}", std::process::id()));
+        let start = |consent: &str| {
+            let mut sent = Sent(Vec::new());
+            track_desktop_startup(&mut Startup {
+                harnesstap_dir: dir.to_str().unwrap(),
+                env: &|name| (name == "HARNESSTAP_TELEMETRY").then(|| consent.to_owned()),
+                exec_path: "",
+                argv: &[],
+                stdout_is_tty: false,
+                version: "1.0.0",
+                platform: "darwin",
+                now: &|| "2026-01-01T00:00:00.000Z".to_owned(),
+                new_uuid: &mut || "id".to_owned(),
+                transport: &mut sent,
+                stderr: &mut std::io::sink(),
+            });
+            assert!(
+                sent.0
+                    .iter()
+                    .all(|e| e["properties"]["product"] == "desktop")
+            );
+            sent.0
+                .iter()
+                .map(|e| e["event"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        assert!(start("0").is_empty());
+        assert!(!dir.exists());
+        assert_eq!(
+            start("1"),
+            ["desktop_opened", "desktop_installed", "desktop_first_open"]
+        );
+        assert_eq!(start("1"), ["desktop_opened"]);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

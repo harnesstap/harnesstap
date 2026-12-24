@@ -870,12 +870,37 @@ fn error_message(error: &str) -> &str {
     error.split_once(": ").map_or(error, |(_, m)| m)
 }
 
+/// [`scan_home_defaults`], leaving out a platform whose files cannot be read here. The last
+/// value is whether every platform was read: when not, a row missing from the results may still
+/// be on disk, so the caller must not reconcile.
+pub fn scan_home_readable(
+    ctx: &Ctx,
+    home_root: &str,
+) -> JsResult<(Vec<HomeScanResult>, Vec<String>, bool)> {
+    let mut complete = true;
+    let (results, warnings) = scan_home(ctx, None, home_root, &mut |_| {
+        complete = false;
+        true
+    })?;
+    Ok((results, warnings, complete))
+}
+
 /// `scanHomeDefaults(platformFilter, homeRoot)`. A harness whose `scanGlobal` throws is skipped
 /// with the warning the original prints (`console.warn`), returned as the second value.
 pub fn scan_home_defaults(
     ctx: &Ctx,
     platform_filter: Option<&str>,
     home_root: &str,
+) -> JsResult<(Vec<HomeScanResult>, Vec<String>)> {
+    scan_home(ctx, platform_filter, home_root, &mut |_| false)
+}
+
+/// `leave_out` is asked about each platform whose scan is held: `false` ends with that error.
+fn scan_home(
+    ctx: &Ctx,
+    platform_filter: Option<&str>,
+    home_root: &str,
+    leave_out: &mut dyn FnMut(&str) -> bool,
 ) -> JsResult<(Vec<HomeScanResult>, Vec<String>)> {
     let detected = detect_home_platforms(home_root)?;
     let mut results = Vec::new();
@@ -900,7 +925,17 @@ pub fn scan_home_defaults(
             .and_then(|resources| drop_plugin_translated_resources(ctx, home_root, resources));
         let resources = match scanned {
             Ok(resources) => resources,
-            Err(e) if e.starts_with(HELD_PREFIX) => return Err(e),
+            Err(e) if e.starts_with(HELD_PREFIX) => {
+                if !leave_out(&result.platform_id) {
+                    return Err(e);
+                }
+                warnings.push(format!(
+                    "Skipping home scan for {}: {}",
+                    result.platform_id,
+                    e.trim_start_matches(HELD_PREFIX)
+                ));
+                continue;
+            }
             Err(e) => {
                 let message = error_message(&e);
                 let first = message.split('\n').next().unwrap_or_default();

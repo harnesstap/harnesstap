@@ -85,14 +85,14 @@ mod tests {
         let deep = format!("{}1{}", "[".repeat(200), "]".repeat(200));
         for text in [r#"{"x":"\ud800"}"#, r#"{"x":1e999}"#, deep.as_str()] {
             std::fs::write(&config, text).unwrap();
-            assert_eq!(home.held("PUT", path, valid), None, "{text}");
-            assert_eq!(home.held("GET", path, ""), None, "{text}");
+            assert_eq!(home.held("PUT", path, valid), Some(500), "{text}");
+            assert_eq!(home.held("GET", path, ""), Some(500), "{text}");
         }
         std::fs::write(&config, "{}").unwrap();
         for body in [r#"{"mode":1e999}"#, r#"{"\ud800":1}"#] {
             assert_eq!(home.held("PUT", path, body), None, "{body}");
         }
-        assert_eq!(home.held("HEAD", path, ""), None);
+        assert_eq!(home.held("HEAD", path, ""), Some(404));
         // A settings path that cannot be written.
         std::fs::remove_file(&config).unwrap();
         std::fs::create_dir(&config).unwrap();

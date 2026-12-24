@@ -48,7 +48,7 @@ pub(super) struct Prepared {
 }
 
 /// What a checkout this port cannot read as the original does is refused with.
-const UNREADABLE: &str =
+pub(super) const UNREADABLE: &str =
     "The marketplace has content that cannot be read. Its cached copy is kept.";
 
 impl Prepared {
@@ -71,6 +71,12 @@ impl Prepared {
     /// The commit of the checkout to put in place.
     pub(super) fn sha(&self) -> Option<&str> {
         self.staged.as_ref().map(|staged| staged.sha.as_str())
+    }
+
+    /// The `catalog.json` that was built, when one was.
+    pub(super) fn catalog(&self) -> Option<String> {
+        let path = posix_join(&[self.staged.as_ref()?.root(), "catalog.json"]);
+        std::path::Path::new(&path).exists().then_some(path)
     }
 
     /// Removes what [`prepare`] made: a hand-back.

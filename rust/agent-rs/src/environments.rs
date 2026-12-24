@@ -122,9 +122,14 @@ pub(crate) fn handle_environments(
     if let Some(denied) = require_agent_bearer_auth(request, ctx.token) {
         return Some(denied);
     }
-    // The original answers `switch_in_progress` while it applies a profile.
-    if !matches!(route, Route::List | Route::Status | Route::Show(_)) && apply_lock_held(ctx) {
-        return None;
+    if !matches!(route, Route::List | Route::Status | Route::Show(_)) {
+        if crate::switch::in_progress(ctx) {
+            return Some(crate::switch::busy());
+        }
+        // Another process applies a profile.
+        if apply_lock_held(ctx) {
+            return None;
+        }
     }
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
@@ -202,6 +207,11 @@ fn read_active_name(path: &str) -> Option<Option<String>> {
 fn global_active_path(ctx: &Ctx) -> String {
     let dir = db_rs::paths::harnesstap_dir(ctx.env);
     join(&[&dir, "active-environment.json"])
+}
+
+/// `getGlobalActiveEnvironmentName`; a file that cannot be read names none.
+pub(crate) fn global_active_name(ctx: &Ctx) -> Option<String> {
+    read_active_name(&global_active_path(ctx)).flatten()
 }
 
 /// `getLocalActiveEnvironmentName`.
@@ -428,7 +438,7 @@ fn invalid(message: &str) -> Response {
 }
 
 /// `setGlobalActiveEnvironment`: the file it wrote.
-fn write_active(ctx: &Ctx, name: &str) -> Option<String> {
+pub(crate) fn write_active(ctx: &Ctx, name: &str) -> Option<String> {
     let path = global_active_path(ctx);
     let text = serde_json::to_string_pretty(&json!({ "name": name })).ok()?;
     std::fs::write(&path, format!("{text}\n")).ok()?;

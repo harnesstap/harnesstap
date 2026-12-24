@@ -19,12 +19,12 @@ use ui_rs::{Column, TableOptions, render_table};
 
 use super::marketplace_refresh;
 use super::mcp::undriven;
-use super::resource::wizard;
-use super::{Ctx, Format, Printed, fail, output_format, print_json, theme, thrown, uncolored};
+use super::{Ctx, Format, Printed, output_format, print_json, theme, thrown};
 use crate::commander::ActionCall;
 
 /// The marketplace `listCatalogSearchMarketplaces` adds to the registered ones.
-const BUILTIN_MARKETPLACE: &str = "cursor-public";
+pub(super) const BUILTIN_MARKETPLACE: &str = "cursor-public";
+pub(super) const BUILTIN_URL: &str = "https://github.com/cursor/plugins.git";
 
 fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
     let dir = harnesstap_dir(ctx);
@@ -36,7 +36,7 @@ fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
 fn builtin() -> PluginMarketplaceEntry {
     PluginMarketplaceEntry {
         name: BUILTIN_MARKETPLACE.into(),
-        url: "https://github.com/cursor/plugins.git".into(),
+        url: BUILTIN_URL.into(),
         platforms: vec!["cursor".into(), "claude-code".into()],
         tracked_branches: None,
     }
@@ -90,7 +90,7 @@ pub(super) fn checked_catalog(dir: &str, name: &str) -> Result<Option<Map<String
         })
 }
 
-fn stored_catalog_at(path: &str) -> Option<Map<String, Value>> {
+pub(super) fn stored_catalog_at(path: &str) -> Option<Map<String, Value>> {
     let bytes = std::fs::read(path).ok()?;
     let parsed = js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes))?.ok()?;
     match parsed.to_value()? {
@@ -258,12 +258,9 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             undriven(name)
         )));
     };
-    if wizard(ctx, json) {
-        return None;
-    }
     let mut refresh = None;
     if call.opts().get("refresh").is_some_and(truthy) {
-        if !ctx.answers(!json && uncolored()) {
+        if !ctx.answers(!json) {
             return None;
         }
         match refreshed(ctx, &dir, entry) {
@@ -369,9 +366,9 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if !call.opts().get("refresh").is_some_and(truthy) {
         let stored = |name: &str| stored_catalog(&dir, name);
-        return search_in(call, ctx, json, &marketplaces, stored);
+        return search_in(call, json, &marketplaces, stored);
     }
-    if wizard(ctx, json) || !ctx.answers(!json) {
+    if !ctx.answers(!json) {
         return None;
     }
     let token = super::clone::github_token(ctx);
@@ -397,9 +394,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             failures.push(undriven(&format!("{}: {message}", next.name)));
         }
     }
-    let mut out = search_in(call, ctx, json, &marketplaces, |name| {
-        stored_catalog(&dir, name)
-    })?;
+    let mut out = search_in(call, json, &marketplaces, |name| stored_catalog(&dir, name))?;
     if !failures.is_empty() {
         let failures = failures.join("; ");
         out.stderr.prepend(&format!(
@@ -413,7 +408,6 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
 /// marketplace's catalog.
 fn search_in(
     call: &ActionCall,
-    ctx: &Ctx,
     json: bool,
     marketplaces: &[PluginMarketplaceEntry],
     stored: impl Fn(&str) -> Option<Map<String, Value>>,
@@ -426,16 +420,6 @@ fn search_in(
                 plugins.push(plugin);
             }
         }
-    }
-    if wizard(ctx, json) {
-        // With nothing to pick from, the original does not ask. It asks only where both ends
-        // are a terminal, and prints the table elsewhere.
-        let both = ctx.host.stdin_is_tty() == ctx.host.stdout_is_tty();
-        let out = fail(
-            "No plugins found. Try plugin search <query> --refresh.",
-            &[],
-        );
-        return (plugins.is_empty() && both && ctx.answers(out.themed)).then_some(out);
     }
     if json {
         return Some(print_json(&json!({ "plugins": plugins })));

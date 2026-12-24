@@ -261,8 +261,7 @@ mod tests {
             assert_eq!(home.held("POST", &path, ""), None, "{id}");
         }
         assert_eq!(home.held("GET", "/v1/notifications", ""), None);
-        // HEAD, and a method the original would see as sent.
-        assert_eq!(home.held("HEAD", "/v1/notifications", ""), None);
-        assert_eq!(home.held("get", "/v1/notifications", ""), None);
+        assert_eq!(home.held("HEAD", "/v1/notifications", ""), Some(404));
+        assert_eq!(home.held("get", "/v1/notifications", ""), Some(404));
     }
 }
