@@ -327,6 +327,145 @@ fn a_dry_run_says_what_it_would_install_and_installs_nothing() {
 }
 
 #[test]
+fn a_project_that_approves_executables_enables_no_other_claude_plugin() {
+    let mut home = Home::with_pin("approve");
+    let hooks = json!({"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "true"}]}]}});
+    home.repository(
+        "market-repo",
+        &[("plugins/tool/hooks/hooks.json", &hooks.to_string())],
+    );
+    let db = rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap();
+    db.execute(
+        "UPDATE plugins SET claude_config = json_set(claude_config, '$.plugins', json(?1)) WHERE name = 'work'",
+        [json!([{"id": "tool@market", "enabled": true}]).to_string()],
+    )
+    .unwrap();
+    drop(db);
+    // Claude Code has it installed in the project, so that settings can turn it on.
+    let installed = json!({"version": 2, "plugins": {"tool@market": [
+        {"scope": "project", "installPath": home.dir.join("market-repo/plugins/tool"), "version": "1.0.0"}
+    ]}});
+    home.write(
+        "project/.claude/plugins/installed_plugins.json",
+        &installed.to_string(),
+    );
+    let manifest = |executables: &str| {
+        format!("name: p\nversion: 1.0.0\ntargets: [claude]\nexecutables:\n{executables}")
+    };
+    home.write("project/apm.yml", &manifest("  allow: {}\n"));
+    let text = home.ok(&["apply", "work", "--yes"]);
+    assert!(
+        text.contains("Left out the Claude plugin tool@market"),
+        "{text}"
+    );
+    let settings = home.read("project/.claude/settings.json");
+    assert!(
+        !settings.unwrap_or_default().contains("tool@market"),
+        "{text}"
+    );
+
+    home.write(
+        "project/apm.yml",
+        &manifest("  allow:\n    tool@market: {hooks: true}\n"),
+    );
+    let text = home.ok(&[
+        "apply",
+        "work",
+        "--yes",
+        "--update",
+        "--on-conflict",
+        "replace",
+    ]);
+    assert!(!text.contains("Left out"), "{text}");
+    let settings = home.read("project/.claude/settings.json").unwrap();
+    assert!(settings.contains("tool@market"), "{text}\n{settings}");
+}
+
+#[test]
+fn a_dependency_not_approved_sets_no_claude_settings() {
+    let mut home = Home::new("dependency");
+    home.write("project/.claude/skills/one/SKILL.md", &skill("one"));
+    home.ok(&["scan"]);
+    for args in [
+        &["plugin", "create", "work"][..],
+        &["plugin", "create", "dep"],
+        &["plugin", "edit", "dep", "--add", "skill:one"],
+        &["plugin", "edit", "work", "--add", "plugin:dep"],
+    ] {
+        home.ok(args);
+    }
+    // It holds nothing that runs, and names Claude plugins that would.
+    let claude = json!({
+        "marketplaces": {
+            "elsewhere": {"source": {"source": "directory", "path": home.dir.join("elsewhere")}},
+            "unused": {"source": {"source": "directory", "path": home.dir.join("unused")}},
+        },
+        // The second one is named like a package that was looked at.
+        "plugins": [{"id": "extra@elsewhere", "enabled": true}, {"id": "dep@elsewhere", "enabled": true}],
+    });
+    let db = rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap();
+    db.execute(
+        "UPDATE plugins SET claude_config = ?1 WHERE name = 'dep'",
+        [claude.to_string()],
+    )
+    .unwrap();
+    drop(db);
+    let scoped = |id: &str| json!([{"scope": "project", "installPath": home.dir.join(id), "version": "1.0.0"}]);
+    let installed = json!({"version": 2, "plugins": {
+        "extra@elsewhere": scoped("extra"), "dep@elsewhere": scoped("dep"),
+    }});
+    home.write(
+        "project/.claude/plugins/installed_plugins.json",
+        &installed.to_string(),
+    );
+    let all = "{hooks: true, bin: true, mcp: true}";
+    let mut apply = |allow: &str| {
+        home.write(
+            "project/apm.yml",
+            &format!("name: p\nversion: 1.0.0\ntargets: [claude]\nexecutables:\n  {allow}\n"),
+        );
+        let text = home.ok(&[
+            "apply",
+            "work",
+            "--yes",
+            "--update",
+            "--on-conflict",
+            "replace",
+        ]);
+        let settings = home.read("project/.claude/settings.json");
+        (text, settings.unwrap_or_default())
+    };
+
+    for allow in ["allow: {}".into(), format!("deny:\n    dep: {all}")] {
+        let (text, settings) = apply(&allow);
+        for left in [
+            "plugin extra@elsewhere",
+            "plugin dep@elsewhere",
+            "marketplace unused",
+        ] {
+            assert!(
+                text.contains(&format!("Left out the Claude {left}")),
+                "{text}"
+            );
+        }
+        assert!(!settings.contains("elsewhere"), "{settings}");
+        assert!(!settings.contains("unused"), "{settings}");
+    }
+    // Approving the dependency does not approve what it names.
+    let (text, settings) = apply(&format!("allow:\n    dep: {all}"));
+    assert!(text.contains("plugin extra@elsewhere"), "{text}");
+    assert!(text.contains("plugin dep@elsewhere"), "{text}");
+    assert!(!settings.contains("extra@elsewhere"), "{settings}");
+    let (text, settings) = apply(&format!(
+        "allow:\n    dep: {all}\n    extra@elsewhere: {all}"
+    ));
+    assert!(!text.contains("plugin extra@elsewhere"), "{text}");
+    assert!(text.contains("plugin dep@elsewhere"), "{text}");
+    assert!(settings.contains("extra@elsewhere"), "{text}\n{settings}");
+    assert!(!settings.contains("dep@elsewhere"), "{settings}");
+}
+
+#[test]
 fn a_git_package_of_the_manifest_is_applied_and_locked() {
     let mut home = Home::new("package");
     let commit = home.repository("pkg", &[("skills/one/SKILL.md", &skill("one"))]);

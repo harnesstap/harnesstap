@@ -384,6 +384,33 @@ fn remote(source: &str) -> Option<(String, String)> {
     Some((label, url))
 }
 
+/// The folder the package of a clone URL is cached in: `owner/repo` for GitHub. Any other names its
+/// host and its whole path, so that no two repositories share one.
+fn cache_folder(url: &str) -> Option<String> {
+    let (host, path) = match url.strip_prefix("git@") {
+        Some(rest) => rest.split_once(':')?,
+        None => {
+            let (authority, path) = url.split_once("://")?.1.split_once('/')?;
+            (authority.rsplit('@').next()?, path)
+        }
+    };
+    let path = path.trim_start_matches('/');
+    let path = path.strip_suffix(".git").unwrap_or(path);
+    let word = |b: u8| b.is_ascii_alphanumeric() || b"_.-".contains(&b);
+    let host_name = |b: u8| word(b) || b":[]".contains(&b);
+    let parts: Vec<&str> = path.split('/').collect();
+    // The folders of a refresh end so.
+    let reserved = [".incoming", ".previous"].iter().any(|e| path.ends_with(e));
+    let known = |part: &&str| !matches!(*part, "" | "." | "..") && part.bytes().all(word);
+    if reserved || host.is_empty() || !host.bytes().all(host_name) || !parts.iter().all(known) {
+        return None;
+    }
+    if matches!(host, "github.com" | "www.github.com") {
+        return (parts.len() == 2).then(|| path.to_owned());
+    }
+    Some(format!("@{host}/{}", path.replace('/', "%2F")))
+}
+
 impl SkillSource {
     fn open(ctx: &Ctx, source: &str) -> Result<SkillSource, String> {
         if Path::new(source).exists() {
@@ -400,14 +427,14 @@ impl SkillSource {
         let (label, url) = remote(source).ok_or_else(|| {
             format!("Unrecognized source \"{source}\". Use owner/repo, a Git URL, or a local path.")
         })?;
-        SkillSource::fetch(ctx, label, url)
+        let folder = cache_folder(&url)
+            .ok_or_else(|| format!("Invalid source: {}", crate::clone::without_user(&url)))?;
+        SkillSource::fetch(ctx, label, &folder, url)
     }
 
-    fn fetch(ctx: &Ctx, label: String, url: String) -> Result<SkillSource, String> {
+    fn fetch(ctx: &Ctx, label: String, folder: &str, url: String) -> Result<SkillSource, String> {
         let dir = harnesstap_dir(ctx.env);
-        let mut parts = label.split('/');
-        let (owner, repo) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));
-        let root = posix_join(&[&dir, "cache", "sources", owner, repo]);
+        let root = posix_join(&[&dir, "cache", "sources", folder]);
         let staged = git::stage(ctx.env, &url, None, &dir, &root)?;
         let skills = package_skills(&staged.root(), &root)?;
         Ok(SkillSource {
@@ -662,6 +689,29 @@ mod tests {
     }
 
     #[test]
+    fn no_two_repositories_share_a_cache_folder() {
+        for (url, folder) in [
+            ("https://github.com/acme/tools.git", Some("acme/tools")),
+            ("git@github.com:acme/tools.git", Some("acme/tools")),
+            (
+                "https://git.example/a/b/c.git",
+                Some("@git.example/a%2Fb%2Fc"),
+            ),
+            (
+                "https://me:pw@git.example:8443/a/b.git",
+                Some("@git.example:8443/a%2Fb"),
+            ),
+            ("git@git.example:a/b.git", Some("@git.example/a%2Fb")),
+            ("https://git.example/a/../b.git", None),
+            ("https://git.example/a/b.incoming", None),
+            ("https://github.com/acme/tools/tree.git", None),
+            ("https://../a/b.git", Some("@../a%2Fb")),
+        ] {
+            assert_eq!(cache_folder(url).as_deref(), folder, "{url}");
+        }
+    }
+
+    #[test]
     fn a_folder_is_previewed_then_imported_into_a_profile() {
         let home = Home::new("import-scan");
         home.profile("p1", "work", false);
@@ -729,7 +779,7 @@ mod tests {
 
         home.with(&Default::default(), |ctx| {
             let url = text(&home, "pack");
-            let fetched = SkillSource::fetch(ctx, "o/r".into(), url).unwrap();
+            let fetched = SkillSource::fetch(ctx, "o/r".into(), "o/r", url).unwrap();
             assert!(fetched.read().is_ok());
             // Not in place until an import is stored.
             assert!(!home.at(".harnesstap/cache/sources/o/r").exists());

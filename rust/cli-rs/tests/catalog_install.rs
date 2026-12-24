@@ -312,15 +312,16 @@ fn skills(folder: &std::path::Path) -> usize {
 }
 
 #[test]
-fn an_apply_that_is_handed_back_leaves_nothing_of_what_it_installed() {
+fn a_dry_run_leaves_nothing_of_what_it_would_install() {
     let stub = json!({ package_url("solo"): package("solo", json!({}), json!({})) });
     let (mut home, seen) = connected(&json!([]), &stub);
     let args = ["apply", "acme/tools/solo@1.4.0", "--harness", "claude-code"];
-    assert!(cli(&mut home, &[&args[..], &["--explain"]].concat()).is_none());
+    let shown = cli(&mut home, &[&args[..], &["--dry-run"]].concat()).expect("answered");
+    assert!(shown.0.contains("Would write"), "{shown:?}");
     assert_eq!(requests(&seen), [package_url("solo")]);
     assert_eq!(plugins(&home), json!([]));
     assert_eq!(skills(&home.dir), 0);
-    // The same install, answered, keeps them: the check above looks in the right place.
+    // The apply itself keeps them: the check above looks in the right place.
     assert!(cli(&mut home, &args).is_some());
     assert!(skills(&home.dir) > 1);
 }
@@ -336,7 +337,8 @@ fn a_pulled_profile_that_cannot_be_applied_here_says_so() {
     let out = cli(&mut home, &args).expect("answered: the library has changed");
     assert!(
         out.2 == 1
-            && out.1.contains("applying a profile that pins host plugins")
+            && out.1.contains("Pass --yes to install pinned plugins")
+            && out.1.contains("linter@market")
             && out
                 .0
                 .contains("Pulled profile solo from acme/tools/solo@1.4.0"),
