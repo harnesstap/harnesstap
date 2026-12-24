@@ -1,0 +1,2 @@
+{"name": "environment-routes-local-001-status", "method": "GET", "path": "/v1/environments/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-local-002-list", "method": "GET", "path": "/v1/environments/list", "headers": {"Authorization": "Bearer ht-replay-token"}}

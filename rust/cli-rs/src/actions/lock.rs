@@ -4,13 +4,103 @@
 use lockfile_rs::export::{
     TimestampError, export_sbom, parse_sbom_format, resolve_export_timestamp,
 };
-use lockfile_rs::{LockError, lockfile_path, read_lockfile};
+use lockfile_rs::{LockError, YamlError, lockfile_path, read_lockfile};
 use serde_json::Value;
 
+use super::mcp::{drives_terminal, shell_safe, visible};
+use super::scan::library;
 use super::{Ctx, Printed, fail, opt_str};
 use crate::commander::ActionCall;
 
 const HINTS: [&str; 2] = ["ht apply", "ht install"];
+
+/// What the original prints for a lockfile it cannot read. `None` for the messages of the YAML
+/// parser and the file system, worded differently here, unless [`refusal`] keeps the file.
+pub(super) fn unreadable(error: &LockError, root: &str) -> Option<Printed> {
+    match error {
+        LockError::Invalid(m) => Some(fail(&visible(m), &[])),
+        _ => refusal(root, true),
+    }
+}
+
+/// The error for a lockfile with special characters that is not answered here (ADR-023); `None`
+/// for any other. A lockfile that parses is judged on its decoded values, and
+/// not at all for JSON output; one that does not, on its text.
+pub(super) fn refusal(root: &str, json_out: bool) -> Option<Printed> {
+    let path = lockfile_path(root);
+    let refused = match read_lockfile(root) {
+        Ok(None) | Err(LockError::Io(_)) => false,
+        Ok(Some(lock)) => {
+            !json_out
+                && (!in_hint(&lock.root)
+                    || lock
+                        .plugins
+                        .iter()
+                        .any(|p| drives_terminal(&p.name) || drives_terminal(&p.version)))
+        }
+        Err(LockError::Invalid(m)) => drives_terminal(&m),
+        // Its values cannot be checked here.
+        Err(LockError::Yaml(YamlError::Unsupported(_))) => true,
+        Err(_) => !plain(&std::fs::read(&path).unwrap_or_default()),
+    };
+    refused.then(|| {
+        let path = visible(&path);
+        fail(&format!("Invalid lockfile in {path}: cannot be read."), &[])
+    })
+}
+
+/// The error of a run not answered here when the library holds a name, version, pin or label with
+/// special characters (ADR-023). `None` when it holds none, or
+/// there is no library yet.
+pub(super) fn hostile_names(ctx: &Ctx) -> Option<Printed> {
+    fn hostile(value: &Value) -> bool {
+        match value {
+            Value::String(s) => drives_terminal(s),
+            Value::Array(a) => a.iter().any(hostile),
+            Value::Object(m) => m.iter().any(|(k, v)| drives_terminal(k) || hostile(v)),
+            _ => false,
+        }
+    }
+    if !std::path::Path::new(&db_rs::paths::db_path(ctx)).exists() {
+        return None;
+    }
+    library(ctx, |db| {
+        let mut stmt = db
+            .conn
+            .prepare(
+                "SELECT name, version FROM plugins UNION ALL SELECT label, '' FROM snapshots
+                 UNION ALL SELECT profile_name, '' FROM global_apply_snapshots
+                 UNION ALL SELECT name, metadata FROM resources WHERE type = 'plugin'",
+            )
+            .ok()?;
+        let mut rows = stmt.query([]).ok()?;
+        while let Some(row) = rows.next().ok()? {
+            let (name, other): (String, String) = (row.get(0).ok()?, row.get(1).ok()?);
+            if drives_terminal(&name)
+                || drives_terminal(&other)
+                || serde_json::from_str(&other).is_ok_and(|v| hostile(&v))
+            {
+                return Some(fail(
+                    "A plugin or snapshot name in the library holds control characters: cannot show it here.",
+                    &[],
+                ));
+            }
+        }
+        None
+    })
+}
+
+/// Whether `ht apply <root>` can be suggested for a root a lockfile names.
+pub(super) fn in_hint(root: &str) -> bool {
+    shell_safe(root) && !root.starts_with('-')
+}
+
+/// Whether neither the text of a YAML file nor a value decoded from it holds a special character:
+/// no such character (a lone `\r` is one), no escape and no tag.
+fn plain(yaml: &[u8]) -> bool {
+    let text = String::from_utf8_lossy(yaml).replace("\r\n", "\n");
+    !text.contains(['\\', '!']) && !text.split(['\n', '\t']).any(drives_terminal)
+}
 
 /// `lock export`.
 pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
@@ -40,9 +130,7 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
                 &HINTS,
             ));
         }
-        Err(LockError::Invalid(m)) => return Some(fail(&m, &[])),
-        // YAML parser and file system messages are worded differently here.
-        Err(_) => return None,
+        Err(e) => return unreadable(&e, &root),
     };
     let timestamp = match resolve_export_timestamp(
         opt_str(call, "timestamp"),
@@ -60,8 +148,8 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
         Some(Value::String(o)) if !o.is_empty() => o,
         _ => {
             return Some(Printed {
-                stdout: document,
-                stderr: String::new(),
+                stdout: document.into(),
+                stderr: Default::default(),
                 code: 0,
                 themed: false,
             });
@@ -77,8 +165,8 @@ pub(super) fn export(call: &ActionCall, ctx: &Ctx<'_>) -> Option<Printed> {
     }
     std::fs::write(&path, document).ok()?;
     Some(Printed {
-        stdout: String::new(),
-        stderr: String::new(),
+        stdout: Default::default(),
+        stderr: Default::default(),
         code: 0,
         themed: false,
     })

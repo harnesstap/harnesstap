@@ -273,6 +273,7 @@ name = "cloud-rs"
 version = "0.1.0"
 dependencies = [
  "emit-rs",
+ "js-json-rs",
  "serde_json",
  "ureq",
  "url",
@@ -702,6 +703,7 @@ dependencies = [
  "clap",
  "cli-rs",
  "db-rs",
+ "libc",
  "models-rs",
  "plugin-model-rs",
  "self-update-rs",
@@ -1481,6 +1483,7 @@ dependencies = [
  "platforms-rs",
  "plugin-model-rs",
  "regex",
+ "rusqlite",
  "serde",
  "serde_json",
  "serializer-services-rs",

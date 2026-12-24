@@ -1,0 +1,1 @@
+{"error":"environment_referenced","message":"Environment \"referenced\" is still referenced by configured plugins","references":{"plugins":[{"id":"p-one","name":"one"},{"id":"p-two","name":"two"}]}}

@@ -1,6 +1,6 @@
-//! `harness list`, `set`, `status`, `project set` and `project status`
-//! (`src/cli/commands/harness.ts`). `harness sync` stays in the original. Prompts, a
-//! TTY table and a project to move to its git origin hand back to the original too.
+//! `harness list`, `set`, `status`, `sync`, `project set` and `project status`
+//! (`src/cli/commands/harness.ts`). Prompts and a
+//! project to move to its git origin hand back to the original too.
 
 use db_rs::connection::Db;
 use db_rs::paths::{harnesstap_dir, posix_resolve};
@@ -16,13 +16,14 @@ use models_rs::{Ctx, SystemClock, UlidIds};
 use serde_json::{Map, Value, json};
 
 use super::table::render_table;
-use super::{Format, Printed, Shown, output_format, print_json, theme, thrown, uncolored};
+use super::{Format, Printed, Shown, fail, output_format, print_json, theme, thrown, uncolored};
 use crate::Host;
 use crate::commander::ActionCall;
+use serializers_rs::harness_union_sync::{SyncError, SyncRequest, sync_configured};
 use ui_rs::{Token, icons, render_panel};
 
 /// `DEDICATED_SERIALIZER_PLATFORM_IDS` (`src/services/platform-serializers.ts`).
-const NATIVE_HARNESS_IDS: [&str; 12] = [
+pub(super) const NATIVE_HARNESS_IDS: [&str; 12] = [
     "claude-code",
     "cursor",
     "codex",
@@ -85,7 +86,7 @@ pub(super) fn ctx<'a>(db: &'a Db, env: &'a dyn db_rs::paths::Env) -> Ctx<'a> {
 }
 
 /// `harness list`. A human table on a TTY is sized to the terminal: the original prints it.
-pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
+pub(super) fn list(call: &ActionCall) -> Option<Printed> {
     let format = match output_format(call) {
         Ok(format) => format,
         Err(printed) => return Some(printed),
@@ -109,27 +110,35 @@ pub(super) fn list(call: &ActionCall, host: &dyn Host) -> Option<Printed> {
             .collect();
         return Some(print_json(&Value::Array(items)));
     }
-    if host.stdout_is_tty() {
-        return None;
-    }
     let rows: Vec<[String; 3]> = platforms
         .iter()
         .map(|p| [p.id.to_owned(), p.name.to_owned(), p.supports.join(", ")])
         .collect();
     let mut out = Printed::styled();
-    out.stdout = render_table(
+    out.stdout.push_str(&render_table(
         [("ID", 20), ("NAME", 20), ("SUPPORTS", 40)],
         &rows,
         Some(&format!("{} harnesses", platforms.len())),
         "No harnesses found.",
-    );
+    ));
     Some(out)
 }
 
-/// `harness set`. Hands back when stdin is a TTY (the wizard may prompt) or when its
-/// success would not be printed.
-pub(super) fn set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    if host.stdin_is_tty() || !shown(0, uncolored()) {
+/// `shouldUseWizard` for `harness set` and `harness project set`.
+fn prompts(call: &ActionCall, cli: &super::Ctx) -> bool {
+    let given = |name: &str| opt(call.opts(), name).is_some_and(|v| !v.is_empty());
+    let interactive = call
+        .opts()
+        .get("interactive")
+        .is_some_and(emit_rs::js::truthy);
+    (interactive || !["harnesses", "main", "aliases"].into_iter().any(given))
+        && super::resource::wizard(cli, false)
+}
+
+/// `harness set`. Hands back when the wizard prompts or when its success would not be printed.
+pub(super) fn set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
+    let host = cli.host;
+    if prompts(call, cli) || !cli.answers(uncolored()) {
         return None;
     }
     let db = open(host)?;
@@ -198,6 +207,108 @@ pub(super) fn status(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option
     ))
 }
 
+/// `formatCount`.
+fn count(n: usize, noun: &str) -> String {
+    format!("{n} {noun}{}", if n == 1 { "" } else { "s" })
+}
+
+/// `harness sync`. Every hold is decided before the first write.
+pub(super) fn sync(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
+    let host = cli.host;
+    let format = checked_format(call, cli.shown)?;
+    let opts = call.opts();
+    let given = |key: &str| opt(opts, key).filter(|v| !v.is_empty());
+    let mode = given("pluginResources");
+    let refused = match (&format, mode) {
+        (Err(_), _) => None,
+        (Ok(_), Some(mode)) if !settings_rs::is_plugin_resource_mode(&json!(mode)) => Some(thrown(
+            &format!("Invalid plugin resource mode: {mode}. Use symlink, copy, or clone."),
+        )),
+        _ => None,
+    };
+    let cwd = host.cwd()?;
+    let identity = given("project")
+        .filter(|_| format.is_ok() && refused.is_none())
+        .map(|p| resolve_project_identity(&cwd, &posix_resolve(&cwd, p)));
+    let db = open(host)?;
+    let format = match format {
+        Ok(format) => format,
+        Err(printed) => return Some(printed),
+    };
+    if refused.is_some() {
+        return refused;
+    }
+    let env = |name: &str| host.var(name);
+    let dry_run = opts.get("dryRun").is_some_and(emit_rs::js::truthy);
+    let mut stderr = Vec::new();
+    let answer = sync_configured(
+        &ctx(&db, &env),
+        &SyncRequest {
+            project: identity.as_ref(),
+            dry_run,
+            plugin_resource_mode: mode,
+            cwd: &cwd,
+        },
+        &mut stderr,
+    );
+    // Printed while the sync ran, so before its answer.
+    let mut before = super::Stream::default();
+    if !stderr.is_empty() {
+        before.push_str(&format!("{}\n", stderr.join("\n")));
+    }
+    let mut out = match (&answer, format) {
+        (Err(SyncError::Held), _) => return None,
+        (Err(e), _) => fail(e.message(), &["ht harness set --harnesses <slugs>"]),
+        (Ok(payload), Format::Json) => print_json(payload),
+        (Ok(payload), Format::Human) => sync_summary(payload, dry_run),
+    };
+    if !before.is_empty() {
+        before.push_str(&out.stderr);
+        out.stderr = before;
+    }
+    Some(out)
+}
+
+/// What a sync prints for people.
+fn sync_summary(payload: &Value, dry_run: bool) -> Printed {
+    let list = |value: &Value| {
+        let items = value.as_array().into_iter().flatten();
+        items
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    let size = |key: &str| payload[key].as_array().map_or(0, Vec::len);
+    let mut out = Printed::styled();
+    out.success(&format!(
+        "{} {} {} {}",
+        if dry_run { "Would sync" } else { "Synced" },
+        list(&payload["platforms_synced"]),
+        icons::HINT,
+        count(
+            payload["files_written"].as_u64().unwrap_or(0) as usize,
+            "file"
+        ),
+    ));
+    if size("conflicts") > 0 {
+        out.info(&format!(
+            "{} resolved with last-write (newest on-disk copy)",
+            count(size("conflicts"), "conflict")
+        ));
+    }
+    for warning in payload["surface_warnings"].as_array().into_iter().flatten() {
+        let text = |key: &str| warning[key].as_str().unwrap_or_default();
+        out.warn(&format!(
+            "{} surface {} is not rematerialized to {}: {}",
+            text("harness"),
+            text("path"),
+            list(&warning["alias_harnesses"]),
+            text("message"),
+        ));
+    }
+    out
+}
+
 fn or_none(value: &str) -> &str {
     if value.is_empty() { "(none)" } else { value }
 }
@@ -211,8 +322,9 @@ fn project_identity(call: &ActionCall, host: &dyn Host) -> Option<(String, Ident
 }
 
 /// `harness project set`.
-pub(super) fn project_set(call: &ActionCall, host: &dyn Host, shown: Shown) -> Option<Printed> {
-    if host.stdin_is_tty() || !shown(0, uncolored()) {
+pub(super) fn project_set(call: &ActionCall, cli: &super::Ctx) -> Option<Printed> {
+    let host = cli.host;
+    if prompts(call, cli) || !cli.answers(uncolored()) {
         return None;
     }
     let (root, identity) = project_identity(call, host)?;

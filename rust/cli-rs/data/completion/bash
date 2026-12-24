@@ -1,0 +1,6 @@
+# harnesstap bash completion
+_harnesstap_completions() {
+  local line="${COMP_LINE:0:$COMP_POINT}"
+  mapfile -t COMPREPLY < <(ht __complete bash -- "$line" 2>/dev/null)
+}
+complete -F _harnesstap_completions ht harnesstap

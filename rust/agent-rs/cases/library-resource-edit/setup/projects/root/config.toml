@@ -1,0 +1,5 @@
+[mcp_servers.gh-mcp]
+command = "gh"
+
+[mcp_servers.keep]
+command = "k"

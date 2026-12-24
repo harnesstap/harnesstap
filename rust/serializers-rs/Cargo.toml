@@ -26,6 +26,7 @@ serializer-services-rs = { path = "../serializer-services-rs" }
 settings-rs = { path = "../settings-rs" }
 yaml-rs = { path = "../yaml-rs" }
 regex = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
@@ -33,5 +34,4 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 all = { level = "warn", priority = -1 }
 
 [dev-dependencies]
-rusqlite = { version = "0.37", features = ["bundled"] }
 ulid = "1"

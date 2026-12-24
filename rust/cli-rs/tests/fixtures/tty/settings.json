@@ -1,0 +1,43 @@
+[
+ {
+  "columns": 80,
+  "env": {
+   "NO_COLOR": null,
+   "FORCE_COLOR": null,
+   "CI": null,
+   "HARNESSTAP_NO_INTERACTIVE": null,
+   "TERM": "xterm-256color"
+  }
+ },
+ {
+  "columns": 140,
+  "env": {
+   "NO_COLOR": null,
+   "FORCE_COLOR": null,
+   "CI": null,
+   "HARNESSTAP_NO_INTERACTIVE": null,
+   "TERM": "xterm-256color",
+   "COLORTERM": "truecolor"
+  }
+ },
+ {
+  "columns": 100,
+  "env": {
+   "NO_COLOR": "1",
+   "FORCE_COLOR": null,
+   "CI": null,
+   "HARNESSTAP_NO_INTERACTIVE": null,
+   "TERM": "xterm-256color"
+  }
+ },
+ {
+  "columns": 60,
+  "env": {
+   "NO_COLOR": null,
+   "FORCE_COLOR": null,
+   "CI": null,
+   "HARNESSTAP_NO_INTERACTIVE": null,
+   "TERM": "dumb"
+  }
+ }
+]

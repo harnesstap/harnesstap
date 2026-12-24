@@ -1,0 +1,14 @@
+[request]
+method = "PATCH"
+path = "/v1/library/resources/free"
+body = '{"name": "freed", "description": "D\u00e9 \u2028 \"q\"", "content": "New\r\n text \ud83d\ude00\n"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+Content-Type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -1,0 +1,5 @@
+{"name": "environment-routes-session-001-status", "method": "GET", "path": "/v1/environments/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-session-002-list", "method": "GET", "path": "/v1/environments/list", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-session-003-use", "method": "POST", "path": "/v1/environments/dev/use", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-session-004-status-after", "method": "GET", "path": "/v1/environments/status", "headers": {"Authorization": "Bearer ht-replay-token"}}
+{"name": "environment-routes-session-005-state-after", "method": "GET", "path": "/__replay/state?at=after", "headers": {"Authorization": "Bearer ht-replay-token"}}

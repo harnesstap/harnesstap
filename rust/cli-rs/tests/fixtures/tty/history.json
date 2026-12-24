@@ -1,0 +1,2949 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "(node:14852) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75minferred-stack\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmy-setup\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "Error: bogus platform not found in registry.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mcafé\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75ma/b\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmine\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmine\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "(node:15122) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "Error: Plugin already exists: mine.\n",
+  "code": 1
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Error: Plugin already exists: mine.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "(node:15344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nNo snapshots found.\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-03-01       │                                                    │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-02-01       │ third \"q\"                                          │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-01-01       │ first                                              │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m3 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-03-01       │                                                    │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-02-01       │ third \"q\"                                          │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-01-01       │ first                                              │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m3 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"third \\\"q\\\"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-03-01       │                                                    │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-02-01       │ third \"q\"                                          │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-01-01       │ first                                              │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m3 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mID\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2024-03-01       │ 01J0...P002    │                                      │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2024-02-01       │ 01J0...P003    │ third \"q\"                            │\n├──────────────────┼────────────────┼──────────────────────────────────────┤\n│ 2024-01-01       │ 01J0...P001    │ first                                │\n└──────────────────┴────────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103m3 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-03-01       │                                                    │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-02-01       │ third \"q\"                                          │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-01-01       │ first                                              │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m3 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-03-01       │                                                    │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-02-01       │ third \"q\"                                          │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-01-01       │ first                                              │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m3 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "(node:15517) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n+------------------+----------------------------------------------------+\n| WHEN             | LABEL                                              |\n+------------------+----------------------------------------------------+\n| 2024-03-01       |                                                    |\n+------------------+----------------------------------------------------+\n| 2024-02-01       | third \"q\"                                          |\n+------------------+----------------------------------------------------+\n| 2024-01-01       | first                                              |\n+------------------+----------------------------------------------------+\n\n3 snapshots\n",
+  "code": 0
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"third \\\"q\\\"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124828Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124828Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo project harness preference configured.\u001b[39m\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Set project harness preference → \u001b[38;5;75mcursor, claude-code\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "project_harnesses": [
+     {
+      "project_id": "01J0000000000000000PROJ001",
+      "registered_harnesses": "[\"cursor\",\"claude-code\"]",
+      "materialization_strategy": "symlink-preferred",
+      "updated_at": "<ts>",
+      "cursor_skill_mode": null
+     }
+    ],
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "Error: Unsupported harness: bogus.\n",
+  "code": 1,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Set project harness preference → \u001b[38;5;75mcursor\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo project harness preference configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Set project harness preference → \u001b[38;5;75mcursor, claude-code\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "Error: Unsupported harness: bogus.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Set project harness preference → \u001b[38;5;75mcursor\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;5;75mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-03-01       │ second                                             │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-01-01       │ first                                              │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;5;103m2 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"second\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"second\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo project harness preference configured.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Set project harness preference → \u001b[38;5;75mcursor, claude-code\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "Error: Unsupported harness: bogus.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Set project harness preference → \u001b[38;5;75mcursor\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Scanning...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;43m✓ shared · 1 resource\u001b[39m\n\u001b[38;5;103m  · instruction agents-instructions\u001b[39m\n\u001b[38;5;43m✓ claude-code · 1 resource\u001b[39m\n\u001b[38;5;103m  · command hello\u001b[39m\n\u001b[38;5;43m✓ cursor · 1 resource\u001b[39m\n\u001b[38;5;103m  · instruction style\u001b[39m\n\u001b[?25h",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/38/": true,
+    ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+    ".harnesstap/blobs/sha256/ac/": true,
+    ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+    ".harnesstap/blobs/sha256/f1/": true,
+    ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/commands/": true,
+    "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "command",
+      "name": "hello",
+      "description": "",
+      "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+      "metadata": "{}",
+      "source": ".claude/commands/hello.md",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+      "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     {
+      "id": "<id>",
+      "type": "instruction",
+      "name": "agents-instructions",
+      "description": "",
+      "content": "# Project\n\nUse pnpm.\n",
+      "metadata": "{}",
+      "source": "AGENTS.md",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+      "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     {
+      "id": "<id>",
+      "type": "instruction",
+      "name": "style",
+      "description": "Style",
+      "content": "Use tabs.",
+      "metadata": "{}",
+      "source": ".cursor/rules/style.mdc",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+      "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "output": "\u001b[1mPROJECT\u001b[22m\n  \u001b[38;5;103mRoot                \u001b[39m  $HOME/proj\n  \u001b[38;5;103mGit origin          \u001b[39m  https://example.com/acme/web.git\n  \u001b[38;5;103mPlatforms           \u001b[39m  claude-code, cursor\n  \u001b[38;5;103mDrift               \u001b[39m  (no snapshots)\n\u001b[1mPROFILE\u001b[22m\n  \u001b[38;5;103mActive              \u001b[39m  (none)\n\u001b[38;5;103mAPPLIED PLUGINS\u001b[39m\n  (none applied)\n\u001b[38;5;103m  Run `ht apply <plugin>`\u001b[39m\n\u001b[1mRESOLVED\u001b[22m\n  \u001b[38;5;103mTotal               \u001b[39m  0 resources\n  \u001b[38;5;103mEnvironment         \u001b[39m  0 vars · 0 secrets\n\u001b[38;5;103mPROJECT RESOURCES\u001b[39m\n  \u001b[38;5;103mOn disk       \u001b[39m  3 resources (2 instructions, 1 command)\n  \u001b[38;5;103mIn library    \u001b[39m  0 resources (not scanned)\n\u001b[38;5;103mSCAN\u001b[39m\n  \u001b[38;5;103mStatus        \u001b[39m  not scanned\n  \u001b[38;5;103mHint          \u001b[39m  run `ht scan` to import\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/commands/": true,
+    "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "output": "{\n  \"project_root\": \"$HOME/proj\",\n  \"snapshot_id\": null,\n  \"snapshot_label\": null,\n  \"has_drift\": false,\n  \"changes\": []\n}\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/commands/": true,
+    "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124829Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/commands/": true,
+    "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ],
+    "snapshots": [
+     {
+      "id": "<id>",
+      "project_id": "01J0000000000000000PROJ001",
+      "label": "Before mirror (claude-code)",
+      "state": "{\"plugins\":[],\"resources\":[{\"type\":\"command\",\"name\":\"hello\",\"description\":\"\",\"content\":\"---\\ndescription: Say hello\\n---\\nSay hello.\\n\",\"metadata\":{},\"source\":\".claude/commands/hello.md\",\"id\":\"sync:command:hello\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"\",\"updated_at\":\"\"}],\"platform_files\":{\"claude-code\":{\".claude/commands/hello.md\":\"---\\ndescription: Say hello\\n---\\nSay hello.\\n\"}},\"disk_files\":{\".claude/commands/hello.md\":\"---\\ndescription: Say hello\\n---\\nSay hello.\\n\"},\"disk_modes\":{\".claude/commands/hello.md\":420}}",
+      "created_at": "<ts>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Scanning...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;43m✓ shared · 1 resource\u001b[39m\n\u001b[38;5;103m  · instruction agents-instructions\u001b[39m\n\u001b[38;5;43m✓ claude-code · 1 resource\u001b[39m\n\u001b[38;5;103m  · command hello\u001b[39m\n\u001b[38;5;43m✓ cursor · 1 resource\u001b[39m\n\u001b[38;5;103m  · instruction style\u001b[39m\n  \u001b[38;5;103m→ Updated local path for acme/web.\u001b[39m\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "\u001b[1mPROJECT\u001b[22m\n  \u001b[38;5;103mRoot                \u001b[39m  $HOME/proj\n  \u001b[38;5;103mGit origin          \u001b[39m  https://example.com/acme/web.git\n  \u001b[38;5;103mPlatforms           \u001b[39m  claude-code, cursor\n  \u001b[38;5;103mDrift               \u001b[39m  (no snapshots)\n\u001b[1mPROFILE\u001b[22m\n  \u001b[38;5;103mActive              \u001b[39m  (none)\n\u001b[38;5;103mAPPLIED PLUGINS\u001b[39m\n  (none applied)\n\u001b[38;5;103m  Run `ht apply <plugin>`\u001b[39m\n\u001b[1mRESOLVED\u001b[22m\n  \u001b[38;5;103mTotal               \u001b[39m  0 resources\n  \u001b[38;5;103mEnvironment         \u001b[39m  0 vars · 0 secrets\n\u001b[38;5;103mPROJECT RESOURCES\u001b[39m\n  \u001b[38;5;103mOn disk       \u001b[39m  3 resources (2 instructions, 1 command)\n  \u001b[38;5;103mIn library    \u001b[39m  0 resources (not scanned)\n\u001b[38;5;103mSCAN\u001b[39m\n  \u001b[38;5;103mStatus        \u001b[39m  not scanned\n  \u001b[38;5;103mHint          \u001b[39m  run `ht scan` to import\n",
+  "code": 0
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "{\n  \"project_root\": \"$HOME/proj\",\n  \"snapshot_id\": null,\n  \"snapshot_label\": null,\n  \"has_drift\": false,\n  \"changes\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75minferred-stack\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmy-setup\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 116,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 118,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 119,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 120,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 1 resource\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 121,
+  "tty": 0,
+  "output": "Error: bogus platform not found in registry.\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 123,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 124,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mcafé\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 125,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75ma/b\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 126,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 127,
+  "tty": 0,
+  "output": "Error: Plugin already exists: mine.\n",
+  "code": 1
+ },
+ {
+  "run": 128,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 129,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 130,
+  "tty": 0,
+  "output": "(node:16185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 131,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 132,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 1 resource\u001b[39m\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/55/": true,
+    ".harnesstap/blobs/sha256/55/553c2a1e430eaabd5cd4d40de63a1cf55971ae2d20dfee4b7046e75e17655c17": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:553c2a1e430eaabd5cd4d40de63a1cf55971ae2d20dfee4b7046e75e17655c17",
+      "content_blob_ref": "blobs/sha256/55/553c2a1e430eaabd5cd4d40de63a1cf55971ae2d20dfee4b7046e75e17655c17",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 133,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 1 resource\u001b[39m\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/ba/": true,
+    ".harnesstap/blobs/sha256/ba/ba0028b8e48147235c2d9a5e4d425ff5d6d32b137d65002f8158d1170f07a00a": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:ba0028b8e48147235c2d9a5e4d425ff5d6d32b137d65002f8158d1170f07a00a",
+      "content_blob_ref": "blobs/sha256/ba/ba0028b8e48147235c2d9a5e4d425ff5d6d32b137d65002f8158d1170f07a00a",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 134,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 1 resource\u001b[39m\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/9e/": true,
+    ".harnesstap/blobs/sha256/9e/9e5ba84b27c40a23585262ee8588558e208cbdb99ebb497dbb127c99622b9135": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:9e5ba84b27c40a23585262ee8588558e208cbdb99ebb497dbb127c99622b9135",
+      "content_blob_ref": "blobs/sha256/9e/9e5ba84b27c40a23585262ee8588558e208cbdb99ebb497dbb127c99622b9135",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 135,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 1 resource\u001b[39m\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/26/": true,
+    ".harnesstap/blobs/sha256/26/26562b70ad1917424394b0322e2d46ba4c797db4dde685e462d5a6af11dffb86": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:26562b70ad1917424394b0322e2d46ba4c797db4dde685e462d5a6af11dffb86",
+      "content_blob_ref": "blobs/sha256/26/26562b70ad1917424394b0322e2d46ba4c797db4dde685e462d5a6af11dffb86",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 136,
+  "tty": 0,
+  "output": "(node:16246) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x · 1 resource\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/89/": true,
+    ".harnesstap/blobs/sha256/89/893948d6cd2bc03ecc62a7748e94f11ef2b42ff7fc4346da19326cd9c6b278df": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:893948d6cd2bc03ecc62a7748e94f11ef2b42ff7fc4346da19326cd9c6b278df",
+      "content_blob_ref": "blobs/sha256/89/893948d6cd2bc03ecc62a7748e94f11ef2b42ff7fc4346da19326cd9c6b278df",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 137,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 138,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 1 resource\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 139,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 140,
+  "tty": 0,
+  "output": "\u001b[38;5;103mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 141,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 142,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 143,
+  "tty": 0,
+  "output": "(node:16319) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx\u001b[39m\u001b[38;2;20;184;166m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx\u001b[39m\u001b[38;2;20;184;166m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246ma/b\u001b[39m\u001b[38;2;20;184;166m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "(node:16402) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Error: Plugin already exists: mine.\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128mNo snapshots found.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"third \\\"q\\\"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "┌──────────────────┬────────────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mWHEN\u001b[39m\u001b[22m             │ \u001b[1m\u001b[38;2;59;130;246mLABEL\u001b[39m\u001b[22m                                              │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-03-01       │                                                    │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-02-01       │ third \"q\"                                          │\n├──────────────────┼────────────────────────────────────────────────────┤\n│ 2024-01-01       │ first                                              │\n└──────────────────┴────────────────────────────────────────────────────┘\n\n\u001b[38;2;107;114;128m3 snapshots\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx\u001b[39m\u001b[38;2;20;184;166m · 0 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Set project harness preference → \u001b[38;2;59;130;246mcursor\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+  "code": 0
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"second\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "Error: Unsupported harness: bogus.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124831Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/commands/": true,
+    "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ],
+    "snapshots": [
+     {
+      "id": "<id>",
+      "project_id": "01J0000000000000000PROJ001",
+      "label": "Before mirror (claude-code)",
+      "state": "{\"plugins\":[],\"resources\":[{\"type\":\"command\",\"name\":\"hello\",\"description\":\"\",\"content\":\"---\\ndescription: Say hello\\n---\\nSay hello.\\n\",\"metadata\":{},\"source\":\".claude/commands/hello.md\",\"id\":\"sync:command:hello\",\"namespace\":\"\",\"origin_kind\":\"manual\",\"origin_ref\":\"\",\"content_hash\":\"\",\"content_blob_ref\":\"\",\"created_at\":\"\",\"updated_at\":\"\"}],\"platform_files\":{\"claude-code\":{\".claude/commands/hello.md\":\"---\\ndescription: Say hello\\n---\\nSay hello.\\n\"}},\"disk_files\":{\".claude/commands/hello.md\":\"---\\ndescription: Say hello\\n---\\nSay hello.\\n\"},\"disk_modes\":{\".claude/commands/hello.md\":420}}",
+      "created_at": "<ts>"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx\u001b[39m\u001b[38;2;20;184;166m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 116,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 121,
+  "tty": 1,
+  "output": "Error: bogus platform not found in registry.\n",
+  "code": 1
+ },
+ {
+  "run": 126,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 131,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 136,
+  "tty": 1,
+  "output": "(node:16616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x · 1 resource\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/45/": true,
+    ".harnesstap/blobs/sha256/45/454e5be51c24eaf62dc21316995ea380cc6b47c2d0b1805cd852d50df9b5a818": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:454e5be51c24eaf62dc21316995ea380cc6b47c2d0b1805cd852d50df9b5a818",
+      "content_blob_ref": "blobs/sha256/45/454e5be51c24eaf62dc21316995ea380cc6b47c2d0b1805cd852d50df9b5a818",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 141,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx\u001b[39m\u001b[38;2;20;184;166m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "\u001b[38;5;222m⚠ No project record found. Run `ht scan` first.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "✓ Created plugin x · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "Error: bogus platform not found in registry.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "✓ Created plugin mine · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "output": "✓ Created plugin x · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "(node:16767) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nNo snapshots found.\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "(node:16798) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n+------------------+----------------------------------------------------+\n| WHEN             | LABEL                                              |\n+------------------+----------------------------------------------------+\n| 2024-03-01       |                                                    |\n+------------------+----------------------------------------------------+\n| 2024-02-01       | third \"q\"                                          |\n+------------------+----------------------------------------------------+\n| 2024-01-01       | first                                              |\n+------------------+----------------------------------------------------+\n\n3 snapshots\n",
+  "code": 0
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "No project harness preference configured.\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124831Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "✓ Set project harness preference → cursor, claude-code\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"second\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "output": "✓ Set project harness preference → cursor\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 2,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 2,
+  "output": "✓ Created plugin x · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 127,
+  "tty": 2,
+  "output": "Error: Plugin already exists: mine.\n",
+  "code": 1
+ },
+ {
+  "run": 132,
+  "tty": 2,
+  "output": "✓ Created plugin x · 1 resource\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/4f/": true,
+    ".harnesstap/blobs/sha256/4f/4fadfefdd5d70b58a5f78495fbfd470088228a349b32b7e2f0022e18ef12dfa8": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:4fadfefdd5d70b58a5f78495fbfd470088228a349b32b7e2f0022e18ef12dfa8",
+      "content_blob_ref": "blobs/sha256/4f/4fadfefdd5d70b58a5f78495fbfd470088228a349b32b7e2f0022e18ef12dfa8",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 137,
+  "tty": 2,
+  "output": "✓ Created plugin x · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 142,
+  "tty": 2,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx\u001b[39m\u001b[38;5;43m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "(node:16990) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "Error: Directory not found: nowhere.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "✓ Created plugin x · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "✓ Created plugin mine · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "No snapshots found.\n",
+  "code": 0
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "✓ Created plugin x · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "┌──────────────────┬───────────────────────────────────────┐\n│ WHEN             │ LABEL                                 │\n├──────────────────┼───────────────────────────────────────┤\n│ 2024-03-01       │                                       │\n├──────────────────┼───────────────────────────────────────┤\n│ 2024-02-01       │ third \"q\"                             │\n├──────────────────┼───────────────────────────────────────┤\n│ 2024-01-01       │ first                                 │\n└──────────────────┴───────────────────────────────────────┘\n\n3 snapshots\n",
+  "code": 0
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "⚠ No project record found. Run `ht scan` first.\n",
+  "code": 0
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "output": "[\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"third \\\"q\\\"\"\n  },\n  {\n    \"id\": \"<id>\",\n    \"created_at\": \"<ts>\",\n    \"label\": \"first\"\n  }\n]\n",
+  "code": 0
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [],\n  \"materialization_strategy\": \"symlink-preferred\"\n}\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124833Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "{\n  \"snapshots\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "Error: Unsupported harness: bogus.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "output": "No project harness preference configured.\n",
+  "code": 0
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "- Scanning...\n✓ shared · 1 resource\n  · instruction agents-instructions\n✓ claude-code · 1 resource\n  · command hello\n✓ cursor · 1 resource\n  · instruction style\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/backups/": true,
+    ".harnesstap/backups/harnesstap-20261223T124833Z-<id>-before-project-origin.db": "<db>",
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/38/": true,
+    ".harnesstap/blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870": "---\ndescription: Say hello\n---\nSay hello.\n",
+    ".harnesstap/blobs/sha256/ac/": true,
+    ".harnesstap/blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85": "# Project\n\nUse pnpm.\n",
+    ".harnesstap/blobs/sha256/f1/": true,
+    ".harnesstap/blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013": "Use tabs.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude/": true,
+    "proj/.claude/commands/": true,
+    "proj/.claude/commands/hello.md": "---\ndescription: Say hello\n---\nSay hello.\n",
+    "proj/.cursor/": true,
+    "proj/.cursor/rules/": true,
+    "proj/.cursor/rules/style.mdc": "---\ndescription: Style\nalwaysApply: true\n---\nUse tabs.\n",
+    "proj/.git/": true,
+    "proj/.git/HEAD": "ref: refs/heads/main\n",
+    "proj/.git/config": "[core]\n\trepositoryformatversion = 0\n\tbare = false\n[remote \"origin\"]\n\turl = https://example.com/acme/web.git\n",
+    "proj/.git/objects/": true,
+    "proj/.git/objects/.keep": "",
+    "proj/.git/refs/": true,
+    "proj/.git/refs/.keep": "",
+    "proj/AGENTS.md": "# Project\n\nUse pnpm.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "projects": [
+     {
+      "id": "01J0000000000000000PROJ001",
+      "git_origin": "https://example.com/acme/web",
+      "local_id": "",
+      "name": "acme/web",
+      "local_path": "$HOME/proj",
+      "tracked_at": "",
+      "created_at": "<ts>"
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "command",
+      "name": "hello",
+      "description": "",
+      "content": "---\ndescription: Say hello\n---\nSay hello.\n",
+      "metadata": "{}",
+      "source": ".claude/commands/hello.md",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+      "content_blob_ref": "blobs/sha256/38/38e13c44dad74b351f4ed821adf420e9209fd1a4328aafa63a8499f083d80870",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     {
+      "id": "<id>",
+      "type": "instruction",
+      "name": "agents-instructions",
+      "description": "",
+      "content": "# Project\n\nUse pnpm.\n",
+      "metadata": "{}",
+      "source": "AGENTS.md",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+      "content_blob_ref": "blobs/sha256/ac/ac7d131e023abc8b4755a6177c5eb2009b00212370f13460dc2c436ba0b58a85",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     },
+     {
+      "id": "<id>",
+      "type": "instruction",
+      "name": "style",
+      "description": "Style",
+      "content": "Use tabs.",
+      "metadata": "{}",
+      "source": ".cursor/rules/style.mdc",
+      "namespace": "project",
+      "origin_kind": "local_snapshot",
+      "origin_ref": "$HOME/proj",
+      "content_hash": "sha256:f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+      "content_blob_ref": "blobs/sha256/f1/f1b05c00a466f90f59832698d088f8ddb5dbc39586c88508be0f861768778013",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "output": "- Scanning...\n✓ shared · 1 resource\n  · instruction agents-instructions\n✓ claude-code · 1 resource\n  · command hello\n✓ cursor · 1 resource\n  · instruction style\n  → Updated local path for acme/web.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "✓ Created plugin inferred-stack · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "output": "✓ Created plugin x · 0 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 118,
+  "tty": 3,
+  "output": "✓ Created plugin x · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 123,
+  "tty": 3,
+  "output": "✓ Created plugin x · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 128,
+  "tty": 3,
+  "output": "\u001b[36m✓ Created plugin \u001b[96mx\u001b[39m\u001b[36m · 3 resources\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 133,
+  "tty": 3,
+  "output": "✓ Created plugin x · 1 resource\n",
+  "code": 0,
+  "after": {
+   "files": {
+    ".harnesstap/": true,
+    ".harnesstap/blobs/": true,
+    ".harnesstap/blobs/sha256/": true,
+    ".harnesstap/blobs/sha256/e4/": true,
+    ".harnesstap/blobs/sha256/e4/e4937e1be8b5e9e82b0ffa057c5fa9e85935734f29bd04560e6d5f7fb3330d5e": "Greet the user.",
+    ".harnesstap/harnesstap.db": "<db>",
+    "proj/": true,
+    "proj/.claude-plugin/": true,
+    "proj/.claude-plugin/plugin.json": "{\n  \"name\": \"src-plugin\",\n  \"version\": \"0.1.0\",\n  \"description\": \"A source\"\n}\n",
+    "proj/skills/": true,
+    "proj/skills/greet/": true,
+    "proj/skills/greet/SKILL.md": "---\nname: greet\ndescription: Greets\n---\nGreet the user.\n",
+    "proj/sub/": true,
+    "proj/sub/notes.txt": "not a harness file\n"
+   },
+   "tables": {
+    "imported_snapshots": [
+     {
+      "id": "<id>",
+      "source_kind": "claude-plugin",
+      "source_label": "src-plugin",
+      "plugin_name": "src-plugin",
+      "plugin_version": "0.1.0",
+      "resource_ids": "[\"<id>\"]",
+      "metadata": "{\"manifest_path\":\"$HOME/proj/.claude-plugin/plugin.json\",\"root_path\":\"$HOME/proj\",\"source_plugin_kind\":\"claude-plugin\"}",
+      "created_at": "<ts>"
+     }
+    ],
+    "plugin_resources": [
+     {
+      "plugin_id": "<id>",
+      "resource_id": "<id>",
+      "order": 0,
+      "harness_scope": "all"
+     }
+    ],
+    "plugins": [
+     {
+      "id": "<id>",
+      "name": "x",
+      "version": "1.0.0",
+      "org_slug": "",
+      "catalog_slug": "",
+      "description": "Inferred from $HOME/proj",
+      "tags": "[]",
+      "claude_config": "{}",
+      "needs_config": "[]",
+      "default_environment_id": null,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "dirty": 0,
+      "frozen_at": null,
+      "overrides": "{}",
+      "origin": "authored",
+      "ap_name": "",
+      "origin_locator": "",
+      "origin_fingerprint": "",
+      "origin_fingerprint_kind": "",
+      "author_json": "",
+      "homepage": "",
+      "repository": "",
+      "license": "",
+      "opaque_extensions": "",
+      "upstream_kind": "",
+      "upstream_ref": "",
+      "upstream_version_at_link": "",
+      "upstream_plugin_id": ""
+     }
+    ],
+    "resources": [
+     {
+      "id": "<id>",
+      "type": "skill",
+      "name": "greet",
+      "description": "Greets",
+      "content": "Greet the user.",
+      "metadata": "{\"imported_from\":{\"source_kind\":\"claude-plugin\",\"source_label\":\"src-plugin\",\"plugin_name\":\"src-plugin\",\"plugin_version\":\"0.1.0\",\"source_plugin_kind\":\"claude-plugin\",\"relative_path\":\"skills/greet/SKILL.md\",\"imported_at\":\"<ts>\"}}",
+      "source": "skills/greet/SKILL.md",
+      "namespace": "src-plugin",
+      "origin_kind": "marketplace_link",
+      "origin_ref": "src-plugin@src-plugin",
+      "content_hash": "sha256:e4937e1be8b5e9e82b0ffa057c5fa9e85935734f29bd04560e6d5f7fb3330d5e",
+      "content_blob_ref": "blobs/sha256/e4/e4937e1be8b5e9e82b0ffa057c5fa9e85935734f29bd04560e6d5f7fb3330d5e",
+      "created_at": "<ts>",
+      "updated_at": "<ts>"
+     }
+    ],
+    "schema_version": [
+     {
+      "version": 45
+     }
+    ]
+   }
+  }
+ },
+ {
+  "run": 138,
+  "tty": 3,
+  "output": "✓ Created plugin x · 1 resource\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 143,
+  "tty": 3,
+  "output": "(node:17278) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x · 3 resources\n",
+  "code": 0,
+  "after": "plain"
+ }
+]

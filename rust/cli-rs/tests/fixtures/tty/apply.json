@@ -1,0 +1,4612 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=demo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=demo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "Error: No apm.yml found under $HOME/proj. Run ht config init first.\n",
+  "code": 1
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 116,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 118,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 119,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 120,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 121,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 123,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 124,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 125,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 126,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 127,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 128,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 129,
+  "tty": 0,
+  "output": "Error: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 130,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 131,
+  "tty": 0,
+  "output": "Error: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 132,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 133,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 134,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 135,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 136,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 137,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 138,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 139,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 140,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 141,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 142,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 143,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 144,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 145,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 146,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 147,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 148,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 149,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 150,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 151,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 152,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 153,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 154,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 155,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 156,
+  "tty": 0,
+  "output": "Error: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 157,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 158,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 159,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 160,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 161,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 162,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 163,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 164,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 165,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 166,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1
+ },
+ {
+  "run": 167,
+  "tty": 0,
+  "output": "Error: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1
+ },
+ {
+  "run": 168,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1
+ },
+ {
+  "run": 169,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 170,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 171,
+  "tty": 0,
+  "output": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 172,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 173,
+  "tty": 0,
+  "output": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 174,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 175,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 176,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 177,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 178,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 179,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 180,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 181,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 182,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 183,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 184,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 185,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 186,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 187,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 188,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 189,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 190,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 191,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 192,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 193,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 194,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 195,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 196,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 197,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 198,
+  "tty": 0,
+  "output": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 199,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 200,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 201,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 202,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 203,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 204,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 205,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 206,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 207,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 208,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 209,
+  "tty": 0,
+  "output": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 210,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 211,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 212,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 213,
+  "tty": 0,
+  "output": "Error: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 214,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving work...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 215,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving work...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 216,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 217,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 218,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 219,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 220,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 221,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 222,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 223,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 224,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 225,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 226,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 227,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 228,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 229,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 230,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 231,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 232,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 233,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 234,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 235,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 236,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 237,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 238,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 239,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 240,
+  "tty": 0,
+  "output": "Error: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 241,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving work...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 242,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 243,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 244,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 245,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 246,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 247,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 248,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 249,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 250,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1
+ },
+ {
+  "run": 251,
+  "tty": 0,
+  "output": "Error: Profile plugin not found locally: work.\n",
+  "code": 1
+ },
+ {
+  "run": 252,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1
+ },
+ {
+  "run": 253,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 254,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 255,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 256,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 257,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 258,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 259,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 260,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 261,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 262,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 263,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 264,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 265,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 266,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 267,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 268,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 269,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 270,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 271,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 272,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 273,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 274,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 275,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 276,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 277,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 278,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 279,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 280,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 281,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 282,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 283,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 284,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 285,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 286,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 287,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 288,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 289,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 290,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 291,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 292,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1
+ },
+ {
+  "run": 293,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1
+ },
+ {
+  "run": 294,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1
+ },
+ {
+  "run": 295,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 296,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 297,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 298,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 299,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 300,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 301,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 302,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 303,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 304,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 305,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 306,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 307,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 308,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 309,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 310,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 311,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 312,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 313,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 314,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 315,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 316,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 317,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 318,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 319,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 320,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 321,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 322,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 323,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 324,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 325,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 326,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 327,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 328,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 329,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 330,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 331,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 332,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 333,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 334,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 335,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1
+ },
+ {
+  "run": 336,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 337,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 338,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 339,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 340,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 341,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 342,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 343,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 344,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 345,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 346,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 347,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 348,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 349,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 350,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 351,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 352,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 353,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 354,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 355,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 356,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 357,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 358,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 359,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 360,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 361,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 362,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 363,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 364,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 365,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 366,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 367,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 368,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 369,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 370,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 371,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 372,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 373,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 374,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 375,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 376,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 377,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 378,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;5;222m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 379,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 380,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 381,
+  "tty": 0,
+  "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 382,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 383,
+  "tty": 0,
+  "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 384,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 385,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 386,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 387,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 388,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 389,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 390,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 391,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 392,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 393,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 394,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 395,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 396,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 397,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 398,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 399,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 400,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 401,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 402,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 403,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 404,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 405,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 406,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 407,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 408,
+  "tty": 0,
+  "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 409,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 410,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 411,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 412,
+  "tty": 0,
+  "output": "Error: Invalid YAML in apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1
+ },
+ {
+  "run": 413,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 414,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 415,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 416,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 417,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 418,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1
+ },
+ {
+  "run": 419,
+  "tty": 0,
+  "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1
+ },
+ {
+  "run": 420,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1
+ },
+ {
+  "run": 421,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 422,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 423,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 424,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 425,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 426,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 427,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 428,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 429,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 430,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 431,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 432,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 433,
+  "tty": 0,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 434,
+  "tty": 0,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 435,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 436,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 437,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 438,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 439,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 440,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 441,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 442,
+  "tty": 0,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 443,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 444,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 445,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 446,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 447,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 448,
+  "tty": 0,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 449,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 450,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 451,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 452,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 453,
+  "tty": 0,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 454,
+  "tty": 0,
+  "output": "Error: No apm.yml found under $HOME/proj. Run ht config init first.\n",
+  "code": 1
+ },
+ {
+  "run": 455,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 456,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 457,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 458,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 459,
+  "tty": 0,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 460,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 461,
+  "tty": 0,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1
+ },
+ {
+  "run": 462,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 463,
+  "tty": 0,
+  "output": "\u001b[38;5;103m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=demo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 116,
+  "tty": 1,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 121,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 126,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 131,
+  "tty": 1,
+  "output": "Error: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 136,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 141,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 146,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 151,
+  "tty": 1,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 156,
+  "tty": 1,
+  "output": "Error: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 161,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 166,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1
+ },
+ {
+  "run": 171,
+  "tty": 1,
+  "output": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 176,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 181,
+  "tty": 1,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 186,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 191,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 196,
+  "tty": 1,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 201,
+  "tty": 1,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 206,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 211,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 216,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 221,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 226,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 231,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 236,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 241,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving work...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=work&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 246,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 251,
+  "tty": 1,
+  "output": "Error: Profile plugin not found locally: work.\n",
+  "code": 1
+ },
+ {
+  "run": 256,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 261,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 266,
+  "tty": 1,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 271,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 276,
+  "tty": 1,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 281,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 286,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 291,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 296,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 301,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 306,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 311,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 316,
+  "tty": 1,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 321,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 326,
+  "tty": 1,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 331,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 336,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 341,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;2;230;184;77m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 346,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 351,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;2;230;184;77m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 356,
+  "tty": 1,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 361,
+  "tty": 1,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 366,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;2;230;184;77m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 371,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;2;230;184;77m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 376,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[38;2;230;184;77m⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\u001b[39m\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 381,
+  "tty": 1,
+  "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 386,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 391,
+  "tty": 1,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 396,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 401,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 406,
+  "tty": 1,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 411,
+  "tty": 1,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 416,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 421,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 426,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 431,
+  "tty": 1,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 436,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 441,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m→ project $HOME/proj\u001b[39m\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 446,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 451,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 456,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 461,
+  "tty": 1,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 117,
+  "tty": 2,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 127,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 132,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 137,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 142,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 147,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 152,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 157,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 162,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 167,
+  "tty": 2,
+  "output": "Error: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1
+ },
+ {
+  "run": 172,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 177,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 182,
+  "tty": 2,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 187,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 192,
+  "tty": 2,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 197,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 202,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 207,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 212,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 217,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 222,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 227,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 232,
+  "tty": 2,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 237,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 242,
+  "tty": 2,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 247,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 252,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Profile plugin not found locally: work.\n",
+  "code": 1
+ },
+ {
+  "run": 257,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 262,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 267,
+  "tty": 2,
+  "output": "→ project $HOME/proj\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 272,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 277,
+  "tty": 2,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 282,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 287,
+  "tty": 2,
+  "output": "→ project $HOME/proj\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 292,
+  "tty": 2,
+  "output": "→ project $HOME/proj\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving solo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25hError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n\u001b[?25h",
+  "code": 1
+ },
+ {
+  "run": 297,
+  "tty": 2,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 302,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 307,
+  "tty": 2,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 312,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 317,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 322,
+  "tty": 2,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 327,
+  "tty": 2,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 332,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 337,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 342,
+  "tty": 2,
+  "output": "→ project $HOME/proj\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 347,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 352,
+  "tty": 2,
+  "output": "→ project $HOME/proj\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 357,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 362,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 367,
+  "tty": 2,
+  "output": "→ project $HOME/proj\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 372,
+  "tty": 2,
+  "output": "→ project $HOME/proj\n\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 377,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Resolving demo...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n\u001b[?25h",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 382,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 387,
+  "tty": 2,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 392,
+  "tty": 2,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 397,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 402,
+  "tty": 2,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 407,
+  "tty": 2,
+  "output": "→ project $HOME/proj\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 412,
+  "tty": 2,
+  "output": "Error: Invalid YAML in apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1
+ },
+ {
+  "run": 417,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 422,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 427,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 432,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 437,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 442,
+  "tty": 2,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 447,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 452,
+  "tty": 2,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 457,
+  "tty": 2,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 462,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 118,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 123,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 128,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 133,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 138,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 143,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 148,
+  "tty": 3,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 153,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 158,
+  "tty": 3,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 163,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 168,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: No supported plugin resources found in $HOME/proj/pkg: apply aborted closed.\n",
+  "code": 1
+ },
+ {
+  "run": 173,
+  "tty": 3,
+  "output": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 178,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 183,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 188,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 193,
+  "tty": 3,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 198,
+  "tty": 3,
+  "output": "Error: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 203,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 208,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 213,
+  "tty": 3,
+  "output": "Error: Profile plugin not found locally: work.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 218,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 223,
+  "tty": 3,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 228,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 233,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 238,
+  "tty": 3,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 243,
+  "tty": 3,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 248,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 253,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ },
+ {
+  "run": 258,
+  "tty": 3,
+  "output": "→ project $HOME/proj\n- Resolving solo...\nError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 263,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 268,
+  "tty": 3,
+  "output": "→ project $HOME/proj\n- Resolving solo...\nError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 273,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 278,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 283,
+  "tty": 3,
+  "output": "→ project $HOME/proj\n- Resolving solo...\nError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 288,
+  "tty": 3,
+  "output": "→ project $HOME/proj\n- Resolving solo...\nError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 293,
+  "tty": 3,
+  "output": "- Resolving solo...\nError: Connection refused (3 attempts): http://127.0.0.1:9/api/public/plugins?q=solo&limit=100&sort=name&org=harnesstap-cloud&org=harnessdeck-cloud.\n",
+  "code": 1
+ },
+ {
+  "run": 298,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 303,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 308,
+  "tty": 3,
+  "output": "Error: Directory not found: sub.\n",
+  "code": 1
+ },
+ {
+  "run": 313,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 318,
+  "tty": 3,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 323,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 328,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Connection refused (3 attempts): http://127.0.0.1:9/v0.1/servers/io.github.example%2Fserver/versions/latest.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 333,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 338,
+  "tty": 3,
+  "output": "→ project $HOME/proj\n- Resolving demo...\n⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 343,
+  "tty": 3,
+  "output": "→ project $HOME/proj\n- Resolving demo...\n⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 348,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 353,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 358,
+  "tty": 3,
+  "output": "Error: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 363,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 368,
+  "tty": 3,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 373,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 378,
+  "tty": 3,
+  "output": "→ project $HOME/proj\n- Resolving demo...\n⚠ No harness targets configured. Declare targets: in apm.yml or pass --target / --harness.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 383,
+  "tty": 3,
+  "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 388,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 393,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 398,
+  "tty": 3,
+  "output": "Error: Directory not found: missing.\n",
+  "code": 1
+ },
+ {
+  "run": 403,
+  "tty": 3,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 408,
+  "tty": 3,
+  "output": "Error: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 413,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 418,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Invalid YAML in $HOME/proj/apm.yml: Flow sequence in block collection must be sufficiently indented and end with a ] at line 2, column 1:\n\nname: [demo\n\n^.\n",
+  "code": 1
+ },
+ {
+  "run": 423,
+  "tty": 3,
+  "output": "Error: Provide at least one plugin name, plugin export path, or URL, or declare dependencies in apm.yml.\nht apply <plugin>\nht config init\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 428,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 433,
+  "tty": 3,
+  "output": "Error: Directory not found: café 🚀.\n",
+  "code": 1
+ },
+ {
+  "run": 438,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 443,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 448,
+  "tty": 3,
+  "output": "Error: no such table: harness_preferences.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 453,
+  "tty": 3,
+  "output": "Error: ht install does not take a plugin selector. It reads repo-root apm.yml.\nht install\nht apply <plugin>\n",
+  "code": 1
+ },
+ {
+  "run": 458,
+  "tty": 3,
+  "output": "Error: Invalid --on-conflict value: nope. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 463,
+  "tty": 3,
+  "output": "→ project $HOME/proj\nError: Choose either --strict-plugin-versions or --ignore-plugin-versions, not both.\n",
+  "code": 1
+ }
+]

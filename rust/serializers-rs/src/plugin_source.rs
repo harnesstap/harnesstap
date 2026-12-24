@@ -4,19 +4,23 @@
 //! original's key order; errors are `${name}: ${message}` as the original throws them.
 //! `isPluginInstallRoot` is `host_plugins_rs::install_root::is_plugin_install_root`.
 //!
+//! Refused (ADR-028, an error [`is_refused`] knows): a read that resolves out of the plugin
+//! tree (the folder scanned, or the folder that holds a `marketplace.json`) through a symbolic
+//! link or a `..` path. That covers the companion files and the skill command files the helpers
+//! read, checked before they run. A source held for another reason below is refused too when
+//! [`path_outside`] finds such a path, so a hold always means a source that stays in its folder.
+//!
 //! Held (`Held:` error, before anything is returned):
-//! - a read that resolves out of the plugin tree (the folder scanned, or the folder that holds a
-//!   `marketplace.json`) through a symbolic link or a `..` path. The original follows it; pack
-//!   refuses such reads since #770, so the port holds rather than copy the gap. That covers the
-//!   companion files and the skill command files the helpers read, checked before they run;
 //! - an Agent Plugins package (`plugin.json` with the current `$schema`), which goes through
 //!   `loadSpecPackage` (`agent-plugins/spec-load.ts`), not ported;
 //! - JSON that `JSON.parse` may read where `serde_json` refuses it (lone surrogates, numbers out
 //!   of range, deep nesting), and frontmatter `frontmatter-rs` does not reproduce.
 //!
-//! A held error from a marketplace fallback root propagates, where the original swallows every
+//! A held or refused error from a marketplace fallback root propagates, where the original swallows every
 //! error there.
 
+use std::cell::RefCell;
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -27,6 +31,7 @@ use emit_rs::js::{ordered_entries, trim};
 use frontmatter_rs::{FrontmatterError, JsValue, parse_frontmatter_lenient};
 use host_plugins_rs::install_root::is_cache_version_directory_name;
 use host_plugins_rs::schema_registry::{ApSchemaLookup, lookup_ap_schema};
+use js_json_rs::JsonValue;
 use models_rs::Clock;
 use serde_json::{Map, Value, json};
 use serializer_services_rs::agent_bridge::{AgentInput, normalize_agent_input};
@@ -36,6 +41,7 @@ use serializer_services_rs::skill_command_metadata::{
 };
 
 use crate::js::{JsResult, basename, dirname, join, js_truthy, relative, resolve};
+use crate::mirror::entry_outside;
 use crate::support::HELD_PREFIX;
 
 /// `PLUGIN_MANIFEST_CANDIDATES`, in order.
@@ -146,6 +152,45 @@ fn error(message: String) -> String {
     format!("Error: {message}")
 }
 
+const REFUSED_PREFIX: &str =
+    "Error: Refusing to read a plugin source that leads outside its folder: ";
+
+thread_local! {
+    static REFUSAL: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+/// The error of a plugin source that leads out of its folder (ADR-028), kept for
+/// [`take_refusal`].
+fn refused(path: impl std::fmt::Display) -> String {
+    let error = format!("{REFUSED_PREFIX}{path}");
+    REFUSAL.with_borrow_mut(|first| {
+        first.get_or_insert_with(|| error.clone());
+    });
+    error
+}
+
+/// The first refusal on this thread since the last call. A run about to be handed back ends with
+/// it instead, wherever the error itself was dropped; take it before the run too, to clear it.
+pub fn take_refusal() -> Option<String> {
+    REFUSAL.take()
+}
+
+/// Refuses a `path` of the plugin at `root_path` that resolves out of it.
+pub(crate) fn guard_path(root_path: &str, path: &str) -> JsResult<()> {
+    Tree::new(root_path).guard(path)
+}
+
+/// Whether a scan failed because the source leads out of its folder. Such a run ends with this
+/// error: it is not handed back.
+pub fn is_refused(error: &str) -> bool {
+    error.starts_with(REFUSED_PREFIX)
+}
+
+/// Not one of the original's errors: never swallowed where the original goes on after an error.
+fn is_ours(error: &str) -> bool {
+    is_held(error) || is_refused(error)
+}
+
 /// `relativePath(rootPath, filePath)`.
 fn relative_path(root_path: &str, file_path: &str) -> String {
     relative(root_path, file_path)
@@ -178,16 +223,21 @@ fn parse_json(text: &str, path: &str) -> JsResult<Option<Value>> {
     }
 }
 
-/// The plugin tree a scan reads, and the file system calls it makes, each refused (held) when
+/// The plugin tree a scan reads, and the file system calls it makes, each refused when
 /// the path resolves out of the tree.
 struct Tree {
+    /// Links followed.
     root: PathBuf,
+    /// As the paths read start.
+    given: PathBuf,
 }
 
 impl Tree {
-    fn new(root: &str) -> Self {
-        let root = fs::canonicalize(root).unwrap_or_else(|_| PathBuf::from(resolve(&[root])));
-        Tree { root }
+    fn new(root_path: &str) -> Self {
+        let root =
+            fs::canonicalize(root_path).unwrap_or_else(|_| PathBuf::from(resolve(&[root_path])));
+        let given = PathBuf::from(root_path);
+        Tree { root, given }
     }
 
     fn guard(&self, path: impl AsRef<Path>) -> JsResult<()> {
@@ -198,12 +248,9 @@ impl Tree {
         if real.starts_with(&self.root) {
             return Ok(());
         }
-        Err(held(format!(
-            "scanPluginSource would read {}, which resolves to {} outside the plugin tree {} (the original follows the link or `..` path)",
-            path.display(),
-            real.display(),
-            self.root.display()
-        )))
+        Err(refused(
+            path.strip_prefix(&self.given).unwrap_or(path).display(),
+        ))
     }
 
     /// `existsSync(path)`.
@@ -1243,7 +1290,7 @@ fn list_marketplace_plugin_roots(tree: &Tree, repo_root: &str) -> JsResult<Vec<S
             .and_then(|m| validate_marketplace_manifest(&m, &manifest_path));
         let entries = match validated {
             Ok((_, entries)) => entries,
-            Err(e) if is_held(&e) => return Err(e),
+            Err(e) if is_ours(&e) => return Err(e),
             Err(_) => continue,
         };
         for entry in entries {
@@ -1354,7 +1401,7 @@ fn scan_plugin_root(
         }
         match scan_plugin_root_at(tree, &plugin_root, origin, clock) {
             Ok(fallback) if has_resources(&fallback) => return Ok(fallback),
-            Err(e) if is_held(&e) => return Err(e),
+            Err(e) if is_ours(&e) => return Err(e),
             _ => {}
         }
     }
@@ -1369,6 +1416,10 @@ fn scan_plugin_root(
 /// `scanPluginSource(sourcePath)` (and `scanPluginSourceSync`): one result for a folder, one
 /// per entry for a `marketplace.json`. `clock` stands for `new Date()` (`importedAt`).
 pub fn scan_plugin_source(source_path: &str, clock: &dyn Clock) -> JsResult<Vec<Value>> {
+    scan_source(source_path, clock).map_err(|e| checked(source_path, e))
+}
+
+fn scan_source(source_path: &str, clock: &dyn Clock) -> JsResult<Vec<Value>> {
     if fs::metadata(source_path).is_ok_and(|m| m.is_dir()) {
         let tree = Tree::new(source_path);
         return Ok(vec![scan_plugin_root(
@@ -1403,6 +1454,103 @@ pub fn scan_plugin_source(source_path: &str, clock: &dyn Clock) -> JsResult<Vec<
         .collect()
 }
 
+/// A hold stays one only for a source that stays in its folder.
+fn checked(source_path: &str, error: String) -> String {
+    match is_held(&error).then(|| path_outside(source_path)).flatten() {
+        Some(path) => refused(path),
+        None => error,
+    }
+}
+
+/// The error for a run that would be handed back, whatever the reason, while a plugin source it
+/// reads leads out of its folder: `source_path` itself, or a plugin a project holds in
+/// `.agents/plugins`.
+pub fn refusal(source_path: &str) -> Option<String> {
+    if crate::scanner::is_plugin_source_path(source_path)
+        && let Some(path) = path_outside(source_path)
+    {
+        return Some(refused(path));
+    }
+    let folder = ".agents/plugins";
+    let names = read_dir_sorted(&Path::new(source_path).join(folder)).unwrap_or_default();
+    names.into_iter().find_map(|name| {
+        let plugin = join(&[source_path, folder, &name]);
+        let path = Path::new(&plugin)
+            .is_dir()
+            .then(|| path_outside(&plugin))??;
+        Some(refused(join(&[folder, &name, &path])))
+    })
+}
+
+/// The first path of a plugin source that leads out of its folder: a link, or a path one of its
+/// manifests names. A manifest that cannot be read is named too.
+pub fn path_outside(source_path: &str) -> Option<String> {
+    let folder = if Path::new(source_path).is_dir() {
+        source_path.to_owned()
+    } else {
+        marketplace_repo_root(source_path)
+    };
+    let root = fs::canonicalize(&folder).ok()?;
+    let found = entry_outside(&root, &root, &mut HashSet::new()).or_else(|| {
+        // The paths a manifest names start from the folder as given, which may be a link.
+        let folders = [resolve(&[&folder]), root.to_string_lossy().into_owned()];
+        manifest_outside(&root, &folders, &root)
+    })?;
+    let shown = found.strip_prefix(&root).unwrap_or(&found);
+    Some(shown.to_string_lossy().into_owned())
+}
+
+/// The first manifest under `dir` that names a path out of `root`. Links are not followed: once
+/// [`entry_outside`] finds nothing, what they lead to is in `root` and visited there.
+fn manifest_outside(root: &Path, folders: &[String], dir: &Path) -> Option<PathBuf> {
+    // Opened by name, as the scan does, so the file system decides what has that name.
+    for name in ["plugin.json", "marketplace.json", "command-metadata.json"] {
+        let path = dir.join(name);
+        let Ok(bytes) = fs::read(&path) else {
+            continue;
+        };
+        match js_json_rs::parse_bounded(&String::from_utf8_lossy(&bytes)) {
+            None => return Some(path),
+            Some(Ok(value)) if names_outside(root, folders, &value) => return Some(path),
+            Some(_) => {}
+        }
+    }
+    fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .find_map(|entry| manifest_outside(root, folders, &entry.path()))
+}
+
+/// Whether a text or a key of a manifest, taken as a path, is there and out of `root`. The path
+/// may start at any depth in `folders`, since links in the plugin give a folder several.
+fn names_outside(root: &Path, folders: &[String], value: &JsonValue) -> bool {
+    let text = |text: &str| {
+        let text = trim(text).replace('\\', "/");
+        let ups = text.split('/').filter(|part| *part == "..").count();
+        // A skill command names its reference file by its key.
+        let command = format!("{text}.md");
+        ups > 0
+            && folders.iter().any(|folder| {
+                (0..ups).any(|depth| {
+                    let base = format!("{folder}{}", "/-".repeat(depth));
+                    [text.as_str(), command.as_str()].into_iter().any(|name| {
+                        fs::canonicalize(join(&[base.as_str(), name]))
+                            .is_ok_and(|real| !real.starts_with(root))
+                    })
+                })
+            })
+    };
+    match value {
+        JsonValue::String(s) => text(s),
+        JsonValue::Array(items) => items.iter().any(|v| names_outside(root, folders, v)),
+        JsonValue::Object(members) => members
+            .iter()
+            .any(|(k, v)| text(k) || names_outside(root, folders, v)),
+        _ => false,
+    }
+}
+
 /// `scanPluginSourceForMerge`: no results where the folder holds no plugin.
 pub fn scan_plugin_source_for_merge(source_path: &str, clock: &dyn Clock) -> JsResult<Vec<Value>> {
     match scan_plugin_source(source_path, clock) {
@@ -1424,7 +1572,7 @@ pub fn read_plugin_version_from_install_root(install_root: &str) -> JsResult<Opt
             .manifest
             .version
             .or_else(|| version_from_install_directory(install_root))),
-        Err(e) if is_held(&e) => Err(e),
+        Err(e) if is_ours(&e) => Err(checked(install_root, e)),
         Err(_) => Ok(version_from_install_directory(install_root)),
     }
 }

@@ -33,6 +33,7 @@
     "project_plugins": [],
     "projects": [],
     "resource_materializations": [
+      "[\"[ULID]\",\"[ULID]\",\"global\",null,\"[HOME]\",\"claude-code\",\".claude/CLAUDE.md\",\"edit-file\",\"instruction:style\",\"sha256:3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1\",0,\"[TS]\",\"[TS]\",null]",
       "[\"[ULID]\",\"[ULID]\",\"global\",null,\"[HOME]\",\"codex\",\".codex/AGENTS.md\",\"edit-file\",\"instruction:style\",\"sha256:3daa6bb31940f085636347a3b35f70c917d89e6cde3ed69c46d31e148a607df1\",0,\"[TS]\",\"[TS]\",null]"
     ],
     "resources": [

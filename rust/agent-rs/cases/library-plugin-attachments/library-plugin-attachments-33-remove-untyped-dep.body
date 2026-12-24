@@ -1,0 +1,1 @@
+{"error":"invalid_attachment","message":"Attachment type required for selector \"dep\"","hints":["ht plugin edit work --add dep --type skill","Valid types: instruction, skill, rule, mcp_server, permission, hook, agent, command, env_var, model_config, plugin","Or use a typed selector: skill:name, plugin:ref@marketplace"]}

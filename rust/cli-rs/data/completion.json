@@ -1,0 +1,3634 @@
+{
+ "name": "harnesstap",
+ "aliases": [],
+ "description": "Agent harness configuration toolkit for Claude Code, Codex, Cursor, and other coding CLIs",
+ "hidden": false,
+ "options": [
+  {
+   "flags": "-v, --verbose",
+   "description": "Show verbose error output"
+  },
+  {
+   "flags": "--no-color",
+   "description": "Disable color output"
+  },
+  {
+   "flags": "--no-interactive",
+   "description": "Disable interactive prompts"
+  }
+ ],
+ "commands": [
+  {
+   "name": "apply",
+   "aliases": [],
+   "description": "Resolve a plugin's dependency graph and materialize it",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--global",
+     "description": "Materialize into machine home instead of the project"
+    },
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--harness <slugs>",
+     "description": "Comma-separated harness slugs"
+    },
+    {
+     "flags": "--all",
+     "description": "Install/apply every canonical HT-mapped target (not agent-skills)"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Show what would be written"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    },
+    {
+     "flags": "--interactive",
+     "description": "Prompt instead of relying on explicit flags"
+    },
+    {
+     "flags": "--ignore-plugin-versions",
+     "description": "Skip checking Claude plugin pins against installed versions"
+    },
+    {
+     "flags": "--strict-plugin-versions",
+     "description": "Fail apply (exit 2) if any pinned plugin violates its version constraint"
+    },
+    {
+     "flags": "--sync-plugins",
+     "description": "Refresh all pinned plugin resources from install trees before apply (unresolved plugins are synced by default)"
+    },
+    {
+     "flags": "--on-conflict <policy>",
+     "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+    },
+    {
+     "flags": "--explain",
+     "description": "Print the resolution trail: selected versions with their constraints, and every resource decision"
+    },
+    {
+     "flags": "--update",
+     "description": "Ignore apm.lock.yaml, re-resolve the dependency graph, and refresh file hashes"
+    },
+    {
+     "flags": "--strict",
+     "description": "Fail apply when ${VAR} environment placeholders cannot be resolved"
+    },
+    {
+     "flags": "--force",
+     "description": "Override critical hidden-Unicode findings and continue apply"
+    },
+    {
+     "flags": "-y, --yes",
+     "description": "Install pinned marketplace plugins without a prompt"
+    },
+    {
+     "flags": "--force-remove",
+     "description": "Also remove managed files you changed and unmanaged files in the way"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "install",
+   "aliases": [],
+   "description": "Onboard a project from apm.yml (same as apply with no plugin selector)",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--harness <slugs>",
+     "description": "Comma-separated harness slugs"
+    },
+    {
+     "flags": "--all",
+     "description": "Install/apply every canonical HT-mapped target (not agent-skills)"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Show what would be written"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    },
+    {
+     "flags": "--interactive",
+     "description": "Prompt instead of relying on explicit flags"
+    },
+    {
+     "flags": "--ignore-plugin-versions",
+     "description": "Skip checking Claude plugin pins against installed versions"
+    },
+    {
+     "flags": "--strict-plugin-versions",
+     "description": "Fail apply (exit 2) if any pinned plugin violates its version constraint"
+    },
+    {
+     "flags": "--sync-plugins",
+     "description": "Refresh all pinned plugin resources from install trees before apply (unresolved plugins are synced by default)"
+    },
+    {
+     "flags": "--on-conflict <policy>",
+     "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+    },
+    {
+     "flags": "--explain",
+     "description": "Print the resolution trail: selected versions with their constraints, and every resource decision"
+    },
+    {
+     "flags": "--update",
+     "description": "Ignore apm.lock.yaml, re-resolve the dependency graph, and refresh file hashes"
+    },
+    {
+     "flags": "--strict",
+     "description": "Fail apply when ${VAR} environment placeholders cannot be resolved"
+    },
+    {
+     "flags": "--force",
+     "description": "Override critical hidden-Unicode findings and continue apply"
+    },
+    {
+     "flags": "-y, --yes",
+     "description": "Install pinned marketplace plugins without a prompt"
+    },
+    {
+     "flags": "--force-remove",
+     "description": "Also remove managed files you changed and unmanaged files in the way"
+    },
+    {
+     "flags": "--mcp <id>",
+     "description": "Append an MCP Registry v0.1 identity to apm.yml dependencies.mcp, then install"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "approve",
+   "aliases": [],
+   "description": "Approve executable primitives from dependency packages",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--user",
+     "description": "Write ~/.harnesstap/config.jsonc instead of apm.yml"
+    },
+    {
+     "flags": "--pending",
+     "description": "List packages with unapproved executables"
+    },
+    {
+     "flags": "--all",
+     "description": "Approve all currently pending packages"
+    },
+    {
+     "flags": "--recommended",
+     "description": "Approve the org executables.recommend set"
+    },
+    {
+     "flags": "--list",
+     "description": "Show effective trust decision per installed package"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "deny",
+   "aliases": [],
+   "description": "Deny executable primitives from dependency packages",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--user",
+     "description": "Write ~/.harnesstap/config.jsonc instead of apm.yml"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "audit",
+   "aliases": [],
+   "description": "Scan a project for hidden Unicode, lockfile hashes, apm-policy.yml, and executable trust",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--file <path>",
+     "description": "Scan a single file instead of the project"
+    },
+    {
+     "flags": "--ci",
+     "description": "CI gate: fail on critical Unicode, lockfile hash drift, policy, or untrusted required executables"
+    },
+    {
+     "flags": "--policy <path>",
+     "description": "Policy file (default: apm-policy.yml at project root)"
+    },
+    {
+     "flags": "--require-policy",
+     "description": "With --ci, fail if no policy file is present"
+    },
+    {
+     "flags": "--strip",
+     "description": "Remove critical and warning hidden-Unicode characters"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Preview --strip without writing"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "auth",
+   "aliases": [
+    "a"
+   ],
+   "description": "Authenticate with HarnessTap Cloud and manage cloud accounts",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "login",
+     "aliases": [],
+     "description": "Log into HarnessTap Cloud via device authentication",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--base-url <url>",
+       "description": "Cloud base URL"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "status",
+     "aliases": [],
+     "description": "Show authenticated user and account context",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--account <name>",
+       "description": "Account name"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "orgs",
+     "aliases": [],
+     "description": "List organizations and optionally switch",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--account <name>",
+       "description": "Account name"
+      },
+      {
+       "flags": "--switch <org_slug>",
+       "description": "Switch to the given organization slug"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "logout",
+     "aliases": [],
+     "description": "Log out and remove local cloud account",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--account <name>",
+       "description": "Account name"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "compile",
+   "aliases": [],
+   "description": "Compile local .apm/ primitives into resolved target harness directories",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--harness <slugs>",
+     "description": "Comma-separated harness slugs"
+    },
+    {
+     "flags": "--all",
+     "description": "Install/apply every canonical HT-mapped target (not agent-skills)"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Show what would be written"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    },
+    {
+     "flags": "--interactive",
+     "description": "Prompt instead of relying on explicit flags"
+    },
+    {
+     "flags": "--ignore-plugin-versions",
+     "description": "Skip checking Claude plugin pins against installed versions"
+    },
+    {
+     "flags": "--strict-plugin-versions",
+     "description": "Fail apply (exit 2) if any pinned plugin violates its version constraint"
+    },
+    {
+     "flags": "--sync-plugins",
+     "description": "Refresh all pinned plugin resources from install trees before apply (unresolved plugins are synced by default)"
+    },
+    {
+     "flags": "--on-conflict <policy>",
+     "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+    },
+    {
+     "flags": "--explain",
+     "description": "Print the resolution trail: selected versions with their constraints, and every resource decision"
+    },
+    {
+     "flags": "--update",
+     "description": "Ignore apm.lock.yaml, re-resolve the dependency graph, and refresh file hashes"
+    },
+    {
+     "flags": "--strict",
+     "description": "Fail apply when ${VAR} environment placeholders cannot be resolved"
+    },
+    {
+     "flags": "--force",
+     "description": "Override critical hidden-Unicode findings and continue apply"
+    },
+    {
+     "flags": "-y, --yes",
+     "description": "Install pinned marketplace plugins without a prompt"
+    },
+    {
+     "flags": "--force-remove",
+     "description": "Also remove managed files you changed and unmanaged files in the way"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "targets",
+   "aliases": [],
+   "description": "Show which apply harness targets resolve for this project, and why",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--all",
+     "description": "Include the agent-skills meta-target row"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "config",
+   "aliases": [],
+   "description": "Manage project profile config (apm.yml)",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "show",
+     "aliases": [],
+     "description": "Show resolved project profile config",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "validate",
+     "aliases": [],
+     "description": "Validate project profile config references",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "init",
+     "aliases": [],
+     "description": "Create a starter apm.yml from local profile plugins",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "--force",
+       "description": "Overwrite an existing apm.yml"
+      },
+      {
+       "flags": "--profile <name>",
+       "description": "Profile plugin to include (repeatable; defaults to all local profile plugins)"
+      },
+      {
+       "flags": "--default <name>",
+       "description": "Default profile key in project config"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "doctor",
+   "aliases": [],
+   "description": "Check Node, native modules, paths, and harness detection",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "environment",
+   "aliases": [
+    "e"
+   ],
+   "description": "Manage reusable environments and plugin environment cascade",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "create",
+     "aliases": [],
+     "description": "Create a blank, project-scoped, or plugin-derived environment",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--blank",
+       "description": "Create an empty environment"
+      },
+      {
+       "flags": "--from-project <path>",
+       "description": "Create from project harness configuration"
+      },
+      {
+       "flags": "--from-plugin <plugin>",
+       "description": "Create from configured plugin requirements (repeatable or comma-separated)"
+      },
+      {
+       "flags": "--refresh",
+       "description": "Refresh an existing environment (--from-project only)"
+      },
+      {
+       "flags": "--bind",
+       "description": "Bind environment as plugin default (--from-plugin only)"
+      },
+      {
+       "flags": "--plugins <plugins...>",
+       "description": "Configured plugin selectors for --from-project"
+      },
+      {
+       "flags": "--strict",
+       "description": "Fail when required keys are missing"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Preview without persisting"
+      },
+      {
+       "flags": "--include-permissions",
+       "description": "Include scanned permission resources"
+      },
+      {
+       "flags": "--description <text>",
+       "description": "Environment description"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip interactive prompts"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "edit",
+     "aliases": [],
+     "description": "Edit environment values interactively or via scripting flags",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--var <keyValue>",
+       "description": "Set env var KEY=VALUE (scripting mode)"
+      },
+      {
+       "flags": "--unset-var <key>",
+       "description": "Unset env var key (scripting mode)"
+      },
+      {
+       "flags": "--model <name>",
+       "description": "Set default model name (scripting mode)"
+      },
+      {
+       "flags": "--model-provider <provider>",
+       "description": "Provider for --model"
+      },
+      {
+       "flags": "--unset-model [name]",
+       "description": "Unset model config (scripting mode)"
+      },
+      {
+       "flags": "--permission <actionPattern>",
+       "description": "Set permission action:pattern (scripting mode)"
+      },
+      {
+       "flags": "--unset-permission <selector>",
+       "description": "Unset permission action:pattern or name (scripting mode)"
+      },
+      {
+       "flags": "--secret <keyProviderRef>",
+       "description": "Set secret ref KEY:provider:ref (scripting mode)"
+      },
+      {
+       "flags": "--unset-secret <key>",
+       "description": "Unset secret ref key (scripting mode)"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip interactive prompts"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "list",
+     "aliases": [
+      "ls"
+     ],
+     "description": "List local environments with value and reference counts",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-s, --search <query>",
+       "description": "Search by name or description (skips interactive filter)"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "show",
+     "aliases": [],
+     "description": "Show environment values, secret refs, and plugin references",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--plugin <selector>",
+       "description": "Analyze requirement gaps for a configured plugin"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive wizards"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "delete",
+     "aliases": [],
+     "description": "Delete an environment (blocked when referenced unless --force)",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-s, --search <query>",
+       "description": "Filter environments in the delete wizard"
+      },
+      {
+       "flags": "--force",
+       "description": "Delete even if references exist"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip interactive prompts"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "use",
+     "aliases": [],
+     "description": "Set the global or local (session) active environment",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--local",
+       "description": "Apply only to this terminal session without changing the global active environment"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "status",
+     "aliases": [],
+     "description": "Show the active environment and whether terminal env vars match expected values",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--plugins <plugins...>",
+       "description": "Configured plugin selectors to include plugin default environments"
+      },
+      {
+       "flags": "--check",
+       "description": "Exit with code 1 when the terminal environment is out of sync"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "github",
+   "aliases": [],
+   "description": "Authenticate with GitHub for private marketplace and repo reads",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "login",
+     "aliases": [],
+     "description": "Log into GitHub via device authentication (GitHub App user-to-server)",
+     "hidden": false,
+     "options": [],
+     "commands": []
+    },
+    {
+     "name": "status",
+     "aliases": [],
+     "description": "Show GitHub authentication status",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "logout",
+     "aliases": [],
+     "description": "Remove the stored GitHub session",
+     "hidden": false,
+     "options": [],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "harness",
+   "aliases": [
+    "h"
+   ],
+   "description": "Manage the registered harness set",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "list",
+     "aliases": [
+      "ls"
+     ],
+     "description": "List supported harnesses",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--supported",
+       "description": "Only show natively serialized harnesses"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "set",
+     "aliases": [],
+     "description": "Set global registered harnesses",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--harnesses <slugs>",
+       "description": "Comma-separated registered harness slugs"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "status",
+     "aliases": [],
+     "description": "Show global harness preferences",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "sync",
+     "aliases": [],
+     "description": "Union resources from registered harnesses and materialize with last-write conflicts",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Sync a git-backed project instead of home"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Show what would be written without writing files"
+      },
+      {
+       "flags": "--plugin-resources <mode>",
+       "description": "How to materialize Cursor/Claude plugin files into .agents: symlink, copy, or clone (default symlink, or harnessSync.pluginResources in config.jsonc)"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "project",
+     "aliases": [],
+     "description": "Manage harness preferences for a git-backed project",
+     "hidden": false,
+     "options": [],
+     "commands": [
+      {
+       "name": "set",
+       "aliases": [],
+       "description": "Set project-scoped registered harnesses",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--project <path>",
+         "description": "Project directory"
+        },
+        {
+         "flags": "--harnesses <slugs>",
+         "description": "Comma-separated registered harness slugs"
+        },
+        {
+         "flags": "--materialization-strategy <strategy>",
+         "description": "Materialization strategy: symlink-preferred or copy"
+        },
+        {
+         "flags": "--interactive",
+         "description": "Prompt instead of relying on explicit flags"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "status",
+       "aliases": [],
+       "description": "Show project-scoped harness preferences",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--project <path>",
+         "description": "Project directory"
+        },
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "help",
+   "aliases": [],
+   "description": "Core concepts and scenario playbooks",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": [
+    {
+     "name": "scenario",
+     "aliases": [],
+     "description": "Show a numbered scenario playbook from the docs",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "__complete",
+   "aliases": [],
+   "description": "",
+   "hidden": true,
+   "options": [],
+   "commands": []
+  },
+  {
+   "name": "init",
+   "aliases": [],
+   "description": "Initialize the harnesstap database and config directory",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    },
+    {
+     "flags": "--harnesses <slugs>",
+     "description": "Comma-separated registered harness slugs"
+    },
+    {
+     "flags": "--no-default-profile",
+     "description": "Skip creating and activating the global default profile plugin"
+    },
+    {
+     "flags": "--interactive",
+     "description": "Prompt for harness selection instead of relying on explicit flags"
+    }
+   ],
+   "commands": [
+    {
+     "name": "completion",
+     "aliases": [],
+     "description": "Print shell completion script to stdout (redirect into ~/.bashrc, ~/.zshrc, or fish completions)",
+     "hidden": false,
+     "options": [],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "add",
+   "aliases": [],
+   "description": "Add skills from a remote or local source",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--skill <names>",
+     "description": "Skills to install (comma-separated)"
+    },
+    {
+     "flags": "--all",
+     "description": "Install all discovered skills"
+    },
+    {
+     "flags": "--harness <slugs>",
+     "description": "Target harnesses"
+    },
+    {
+     "flags": "--global",
+     "description": "Install to user home"
+    },
+    {
+     "flags": "--project [path]",
+     "description": "Install to project directory"
+    },
+    {
+     "flags": "--method <mode>",
+     "description": "symlink or copy"
+    },
+    {
+     "flags": "--plugin <name>",
+     "description": "Combine into existing plugin"
+    },
+    {
+     "flags": "--create-plugin <name>",
+     "description": "Create plugin and attach skills"
+    },
+    {
+     "flags": "--list",
+     "description": "List discovered skills only"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Show plan without writing"
+    },
+    {
+     "flags": "-y, --yes",
+     "description": "Skip prompts"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "lock",
+   "aliases": [],
+   "description": "Read apm.lock.yaml and export inventory artifacts",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "export",
+     "aliases": [],
+     "description": "Export a CycloneDX or SPDX SBOM inventory from the existing lockfile (no re-resolve)",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-f, --format <format>",
+       "description": "SBOM output format: cyclonedx (1.5) or spdx (2.3)"
+      },
+      {
+       "flags": "-o, --output <file>",
+       "description": "Write the SBOM to a file instead of stdout"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "-g, --global",
+       "description": "Read apm.lock.yaml from ~/.harnesstap/"
+      },
+      {
+       "flags": "--timestamp <ts>",
+       "description": "Pin the SBOM timestamp (timezone-aware ISO 8601) for reproducible output"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "marketplace",
+   "aliases": [
+    "mkt"
+   ],
+   "description": "Manage plugin marketplace sources",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "add",
+     "aliases": [],
+     "description": "Register a plugin marketplace git URL or local path",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--name <id>",
+       "description": "Marketplace registry name"
+      },
+      {
+       "flags": "--platform <id>",
+       "description": "Target platform (repeatable; default: claude-code)"
+      },
+      {
+       "flags": "--branch <name>",
+       "description": "Extra git branch to catalog (repeatable; default: the repo default branch only)"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "list",
+     "aliases": [
+      "ls"
+     ],
+     "description": "List configured plugin marketplaces",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "remove",
+     "aliases": [
+      "rm"
+     ],
+     "description": "Remove a configured plugin marketplace",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "show",
+     "aliases": [],
+     "description": "List or browse plugins from a marketplace catalog",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--refresh",
+       "description": "Refresh the marketplace catalog before listing"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive browse picker"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "mcp",
+   "aliases": [],
+   "description": "Discover and install MCP Registry servers",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "search",
+     "aliases": [],
+     "description": "Search the official MCP Registry",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--limit <n>",
+       "description": "Page size"
+      },
+      {
+       "flags": "--cursor <token>",
+       "description": "Registry pagination cursor"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "list",
+     "aliases": [],
+     "description": "List servers from the official MCP Registry",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--limit <n>",
+       "description": "Page size"
+      },
+      {
+       "flags": "--cursor <token>",
+       "description": "Registry pagination cursor"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "show",
+     "aliases": [],
+     "description": "Show one MCP Registry server and the native config HT would emit",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "install",
+     "aliases": [],
+     "description": "Append an MCP Registry identity to apm.yml and run ht install",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "--harness <slugs>",
+       "description": "Comma-separated harness slugs"
+      },
+      {
+       "flags": "--all",
+       "description": "Install/apply every canonical HT-mapped target (not agent-skills)"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Show what would be written"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "--ignore-plugin-versions",
+       "description": "Skip checking Claude plugin pins against installed versions"
+      },
+      {
+       "flags": "--strict-plugin-versions",
+       "description": "Fail apply (exit 2) if any pinned plugin violates its version constraint"
+      },
+      {
+       "flags": "--sync-plugins",
+       "description": "Refresh all pinned plugin resources from install trees before apply (unresolved plugins are synced by default)"
+      },
+      {
+       "flags": "--on-conflict <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+      },
+      {
+       "flags": "--explain",
+       "description": "Print the resolution trail: selected versions with their constraints, and every resource decision"
+      },
+      {
+       "flags": "--update",
+       "description": "Ignore apm.lock.yaml, re-resolve the dependency graph, and refresh file hashes"
+      },
+      {
+       "flags": "--strict",
+       "description": "Fail apply when ${VAR} environment placeholders cannot be resolved"
+      },
+      {
+       "flags": "--force",
+       "description": "Override critical hidden-Unicode findings and continue apply"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Install pinned marketplace plugins without a prompt"
+      },
+      {
+       "flags": "--force-remove",
+       "description": "Also remove managed files you changed and unmanaged files in the way"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "migrate",
+   "aliases": [
+    "m"
+   ],
+   "description": "Export or import workspace, plugins, or resources for offline sharing",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "export",
+     "aliases": [],
+     "description": "Export workspace, plugin, or resource for offline sharing",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--workspace",
+       "description": "Export full workspace archive"
+      },
+      {
+       "flags": "--plugin <name>",
+       "description": "Export plugin(s); comma-separated names or IDs"
+      },
+      {
+       "flags": "--resource <selector>",
+       "description": "Export one resource (type:name or type:name@namespace)"
+      },
+      {
+       "flags": "--environment <name>",
+       "description": "Removed: environments are machine-local; use --workspace"
+      },
+      {
+       "flags": "--single-file",
+       "description": "Write a .ap.json envelope instead of a package directory"
+      },
+      {
+       "flags": "--archive",
+       "description": "Write a .zip of the Agent Plugins package"
+      },
+      {
+       "flags": "--vendor-extensions",
+       "description": "Also write com.github.copilot files and Codex hook settings"
+      },
+      {
+       "flags": "-o, --file <path>",
+       "description": "Output path (overrides positional)"
+      },
+      {
+       "flags": "--include-plugins",
+       "description": "Embed plugin trees (workspace scope)"
+      },
+      {
+       "flags": "--embed-plugins",
+       "description": "Alias for --include-plugins"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "import",
+     "aliases": [],
+     "description": "Import workspace, plugin, or resource from file",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--workspace",
+       "description": "Force workspace archive import"
+      },
+      {
+       "flags": "--plugin",
+       "description": "Force Agent Plugins package import"
+      },
+      {
+       "flags": "--resource",
+       "description": "Force single-resource package import"
+      },
+      {
+       "flags": "--strict",
+       "description": "Refuse a plugin package with skipped files (default when not interactive)"
+      },
+      {
+       "flags": "--no-strict",
+       "description": "Import a plugin package even when some files are skipped"
+      },
+      {
+       "flags": "--environment",
+       "description": "Removed: environments are machine-local; use --workspace"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "resolve-order",
+     "aliases": [],
+     "description": "Pin last-applied resource winners as overrides where current resolution would pick a different plugin",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--dry-run",
+       "description": "Report what would be written without writing"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "notifications",
+   "aliases": [],
+   "description": "List plugin update notifications (unread by default)",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "-a, --all",
+     "description": "Include read notifications"
+    },
+    {
+     "flags": "--limit <n>",
+     "description": "Most recent notifications to show"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": [
+    {
+     "name": "list",
+     "aliases": [],
+     "description": "List plugin update notifications (unread by default); same as ht notifications",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-a, --all",
+       "description": "Include read notifications"
+      },
+      {
+       "flags": "--limit <n>",
+       "description": "Most recent notifications to show"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "read",
+     "aliases": [],
+     "description": "Mark a notification, or all of them, as read",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-a, --all",
+       "description": "Mark every notification as read"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "prune",
+     "aliases": [],
+     "description": "Delete read notifications older than an age, after confirmation",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--older-than <age>",
+       "description": "Age such as 12h, 90d or 2w"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Delete without asking"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "open",
+   "aliases": [],
+   "description": "Open a file or directory in your system editor",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "pack",
+   "aliases": [],
+   "description": "Pack an apm.yml project into an Agent Plugins 1.0 bundle (plugin.json + primitives + apm.lock.yaml)",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "-o, --output <dir>",
+     "description": "Bundle output directory"
+    },
+    {
+     "flags": "--archive",
+     "description": "Write a .zip archive instead of a directory"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Print what would be packed without writing"
+    },
+    {
+     "flags": "--verbose",
+     "description": "List every packed file and remapping"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "plugin",
+   "aliases": [],
+   "description": "Manage plugins (named bundles of resources that can be applied to a project)",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "create",
+     "aliases": [],
+     "description": "Create a plugin from scratch, a skill package, or a scan",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-d, --description <text>",
+       "description": "Plugin description"
+      },
+      {
+       "flags": "--tags <tags>",
+       "description": "Comma-separated tags"
+      },
+      {
+       "flags": "--version <semver>",
+       "description": "Plugin version (semver)"
+      },
+      {
+       "flags": "--from <source>",
+       "description": "Skill package source (owner/repo, git URL, or local path)"
+      },
+      {
+       "flags": "--skill <names>",
+       "description": "Comma-separated skills to attach"
+      },
+      {
+       "flags": "--all",
+       "description": "Attach all discovered skills"
+      },
+      {
+       "flags": "--exclude-category <names>",
+       "description": "Exclude skill categories (repeatable or comma-separated)"
+      },
+      {
+       "flags": "--on-conflict <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt, cancel or merge. overwrite, ignore and fail are aliases (default: cancel). merge is plugin import only."
+      },
+      {
+       "flags": "--install",
+       "description": "Install selected skills to hub paths"
+      },
+      {
+       "flags": "--global",
+       "description": "Install globally when --install is set"
+      },
+      {
+       "flags": "--project [path]",
+       "description": "Install to project when --install is set"
+      },
+      {
+       "flags": "--harness <slugs>",
+       "description": "Comma-separated harness slugs for --install"
+      },
+      {
+       "flags": "--method <mode>",
+       "description": "Install method when --install is set: symlink or copy"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Preview plugin configuration without writing"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip interactive prompts"
+      },
+      {
+       "flags": "--profile",
+       "description": "Tag the new plugin as a switchable profile"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "list",
+     "aliases": [
+      "ls"
+     ],
+     "description": "List local plugins (pass --remote to include the catalog)",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--show-id",
+       "description": "Show IDs in human-readable tables"
+      },
+      {
+       "flags": "-s, --search <query>",
+       "description": "Filter by name, description, or tags"
+      },
+      {
+       "flags": "--remote",
+       "description": "Include remote catalog plugins"
+      },
+      {
+       "flags": "--remote-only",
+       "description": "List only remote catalog plugins"
+      },
+      {
+       "flags": "--tag <tag>",
+       "description": "Filter remote catalog plugins by tag"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account to use for remote listing"
+      },
+      {
+       "flags": "--base-url <url>",
+       "description": "HarnessTap Cloud base URL"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive wizards"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive wizards"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "show",
+     "aliases": [],
+     "description": "Show plugin details, resources, and plugin pins",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--show-id",
+       "description": "Show IDs in list-oriented human tables"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "edit",
+     "aliases": [],
+     "description": "Edit plugin composition and default environment (interactive or scripting)",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-t, --type <type>",
+       "description": "Attachment or filter type (instruction, skill, rule, mcp_server, permission, hook, agent, command, env_var, model_config, plugin)"
+      },
+      {
+       "flags": "-s, --search <query>",
+       "description": "Pre-fill search filter (interactive mode)"
+      },
+      {
+       "flags": "--show-id",
+       "description": "Show IDs in tables"
+      },
+      {
+       "flags": "--all",
+       "description": "Show all resources per type (default: first 10 per type)"
+      },
+      {
+       "flags": "--add <selector>",
+       "description": "Add attachment (repeatable; scripting mode)"
+      },
+      {
+       "flags": "--remove <selector>",
+       "description": "Remove attachment (repeatable; scripting mode)"
+      },
+      {
+       "flags": "--apply <file>",
+       "description": "Apply membership from JSON file (scripting mode)"
+      },
+      {
+       "flags": "--version <constraint>",
+       "description": "Version constraint for plugin or plugin attachments"
+      },
+      {
+       "flags": "--embed",
+       "description": "Mark plugin pin as embed-on-export when adding"
+      },
+      {
+       "flags": "--sync",
+       "description": "Sync plugin resource immediately after add"
+      },
+      {
+       "flags": "--environment <name>",
+       "description": "Set default environment for plugin apply cascade"
+      },
+      {
+       "flags": "--clear-environment",
+       "description": "Clear default environment from plugin"
+      },
+      {
+       "flags": "--profile",
+       "description": "Tag the plugin as a switchable profile"
+      },
+      {
+       "flags": "--no-profile",
+       "description": "Remove the profile tag from the plugin"
+      },
+      {
+       "flags": "--hide <entry>",
+       "description": "Hide an inherited item, e.g. skill:review or plugin:web-search (repeatable; keep-in-sync profiles)"
+      },
+      {
+       "flags": "--unhide <entry>",
+       "description": "Show a hidden inherited item again (repeatable)"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Preview changes without writing"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "editor",
+     "aliases": [],
+     "description": "Open a plugin definition file in your system editor",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "delete",
+     "aliases": [],
+     "description": "Delete a local plugin and its composition attachments",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-s, --search <query>",
+       "description": "Filter plugins in the delete wizard"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "search",
+     "aliases": [],
+     "description": "Search marketplace catalogs for plugins by name, tags, and nested skills/commands",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--refresh",
+       "description": "Refresh marketplace catalogs before searching"
+      },
+      {
+       "flags": "--plugin <name>",
+       "description": "Plugin to attach the selected plugin pin to"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive browse picker"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "add",
+     "aliases": [],
+     "description": "Import a GitHub plugin.json package into the library, or add a dependency to a plugin with --to",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--to <plugin>",
+       "description": "Plugin that receives the dependency (skips GitHub library import)"
+      },
+      {
+       "flags": "--force-remove",
+       "description": "Back up and replace files in a host plugin cache folder that HarnessTap did not write"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "catalog",
+     "aliases": [],
+     "description": "Manage publish catalog bindings and connected pull sources",
+     "hidden": false,
+     "options": [],
+     "commands": [
+      {
+       "name": "list",
+       "aliases": [
+        "ls"
+       ],
+       "description": "Show default and connected catalog sources",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--base-url <url>",
+         "description": "HarnessTap Cloud base URL"
+        },
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "connect",
+       "aliases": [],
+       "description": "Connect an org or individual public plugin to the local catalog scope",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--base-url <url>",
+         "description": "HarnessTap Cloud base URL"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "disconnect",
+       "aliases": [],
+       "description": "Disconnect a connected org or plugin from the local catalog scope",
+       "hidden": false,
+       "options": [],
+       "commands": []
+      },
+      {
+       "name": "register",
+       "aliases": [],
+       "description": "Register a publish catalog on this machine",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--account <name>",
+         "description": "Cloud account for this catalog"
+        },
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "unregister",
+       "aliases": [],
+       "description": "Remove a publish catalog from this machine",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "registered",
+       "aliases": [],
+       "description": "List registered publish catalogs",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "bindings",
+       "aliases": [],
+       "description": "Configure which registered catalogs a plugin publishes to",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--add <selector>",
+         "description": "Set publish catalogs to org/catalog (repeatable; replaces the allow list)"
+        },
+        {
+         "flags": "--remove <selector>",
+         "description": "Remove org/catalog from the plugin allow list (repeatable)"
+        },
+        {
+         "flags": "--clear",
+         "description": "Publish this plugin to all registered catalogs"
+        },
+        {
+         "flags": "--account <name>",
+         "description": "Cloud account for auto-register"
+        },
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        },
+        {
+         "flags": "--interactive",
+         "description": "Prompt instead of relying on explicit flags"
+        }
+       ],
+       "commands": []
+      }
+     ]
+    },
+    {
+     "name": "pull",
+     "aliases": [],
+     "description": "Pull a plugin from the remote catalog into the local DB",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--as <name>",
+       "description": "Install under a different local plugin name"
+      },
+      {
+       "flags": "--org <slug>",
+       "description": "Organization slug (when selector omits org)"
+      },
+      {
+       "flags": "--catalog <slug>",
+       "description": "Catalog slug (default: default)"
+      },
+      {
+       "flags": "--version <constraint>",
+       "description": "Version constraint (when selector omits version)"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account to use"
+      },
+      {
+       "flags": "--base-url <url>",
+       "description": "HarnessTap Cloud base URL"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "publish",
+     "aliases": [],
+     "description": "Publish a local plugin to registered cloud catalogs",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--org <slug>",
+       "description": "One-off organization slug"
+      },
+      {
+       "flags": "--catalog <slug>",
+       "description": "One-off catalog slug (default: default)"
+      },
+      {
+       "flags": "--version <semver>",
+       "description": "Cut the plugin to this semver before publishing"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account to use"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--strict",
+       "description": "Block publish when Agent Plugins export warnings are present"
+      },
+      {
+       "flags": "--vendor-extensions",
+       "description": "Also write com.github.copilot files and Codex hook settings"
+      }
+     ],
+     "commands": [
+      {
+       "name": "plan",
+       "aliases": [],
+       "description": "Dry-run publish targets for a local plugin",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--account <name>",
+         "description": "Cloud account to use"
+        },
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      }
+     ]
+    },
+    {
+     "name": "cut",
+     "aliases": [],
+     "description": "Cut a new local version from the working head",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--version <semver>",
+       "description": "New version (must differ from current)"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "versions",
+     "aliases": [],
+     "description": "List local frozen versions and the working head",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "rollback",
+     "aliases": [],
+     "description": "Restore a frozen version onto the working head",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--to <semver>",
+       "description": "Frozen version to copy onto the working head"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip the confirmation prompt"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "diff",
+     "aliases": [],
+     "description": "Diff two plugins or a plugin and a plugin export file",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "doctor",
+     "aliases": [],
+     "description": "Run doctor checks against a plugin",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--check <name>",
+       "description": "Run only the named check"
+      },
+      {
+       "flags": "--list-checks",
+       "description": "List available checks"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "validate",
+     "aliases": [],
+     "description": "Load an Agent Plugins package and report skills, MCP servers, and skipped entries",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--spec <version>",
+       "description": "Agent Plugins version to load as"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "validate-package",
+     "aliases": [],
+     "description": "Validate an Agent Plugins package the same way catalog import does",
+     "hidden": true,
+     "options": [
+      {
+       "flags": "--strict",
+       "description": "Require plugin.json $schema (publish and authoring rules)"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "check",
+     "aliases": [],
+     "description": "Compare library working heads to marketplace, git, and catalog origins",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--refresh",
+       "description": "Force-fetch origins"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "update",
+     "aliases": [],
+     "description": "Update library working heads from marketplace, git, and catalog origins",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--all",
+       "description": "Update every outdated syncable working head"
+      },
+      {
+       "flags": "--force",
+       "description": "Reapply even when fingerprints match"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip confirmation for --all"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "auto-update",
+     "aliases": [],
+     "description": "Show or change how plugin updates are checked and installed",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--mode <mode>",
+       "description": "off, notify (default) or install (minor and patch in range, never a major)"
+      },
+      {
+       "flags": "--frequency <frequency>",
+       "description": "hourly, daily (default) or weekly"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "why",
+     "aliases": [],
+     "description": "Explain why a version was selected or which plugin won a resource",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "--root <plugin>",
+       "description": "Resolve against this root instead of the lockfile root"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "fork",
+     "aliases": [],
+     "description": "Create an editable authored copy of an upstream or catalog plugin",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--as <name>",
+       "description": "Name for the fork (default: <name>-fork)"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "from-project",
+     "aliases": [],
+     "description": "Scan current folder and create a plugin from its resources",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "-d, --description <text>",
+       "description": "Plugin description"
+      },
+      {
+       "flags": "--harness <slug>",
+       "description": "Scan only a specific harness"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "layer",
+   "aliases": [],
+   "description": "",
+   "hidden": true,
+   "options": [],
+   "commands": []
+  },
+  {
+   "name": "policy",
+   "aliases": [],
+   "description": "Inspect executable-trust and apm-policy.yml decisions",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "explain",
+     "aliases": [],
+     "description": "Print the effective executable-trust decision for a package",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--project <path>",
+       "description": "Project directory"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "profile",
+   "aliases": [
+    "p"
+   ],
+   "description": "Manage profile plugins and global profile switching",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "list",
+     "aliases": [
+      "ls"
+     ],
+     "description": "List local profile plugins (pass --remote to include the catalog)",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-s, --search <query>",
+       "description": "Filter by name, description, or tags"
+      },
+      {
+       "flags": "--remote",
+       "description": "Include remote catalog profile plugins"
+      },
+      {
+       "flags": "--remote-only",
+       "description": "List only remote catalog profile plugins"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account to use for remote listing"
+      },
+      {
+       "flags": "--base-url <url>",
+       "description": "HarnessTap Cloud base URL"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive wizards"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive wizards"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "show",
+     "aliases": [],
+     "description": "Show profile plugin details, resources, and dependencies",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--show-id",
+       "description": "Show IDs in list-oriented human tables"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "status",
+     "aliases": [],
+     "description": "Show the active profile and whether global harness files are in sync",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--harness <slugs>",
+       "description": "Comma-separated harness slugs (defaults to global harness preference)"
+      },
+      {
+       "flags": "--depth <mode>",
+       "description": "Status scan depth: fast or full"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project directory for project drift checks"
+      },
+      {
+       "flags": "--check",
+       "description": "Exit with code 1 when global state is out of sync with the active profile"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "use",
+     "aliases": [],
+     "description": "Switch the active profile and apply globally to harness home paths",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--profile <name>",
+       "description": "Profile key from apm.yml"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project directory for apm.yml discovery"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Show what would be written or removed"
+      },
+      {
+       "flags": "--harness <slugs>",
+       "description": "Comma-separated harness slugs (defaults to global harness preference)"
+      },
+      {
+       "flags": "--on-conflict <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+      },
+      {
+       "flags": "--force-remove",
+       "description": "Also remove user-modified managed files and unmanaged files in the planned removal set"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account name for dependency pulls"
+      },
+      {
+       "flags": "--base-url <url>",
+       "description": "Cloud base URL for dependency pulls"
+      },
+      {
+       "flags": "--no-pull",
+       "description": "Do not pull the profile or its missing published plugin dependencies from the catalog"
+      },
+      {
+       "flags": "--force",
+       "description": "Apply even when the profile is already active and in sync"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Install pinned marketplace plugins without a prompt"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--changes <action>",
+       "description": "What to do with unsaved changes: save, stash or discard"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "stash",
+     "aliases": [],
+     "description": "Stash untracked on-disk resources for the active profile (like git stash -u)",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--dry-run",
+       "description": "Show what would be cleared without writing"
+      },
+      {
+       "flags": "--harness <slugs>",
+       "description": "Comma-separated harness slugs (defaults to global harness preference)"
+      },
+      {
+       "flags": "--on-conflict <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": [
+      {
+       "name": "list",
+       "aliases": [
+        "ls"
+       ],
+       "description": "List stashed profiles",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "pop",
+       "aliases": [],
+       "description": "Restore the most recent stashed profile and remove it from the stash",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--dry-run",
+         "description": "Show what would be restored without writing"
+        },
+        {
+         "flags": "--harness <slugs>",
+         "description": "Comma-separated harness slugs (defaults to global harness preference)"
+        },
+        {
+         "flags": "--on-conflict <policy>",
+         "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+        },
+        {
+         "flags": "--account <name>",
+         "description": "Cloud account name for dependency pulls"
+        },
+        {
+         "flags": "--base-url <url>",
+         "description": "Cloud base URL for dependency pulls"
+        },
+        {
+         "flags": "--no-pull",
+         "description": "Do not auto-pull missing published plugin dependencies"
+        },
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "apply",
+       "aliases": [],
+       "description": "Restore the most recent stashed profile without removing it from the stash",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--dry-run",
+         "description": "Show what would be restored without writing"
+        },
+        {
+         "flags": "--harness <slugs>",
+         "description": "Comma-separated harness slugs (defaults to global harness preference)"
+        },
+        {
+         "flags": "--on-conflict <policy>",
+         "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+        },
+        {
+         "flags": "--account <name>",
+         "description": "Cloud account name for dependency pulls"
+        },
+        {
+         "flags": "--base-url <url>",
+         "description": "Cloud base URL for dependency pulls"
+        },
+        {
+         "flags": "--no-pull",
+         "description": "Do not auto-pull missing published plugin dependencies"
+        },
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      }
+     ]
+    },
+    {
+     "name": "switch",
+     "aliases": [],
+     "description": "Switch the active profile and restore the previous one on failure",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--dry-run",
+       "description": "Show what would be written or removed"
+      },
+      {
+       "flags": "--harness <slugs>",
+       "description": "Comma-separated harness slugs (defaults to global harness preference)"
+      },
+      {
+       "flags": "--on-conflict <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+      },
+      {
+       "flags": "--force-remove",
+       "description": "Also remove user-modified managed files and unmanaged files in the planned removal set"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account name for dependency pulls"
+      },
+      {
+       "flags": "--base-url <url>",
+       "description": "Cloud base URL for dependency pulls"
+      },
+      {
+       "flags": "--no-pull",
+       "description": "Do not auto-pull missing published plugin dependencies"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--changes <action>",
+       "description": "What to do with unsaved changes: save, stash or discard"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "create",
+     "aliases": [],
+     "description": "Create a profile plugin, promote an existing plugin, or import from a skill package",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-d, --description <text>",
+       "description": "Profile description"
+      },
+      {
+       "flags": "--version <semver>",
+       "description": "Plugin version for a new profile (default 1.0.0)"
+      },
+      {
+       "flags": "--from <source>",
+       "description": "Skill package source (owner/repo, git URL, or local path)"
+      },
+      {
+       "flags": "--skill <names>",
+       "description": "Comma-separated skills to attach when using --from"
+      },
+      {
+       "flags": "--all",
+       "description": "Attach all discovered skills when using --from"
+      },
+      {
+       "flags": "--exclude-category <names>",
+       "description": "Exclude skill categories when using --from (repeatable or comma-separated)"
+      },
+      {
+       "flags": "--on-conflict <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt, cancel or merge. overwrite, ignore and fail are aliases (default: cancel). merge is plugin import only."
+      },
+      {
+       "flags": "--use",
+       "description": "Apply globally and set as the active profile"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Preview profile apply when used with --use"
+      },
+      {
+       "flags": "--harness <slugs>",
+       "description": "Harness targets for --use"
+      },
+      {
+       "flags": "--on-conflict-use <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account for dependency pulls during --use"
+      },
+      {
+       "flags": "--base-url <url>",
+       "description": "Cloud base URL for dependency pulls during --use"
+      },
+      {
+       "flags": "--no-pull",
+       "description": "Do not auto-pull missing published dependencies during --use"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt for skill selection when using --from"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip prompts when using --from"
+      },
+      {
+       "flags": "--compose",
+       "description": "Create by attaching library plugins and resources"
+      },
+      {
+       "flags": "--plugins <selectors>",
+       "description": "Compose: plugin names or ids (comma-separated, repeatable)"
+      },
+      {
+       "flags": "--resources <selectors>",
+       "description": "Compose: resource names or ids (comma-separated, repeatable)"
+      },
+      {
+       "flags": "--from-home",
+       "description": "Import from global home harness files"
+      },
+      {
+       "flags": "--from-project <path>",
+       "description": "Import from a project path"
+      },
+      {
+       "flags": "--preview",
+       "description": "Print create preview without writing"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Don't open the compose picker"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "duplicate",
+     "aliases": [],
+     "description": "Duplicate a profile, kept in sync with it or as a separate copy",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--inherit",
+       "description": "Include as a resource of a new profile: it contains the parent and gets its updates; only your changes are stored (default)"
+      },
+      {
+       "flags": "--copy",
+       "description": "Separate copy: copy the items now; later parent changes do not apply"
+      },
+      {
+       "flags": "--to <org/catalog>",
+       "description": "Duplicate in Cloud and publish to this catalog (source must be in a catalog)"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account to use with --to"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "detach",
+     "aliases": [],
+     "description": "Stop keeping a profile in sync: its current items become its own (Library only)",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "delete",
+     "aliases": [],
+     "description": "Demote a profile plugin and optionally delete the underlying plugin",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--plugin",
+       "description": "Also delete the underlying plugin without prompting"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip the interactive plugin delete prompt"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "pull",
+     "aliases": [],
+     "description": "Pull a profile plugin from catalog",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--as <name>",
+       "description": "Install as local plugin name"
+      },
+      {
+       "flags": "--org <slug>",
+       "description": "Organization slug helper for short selectors"
+      },
+      {
+       "flags": "--catalog <slug>",
+       "description": "Catalog slug helper for short selectors"
+      },
+      {
+       "flags": "--version <version>",
+       "description": "Plugin version helper for short selectors"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account name"
+      },
+      {
+       "flags": "--base-url <url>",
+       "description": "Cloud base URL"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "publish",
+     "aliases": [],
+     "description": "Publish a profile plugin with validation warnings",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--org <slug>",
+       "description": "Organization slug"
+      },
+      {
+       "flags": "--catalog <slug>",
+       "description": "Catalog slug"
+      },
+      {
+       "flags": "--account <name>",
+       "description": "Cloud account name"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "preview",
+     "aliases": [],
+     "description": "Show apply preview for a profile (contents, files, untracked, recovery) without writing",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--scope <home|project|both>",
+       "description": "Apply preview scope"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project directory for project scope"
+      },
+      {
+       "flags": "--harness <slugs>",
+       "description": "Comma-separated harness slugs forwarded to preview"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive wizards"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "add-resource",
+     "aliases": [],
+     "description": "Adopt one untracked on-disk resource into the profile library",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--selector <type:name>",
+       "description": "Resource selector"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "--scope <home|project>",
+       "description": "home or project"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project path (required when --scope project)"
+      },
+      {
+       "flags": "--harness <slug>",
+       "description": "Harness slug"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "add-all-resources",
+     "aliases": [],
+     "description": "Adopt every untracked material resource in the scope",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "--scope <home|project>",
+       "description": "home or project"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project path (required when --scope project)"
+      },
+      {
+       "flags": "--harness <slug>",
+       "description": "Harness slug"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "commit-resource",
+     "aliases": [],
+     "description": "Snapshot live disk into the profile library",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--path <path>",
+       "description": "Managed relative path"
+      },
+      {
+       "flags": "--selector <type:name>",
+       "description": "Resource selector"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "--scope <home|project>",
+       "description": "home or project"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project path (required when --scope project)"
+      },
+      {
+       "flags": "--harness <slug>",
+       "description": "Harness slug"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "remove-resource",
+     "aliases": [],
+     "description": "Detach a material resource from the profile stack",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--selector <type:name>",
+       "description": "Resource selector"
+      },
+      {
+       "flags": "--plugin-id <id>",
+       "description": "Plugin id in the profile stack"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip the confirmation prompt"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "restore-file",
+     "aliases": [],
+     "description": "Overwrite the live managed file with the profile snapshot",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--path <path>",
+       "description": "Managed relative path"
+      },
+      {
+       "flags": "-y, --yes",
+       "description": "Skip the confirmation prompt"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "--scope <home|project>",
+       "description": "home or project"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project path (required when --scope project)"
+      },
+      {
+       "flags": "--harness <slug>",
+       "description": "Harness slug"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "file-diff",
+     "aliases": [],
+     "description": "Show live content vs after-apply (profile) as a unified diff",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--path <path>",
+       "description": "Managed relative path"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--no-interactive",
+       "description": "Disable interactive prompts"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Enable interactive prompts"
+      },
+      {
+       "flags": "--scope <home|project>",
+       "description": "home or project"
+      },
+      {
+       "flags": "--project <path>",
+       "description": "Project path (required when --scope project)"
+      },
+      {
+       "flags": "--harness <slug>",
+       "description": "Harness slug"
+      }
+     ],
+     "commands": []
+    }
+   ]
+  },
+  {
+   "name": "scan",
+   "aliases": [],
+   "description": "Scan a project directory or plugin source and import configurations into the database",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--harness <slugs>",
+     "description": "Harness slug(s): scan filter, or install targets with --global"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Show what would be imported without writing to DB"
+    },
+    {
+     "flags": "--global",
+     "description": "Install imported plugin sources into global harness locations"
+    },
+    {
+     "flags": "--overwrite",
+     "description": "Overwrite library resources when scan content differs"
+    },
+    {
+     "flags": "--skip-existing",
+     "description": "Keep existing library resources when scan content differs"
+    },
+    {
+     "flags": "--namespace <name>",
+     "description": "Namespace for imported project resources"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "use",
+   "aliases": [],
+   "description": "Switch to a project-configured profile and environment",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--profile <name>",
+     "description": "Profile key from apm.yml"
+    },
+    {
+     "flags": "--project <path>",
+     "description": "Project directory"
+    },
+    {
+     "flags": "--list",
+     "description": "List profiles from project config without applying"
+    },
+    {
+     "flags": "--dry-run",
+     "description": "Show what would be written without applying"
+    },
+    {
+     "flags": "--force",
+     "description": "Apply even when the profile is already active and in sync"
+    },
+    {
+     "flags": "--no-pull",
+     "description": "Do not auto-pull missing published plugin dependencies"
+    },
+    {
+     "flags": "--harness <slugs>",
+     "description": "Comma-separated harness slugs (defaults to global harness preference)"
+    },
+    {
+     "flags": "--account <name>",
+     "description": "Cloud account name for dependency pulls"
+    },
+    {
+     "flags": "--base-url <url>",
+     "description": "Cloud base URL for dependency pulls"
+    },
+    {
+     "flags": "--on-conflict <policy>",
+     "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases. Non-interactive default: cancel"
+    },
+    {
+     "flags": "--no-interactive",
+     "description": "Disable interactive prompts"
+    },
+    {
+     "flags": "--interactive",
+     "description": "Enable interactive prompts"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "mirror",
+   "aliases": [],
+   "description": "Rematerialize registered harness files from one on-disk harness (or plugin/AGENTS.md fallback)",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--dry-run",
+     "description": "Show what would be written without writing files"
+    },
+    {
+     "flags": "--from <slug>",
+     "description": "On-disk harness to copy from (same as --force-shift-reference)"
+    },
+    {
+     "flags": "--force-shift-reference <slug>",
+     "description": "Deprecated alias of --from"
+    },
+    {
+     "flags": "--reference <strategy>",
+     "description": "Reference source: disk, plugin, agents, or auto (main is a deprecated alias of disk)"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "history",
+   "aliases": [],
+   "description": "List configuration snapshots for a project",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    },
+    {
+     "flags": "--show-id",
+     "description": "Show snapshot IDs in human-readable tables"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "revert",
+   "aliases": [],
+   "description": "Revert a project or global apply snapshot",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--dry-run",
+     "description": "Show what would be restored without writing"
+    },
+    {
+     "flags": "--force-remove",
+     "description": "Remove files even when they were changed or not made by HarnessTap"
+    },
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "status",
+   "aliases": [],
+   "description": "Show current project status and drift summary",
+   "hidden": false,
+   "options": [
+    {
+     "flags": "--format <mode>",
+     "description": "Output format: human or json"
+    },
+    {
+     "flags": "--check",
+     "description": "Exit with code 1 when snapshot or lock drift exists"
+    }
+   ],
+   "commands": []
+  },
+  {
+   "name": "resource",
+   "aliases": [
+    "r"
+   ],
+   "description": "Manage resources (individual pieces of AI configuration like agents, skills, or instructions)",
+   "hidden": false,
+   "options": [],
+   "commands": [
+    {
+     "name": "list",
+     "aliases": [
+      "ls"
+     ],
+     "description": "List imported resources, optionally filtered by type or search",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-s, --search <query>",
+       "description": "Search by name or description (skips interactive filter)"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--show-id",
+       "description": "Show IDs in human-readable tables"
+      },
+      {
+       "flags": "--all",
+       "description": "Show all resources per type (default: first 10 per type)"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "show",
+     "aliases": [],
+     "description": "Show a resource by name, selector, or ULID",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      },
+      {
+       "flags": "--show-id",
+       "description": "Show IDs in list-oriented human tables"
+      },
+      {
+       "flags": "--all-fields",
+       "description": "Show all resource metadata fields"
+      },
+      {
+       "flags": "--full",
+       "description": "Show the full resource body instead of a truncated preview"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "sync",
+     "aliases": [],
+     "description": "Sync plugin resources and marketplace-linked definitions from install trees",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--overwrite",
+       "description": "Overwrite cached definitions when install tree differs"
+      },
+      {
+       "flags": "--on-conflict <policy>",
+       "description": "What to do when it already exists: replace, skip, prompt or cancel. overwrite, ignore and fail are aliases"
+      },
+      {
+       "flags": "--force",
+       "description": "Sync pinned resources"
+      },
+      {
+       "flags": "--dry-run",
+       "description": "Report linked resources without writing changes"
+      },
+      {
+       "flags": "--check",
+       "description": "Exit 1 when any linked resource is stale"
+      },
+      {
+       "flags": "--force-remove",
+       "description": "Back up and replace files in a host plugin cache folder that HarnessTap did not write"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "delete",
+     "aliases": [],
+     "description": "Delete a resource from the library",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "-s, --search <query>",
+       "description": "Filter resources in the delete wizard"
+      },
+      {
+       "flags": "--interactive",
+       "description": "Prompt instead of relying on explicit flags"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "scope",
+     "aliases": [],
+     "description": "Add harnesses to a resource's scope",
+     "hidden": false,
+     "options": [
+      {
+       "flags": "--add <harnesses>",
+       "description": "Comma-separated harness ids to add to this resource's scope"
+      },
+      {
+       "flags": "--format <mode>",
+       "description": "Output format: human or json"
+      }
+     ],
+     "commands": []
+    },
+    {
+     "name": "directories",
+     "aliases": [],
+     "description": "Manage directories scanned into the resource library",
+     "hidden": false,
+     "options": [],
+     "commands": [
+      {
+       "name": "list",
+       "aliases": [
+        "ls"
+       ],
+       "description": "List directories tracked for resource import",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "add",
+       "aliases": [],
+       "description": "Track a directory and import resources (skip existing)",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "remove",
+       "aliases": [
+        "rm"
+       ],
+       "description": "Stop tracking a directory (library resources stay)",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      },
+      {
+       "name": "rescan",
+       "aliases": [],
+       "description": "Re-scan home defaults and every tracked directory",
+       "hidden": false,
+       "options": [
+        {
+         "flags": "--format <mode>",
+         "description": "Output format: human or json"
+        }
+       ],
+       "commands": []
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

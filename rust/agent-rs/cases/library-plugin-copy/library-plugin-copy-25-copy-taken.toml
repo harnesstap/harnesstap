@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/library/plugins/work/duplicate"
+body = '{"name": "dep", "mode": "copy"}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 409
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

@@ -10,6 +10,7 @@ pub mod actions;
 pub mod apply_resolve;
 pub mod apply_summary;
 pub mod catalog;
+mod catalog_config;
 pub mod commander;
 pub mod host_plugin_view_policy;
 mod mcp_registry;
@@ -39,12 +40,21 @@ pub trait Host {
     fn var(&self, name: &str) -> Option<String>;
     fn stdout_is_tty(&self) -> bool;
     fn stderr_is_tty(&self) -> bool;
+    /// `process.stdout.columns` on a TTY. `None` when it is not known: an action's output, which
+    /// may fit the terminal, then goes to the original.
+    fn stdout_columns(&self) -> Option<u32> {
+        None
+    }
     /// `process.stdin.isTTY`. Defaults to a TTY, where actions that would prompt hand back.
     fn stdin_is_tty(&self) -> bool {
         true
     }
     /// `process.cwd()`; `None` sends actions that resolve paths to the original.
     fn cwd(&self) -> Option<String> {
+        None
+    }
+    /// `process.ppid`; `None` sends actions that need it to the original.
+    fn parent_id(&self) -> Option<u32> {
         None
     }
     /// Opens the database (creating and migrating it like `getDb` + `initializeSchema`) and
@@ -70,6 +80,8 @@ pub enum Outcome {
         stdout: String,
         stderr: String,
         code: u8,
+        /// The writes in order, as (to stderr, bytes): a terminal shows both streams.
+        order: Vec<(bool, usize)>,
     },
 }
 
@@ -132,6 +144,15 @@ fn fail(message: &str, hint: &str) -> Outcome {
 }
 
 const ROOT_VERSION_FLAGS: &[&str] = &["-V", "--version", "--harnesstap-version"];
+/// The actions that read verbose themselves and hand back the errors it prints a stack for.
+/// `__complete` has no error to print.
+const VERBOSE_ACTIONS: [&[&str]; 4] = [
+    &["__complete"],
+    &["pack"],
+    &["plugin", "validate"],
+    &["plugin", "validate-package"],
+];
+
 const ROOT_PASSTHROUGH_FLAGS: &[&str] = &["-v", "--verbose", "--no-color", "--no-interactive"];
 
 /// `isRootVersionRequest` (`src/cli/root-flags.ts`).
@@ -222,19 +243,22 @@ fn themed_output_is_plain(host: &dyn Host, args: &[String]) -> bool {
         && (!host.stdout_is_tty() || host.var("TERM").as_deref() == Some("dumb"))
 }
 
-/// The theme an action's `ui` lines are styled with: chalk's stdout level and `NO_COLOR`, and
-/// `disableColor()` from the `preAction` hook when commander parsed `--no-color`. `None` when
-/// that colors on a terminal (not recorded yet) or on Windows (chalk reads `os.release()`), or
-/// when it is plain but `themed_output_is_plain` cannot tell (not recorded either).
+/// The theme an action's `ui` lines are styled with: chalk's stdout level, `NO_COLOR` and the
+/// terminal's width, and `disableColor()` from the `preAction` hook when commander parsed
+/// `--no-color`. `None` when that colors on Windows (chalk reads `os.release()`), on a terminal
+/// of unknown width, or when it is plain but `themed_output_is_plain` cannot tell (not recorded).
 fn action_theme(host: &dyn Host, args: &[String], call: &commander::ActionCall) -> Option<Theme> {
     let release = cfg!(windows).then_some("0");
     let tty = host.stdout_is_tty();
     let mut theme = Theme::detect(&|n| host.var(n), args, tty, release);
+    if tty {
+        theme.columns = Some(host.stdout_columns()?);
+    }
     if call.opts_with_globals().get("color") == Some(&serde_json::Value::Bool(false)) {
         theme.disable_color();
     }
     let answered = if theme.color_enabled() {
-        !(tty || cfg!(windows))
+        !cfg!(windows)
     } else {
         themed_output_is_plain(host, args)
     };
@@ -393,6 +417,23 @@ pub(crate) fn package_version() -> String {
 /// Runs the front end over `args` (argv without the program). `program` is argv\[0\],
 /// `version` the baked `PACKAGE_VERSION`.
 pub fn run(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
+    match run_or_hand_back(host, program, args, version) {
+        Outcome::Original if completes_for_bash(args) => answer_out(String::new()),
+        outcome => outcome,
+    }
+}
+
+/// Whether these are the arguments of `__complete` for a shell other than zsh and fish. It is
+/// never handed back: it gets no candidate instead (ADR-025).
+pub fn completes_for_bash(args: &[String]) -> bool {
+    let Some(at) = first_positional_index(args).filter(|&i| args[i] == "__complete") else {
+        return false;
+    };
+    let shell = args[at + 1..].iter().find(|a| !a.starts_with('-'));
+    !shell.is_some_and(|s| s == "zsh" || s == "fish")
+}
+
+fn run_or_hand_back(host: &mut dyn Host, program: &str, args: &[String], version: &str) -> Outcome {
     PACKAGE_VERSION.with(|v| *v.borrow_mut() = version.to_owned());
     // src/bin.ts
     if is_root_version_request(args) || node_warns_about_color(host) {
@@ -462,27 +503,89 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
     // ensureCommandsForArgv
     let positionals = positional_tokens(args);
     let first = positionals.first().copied();
-    if first == Some("__complete")
-        || (first == Some("init") && positionals.get(1) == Some(&"completion"))
-    {
+    let root = data.root_with(first.and_then(|f| data.catalog_loader(f)));
+    settle(
+        host,
+        &root,
+        commander::parse(&root, args),
+        args,
+        name,
+        version,
+    )
+}
+
+/// `registerDeprecatedLayerAlias`: the warning, then the program parses `plugin` followed by
+/// what comes after `layer` in argv, which the errors and the theme still read as typed.
+fn layer_alias(
+    host: &mut dyn Host,
+    root: &Node,
+    theme: Option<Theme>,
+    args: &[String],
+    name: &str,
+    version: &str,
+) -> Outcome {
+    let Some(theme) = theme else {
+        return Outcome::Original;
+    };
+    let Some(at) = args.iter().position(|a| a == "layer") else {
+        return Outcome::Original;
+    };
+    // Whether a root option typed before the alias outlives the second parse is not recorded.
+    if at > 0 {
         return Outcome::Original;
     }
-    let root = data.root_with(first.and_then(|f| data.catalog_loader(f)));
+    let mut rest = vec!["plugin".to_string()];
+    rest.extend_from_slice(&args[at + 1..]);
+    let warning = ui_rs::render_warn(
+        &theme,
+        "ht layer is now ht plugin. The old spelling works for one release.",
+        None,
+    );
+    let mut outcome = settle(
+        host,
+        root,
+        commander::parse(root, &rest),
+        args,
+        name,
+        version,
+    );
+    match &mut outcome {
+        Outcome::Original => {}
+        Outcome::Answer { stdout, .. } => stdout.insert_str(0, &format!("{warning}\n")),
+        Outcome::Acted { stdout, order, .. } => {
+            stdout.insert_str(0, &format!("{warning}\n"));
+            order.insert(0, (false, warning.len() + 1));
+        }
+    }
+    outcome
+}
 
-    match commander::parse(&root, args) {
+/// What a parse stopped on, answered. `args` is argv as typed.
+fn settle(
+    host: &mut dyn Host,
+    root: &Node,
+    stop: Stop,
+    args: &[String],
+    name: &str,
+    version: &str,
+) -> Outcome {
+    match stop {
         Stop::Unsupported | Stop::Completed => Outcome::Original,
         Stop::Action {
             call,
             group_help: false,
         } => {
-            // `pack` catches its own errors and reads verbose itself (it lists the files).
-            if call.path != ["pack"] && args.iter().any(|a| a == "-v" || a == "--verbose") {
+            let reads_verbose = VERBOSE_ACTIONS.iter().any(|path| call.path == *path);
+            if !reads_verbose && args.iter().any(|a| a == "-v" || a == "--verbose") {
                 return Outcome::Original;
             }
             // Whether output is printed by the Rust answer: themed output only when it
             // would be plain. The update notice now runs after a Rust action
             // (`Outcome::Acted`), so the exit code no longer decides it.
             let theme = action_theme(host, args, &call);
+            if call.path == ["layer"] {
+                return layer_alias(host, root, theme, args, name, version);
+            }
             actions::set_theme(theme);
             let plain = theme.is_some_and(|t| !t.color_enabled());
             let shown = move |_code: u8, themed: bool| !themed || plain;
@@ -492,10 +595,13 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             if !shown(printed.code, printed.themed) {
                 return Outcome::Original;
             }
+            let code = printed.code;
+            let (order, stdout, stderr) = printed.into_parts();
             Outcome::Acted {
-                stdout: printed.stdout,
-                stderr: printed.stderr,
-                code: printed.code,
+                stdout,
+                stderr,
+                code,
+                order,
             }
         }
         Stop::Action {
@@ -504,11 +610,12 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
         } => {
             let has_colors = commander_has_colors(host, host.stdout_is_tty());
             let Some(stdout) = help_theme(host, args).and_then(|theme| {
-                commander_help(&theme, &root, &call.path, has_colors, name, version)
+                commander_help(&theme, root, &call.path, has_colors, name, version)
             }) else {
                 return Outcome::Original;
             };
             Outcome::Acted {
+                order: vec![(false, stdout.len())],
                 stdout,
                 stderr: String::new(),
                 code: 0,
@@ -522,7 +629,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             };
             let has_colors = commander_has_colors(host, tty);
             let Some(help) = help_theme(host, args)
-                .and_then(|theme| commander_help(&theme, &root, &path, has_colors, name, version))
+                .and_then(|theme| commander_help(&theme, root, &path, has_colors, name, version))
             else {
                 return Outcome::Original;
             };
@@ -546,7 +653,7 @@ fn after_prologue(host: &mut dyn Host, args: &[String], name: &str, version: &st
             } else {
                 message
             };
-            let path = context_command_path(&root, args);
+            let path = context_command_path(root, args);
             let hint = if path.is_empty() {
                 "Run ht --help to see the options.".to_string()
             } else {

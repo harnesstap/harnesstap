@@ -240,7 +240,11 @@ fn package_row(mctx: &models_rs::Ctx, plugin: plugin_model_rs::Plugin) -> Option
 }
 
 /// `pluginFormatLabelForName`: the latest imported snapshot's kind, else by origin.
-fn plugin_format_label_for_name(mctx: &models_rs::Ctx, name: &str, origin: &str) -> Option<String> {
+pub(crate) fn plugin_format_label_for_name(
+    mctx: &models_rs::Ctx,
+    name: &str,
+    origin: &str,
+) -> Option<String> {
     let kind = models_rs::imported_snapshot::get_latest_imported_snapshot(mctx, name)
         .ok()?
         .map(

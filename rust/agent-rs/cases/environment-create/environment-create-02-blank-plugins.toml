@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/environments"
+body = '{"name": "blank-plugins", "mode": "from-plugin", "plugins": [" ", 3]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 400
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

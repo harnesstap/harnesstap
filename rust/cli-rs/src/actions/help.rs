@@ -37,6 +37,11 @@ fn scenarios() -> &'static [Scenario] {
     })
 }
 
+/// `listScenarioIds`.
+pub(super) fn scenario_ids() -> impl Iterator<Item = u32> {
+    scenarios().iter().map(|scenario| scenario.id)
+}
+
 /// `plainTerminalText` (`src/copy/cli.ts`): markdown links to `label (url)` or `label`.
 fn plain_terminal_text(value: &str) -> String {
     static LINK: OnceLock<Regex> = OnceLock::new();
@@ -194,8 +199,8 @@ pub(super) fn help(call: &ActionCall, theme: &Theme) -> Printed {
         "Run ht help scenario <id> for a scenario playbook.",
     ));
     Printed {
-        stdout: out,
-        stderr: String::new(),
+        stdout: out.into(),
+        stderr: Default::default(),
         code: 0,
         themed: false,
     }
@@ -250,8 +255,8 @@ pub(super) fn scenario(call: &ActionCall) -> Printed {
                 crate::ensure_error_prefix(&message)
             );
             return Printed {
-                stdout: String::new(),
-                stderr,
+                stdout: Default::default(),
+                stderr: stderr.into(),
                 code: 1,
                 themed: false,
             };

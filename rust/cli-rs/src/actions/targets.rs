@@ -82,7 +82,7 @@ pub(super) fn targets(call: &ActionCall, host: &dyn Host, shown: Shown) -> Optio
         }
     };
     let human = matches!(format, Format::Human);
-    if (human && host.stdout_is_tty()) || !shown(0, human && uncolored()) {
+    if !shown(0, human && uncolored()) {
         return None;
     }
 

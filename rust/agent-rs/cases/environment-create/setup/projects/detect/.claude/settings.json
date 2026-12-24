@@ -1,0 +1,1 @@
+{"env": {"SCANNED": "from detect", "BASE_KEY": "b", "MCP_URL": "http://localhost"}, "permissions": {"allow": ["Bash(ls:*)"]}}

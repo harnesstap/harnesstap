@@ -5,7 +5,7 @@
 //!
 //! The plugin services the model and each other call live here as modules
 //! (they call each other in a cycle): [`composition`], [`dependency`],
-//! [`extends`], [`fork`], [`versioning`], [`resolve`], [`origin`] and [`claude_pins`].
+//! [`edit`], [`extends`], [`fork`], [`versioning`], [`resolve`], [`origin`] and [`claude_pins`].
 //! What reaches past the database goes through traits:
 //! [`composition::CompositionHost`] (marketplace catalog, pin cache, resource
 //! sync) and [`claude_pins::ClaudeHost`] (Claude's own files).
@@ -22,15 +22,20 @@ pub mod claude_pins;
 pub mod cloud_error;
 pub mod composition;
 pub mod dependency;
+pub mod edit;
 pub mod extends;
 pub mod fork;
 pub mod git_constraint;
+pub mod graph;
 pub mod name;
+pub mod order_migration;
 pub mod origin;
+pub mod origin_check;
 pub mod origin_locator;
 pub mod profile;
 pub mod resolve;
 pub mod upstream;
+pub mod upstream_check;
 pub mod versioning;
 
 pub use models_rs::resource::AttachedResource;
@@ -1142,7 +1147,7 @@ pub fn set_plugin_resource_order<S: AsRef<str>>(
 }
 
 /// `db.transaction(fn)()`: a savepoint, so it nests like better-sqlite3's.
-pub(crate) fn transaction<T>(ctx: &Ctx, f: impl FnOnce() -> Result<T>) -> Result<T> {
+pub fn transaction<T>(ctx: &Ctx, f: impl FnOnce() -> Result<T>) -> Result<T> {
     ctx.db.exec("SAVEPOINT ht_tx")?;
     match f() {
         Ok(v) => {
@@ -1420,6 +1425,30 @@ pub fn read_plugin_opaque_extensions(ctx: &Ctx, plugin_id: &str) -> Result<Map<S
         Value::Object(o) => o,
         _ => Map::new(),
     })
+}
+
+/// `readOpaqueFiles` (`src/services/agent-plugins/opaque.ts`): path, encoding, content.
+pub fn read_opaque_files(ctx: &Ctx, plugin_id: &str) -> Result<Vec<(String, String, String)>> {
+    let mut stmt = ctx
+        .db
+        .conn
+        .prepare(
+            "SELECT relative_path, encoding, content FROM plugin_opaque_files WHERE plugin_id = ? ORDER BY relative_path",
+        )
+        .map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map([plugin_id], |row| {
+            let encoding: String = row.get(1)?;
+            let encoding = if encoding == "base64" {
+                "base64"
+            } else {
+                "utf8"
+            };
+            Ok((row.get(0)?, encoding.to_owned(), row.get(2)?))
+        })
+        .map_err(|e| e.to_string())?;
+    rows.collect::<std::result::Result<_, _>>()
+        .map_err(|e| e.to_string())
 }
 
 /// `resolveApName`: the stored override, or a slug of the local name.

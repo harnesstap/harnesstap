@@ -387,9 +387,7 @@ pub(super) fn apply_local(
     opts: &Opts,
 ) -> Option<Printed> {
     let host = ctx.host;
-    let json = matches!(opts.format, Format::Json);
-    // A TTY or the wizard (prompts, spinners) go to the original.
-    if super::resource::wizard(ctx, json) || host.stdout_is_tty() {
+    if !ctx.draws_progress() {
         return None;
     }
     // `trackPluginApplied` reports the apply when telemetry is on.
@@ -509,6 +507,9 @@ fn run(
         .map(|h| h.iter().map(|(p, _)| p.clone()).collect())
         .unwrap_or_default();
     let first = selectors.first()?.as_str();
+    let resolving = format!("Resolving {}...", selectors.join(" + "));
+    let progress = out.progress(ctx, &resolving);
+    out.stop(progress);
     let locked: Option<std::collections::HashMap<String, String>> = existing
         .filter(|l| lock_is_usable(l, first))
         .map(|l| locked_versions_from(l).into_iter().collect());
@@ -536,6 +537,8 @@ fn run(
     }
     let bundle = match resolve_apply_plugins(mctx, roots, locked.as_ref()) {
         Ok(bundle) => bundle,
+        // `offerConstraintRecovery` and `offerConflictScaffold` ask what to do.
+        Err(_) if super::resource::wizard(ctx, json) => return None,
         Err(e) => return reported(out, e),
     };
     for id in &bundle.configured_plugin_ids {
@@ -698,6 +701,8 @@ fn run(
         .and_then(|l| l.deployed_file_hashes.as_ref())
         .map(|h| skill_placements_from_paths(h.iter().map(|(p, _)| p.as_str())));
     let environment_value = environment.to_value();
+    let progress = out.progress(ctx, "Generating harness files...");
+    out.stop(progress);
     let generated = generate_files(
         mctx,
         &resources,
@@ -885,9 +890,10 @@ fn run(
         return Some(out);
     }
 
+    let mut prompts = false;
     let policy = match resolve_apply_conflict_policy(
         opts.on_conflict,
-        // Answered runs are off a terminal, which alone decides the default.
+        // `opts.noInteractive`, which commander never sets: `--no-interactive` is `interactive`.
         false,
         &env,
         host.stdin_is_tty(),
@@ -896,6 +902,11 @@ fn run(
         Ok("replace") => ConflictPolicy::Replace,
         Ok("skip") => ConflictPolicy::Skip,
         Ok("cancel") => ConflictPolicy::Cancel,
+        // Asks about a conflict only: planned as a cancel, which hands back.
+        Ok("prompt") => {
+            prompts = true;
+            ConflictPolicy::Cancel
+        }
         _ => return None,
     };
     let mut plan_options = MaterializeOptions {
@@ -904,6 +915,9 @@ fn run(
     };
     let plan =
         plan_materialization_across_harnesses(mctx, &generated, root, &mut plan_options).ok()?;
+    if plan.cancelled && prompts {
+        return None;
+    }
     if plan.cancelled {
         let paths: Vec<String> = plan.conflicts.iter().map(|c| c.path.clone()).collect();
         return Some(failed(
@@ -928,15 +942,20 @@ fn run(
         .iter()
         .map(|r| r.files.iter().map(owned_file).collect::<Option<_>>())
         .collect::<Option<_>>()?;
-    let mut stderr_lines = plan_options.stderr;
+    out.stderr
+        .push_str(&materialize_stderr(&plan_options.stderr));
     let written = (|| -> Result<Written, String> {
         let mut written_total = 0;
         let mut platform_rows = Vec::new();
         for (result, owned) in generated.iter().zip(owned) {
+            let progress = out.progress(ctx, &format!("Applying {}", result.platform_id));
             let mut options = MaterializeOptions::default();
             let materialized =
                 materialize_files(mctx, &result.files, root, &mut options, Some(plan.clone()));
-            stderr_lines.extend(options.stderr);
+            for line in &options.stderr {
+                out.warn_above(&progress, line);
+            }
+            out.stop(progress);
             let materialized = materialized?;
             persist_written_materializations(
                 mctx,
@@ -1004,7 +1023,6 @@ fn run(
             snapshot_id,
         })
     })();
-    out.stderr.push_str(&materialize_stderr(&stderr_lines));
     let Written {
         total: written_total,
         platform_rows,

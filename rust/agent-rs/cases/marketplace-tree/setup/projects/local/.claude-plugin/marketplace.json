@@ -1,0 +1,39 @@
+{
+ "plugins": [
+  {
+   "name": "one",
+   "source": "./one"
+  },
+  {
+   "name": "esc",
+   "source": "./a/../one"
+  },
+  {
+   "name": "escobj",
+   "source": {
+    "path": "../one"
+   }
+  },
+  {
+   "name": "escpath",
+   "path": "x\\..\\one"
+  },
+  {
+   "name": "far",
+   "source": {
+    "source": "github",
+    "repo": "o/far"
+   }
+  },
+  {
+   "path": "one"
+  },
+  {
+   "name": "missing",
+   "source": "./missing"
+  },
+  {
+   "name": "."
+  }
+ ]
+}

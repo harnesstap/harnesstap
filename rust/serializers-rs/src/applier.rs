@@ -8,10 +8,8 @@
 //! - managed entry records the database cannot read (the original reads none there, but a
 //!   rusqlite type error may also be a row it reads);
 //! - native agent plugins turned on for Codex or Copilot CLI (`native-agent-plugins.ts`);
-//! - a Claude Code or Cursor global resource that may be bundled in an installed host plugin
-//!   (`hostPluginPinIsInstalled` reads host plugin installs, not ported);
-//! - an MCP server whose plugin package is installed (`installedPackageForResource`, which
-//!   rewrites its paths and creates the plugin's data folder), or, with no `cwd` option, may be;
+//! - what `installed_packages` holds, among them an MCP server of an installed plugin whose data
+//!   folder is still to be made;
 //!
 //! A hook or MCP server whose metadata is `null` and an MCP `command` that is not a string
 //! throw the original's `TypeError`.
@@ -20,6 +18,9 @@ use crate::HELD_PREFIX;
 use crate::base::{SerializeOptions, SerializerTarget};
 use crate::claude_plugin_extensions::apply_claude_plugin_extensions;
 use crate::environment_cascade::merge_resolved_environment_into_resources;
+use crate::installed_packages::{
+    HostInstalls, existing_plugin_data_dir, installed_package_for_resource, resolve_mcp_metadata,
+};
 use crate::js::JsResult;
 use crate::platform_serializers::{ResourcePaths, get_platform_serializer};
 use crate::shared_emit_paths::{
@@ -31,7 +32,7 @@ use fs_layer_rs::capture::SerializedFile;
 use fs_layer_rs::materialization_ownership::{OwnedFile, attach_resource_ownership};
 use harness_scope_rs::port::resource_applies_to_harness;
 use host_plugins_rs::claude_prune::prune_leaving_claude_registrations;
-use models_rs::resource::{ResolveMode, Resource, get_resource};
+use models_rs::resource::Resource;
 use models_rs::resource_materialization::managed_entry_records_at;
 use models_rs::{Ctx, js_trim};
 use serde_json::{Map, Value, json};
@@ -74,9 +75,8 @@ pub struct GenerateFilesOptions<'a> {
     pub previous_managed_placements: Option<&'a HashMap<String, Vec<String>>>,
     pub pin_skill_emits: Option<bool>,
     pub replaces_harnesstap_registrations: Option<bool>,
-    /// `process.cwd()`, which turns on the ported `installedPackageForResource` lookup (it
-    /// resolves relative paths against it). `None` holds every MCP server a plugin links or
-    /// whose library row has an origin.
+    /// `process.cwd()`, which `installedPackageForResource` resolves relative paths against.
+    /// `None` holds an MCP server whose plugin or library row has a relative origin.
     pub cwd: Option<&'a str>,
 }
 
@@ -115,9 +115,9 @@ fn metadata_object<'v>(resource: &'v Value, property: &str) -> JsResult<&'v Valu
     )))
 }
 
-/// `omitHostPluginBundledSkills(resources, platformId, homeRoot, target)`, up to the check of
-/// installed host plugins, which is held.
+/// `omitHostPluginBundledSkills(resources, platformId, homeRoot, target)`.
 fn omit_host_plugin_bundled_skills(
+    installs: &HostInstalls,
     resources: Vec<Value>,
     platform_id: &str,
     target: SerializerTarget,
@@ -146,7 +146,7 @@ fn omit_host_plugin_bundled_skills(
     }
     let mut kept = Vec::with_capacity(resources.len());
     for r in resources {
-        if !is_bundled(&r, &pins, &pin_names, platform_id)? {
+        if !is_bundled(installs, &r, &pins, &pin_names, platform_id)? {
             kept.push(r);
         }
     }
@@ -155,6 +155,7 @@ fn omit_host_plugin_bundled_skills(
 
 /// `isHostPluginBundledMaterial`.
 fn is_bundled(
+    installs: &HostInstalls,
     r: &Value,
     pins: &HashSet<String>,
     pin_names: &HashSet<String>,
@@ -191,9 +192,7 @@ fn is_bundled(
         return Ok(origin_kind == "marketplace_link" || origin_kind == "local_snapshot");
     }
     if origin_kind == "marketplace_link" && origin_ref.contains('@') {
-        return Err(held(format!(
-            "would check whether the host plugin {origin_ref} is installed for {platform_id}"
-        )));
+        return installs.loads_plugin(origin_ref, platform_id == "cursor");
     }
     Ok(false)
 }
@@ -243,154 +242,39 @@ fn mcp_command_matches_platform(metadata: &Value) -> JsResult<bool> {
     })
 }
 
-/// `resolveInstalledMcpResources(resources)`: drops servers for the other platform; a server
-/// whose plugin package may be installed is held (`installedPackageForResource`).
+/// `resolveInstalledMcpResources(resources)`: drops servers for the other platform and points
+/// those of an installed plugin at its folder. The second list is the warnings.
 fn resolve_installed_mcp_resources(
     ctx: &Ctx,
     resources: Vec<Value>,
     cwd: Option<&str>,
-) -> JsResult<Vec<Value>> {
+) -> JsResult<(Vec<Value>, Vec<String>)> {
     let mut out = Vec::with_capacity(resources.len());
-    for r in resources {
+    let mut warnings = Vec::new();
+    let mut warned: HashSet<String> = HashSet::new();
+    for mut r in resources {
         if text(&r, "type") != "mcp_server" {
             out.push(r);
             continue;
         }
-        if !mcp_command_matches_platform(metadata_object(&r, "command")?)? {
+        let metadata = metadata_object(&r, "command")?;
+        if !mcp_command_matches_platform(metadata)? {
             continue;
         }
-        let id = text(&r, "id");
-        if !id.is_empty() && may_have_installed_package(ctx, id, cwd)? {
-            return Err(held(format!(
-                "MCP server {} may come from an installed plugin package",
-                text(&r, "name")
-            )));
+        if let Some(package) = installed_package_for_resource(ctx, text(&r, "id"), cwd)? {
+            let (data_dir, warning) = existing_plugin_data_dir(ctx, &package.name)?;
+            if let Some(warning) = warning
+                && warned.insert(package.name)
+            {
+                warnings.push(warning);
+            }
+            // Only a relative package path needs `cwd`, and none is found without one.
+            let absolute = db_rs::paths::posix_resolve(cwd.unwrap_or("/"), &package.path);
+            r["metadata"] = resolve_mcp_metadata(metadata, &package.path, &absolute, &data_dir)?;
         }
         out.push(r);
     }
-    Ok(out)
-}
-
-/// Whether `installedPackageForResource(id)` could find a package: `false` only where the lookup
-/// is ported and finds none. Plugins linking the resource: a recorded install (rows in
-/// `plugin_install_files`), an origin locator other than a catalog one, a path origin locator
-/// holding a plugin or an install root for the plugin's name. Then the resource's own origin: a
-/// path holding a plugin or an install root.
-fn may_have_installed_package(ctx: &Ctx, id: &str, cwd: Option<&str>) -> JsResult<bool> {
-    let Some(cwd) = cwd else {
-        return may_be_linked_or_from_origin(ctx, id);
-    };
-    let lookup = |e: String| held(format!("plugin lookup failed ({e})"));
-    let mut statement = ctx
-        .db
-        .conn
-        .prepare("SELECT p.id FROM plugins p JOIN plugin_resources pr ON pr.plugin_id = p.id WHERE pr.resource_id = ?")
-        .map_err(|e| lookup(e.to_string()))?;
-    let plugin_ids = statement
-        .query_map([id], |row| row.get::<_, String>(0))
-        .and_then(Iterator::collect::<Result<Vec<_>, _>>)
-        .map_err(|e| lookup(e.to_string()))?;
-    let home_root = plugin_model_rs::claude_pins::resolve_home_root(ctx.env);
-    for plugin_id in plugin_ids {
-        let Some(plugin) = plugin_model_rs::get_plugin_by_id(ctx, &plugin_id).map_err(lookup)?
-        else {
-            continue;
-        };
-        let recorded: bool = ctx
-            .db
-            .conn
-            .query_row(
-                "SELECT EXISTS (SELECT 1 FROM plugin_install_files WHERE plugin_name = ? AND plugin_version = ?)",
-                [&plugin.name, &plugin.version],
-                |row| row.get(0),
-            )
-            .map_err(|e| lookup(e.to_string()))?;
-        if recorded {
-            return Ok(true);
-        }
-        match plugin_model_rs::origin_locator::recover_origin_locator(ctx, &plugin)
-            .map_err(lookup)?
-        {
-            Some(plugin_model_rs::origin_locator::OriginLocator::Catalog { .. }) => continue,
-            Some(_) => return Ok(true),
-            None => {}
-        }
-        if path_install_root(plugin.origin_locator.as_deref().unwrap_or(""), cwd)?
-            || install_root(ctx, &plugin.name, &home_root, cwd)?
-        {
-            return Ok(true);
-        }
-    }
-    let origin = resource_origin(ctx, id)?;
-    if origin.is_empty() {
-        return Ok(false);
-    }
-    Ok(path_install_root(&origin, cwd)? || install_root(ctx, &origin, &home_root, cwd)?)
-}
-
-fn resource_origin(ctx: &Ctx, id: &str) -> JsResult<String> {
-    match get_resource(ctx, id, ResolveMode::default()) {
-        Ok(found) => Ok(found.map(|r| r.origin_ref).unwrap_or_default()),
-        Err(e) => Err(held(format!("resource lookup failed ({e})"))),
-    }
-}
-
-/// With no `cwd`: whether a plugin links the resource or its library row has an origin.
-fn may_be_linked_or_from_origin(ctx: &Ctx, id: &str) -> JsResult<bool> {
-    let linked: bool = ctx
-        .db
-        .conn
-        .query_row(
-            "SELECT EXISTS (SELECT 1 FROM plugins p JOIN plugin_resources pr ON pr.plugin_id = p.id WHERE pr.resource_id = ?)",
-            [id],
-            |row| row.get(0),
-        )
-        .map_err(|e| held(format!("plugin lookup failed ({e})")))?;
-    Ok(linked || !resource_origin(ctx, id)?.is_empty())
-}
-
-/// Whether `pathInstallRoot(value)` finds a plugin: a trimmed absolute path, or a relative one
-/// against `cwd`, that holds one. A Windows drive path and a relative one with a `.` or `..`
-/// past its leading ones are held.
-fn path_install_root(value: &str, cwd: &str) -> JsResult<bool> {
-    let trimmed = js_trim(value);
-    let relative = trimmed.starts_with("./") || trimmed.starts_with("../");
-    let bytes = trimmed.as_bytes();
-    if bytes.len() >= 3
-        && bytes[0].is_ascii_alphabetic()
-        && bytes[1] == b':'
-        && matches!(bytes[2], b'/' | b'\\')
-    {
-        return Err(held(format!("would resolve the install path {trimmed}")));
-    }
-    if !trimmed.starts_with('/') && !relative {
-        return Ok(false);
-    }
-    // The original tries `isPluginInstallRoot(trimmed)` against the process folder before
-    // `resolve(trimmed)`. They differ only where the file system and `resolve` read a `.` or
-    // `..` past the leading ones differently (a link before `..`): held.
-    if relative
-        && trimmed
-            .split('/')
-            .skip_while(|s| matches!(*s, "." | ".."))
-            .any(|s| matches!(s, "." | ".."))
-    {
-        return Err(held(format!("would resolve the install path {trimmed}")));
-    }
-    let path = if relative {
-        db_rs::paths::posix_resolve(cwd, trimmed)
-    } else {
-        trimmed.to_owned()
-    };
-    host_plugins_rs::install_root::is_plugin_install_root(&path)
-        .map_err(|e| held(format!("install root check failed ({e})")))
-}
-
-/// Whether `resolveInstallRoot(originRef, homeRoot)` finds an install root.
-fn install_root(ctx: &Ctx, origin_ref: &str, home_root: &str, cwd: &str) -> JsResult<bool> {
-    host_plugins_rs::install_root::resolve_install_root(ctx, origin_ref, home_root, cwd)
-        .map(|root| root.is_some())
-        .map_err(|e| held(format!("install root lookup failed ({e})")))
+    Ok((out, warnings))
 }
 
 fn native_agent_plugins_enabled(ctx: &Ctx) -> bool {
@@ -476,6 +360,7 @@ pub fn generate_files(
             .find(|r| text(r, "type") == "skill" && !text(r, "origin_ref").is_empty())
             .map(|r| text(r, "origin_ref"))
     });
+    let installs = HostInstalls::new(ctx);
     let mut results = Vec::with_capacity(platforms.len());
     for pid in platforms {
         let mut applies = Vec::new();
@@ -484,7 +369,7 @@ pub fn generate_files(
                 applies.push(r.clone());
             }
         }
-        let platform_resources = omit_host_plugin_bundled_skills(applies, pid, target)?;
+        let platform_resources = omit_host_plugin_bundled_skills(&installs, applies, pid, target)?;
         let serializer = get_platform_serializer(pid)?;
         let mut warnings: Vec<Value> = Vec::new();
         let skill_names: HashSet<&str> = platform_resources
@@ -524,7 +409,10 @@ pub fn generate_files(
                 warnings.push(warning(pid, "", "mcp-spec-field", message));
             }
         }
-        let emit = resolve_installed_mcp_resources(ctx, emit, options.cwd)?;
+        let (emit, data_dir_warnings) = resolve_installed_mcp_resources(ctx, emit, options.cwd)?;
+        for message in data_dir_warnings {
+            warnings.push(warning(pid, "", "plugin-data-dir", message));
+        }
         // The original passes the records only when there are some; the serializers look a
         // path up in them, so an empty map reads the same.
         let records = managed_entry_records_at(ctx, project_root, pid)
@@ -599,27 +487,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn relative_install_paths_with_inner_dots_hold() {
-        for held in ["./plugins/cache/../p/1.0.0", "../a/./b", "./a/.."] {
-            let got = path_install_root(held, "/nonexistent-ht-cwd");
-            assert!(got.is_err_and(|e| e.starts_with(HELD_PREFIX)), "{held}");
-        }
-        for plain in [
-            "./a/b",
-            "../../a",
-            " ./missing ",
-            "/nonexistent-ht/p",
-            "name@mkt",
-        ] {
-            assert_eq!(
-                path_install_root(plain, "/nonexistent-ht-cwd"),
-                Ok(false),
-                "{plain}"
-            );
-        }
-    }
-
-    #[test]
     fn truthiness_is_javascript_s() {
         for (v, t) in [
             (json!(0), false),
@@ -654,12 +521,41 @@ mod tests {
     fn a_name_pin_bundles_only_snapshots_and_marketplace_links() {
         let pins: HashSet<String> = ["review@local".to_owned()].into();
         let none = HashSet::new();
+        let db = db_rs::connection::Db::from_connection(
+            rusqlite::Connection::open_in_memory().unwrap(),
+            ":memory:",
+        );
+        let ctx = Ctx {
+            db: &db,
+            env: &|_: &str| Some("/nonexistent-ht".to_owned()),
+            clock: &models_rs::SystemClock,
+            ids: &models_rs::UlidIds,
+        };
+        let installs = HostInstalls::new(&ctx);
         let skill = |kind: &str| json!({ "type": "skill", "name": "review", "origin_kind": kind, "origin_ref": "", "metadata": {} });
-        assert!(is_bundled(&skill("marketplace_link"), &pins, &none, "cursor").unwrap());
-        assert!(is_bundled(&skill("local_snapshot"), &pins, &none, "cursor").unwrap());
-        assert!(!is_bundled(&skill("manual"), &pins, &none, "cursor").unwrap());
+        assert!(
+            is_bundled(
+                &installs,
+                &skill("marketplace_link"),
+                &pins,
+                &none,
+                "cursor"
+            )
+            .unwrap()
+        );
+        assert!(is_bundled(&installs, &skill("local_snapshot"), &pins, &none, "cursor").unwrap());
+        assert!(!is_bundled(&installs, &skill("manual"), &pins, &none, "cursor").unwrap());
         let by_name: HashSet<String> = ["review".to_owned()].into();
-        assert!(is_bundled(&skill("local_snapshot"), &by_name, &none, "cursor").unwrap());
-        assert!(!is_bundled(&skill("manual"), &by_name, &none, "claude-code").unwrap());
+        assert!(
+            is_bundled(
+                &installs,
+                &skill("local_snapshot"),
+                &by_name,
+                &none,
+                "cursor"
+            )
+            .unwrap()
+        );
+        assert!(!is_bundled(&installs, &skill("manual"), &by_name, &none, "claude-code").unwrap());
     }
 }

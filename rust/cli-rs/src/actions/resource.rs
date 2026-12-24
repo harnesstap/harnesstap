@@ -95,18 +95,8 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     let json = matches!(format, Format::Json);
     if !json {
-        // shouldUseInteractiveResourceList off a TTY: only HARNESSTAP_FORCE_WIZARD prompts.
-        let ci = host
-            .var("CI")
-            .map(|v| trim(&v).to_lowercase())
-            .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
-        let wizard = search.is_none()
-            && host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
-            && !ci
-            && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
-            && !ctx.args.iter().any(|a| a == "--no-interactive");
-        // A TTY sizes the table to the terminal (and may prompt); colors style it.
-        if wizard || host.stdout_is_tty() || !ctx.answers(uncolored()) {
+        // shouldUseInteractiveResourceList.
+        if (search.is_none() && wizard(ctx, false)) || !ctx.answers(uncolored()) {
             return None;
         }
     }
@@ -144,8 +134,10 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if rows.is_empty() {
         return Some(Printed {
-            stdout: "No resources found.\n  → Run `ht scan` to import some.\n".into(),
-            stderr: String::new(),
+            stdout: "No resources found.\n  → Run `ht scan` to import some.\n"
+                .to_owned()
+                .into(),
+            stderr: Default::default(),
             code: 0,
             themed: false,
         });
@@ -187,8 +179,7 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     Some(out)
 }
 
-/// `shouldUseWizard({ format, missingRequiredArgs: true })`. ponytail: either TTY counts
-/// (the original needs both), so a run that might prompt hands back.
+/// `shouldUseWizard({ format, missingRequiredArgs: true })`: a run that would prompt hands back.
 pub(super) fn wizard(ctx: &Ctx, json: bool) -> bool {
     let host = ctx.host;
     let ci = host
@@ -196,8 +187,7 @@ pub(super) fn wizard(ctx: &Ctx, json: bool) -> bool {
         .map(|v| trim(&v).to_lowercase())
         .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
     (host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
-        || host.stdin_is_tty()
-        || host.stdout_is_tty())
+        || (host.stdin_is_tty() && host.stdout_is_tty()))
         && !ci
         && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
         && !ctx.args.iter().any(|a| a == "--no-interactive")
@@ -616,30 +606,69 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
     (yoe + era * 400 + i64::from(m <= 2), m, d)
 }
 
-/// `Date.now()` and whether the local time zone is UTC.
-pub(super) struct Clock {
+/// `Date.now()` and the local time zone.
+pub(super) struct Clock<'a> {
     now_ms: i64,
     pub(super) utc: bool,
+    /// Tells the local time when the zone is one the C library reads as V8 does.
+    zone: Option<&'a db_rs::connection::Db>,
 }
 
-impl Clock {
-    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock> {
+impl<'a> Clock<'a> {
+    /// The clock with the machine's time zone, read through SQLite's `localtime` (the C
+    /// library's). A `TZ` that is not the name of a zone file here stays unknown: V8 and the C
+    /// library may read it differently.
+    pub(super) fn local(
+        host: &dyn crate::Host,
+        db: &'a db_rs::connection::Db,
+    ) -> Option<Clock<'a>> {
+        let mut clock = Clock::now(host)?;
+        let known = host.var("TZ").is_none_or(|tz| {
+            tz.starts_with(|c: char| c.is_ascii_alphabetic())
+                && !tz.contains("..")
+                && std::path::Path::new("/usr/share/zoneinfo")
+                    .join(&tz)
+                    .is_file()
+        });
+        clock.zone = known.then_some(db);
+        Some(clock)
+    }
+
+    /// `YYYY-MM-DD HH:MM:SS` in the local time zone. `None` for an unknown zone, and for a year
+    /// SQLite maps to another before asking the C library.
+    fn local_time(&self, ms: i64) -> Option<String> {
+        let (year, ..) = civil_from_days(ms.div_euclid(86_400_000));
+        if !(1971..2037).contains(&year) {
+            return None;
+        }
+        self.zone?
+            .conn
+            .query_row(
+                "SELECT strftime('%Y-%m-%d %H:%M:%S', ?1, 'unixepoch', 'localtime')",
+                [ms.div_euclid(1000)],
+                |row| row.get(0),
+            )
+            .ok()
+    }
+
+    pub(super) fn now(host: &dyn crate::Host) -> Option<Clock<'a>> {
         Some(Clock {
+            zone: None,
             now_ms: SystemTime::now()
                 .duration_since(UNIX_EPOCH)
                 .ok()?
                 .as_millis()
                 .try_into()
                 .ok()?,
-            utc: matches!(host.var("TZ").as_deref(), Some("UTC" | "Etc/UTC")),
+            utc: matches!(host.var("TZ").as_deref(), Some("" | "UTC" | "Etc/UTC")),
         })
     }
 
-    /// `formatAbsoluteTime(ms, { includeTime: true })`. `None` outside UTC.
+    /// `formatAbsoluteTime(ms, { includeTime: true })`. `None` in an unknown zone.
     pub(super) fn absolute(&self, ms: i64) -> Option<String> {
         const DAY: i64 = 86_400_000;
         if !self.utc {
-            return None;
+            return self.local_time(ms);
         }
         let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
         let secs = ms.rem_euclid(DAY) / 1000;
@@ -651,8 +680,7 @@ impl Clock {
         ))
     }
 
-    /// `formatRelativeTime`. `None` for an absolute date outside UTC: the original prints
-    /// it in the local time zone, which is not ported.
+    /// `formatRelativeTime`. `None` for an absolute date in an unknown zone.
     pub(super) fn relative(&self, ms: i64) -> Option<String> {
         const MINUTE: i64 = 60_000;
         const HOUR: i64 = 60 * MINUTE;
@@ -671,7 +699,7 @@ impl Clock {
             let (y, m, d) = civil_from_days(ms.div_euclid(DAY));
             format!("{y}-{m:02}-{d:02}")
         } else {
-            return None;
+            self.local_time(ms)?.split(' ').next()?.to_owned()
         })
     }
 }
@@ -822,8 +850,9 @@ mod tests {
         const FORCE: (&str, &str) = ("HARNESSTAP_FORCE_WIZARD", "1");
         assert!(!prompts(&[], (false, false), &[], false));
         assert!(prompts(&[FORCE], (false, false), &[], false));
-        assert!(prompts(&[], (true, false), &[], false));
-        assert!(prompts(&[], (false, true), &[], false));
+        assert!(!prompts(&[], (true, false), &[], false));
+        assert!(!prompts(&[], (false, true), &[], false));
+        assert!(prompts(&[], (true, true), &[], false));
         assert!(!prompts(
             &[("HARNESSTAP_FORCE_WIZARD", "yes")],
             (false, false),
@@ -866,7 +895,11 @@ mod tests {
     #[test]
     fn relative_time_like_format_ts() {
         let at = parse_iso_ms("2026-03-01T12:00:00.000Z").unwrap();
-        let clock = |now_ms, utc| Clock { now_ms, utc };
+        let clock = |now_ms, utc| Clock {
+            now_ms,
+            utc,
+            zone: None,
+        };
         assert_eq!(
             clock(at - 5_000, true).relative(at).unwrap(),
             "1 second ago"

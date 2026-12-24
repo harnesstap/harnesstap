@@ -1,0 +1,1523 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced (none) from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced (none) from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code from claude-code · 6 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code from claude-code · 6 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [],\n  \"files_written\": 0,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\"\n  ],\n  \"files_written\": 6,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced (none) from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced (none) from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code from claude-code · 6 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code from claude-code · 6 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [],\n  \"files_written\": 0,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\"\n  ],\n  \"files_written\": 6,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced gemini-cli, opencode, windsurf, github-copilot from claude-code · 14 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced gemini-cli, opencode, windsurf, github-copilot from claude-code · 14 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, gemini-cli, opencode, windsurf, github-copilot from claude-code · 20 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, gemini-cli, opencode, windsurf, github-copilot from claude-code · 20 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"files_written\": 14,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"files_written\": 20,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"copy\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"copy\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"cursor_skill_mode\": \"agents-skills\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"cursor_skill_mode\": \"agents-skills\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 10 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 10 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 16 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 16 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"cursor_skill_mode\": \"always-on\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 10,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"cursor_skill_mode\": \"always-on\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 16,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 7,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 13,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"copy\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 7,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"copy\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 13,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 7,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 13,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "Error: EEXIST: file already exists, symlink 'CLAUDE.md' -> '$HOME/proj/AGENTS.md'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "Error: EEXIST: file already exists, symlink 'CLAUDE.md' -> '$HOME/proj/AGENTS.md'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 1 file\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 1 file\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 0,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 1,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "Error: Harness \"cursor\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "Error: Harness \"cursor\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced claude-code, cursor from codex · 5 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"cursor\",\n    \"claude-code\",\n    \"codex\"\n  ],\n  \"from_harness\": \"cursor\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"codex\"\n  ],\n  \"files_written\": 4,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 4 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"cursor\",\n    \"claude-code\",\n    \"codex\"\n  ],\n  \"from_harness\": \"cursor\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"codex\"\n  ],\n  \"files_written\": 2,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 116,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 117,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": [\n    {\n      \"harness\": \"opencode\",\n      \"path\": \".opencode/plugins/x.js\",\n      \"category\": \"opencode-server-plugin\",\n      \"message\": \"OpenCode server plugins must stay registered in opencode.json on OpenCode.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"pi\",\n      \"path\": \"pi-extension/\",\n      \"category\": \"pi-extension\",\n      \"message\": \"Pi extensions install through the Pi CLI, not mirror.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"path\": \"gemini-extension.json\",\n      \"category\": \"gemini-extension\",\n      \"message\": \"Gemini extension manifests apply to Gemini CLI and Antigravity only.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \"hooks/statusline.sh\",\n      \"category\": \"statusline-hook\",\n      \"message\": \"Statusline hooks are host-specific terminal integrations.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 118,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": [\n    {\n      \"harness\": \"opencode\",\n      \"path\": \".opencode/plugins/x.js\",\n      \"category\": \"opencode-server-plugin\",\n      \"message\": \"OpenCode server plugins must stay registered in opencode.json on OpenCode.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"pi\",\n      \"path\": \"pi-extension/\",\n      \"category\": \"pi-extension\",\n      \"message\": \"Pi extensions install through the Pi CLI, not mirror.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"path\": \"gemini-extension.json\",\n      \"category\": \"gemini-extension\",\n      \"message\": \"Gemini extension manifests apply to Gemini CLI and Antigravity only.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \"hooks/statusline.sh\",\n      \"category\": \"statusline-hook\",\n      \"message\": \"Statusline hooks are host-specific terminal integrations.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 119,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 120,
+  "tty": 0,
+  "output": "Error: Harness \"cursor\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 121,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[38;5;222m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;5;222m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;5;222m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 122,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 123,
+  "tty": 0,
+  "output": "Error: EEXIST: file already exists, symlink '../../../.claude/skills/greet/SKILL.md' -> '$HOME/proj/.agents/skills/greet/SKILL.md'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 124,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 125,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 126,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 127,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 128,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 2,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 129,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 3,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 130,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 131,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 132,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 133,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 134,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 135,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 136,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 137,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 138,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 139,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 140,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 2,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 141,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 3,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 142,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 143,
+  "tty": 0,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 144,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 145,
+  "tty": 0,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 146,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 2,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 147,
+  "tty": 0,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 3,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced (none) from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\"\n  ],\n  \"files_written\": 6,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [],\n  \"files_written\": 0,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, gemini-cli, opencode, windsurf, github-copilot from claude-code · 20 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 10 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"cursor_skill_mode\": \"always-on\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 16,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 7,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 0,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 116,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;2;230;184;77m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;2;230;184;77m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;2;230;184;77m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 121,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[38;2;230;184;77m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;2;230;184;77m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;2;230;184;77m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;2;230;184;77m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[38;2;230;184;77m⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\u001b[39m\n\u001b[38;2;230;184;77m⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\u001b[39m\n\u001b[38;2;230;184;77m⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\u001b[39m\n\u001b[38;2;230;184;77m⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\u001b[39m\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 126,
+  "tty": 1,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 131,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 136,
+  "tty": 1,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 141,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 3,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 146,
+  "tty": 1,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 2,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 15 files\n",
+  "code": 0
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced (none) from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h✔ Synced (none) from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\"\n  ],\n  \"files_written\": 6,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"files_written\": 14,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 15 files\n",
+  "code": 0
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 10 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h✔ Synced cursor, codex from claude-code · 7 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 13,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"copy\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 7,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 13 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 15 files\n",
+  "code": 0
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h✔ Synced cursor, codex from claude-code · 0 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 1,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h✔ Synced claude-code, cursor from codex · 5 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h✔ Synced cursor, codex from claude-code · 9 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "Error: No plugin-source resources found in $HOME/proj. Try: harnesstap scan .\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": [\n    {\n      \"harness\": \"opencode\",\n      \"path\": \".opencode/plugins/x.js\",\n      \"category\": \"opencode-server-plugin\",\n      \"message\": \"OpenCode server plugins must stay registered in opencode.json on OpenCode.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"pi\",\n      \"path\": \"pi-extension/\",\n      \"category\": \"pi-extension\",\n      \"message\": \"Pi extensions install through the Pi CLI, not mirror.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"path\": \"gemini-extension.json\",\n      \"category\": \"gemini-extension\",\n      \"message\": \"Gemini extension manifests apply to Gemini CLI and Antigravity only.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \"hooks/statusline.sh\",\n      \"category\": \"statusline-hook\",\n      \"message\": \"Statusline hooks are host-specific terminal integrations.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 122,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 127,
+  "tty": 2,
+  "output": "\u001b[38;5;103m[dry run] \u001b[39m\u001b[38;5;43m✓ Synced claude-code, cursor, codex from claude-code · 3 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 132,
+  "tty": 2,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 15 files\n",
+  "code": 0
+ },
+ {
+  "run": 137,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 142,
+  "tty": 2,
+  "output": "\u001b[?25l\u001b[?2026h\u001b[1G\u001b[36m⠋\u001b[39m Syncing...\u001b[?2026l\u001b[1G\u001b[0K\u001b[?25h✔ Synced cursor, codex from claude-code · 2 files\n\u001b[?25h",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 147,
+  "tty": 2,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 3,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "[dry run] ✓ Synced claude-code from claude-code · 6 files\n",
+  "code": 0
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "- Syncing...\n\u001b[32m✔\u001b[39m Synced (none) from claude-code · 0 files\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "- Syncing...\n✔ Synced gemini-cli, opencode, windsurf, github-copilot from claude-code · 14 files\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"gemini-cli\",\n    \"opencode\",\n    \"windsurf\",\n    \"github-copilot\"\n  ],\n  \"files_written\": 20,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"copy\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 9,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 16 files\n",
+  "code": 0
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "- Syncing...\n\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 7 files\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "- Syncing...\n✔ Synced cursor, codex from claude-code · 7 files\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"copy\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 13,\n  \"surface_warnings\": []\n}\n",
+  "code": 0
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 7,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 15 files\n",
+  "code": 0
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "output": "- Syncing...\n\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 0 files\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "- Syncing...\nError: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "- Syncing...\nError: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "- Syncing...\n✔ Synced cursor, codex from claude-code · 7 files\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 15 files\n",
+  "code": 0
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [\n    \"cursor\",\n    \"claude-code\",\n    \"codex\"\n  ],\n  \"from_harness\": \"cursor\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"codex\"\n  ],\n  \"files_written\": 4,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "output": "- Syncing...\n\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 9 files\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "- Syncing...\nError: Harness \"codex\" has no on-disk resources in $HOME/proj. Try: ht mirror --reference plugin or ht scan . or ht harness project set --harnesses claude-code,cursor.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "output": "- Syncing...\n✔ Synced cursor, codex from claude-code · 9 files\n⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\n⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\n⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\n⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\n⚠ opencode surface .opencode/plugins/x.js is not rematerialized to cursor, codex: OpenCode server plugins must stay registered in opencode.json on OpenCode.\n⚠ pi surface pi-extension/ is not rematerialized to cursor, codex: Pi extensions install through the Pi CLI, not mirror.\n⚠ gemini-cli surface gemini-extension.json is not rematerialized to cursor, codex: Gemini extension manifests apply to Gemini CLI and Antigravity only.\n⚠ claude-code surface hooks/statusline.sh is not rematerialized to cursor, codex: Statusline hooks are host-specific terminal integrations.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 118,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 15,\n  \"surface_warnings\": [\n    {\n      \"harness\": \"opencode\",\n      \"path\": \".opencode/plugins/x.js\",\n      \"category\": \"opencode-server-plugin\",\n      \"message\": \"OpenCode server plugins must stay registered in opencode.json on OpenCode.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"pi\",\n      \"path\": \"pi-extension/\",\n      \"category\": \"pi-extension\",\n      \"message\": \"Pi extensions install through the Pi CLI, not mirror.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"path\": \"gemini-extension.json\",\n      \"category\": \"gemini-extension\",\n      \"message\": \"Gemini extension manifests apply to Gemini CLI and Antigravity only.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \"hooks/statusline.sh\",\n      \"category\": \"statusline-hook\",\n      \"message\": \"Statusline hooks are host-specific terminal integrations.\",\n      \"alias_harnesses\": [\n        \"cursor\",\n        \"codex\"\n      ]\n    }\n  ]\n}\n",
+  "code": 0
+ },
+ {
+  "run": 123,
+  "tty": 3,
+  "output": "Error: EEXIST: file already exists, symlink '../../../.claude/skills/greet/SKILL.md' -> '$HOME/proj/.agents/skills/greet/SKILL.md'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 128,
+  "tty": 3,
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\"\n  ],\n  \"from_harness\": \"claude-code\",\n  \"materialization_strategy\": \"symlink-preferred\",\n  \"platforms_synced\": [\n    \"cursor\",\n    \"codex\"\n  ],\n  \"files_written\": 2,\n  \"surface_warnings\": []\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 133,
+  "tty": 3,
+  "output": "\u001b[38;2;107;114;128m[dry run] \u001b[39m\u001b[38;2;20;184;166m✓ Synced claude-code, cursor, codex from claude-code · 15 files\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 138,
+  "tty": 3,
+  "output": "[dry run] ✓ Synced claude-code, cursor, codex from claude-code · 3 files\n",
+  "code": 0
+ },
+ {
+  "run": 143,
+  "tty": 3,
+  "output": "- Syncing...\n\u001b[32m✔\u001b[39m Synced cursor, codex from claude-code · 2 files\n",
+  "code": 0,
+  "after": "plain"
+ }
+]

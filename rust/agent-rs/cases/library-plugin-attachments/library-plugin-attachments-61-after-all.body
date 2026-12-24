@@ -1,0 +1,94 @@
+{
+  "db": {
+    "apply_removal_backups": [],
+    "environment_resources": [],
+    "environment_secret_refs": [],
+    "environments": [
+      "[\"[ULID]\",\"default\",\"Default environment\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-e1\",\"dev\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "global_apply_snapshot_installs": [],
+    "global_apply_snapshots": [],
+    "harness_preferences": [
+      "[\"default\",\"[\\\"claude-code\\\",\\\"cursor\\\",\\\"claude-code\\\",\\\"\\\"]\",\"[TS]\"]"
+    ],
+    "imported_snapshot_installs": [],
+    "imported_snapshots": [
+      "[\"seed-s1\",\"claude-plugin\",\"upst\",\"upst\",\"1.0.0\",\"[]\",\"{\\\"source_plugin_kind\\\":\\\"agent-plugin\\\",\\\"legacy_warnings\\\":[\\\"Old layout\\\",3],\\\"spec_load\\\":{\\\"ok\\\":false,\\\"mcpDisabled\\\":\\\"bad file\\\",\\\"skipped\\\":[{\\\"component\\\":\\\"skill\\\",\\\"name\\\":\\\"x\\\",\\\"reason\\\":\\\"no SKILL.md\\\",\\\"more\\\":1},{\\\"component\\\":\\\"skill\\\"},null],\\\"reported\\\":[{\\\"field\\\":\\\"name\\\",\\\"message\\\":\\\"odd name\\\"}]}}\",\"[TS]\"]",
+      "[\"seed-s2\",\"cursor-plugin\",\"cat\",\"cat\",\"1.0.0\",\"[]\",\"{\\\"spec_load\\\":{\\\"ok\\\":true,\\\"skipped\\\":[],\\\"reported\\\":[]}}\",\"[TS]\"]"
+    ],
+    "notifications": [],
+    "package_cache_entries": [],
+    "plugin_data_dirs": [],
+    "plugin_excludes": [
+      "[\"seed-p4\",\"agent:gone\",\"[TS]\"]",
+      "[\"seed-p4\",\"rule:pr1\",\"[TS]\"]"
+    ],
+    "plugin_install_files": [],
+    "plugin_opaque_files": [],
+    "plugin_pin_materializations": [],
+    "plugin_publish_targets": [],
+    "plugin_working_snapshots": [
+      "[\"seed-k2\",\"1.1.0\",\"{\\\"resource_ids\\\":[\\\"seed-r20\\\"],\\\"description\\\":\\\"Second\\\",\\\"tags\\\":[\\\"b\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.1.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"seed-p4\",\"1.0.0\",\"{\\\"resource_ids\\\":[\\\"seed-r19\\\",\\\"seed-r20\\\"],\\\"description\\\":\\\"\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[\\\"agent:gone\\\",\\\"rule:pr1\\\"]}\",\"[TS]\"]",
+      "[\"seed-p5\",\"1.0.0\",\"{\\\"resource_ids\\\":[],\\\"description\\\":\\\"\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"1.0.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]",
+      "[\"seed-p8\",\"0.1.0\",\"{\\\"resource_ids\\\":[],\\\"description\\\":\\\"\\\",\\\"tags\\\":[\\\"profile\\\"],\\\"claude_config\\\":\\\"{}\\\",\\\"needs_config\\\":\\\"[]\\\",\\\"default_environment_id\\\":null,\\\"source_version\\\":\\\"0.1.0\\\",\\\"resolved_set\\\":[],\\\"excludes\\\":[]}\",\"[TS]\"]"
+    ],
+    "plugins": [
+      "[\"[ULID]\",\"global default\",\"1.0.0\",\"\",\"\",\"Bootstrap profile from init\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"[ULID]\",\"work\",\"1.0.0\",\"\",\"\",\"Work\",\"[\\\"team\\\",\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-c1\",\"cat\",\"1.0.0\",\"acme\",\"main\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"catalog\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-f1\",\"iced\",\"1.0.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-k1\",\"kit\",\"1.0.0\",\"\",\"\",\"First\",\"[\\\"a\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,\"[TS]\",\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-k2\",\"kit\",\"1.1.0\",\"\",\"\",\"Second\",\"[\\\"b\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-p2\",\"notprof\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"team\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-p3\",\"parent\",\"1.2.0\",\"\",\"\",\"Parent\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-p4\",\"child\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"extends\",\"parent\",\"1.2.0\",\"\"]",
+      "[\"seed-p5\",\"orphan\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"extends\",\"ghost\",\"2.0.0\",\"\"]",
+      "[\"seed-p6\",\"forked\",\"1.0.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"upstream\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"fork\",\"parent\",\"1.2.0\",\"\"]",
+      "[\"seed-p7\",\"dep\",\"1.4.0\",\"\",\"\",\"\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-p8\",\"bare\",\"0.1.0\",\"\",\"\",\"\",\"[\\\"profile\\\"]\",\"{\\\"plugins\\\":[{\\\"id\\\":\\\"kit\\\",\\\"version\\\":\\\"^1.0.0\\\",\\\"enabled\\\":true}]}\",\"[]\",null,\"[TS]\",\"[TS]\",1,null,\"{}\",\"authored\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]",
+      "[\"seed-u1\",\"upst\",\"1.0.0\",\"acme\",\"main\",\"Up\",\"[]\",\"{}\",\"[]\",null,\"[TS]\",\"[TS]\",0,null,\"{}\",\"upstream\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"]"
+    ],
+    "preexisting_paths": [],
+    "project_harnesses": [],
+    "project_plugins": [],
+    "projects": [],
+    "resource_materializations": [],
+    "resources": [
+      "[\"[ULID]\",\"plugin\",\"bare\",\"Dependency: bare\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"\",\"manual\",\"bare\",\"sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3\",\"blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"brandnew\",\"Dependency: brandnew\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"reference\\\"}\",\"composition:plugin\",\"\",\"manual\",\"brandnew\",\"sha256:f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3\",\"blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3\",\"[TS]\",\"[TS]\"]",
+      "[\"[ULID]\",\"plugin\",\"kit\",\"Dependency: kit\",\"{}\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"^1.0.0\\\",\\\"sync_status\\\":\\\"never_synced\\\",\\\"portable\\\":\\\"embed\\\"}\",\"composition:plugin\",\"^1.0.0\",\"manual\",\"kit\",\"sha256:91ef67ddb36ee7abc44fd421b2472b81e0219fb3ef4ae94fa1a78c452055728c\",\"blobs/sha256/91/91ef67ddb36ee7abc44fd421b2472b81e0219fb3ef4ae94fa1a78c452055728c\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-d1\",\"rule\",\"twice\",\"\",\"A\",\"{}\",\"manual\",\"x\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-d2\",\"rule\",\"twice\",\"\",\"B\",\"{}\",\"manual\",\"y\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r11\",\"skill\",\"s1\",\"\",\"Skill one\",\"{}\",\"~/notes/s1.md\",\"\",\"local_snapshot\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r12\",\"hook\",\"h1\",\"\",\"  echo hi  \",\"{\\\"event\\\":\\\"PostToolUse\\\",\\\"matcher\\\":\\\"Edit\\\"}\",\"~/.claude/settings.json\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r13\",\"rule\",\"r1\",\"\",\"Rule\",\"{}\",\"manual\",\"\",\"manual\",\"r1-origin\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r14\",\"plugin\",\"dep\",\"\",\"\",\"{\\\"source_kind\\\":\\\"local\\\",\\\"version_constraint\\\":\\\"^1.0.0\\\"}\",\"\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r15\",\"plugin\",\"mp\",\"\",\"\",\"{\\\"source_kind\\\":\\\"marketplace\\\"}\",\"\",\"\",\"marketplace_link\",\"mp@mkt\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r16\",\"plugin\",\"work\",\"\",\"\",\"{\\\"source_kind\\\":\\\"marketplace\\\"}\",\"\",\"self\",\"marketplace_link\",\"work@mkt\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r17\",\"skill\",\"ps1\",\"\",\"Parent skill\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r18\",\"rule\",\"pr1\",\"\",\"Parent rule\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r19\",\"rule\",\"shared\",\"\",\"Shared\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]",
+      "[\"seed-r20\",\"command\",\"c1\",\"\",\"Cmd\",\"{}\",\"manual\",\"\",\"manual\",\"\",\"\",\"\",\"[TS]\",\"[TS]\"]"
+    ],
+    "schema_version": [
+      "[45]"
+    ],
+    "snapshots": [],
+    "upstream_checks": []
+  },
+  "home": [
+    "d .harnesstap",
+    "d .harnesstap/blobs",
+    "d .harnesstap/blobs/sha256",
+    "d .harnesstap/blobs/sha256/91",
+    "d .harnesstap/blobs/sha256/f7",
+    "d notes",
+    "f .harnesstap/active-environment.json 644 45383d3486baf626c8381fd7a405972f39711e8faee275c989f9cb572f6d8616",
+    "f .harnesstap/active-profile.json 644 5b1d590498152fc317478c020e2c12bb17f01f52f8bc398a1b7a5e0a5075dc50",
+    "f .harnesstap/blobs/sha256/91/91ef67ddb36ee7abc44fd421b2472b81e0219fb3ef4ae94fa1a78c452055728c 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f .harnesstap/blobs/sha256/f7/f76a098d8b5923c6138d3bfa1963d271f6e75f738dae3c4c5123dc3e9d9c8cd3 644 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "f notes/s1.md 644 c8cb0ee3b105efbdcfe783dd0f6220694101e25a17cce25390519680347a4e4a"
+  ]
+}

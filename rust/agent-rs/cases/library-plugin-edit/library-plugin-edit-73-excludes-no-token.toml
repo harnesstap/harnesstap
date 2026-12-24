@@ -1,0 +1,10 @@
+[request]
+method = "PUT"
+path = "/v1/library/plugins/child/excludes"
+body = '{"entries": []}'
+
+[response]
+status = 401
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

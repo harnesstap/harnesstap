@@ -30,7 +30,7 @@ use crate::health::resolve_home_root_in;
 use crate::{Ctx, Response, Target};
 
 /// `readUpstreamCheckSummary(5)`: pending updates, then pending majors, dismissed versions left out.
-fn upstream_check_summary(db: &db_rs::connection::Db) -> Option<Value> {
+pub(crate) fn upstream_check_summary(db: &db_rs::connection::Db) -> Option<Value> {
     let mut stmt = db
         .conn
         .prepare(

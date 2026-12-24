@@ -30,7 +30,7 @@ fn bad_request(error: &str, message: Option<&str>) -> Response {
 }
 
 /// The `PluginVersionError` code of a refused cut: `cut_plugin_version` keeps only the message.
-fn version_error_code(
+pub(crate) fn version_error_code(
     message: &str,
     plugin: &plugin_model_rs::Plugin,
     version: &str,

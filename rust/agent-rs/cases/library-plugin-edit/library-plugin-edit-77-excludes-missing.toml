@@ -1,0 +1,13 @@
+[request]
+method = "PUT"
+path = "/v1/library/plugins/nope/excludes"
+body = '{"entries": []}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 404
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

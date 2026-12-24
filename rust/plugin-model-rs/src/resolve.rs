@@ -92,6 +92,25 @@ pub fn get_plugin_overrides(ctx: &Ctx, plugin_id: &str) -> Result<PluginOverride
     })
 }
 
+/// `setPluginResourceOverride`: `resource_key` goes to `winning_plugin_name` from now on.
+pub fn set_plugin_resource_override(
+    ctx: &Ctx,
+    plugin_id: &str,
+    resource_key: &str,
+    winning_plugin_name: &str,
+) -> Result<()> {
+    let mut overrides = get_plugin_overrides(ctx, plugin_id)?;
+    overrides
+        .resources
+        .insert(resource_key.to_owned(), json!(winning_plugin_name));
+    let text = serde_json::to_string(&overrides).map_err(|e| e.to_string())?;
+    ctx.db.run(
+        "UPDATE plugins SET overrides = ?, updated_at = ? WHERE id = ?",
+        [&text, &ctx.clock.now_iso(), plugin_id],
+    )?;
+    Ok(())
+}
+
 // --- plugin-selector.ts ---
 
 /// `ParsedPluginSelector`.

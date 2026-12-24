@@ -24,6 +24,7 @@ use serializers_rs::scanner::{ScanResult, detect_home_platforms, scan_home_defau
 
 use super::config::{read_name_file, write_name_file};
 use super::harness::ctx as model_ctx;
+use super::resource::wizard;
 use super::scan::library;
 use super::table::{printable, render_table};
 use ui_rs::{render_kv, render_subheader};
@@ -141,17 +142,8 @@ fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Option<
 /// `init`.
 pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let host = ctx.host;
-    // A TTY may run the wizard, then the completion and catalog prompts.
-    if host.stdout_is_tty() || host.stdin_is_tty() {
-        return None;
-    }
     let opts = call.opts();
     let flag = |k: &str| opts.get(k).filter(|v| truthy(v)).is_some();
-    // shouldUseWizard off a TTY, unless HARNESSTAP_FORCE_WIZARD.
-    let ci = host
-        .var("CI")
-        .map(|v| trim(&v).to_lowercase())
-        .is_some_and(|v| !v.is_empty() && v != "0" && v != "false" && v != "no");
     let format_json = opt_str(call, "format") == Some("json");
     let (harnesses_flag, main, aliases_flag) = (
         opt_str(call, "harnesses"),
@@ -161,13 +153,13 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     let missing = [harnesses_flag, main, aliases_flag]
         .iter()
         .all(|v| v.is_none_or(str::is_empty));
-    let wizard = host.var("HARNESSTAP_FORCE_WIZARD").as_deref() == Some("1")
-        && !ci
-        && host.var("HARNESSTAP_NO_INTERACTIVE").as_deref() != Some("1")
-        && !ctx.args.iter().any(|a| a == "--no-interactive")
-        && !format_json
-        && (flag("interactive") || missing);
-    if wizard {
+    // The wizard, then the completion and catalog prompts, which `--interactive` alone asks for.
+    let asks = flag("interactive") && !format_json && host.stdin_is_tty() && host.stdout_is_tty();
+    if (asks && !ctx.args.iter().any(|a| a == "--no-interactive"))
+        || (wizard(ctx, format_json)
+            && (flag("interactive") || missing)
+            && output_format(call).is_ok())
+    {
         return None;
     }
     let format = output_format(call);
@@ -237,7 +229,10 @@ pub(super) fn init(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
             }
 
             let mut out = Printed::styled();
-            out.stderr = warnings.iter().map(|w| format!("{w}\n")).collect();
+            for warning in &warnings {
+                out.stderr
+                    .push_str(&format!("{}\n", super::mcp::visible(warning)));
+            }
             let format = match &format {
                 Ok(f) => *f,
                 Err(error) => {

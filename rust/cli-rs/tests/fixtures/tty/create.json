@@ -1,0 +1,2779 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmy-setup@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmy-setup@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mwork@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "{\n  \"id\": \"<id>\",\n  \"name\": \"x\",\n  \"version\": \"1.0.0\",\n  \"org_slug\": \"\",\n  \"catalog_slug\": \"\",\n  \"origin\": \"authored\",\n  \"description\": \"\",\n  \"tags\": [],\n  \"dirty\": false,\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@2.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mspaced@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "Error: \"a\\\\b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "Error: \"a..b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "Error: \"x\u0001y\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mcafé@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mété \"q\"@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "Error: Couldn't reach https://github.com/./nowhere.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "(node:5317) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \" empty \" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "\n\u001b[?25h\u001b[38;5;203m✗ [checkbox prompt] No selectable choices. All choices are disabled.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: mine\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --on-conflict is only valid with --from, --from-home, or --from-project.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Pass only one of --from, --compose, --from-home, or --from-project.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Pass only one of --from, --compose, --from-home, or --from-project.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --plugins and --resources are only valid with --compose.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --plugins and --resources are only valid with --compose.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Do not combine --preview with --use or --dry-run.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Do not combine --preview with --use or --dry-run.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: prompt. Use skip or replace.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: fail. Use skip or replace.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Couldn't reach https://github.com/./nowhere.git.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "(node:5826) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "(node:5868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "(node:5896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "Error: Profile not found: old-profile.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "Error: Profile not found:.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "Error: \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "Error: \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "(node:5999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "Error: Profile not found: old-profile.\n",
+  "code": 1
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmy-setup@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmy-setup@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "output": "Error: A plugin named \"work\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "output": "{\n  \"id\": \"<id>\",\n  \"name\": \"x\",\n  \"version\": \"1.0.0\",\n  \"org_slug\": \"\",\n  \"catalog_slug\": \"\",\n  \"origin\": \"authored\",\n  \"description\": \"\",\n  \"tags\": [],\n  \"dirty\": false,\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@2.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mspaced@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "output": "Error: \"a\\\\b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "Error: \"a..b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "output": "Error: \"x\u0001y\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 116,
+  "tty": 0,
+  "output": "Error: A plugin named \"café\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mété \"q\"@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 118,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 119,
+  "tty": 0,
+  "output": "Error: Couldn't reach https://github.com/./nowhere.git.\nCheck the URL, or sign in with ht github login if it's private.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 120,
+  "tty": 0,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1
+ },
+ {
+  "run": 121,
+  "tty": 0,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 123,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 124,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 125,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 126,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 127,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 128,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 129,
+  "tty": 0,
+  "output": "(node:6342) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 130,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 131,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 132,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 133,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 134,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 135,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 136,
+  "tty": 0,
+  "output": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt, cancel or merge.\n",
+  "code": 1
+ },
+ {
+  "run": 137,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 138,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmine@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 139,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmine@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 140,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 141,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mmine@2.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 142,
+  "tty": 0,
+  "output": "Error: A plugin named \"stack\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 143,
+  "tty": 0,
+  "output": "Error: A plugin named \"stack\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 144,
+  "tty": 0,
+  "output": "Error: A plugin named \"stack\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 145,
+  "tty": 0,
+  "output": "Error: A plugin named \"cat-plugin\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 146,
+  "tty": 0,
+  "output": "Error: A plugin named \"café\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 147,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 148,
+  "tty": 0,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 149,
+  "tty": 0,
+  "output": "(node:6544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 150,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 151,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 152,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 153,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 154,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 155,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 156,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 157,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 158,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 159,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 160,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 161,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 162,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 163,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \" empty \" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 164,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 165,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 166,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 167,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 168,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 169,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 170,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 171,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 172,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 173,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --on-conflict is only valid with --from, --from-home, or --from-project.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 174,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Pass only one of --from, --compose, --from-home, or --from-project.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 175,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Pass only one of --from, --compose, --from-home, or --from-project.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 176,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --plugins and --resources are only valid with --compose.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 177,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 178,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --plugins and --resources are only valid with --compose.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 179,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 180,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Do not combine --preview with --use or --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 181,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Do not combine --preview with --use or --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 182,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: prompt. Use skip or replace.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 183,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 184,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: merge. Use replace, skip, prompt or cancel.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 185,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --on-conflict value: fail. Use skip or replace.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 186,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 187,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 188,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 189,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n\u001b[38;5;203m✗ Not set up for any harness yet.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 190,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Couldn't reach https://github.com/./nowhere.git.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 191,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 192,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 193,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 194,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 195,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 196,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 197,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 198,
+  "tty": 0,
+  "output": "(node:7062) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+  "code": 1
+ },
+ {
+  "run": 199,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 200,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 201,
+  "tty": 0,
+  "output": "(node:7094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 202,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 203,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 204,
+  "tty": 0,
+  "output": "(node:7124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\n",
+  "code": 1
+ },
+ {
+  "run": 205,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 206,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"01J0000000000000000PLUGWRK\",\n    \"name\": \"work\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": false,\n  \"promoted\": false\n}\n",
+  "code": 0
+ },
+ {
+  "run": 207,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 208,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"a\",\n      \"b\",\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": false,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 209,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 210,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"01J0000000000000000PLUGST2\",\n    \"name\": \"stack\",\n    \"version\": \"1.1.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": false,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 211,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 212,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 213,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin work already exists at version 1.0.0; it cannot also be created at 2.0.0.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 214,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 215,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 216,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"a\",\n      \"b\",\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": false,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 217,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 218,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 219,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 220,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 221,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 222,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 223,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 224,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 225,
+  "tty": 0,
+  "output": "(node:7346) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 226,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 227,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 228,
+  "tty": 0,
+  "output": "(node:7376) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 229,
+  "tty": 0,
+  "output": "Error: Profile not found: old-profile.\n",
+  "code": 1
+ },
+ {
+  "run": 230,
+  "tty": 0,
+  "output": "Error: Profile not found:.\n",
+  "code": 1
+ },
+ {
+  "run": 231,
+  "tty": 0,
+  "output": "Error: \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted.\n",
+  "code": 1
+ },
+ {
+  "run": 232,
+  "tty": 0,
+  "output": "Error: \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted.\n",
+  "code": 1
+ },
+ {
+  "run": 233,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 234,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 235,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 236,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 237,
+  "tty": 0,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 238,
+  "tty": 0,
+  "output": "(node:7476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 239,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 240,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 241,
+  "tty": 0,
+  "output": "Error: Plugin \"stack\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 242,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 243,
+  "tty": 0,
+  "output": "Error: Plugin \"café\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 244,
+  "tty": 0,
+  "output": "Error: Profile not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 245,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 246,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 247,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 248,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 249,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 250,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 251,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 252,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 253,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 254,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 255,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 256,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 257,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Run ht profile use fresh to apply globally.\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 258,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 259,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 260,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 261,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 262,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 263,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 264,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 265,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 266,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 267,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 268,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 269,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 270,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 271,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 272,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 273,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 274,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 275,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 276,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 277,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 278,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 279,
+  "tty": 0,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 280,
+  "tty": 0,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 281,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created profile \u001b[38;5;75mfresh\u001b[39m\u001b[38;5;43m\u001b[39m\n  \u001b[38;5;103m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 282,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mmy-setup@1.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx@1.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "Error: \"x\u0001y\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx@1.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created profile \u001b[38;2;59;130;246mfresh\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created profile \u001b[38;2;59;130;246mfresh\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n  \u001b[38;2;107;114;128m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Pass only one of --from, --compose, --from-home, or --from-project.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Do not combine --preview with --use or --dry-run.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Invalid --on-conflict value: fail. Use skip or replace.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Couldn't reach https://github.com/./nowhere.git.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "Error: Profile not found: old-profile.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx@1.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "output": "Error: A plugin named \"work\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx@1.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1
+ },
+ {
+  "run": 116,
+  "tty": 1,
+  "output": "Error: A plugin named \"café\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 121,
+  "tty": 1,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 126,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx@1.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 131,
+  "tty": 1,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 136,
+  "tty": 1,
+  "output": "Error: Invalid --on-conflict value: bogus. Use replace, skip, prompt, cancel or merge.\n",
+  "code": 1
+ },
+ {
+  "run": 141,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mmine@2.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 146,
+  "tty": 1,
+  "output": "Error: A plugin named \"café\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 151,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 156,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 161,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 166,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created profile \u001b[38;2;59;130;246mfresh\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n  \u001b[38;2;107;114;128m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 171,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 176,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ --plugins and --resources are only valid with --compose.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 181,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Do not combine --preview with --use or --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 186,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 191,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Invalid --format value: xml. Use human or json.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 196,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 201,
+  "tty": 1,
+  "output": "(node:8364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 206,
+  "tty": 1,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"01J0000000000000000PLUGWRK\",\n    \"name\": \"work\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": false,\n  \"promoted\": false\n}\n",
+  "code": 0
+ },
+ {
+  "run": 211,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 216,
+  "tty": 1,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"a\",\n      \"b\",\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": false,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 221,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 226,
+  "tty": 1,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 231,
+  "tty": 1,
+  "output": "Error: \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted.\n",
+  "code": 1
+ },
+ {
+  "run": 236,
+  "tty": 1,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 241,
+  "tty": 1,
+  "output": "Error: Plugin \"stack\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 246,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 251,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created profile \u001b[38;2;59;130;246mfresh\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n  \u001b[38;2;107;114;128m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 256,
+  "tty": 1,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 261,
+  "tty": 1,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 266,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 271,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 276,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 281,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Created profile \u001b[38;2;59;130;246mfresh\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n  \u001b[38;2;107;114;128m→ Switch to it with ht profile use fresh or ht fresh\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "✓ Created plugin work@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "Error: Pass a plugin name.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "✓ Created plugin café@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "✓ Created profile fresh\n  → Switch to it with ht profile use fresh or ht fresh\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "\n\u001b[?25h✗ [checkbox prompt] No selectable choices. All choices are disabled.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "✗ --plugins and --resources are only valid with --compose.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "✗ Do not combine --preview with --use or --dry-run.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "✗ Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "(node:8707) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "Error: Profile not found:.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "output": "{\n  \"id\": \"<id>\",\n  \"name\": \"x\",\n  \"version\": \"1.0.0\",\n  \"org_slug\": \"\",\n  \"catalog_slug\": \"\",\n  \"origin\": \"authored\",\n  \"description\": \"\",\n  \"tags\": [],\n  \"dirty\": false,\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "output": "✓ Created plugin x@2.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 2,
+  "output": "✓ Created plugin été \"q\"@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 122,
+  "tty": 2,
+  "output": "✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 127,
+  "tty": 2,
+  "output": "\u001b[38;5;43m✓ Created plugin \u001b[38;5;75mx@1.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 132,
+  "tty": 2,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 137,
+  "tty": 2,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 142,
+  "tty": 2,
+  "output": "Error: A plugin named \"stack\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 147,
+  "tty": 2,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 152,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 157,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 162,
+  "tty": 2,
+  "output": "✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+  "code": 1
+ },
+ {
+  "run": 167,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 172,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 177,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 182,
+  "tty": 2,
+  "output": "✗ Invalid --on-conflict value: prompt. Use skip or replace.\n",
+  "code": 1
+ },
+ {
+  "run": 187,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 192,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 197,
+  "tty": 2,
+  "output": "\u001b[38;5;203m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 202,
+  "tty": 2,
+  "output": "\u001b[38;5;203m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 207,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 212,
+  "tty": 2,
+  "output": "✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 217,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 222,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 227,
+  "tty": 2,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 232,
+  "tty": 2,
+  "output": "Error: \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted.\n",
+  "code": 1
+ },
+ {
+  "run": 237,
+  "tty": 2,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 242,
+  "tty": 2,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 247,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 252,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 257,
+  "tty": 2,
+  "output": "✓ Created profile fresh\n  → Run ht profile use fresh to apply globally.\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 262,
+  "tty": 2,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 267,
+  "tty": 2,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 272,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 277,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 282,
+  "tty": 2,
+  "output": "✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "{\n  \"id\": \"<id>\",\n  \"name\": \"x\",\n  \"version\": \"1.0.0\",\n  \"org_slug\": \"\",\n  \"catalog_slug\": \"\",\n  \"origin\": \"authored\",\n  \"description\": \"\",\n  \"tags\": [],\n  \"dirty\": false,\n  \"created_at\": \"<ts>\",\n  \"updated_at\": \"<ts>\"\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "✓ Created plugin x@2.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "Error: \"a/b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "✓ Created plugin été \"q\"@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "\u001b[36m✓ Created plugin \u001b[96mx@1.0.0\u001b[39m\u001b[36m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "✗ Plugin not found: mine\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "✗ Invalid --on-conflict value: prompt. Use skip or replace.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "\u001b[38;2;239;68;68m✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "\u001b[91m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "Error: \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "output": "Error: Profile not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "Error: Profile not found: old-profile.\n",
+  "code": 1
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "✓ Created plugin x@\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "output": "Error: \"a\\\\b\" isn't a valid plugin name. Use a non-empty name without /, \\, .. or control characters.\n",
+  "code": 1
+ },
+ {
+  "run": 118,
+  "tty": 3,
+  "output": "✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 123,
+  "tty": 3,
+  "output": "✓ Created plugin x@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 128,
+  "tty": 3,
+  "output": "\u001b[38;2;20;184;166m✓ Created plugin \u001b[38;2;59;130;246mx@1.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 133,
+  "tty": 3,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 138,
+  "tty": 3,
+  "output": "✓ Created plugin mine@1.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 143,
+  "tty": 3,
+  "output": "Error: A plugin named \"stack\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 148,
+  "tty": 3,
+  "output": "Error: A plugin named \"mine\" already exists.\nUse --on-conflict replace to replace it.\n",
+  "code": 1
+ },
+ {
+  "run": 153,
+  "tty": 3,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 158,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 163,
+  "tty": 3,
+  "output": "✗ \" empty \" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+  "code": 1
+ },
+ {
+  "run": 168,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 173,
+  "tty": 3,
+  "output": "✗ --on-conflict is only valid with --from, --from-home, or --from-project.\n",
+  "code": 1
+ },
+ {
+  "run": 178,
+  "tty": 3,
+  "output": "✗ --plugins and --resources are only valid with --compose.\n",
+  "code": 1
+ },
+ {
+  "run": 183,
+  "tty": 3,
+  "output": "✗ Invalid --on-conflict value: bogus. Use replace, skip, prompt or cancel.\n",
+  "code": 1
+ },
+ {
+  "run": 188,
+  "tty": 3,
+  "output": "✓ Created profile fresh\n✗ Not set up for any harness yet.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 193,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 198,
+  "tty": 3,
+  "output": "(node:9534) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ \"empty\" is a reserved profile name and cannot be created, renamed to, or deleted\n",
+  "code": 1
+ },
+ {
+  "run": 203,
+  "tty": 3,
+  "output": "\u001b[38;2;239;68;68m✗ --preview applies to --compose, --from-home, and --from-project. Skill-package create uses --dry-run.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 208,
+  "tty": 3,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"01J0000000000000000PLUGMIN\",\n    \"name\": \"mine\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"a\",\n      \"b\",\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": false,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 213,
+  "tty": 3,
+  "output": "✗ Plugin work already exists at version 1.0.0; it cannot also be created at 2.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 218,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 223,
+  "tty": 3,
+  "output": "\u001b[91m✗ Plugin stack already exists at version 1.1.0; it cannot also be created at 9.0.0.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 228,
+  "tty": 3,
+  "output": "(node:9594) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 233,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 238,
+  "tty": 3,
+  "output": "(node:9614) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 243,
+  "tty": 3,
+  "output": "Error: Plugin \"café\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 248,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 253,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 258,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 263,
+  "tty": 3,
+  "output": "✓ Created profile fresh\n  → Switch to it with ht profile use fresh or ht fresh\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 268,
+  "tty": 3,
+  "output": "Error: Plugin \"mine\" is not tagged as a profile.\n",
+  "code": 1
+ },
+ {
+  "run": 273,
+  "tty": 3,
+  "output": "{\n  \"plugin\": {\n    \"id\": \"<id>\",\n    \"name\": \"fresh\",\n    \"version\": \"1.0.0\",\n    \"org_slug\": \"\",\n    \"catalog_slug\": \"\",\n    \"origin\": \"authored\",\n    \"description\": \"\",\n    \"tags\": [\n      \"profile\"\n    ],\n    \"dirty\": false,\n    \"created_at\": \"<ts>\",\n    \"updated_at\": \"<ts>\"\n  },\n  \"created\": true,\n  \"promoted\": true\n}\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 278,
+  "tty": 3,
+  "prompted": true
+ }
+]

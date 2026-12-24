@@ -1,0 +1,1 @@
+{"name":"grandchild","version":"1.0.0","mode":"inherit","linked_to":"child@1.0.0","upstream":{"kind":"extends","ref":"child@^1.0.0","version_at_link":"1.0.0"}}

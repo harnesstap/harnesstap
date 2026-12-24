@@ -6,10 +6,13 @@ use crate::Request;
 
 /// `request.json()`. `None` where it throws (not JSON, or an empty body).
 pub fn request_json(request: &Request) -> Option<JsonValue> {
+    js_json_rs::parse(&request_text(request)).ok()
+}
+
+/// `await request.text()`: the WHATWG UTF-8 decode, which drops one leading byte order mark.
+pub(crate) fn request_text(request: &Request) -> String {
     let text = String::from_utf8_lossy(&request.body);
-    // The WHATWG UTF-8 decode `text()` runs drops one leading byte order mark.
-    let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
-    js_json_rs::parse(text).ok()
+    text.strip_prefix('\u{feff}').unwrap_or(&text).to_owned()
 }
 
 #[cfg(test)]

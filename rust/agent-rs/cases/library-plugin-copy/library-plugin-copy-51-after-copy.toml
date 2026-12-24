@@ -1,0 +1,9 @@
+[request]
+method = "GET"
+path = "/__replay/state?step=after-copy"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

@@ -14,6 +14,7 @@ pub mod body;
 pub mod boot;
 mod bootstrap;
 mod cloud_auth;
+mod cloud_signed_out;
 pub mod cors;
 mod discover_search;
 mod environments;
@@ -24,13 +25,19 @@ mod health;
 mod inventory;
 mod library;
 mod library_inventory;
+mod library_plugin_attachments;
+mod library_plugin_copy;
+mod library_plugins;
 mod library_resource_create;
 mod library_resource_delete_plan;
 mod library_resource_detail;
+mod library_resource_edit;
 mod library_resource_files;
 mod library_resources;
 mod marketplace_reachability;
 mod marketplace_remove;
+mod marketplace_tree;
+mod marketplace_update;
 mod marketplaces;
 mod migrate;
 mod notifications;
@@ -57,6 +64,7 @@ mod profiles;
 mod project_config;
 mod project_history;
 mod recovery_run;
+mod resolve_order;
 mod resource_directories;
 mod settings_updates;
 mod stash;
@@ -65,6 +73,7 @@ mod sync;
 mod telemetry;
 #[cfg(test)]
 mod test_support;
+mod updates;
 
 use apm_rs::executable_trust::GrantSide;
 use db_rs::paths::Env;
@@ -168,6 +177,15 @@ impl Target {
             .find(|(key, _)| key == name)
             .map(|(_, value)| value.into_owned())
     }
+
+    /// `url.searchParams.getAll(name)`.
+    pub fn params(&self, name: &str) -> Vec<String> {
+        self.url
+            .query_pairs()
+            .filter(|(key, _)| key == name)
+            .map(|(_, value)| value.into_owned())
+            .collect()
+    }
 }
 
 /// The methods the parity routes that answer 405 are ported for. They compare `request.method` as
@@ -223,6 +241,9 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             discover_search::handle_discover_search(request, &target, ctx)?
         }
         ("GET", "/v1/environments") => environments::handle_environments_list(request, ctx)?,
+        (method, path) if environments::owns(method, path) => {
+            environments::handle_environments(request, &target, ctx)?
+        }
         ("GET", "/v1/marketplaces") => marketplaces::handle_marketplaces_list(request, ctx)?,
         ("POST", "/v1/marketplaces") => marketplaces::handle_marketplaces_add(request, ctx)?,
         ("GET", "/v1/marketplaces/detect") => {
@@ -233,6 +254,14 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
         }
         ("GET", "/v1/marketplaces/branches") => {
             marketplaces::handle_marketplaces_branches(request, &target, ctx)?
+        }
+        ("GET", path) if marketplace_tree::tree_segments(path).is_some() => {
+            marketplace_tree::handle_marketplace_tree(
+                request,
+                marketplace_tree::tree_segments(path)?,
+                &target,
+                ctx,
+            )?
         }
         ("GET", path) if marketplaces::plugins_segment(path).is_some() => {
             marketplaces::handle_marketplace_plugins_list(
@@ -419,11 +448,23 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
             )?
         }
         // These compare `request.method` as it is: another case is handed back.
+        (_, path) if cloud_signed_out::owns(&request.method, path) => {
+            cloud_signed_out::handle_signed_out(request, &target, ctx)?
+        }
         ("POST", "/v1/approve") if request.method == "POST" => {
             executable_grant::handle_grant(request, GrantSide::Allow, ctx)?
         }
         ("POST", "/v1/deny") if request.method == "POST" => {
             executable_grant::handle_grant(request, GrantSide::Deny, ctx)?
+        }
+        ("PATCH", path)
+            if request.method == "PATCH" && marketplace_remove::name_segment(path).is_some() =>
+        {
+            marketplace_update::handle_marketplace_update(
+                request,
+                marketplace_remove::name_segment(path)?,
+                ctx,
+            )?
         }
         ("DELETE", path)
             if request.method == "DELETE" && marketplace_remove::name_segment(path).is_some() =>
@@ -442,6 +483,16 @@ fn dispatch(request: &Request, ctx: &Ctx) -> Option<Response> {
                 profile_detail::detail_segment(path)?,
                 ctx,
             )?
+        }
+        (_, path) if library_plugins::owns(path) => {
+            library_plugins::handle_library_plugins(request, path, ctx)?
+        }
+        ("PATCH" | "DELETE", path) if library_resource_edit::owns(path) => {
+            library_resource_edit::handle_library_resource_edit(request, path, ctx)?
+        }
+        ("POST", "/v1/migrate/resolve-order") => resolve_order::handle_resolve_order(request, ctx)?,
+        (_, path) if path.starts_with("/v1/updates") => {
+            updates::handle_updates(request, path, ctx)?
         }
         ("GET", "/v1/config") => project_config::handle_inspect(request, &target, ctx)?,
         ("GET", "/v1/config/raw") => project_config::handle_raw_get(request, &target, ctx)?,

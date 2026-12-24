@@ -1766,7 +1766,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:462) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "stderr": "(node:463) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
    "code": 1,
    "after": {
     "files": {
@@ -1859,7 +1859,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "stderr": "(node:492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
    "code": 1,
    "after": {
     "files": {
@@ -2070,7 +2070,7 @@
     "files": {
      ".harnesstap/": true,
      ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
-     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"4bd20e60-6f65-4e52-935f-9a2bcbd00f37\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
+     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"0390276b-23ae-45e8-aa5f-f69dfd3cc02b\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
      "proj/": true
     },
     "tables": {}
@@ -2121,8 +2121,122 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:652) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "stderr": "(node:654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
    "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "auto-update"
+   ],
+   "stdout": "Plugin updates: notify only, checked daily.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "auto-update",
+    "--mode",
+    "off"
+   ],
+   "stdout": "✓ Saved.\nPlugin updates: off (no background checks).\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.json": "{\n  \"updates\": {\n    \"mode\": \"off\",\n    \"frequency\": \"daily\",\n    \"prompted\": true\n  }\n}\n",
+     "proj/": true
+    },
+    "tables": {}
+   }
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "list"
+   ],
+   "stdout": "Default catalog: harnesstap-cloud\nCloud base URL: http://127.0.0.1:9\nConnected orgs: : \nConnected plugins: : \nRegistered publish catalogs: : \n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "registered"
+   ],
+   "stdout": "No publish catalogs registered.\n  → Register one: ht plugin catalog register org/catalog\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "disconnect",
+    "org",
+    "acme"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "disconnect",
+    "plugin",
+    "a/b/c"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "unregister",
+    "acme/default",
+    "--format",
+    "json"
+   ],
+   "stdout": "",
+   "stderr": "Error: ENOENT: no such file or directory, open '$HOME/.harnesstap/config.jsonc'.\n",
+   "code": 1
+  },
+  {
+   "state": "nodb",
+   "args": [
+    "plugin",
+    "catalog",
+    "bindings",
+    "nope",
+    "--add",
+    "a/b"
+   ],
+   "stdout": "",
+   "stderr": "Error: no such table: plugins.\n",
+   "code": 1,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {}
+   }
   },
   {
    "state": "nodb",
@@ -2852,7 +2966,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:915) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "stderr": "(node:987) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
    "code": 1,
    "after": {
     "files": {
@@ -2939,7 +3053,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:935) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
+   "stderr": "(node:1013) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Invalid plugin selector. Use name, name@version, or org/catalog/name[@version].\n",
    "code": 1,
    "after": {
     "files": {
@@ -3581,7 +3695,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:1158) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "stderr": "(node:1230) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
    "code": 1,
    "after": {
     "files": {
@@ -3668,7 +3782,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:1176) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "stderr": "(node:1257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
    "code": 1,
    "after": {
     "files": {
@@ -3973,7 +4087,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:1293) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "stderr": "(node:1365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
    "code": 1,
    "after": {
     "files": {
@@ -4690,7 +4804,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:2236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "stderr": "(node:2319) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
    "code": 1
   },
   {
@@ -4741,7 +4855,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:2283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "stderr": "(node:2364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
    "code": 1
   },
   {
@@ -5044,7 +5158,7 @@
      ".harnesstap/": true,
      ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": [\n      {\n        \"org\": \"acme\",\n        \"catalog\": \"default\"\n      }\n    ]\n  }\n}\n",
      ".harnesstap/harnesstap.db": "<db>",
-     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"3d1228fa-1b7a-4691-be87-b5b9982b691f\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
+     ".harnesstap/telemetry-state.json": "{\n  \"distinct_id\": \"9e7e7326-833d-4a9d-b4a7-a4336639c904\",\n  \"cli_installed_at\": \"<ts>\",\n  \"cli_first_run_at\": \"<ts>\"\n}\n",
      "proj/": true
     },
     "tables": {
@@ -5101,7 +5215,165 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:2596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "stderr": "(node:2659) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Invalid catalog selector. Use org/catalog (e.g. acme/internal) or account@org/catalog.\n",
+   "code": 1
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "auto-update"
+   ],
+   "stdout": "Plugin updates: notify only, checked daily.\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "auto-update",
+    "--mode",
+    "off"
+   ],
+   "stdout": "✓ Saved.\nPlugin updates: off (no background checks).\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.json": "{\n  \"updates\": {\n    \"mode\": \"off\",\n    \"frequency\": \"daily\",\n    \"prompted\": true\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "list"
+   ],
+   "stdout": "Default catalog: harnesstap-cloud\nCloud base URL: http://127.0.0.1:9\nConnected orgs: : \nConnected plugins: : \nRegistered publish catalogs: : \n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "registered"
+   ],
+   "stdout": "No publish catalogs registered.\n  → Register one: ht plugin catalog register org/catalog\n",
+   "stderr": "",
+   "code": 0
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "disconnect",
+    "org",
+    "acme"
+   ],
+   "stdout": "✓ Disconnected catalog org acme\nOnly the default catalog (harnesstap-cloud) remains.\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": []\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "disconnect",
+    "plugin",
+    "a/b/c"
+   ],
+   "stdout": "✓ Disconnected catalog plugin a/b/c\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": []\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "unregister",
+    "acme/default",
+    "--format",
+    "json"
+   ],
+   "stdout": "{\n  \"removed\": {\n    \"org\": \"acme\",\n    \"catalog\": \"default\"\n  }\n}\n",
+   "stderr": "",
+   "code": 0,
+   "after": {
+    "files": {
+     ".harnesstap/": true,
+     ".harnesstap/config.jsonc": "{\n  \"catalog\": {\n    \"cloudBaseUrl\": \"https://harnesstap.com\",\n    \"connectedOrgs\": [],\n    \"connectedPlugins\": [],\n    \"publicCatalog\": true,\n    \"registered\": []\n  }\n}\n",
+     ".harnesstap/harnesstap.db": "<db>",
+     "proj/": true
+    },
+    "tables": {
+     "schema_version": [
+      {
+       "version": 45
+      }
+     ]
+    }
+   }
+  },
+  {
+   "state": "empty",
+   "args": [
+    "plugin",
+    "catalog",
+    "bindings",
+    "nope",
+    "--add",
+    "a/b"
+   ],
+   "stdout": "",
+   "stderr": "Error: Plugin not found: nope.\n",
    "code": 1
   },
   {
@@ -5451,7 +5723,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:3111) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "stderr": "(node:3345) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
    "code": 1
   },
   {
@@ -5496,7 +5768,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:3185) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "stderr": "(node:3390) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
    "code": 1
   },
   {
@@ -5633,7 +5905,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:3381) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
+   "stderr": "(node:3622) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ No project config found. Run `ht config init` to create `apm.yml`.\n",
    "code": 1
   },
   {
@@ -7306,7 +7578,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:4326) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "stderr": "(node:4560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
    "code": 1
   },
   {
@@ -7357,7 +7629,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:4371) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
+   "stderr": "(node:4578) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Environment not found: nope.\n",
    "code": 1
   },
   {
@@ -7663,7 +7935,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:4786) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
+   "stderr": "(node:5020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Profile nope is not installed locally.\nPull it first: ht profile pull nope\n",
    "code": 1
   },
   {
@@ -7708,7 +7980,7 @@
     "FORCE_COLOR": "3"
    },
    "stdout": "",
-   "stderr": "(node:4866) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
+   "stderr": "(node:5083) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Pass a profile name.\nFor example: ht profile use \"global default\"\n",
    "code": 1
   },
   {

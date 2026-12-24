@@ -29,6 +29,8 @@ pub use deployed::{
 };
 pub use read::read_lockfile;
 pub use write::{lockfile_document, write_lockfile};
+/// What [`LockError::Yaml`] holds.
+pub use yaml_rs::YamlError;
 
 /// `APM_LOCKFILE_FILENAME`.
 pub const APM_LOCKFILE_FILENAME: &str = "apm.lock.yaml";

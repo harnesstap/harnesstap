@@ -1,0 +1,20 @@
+{
+  "accounts": {
+    "default": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "accessToken": "fake-access-token",
+      "refreshToken": "fake-refresh-token",
+      "accessTokenExpiresAt": 1700000000,
+      "scopes": [
+        "read",
+        "publish"
+      ]
+    },
+    "other": {
+      "cloudBaseUrl": "http://127.0.0.1:9",
+      "scopes": [],
+      "refreshToken": "fake-other-token"
+    }
+  },
+  "default_account": "default"
+}

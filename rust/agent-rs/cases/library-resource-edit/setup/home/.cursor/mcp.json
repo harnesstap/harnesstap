@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "cursor-mcp": { "command": "c" }
+  }
+}

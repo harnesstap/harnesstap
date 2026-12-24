@@ -1,0 +1,2289 @@
+[
+ {
+  "run": 0,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 1,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 2,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 3,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 4,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 5,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 9,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 10,
+  "tty": 0,
+  "output": "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: \u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 0,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: \u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 14,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: \u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 15,
+  "tty": 0,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 0,
+  "output": "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 0,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 19,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 20,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 21,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 22,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 23,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 24,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 25,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 26,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 27,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 28,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 29,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 30,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 31,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 32,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 33,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 34,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 35,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 36,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 37,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 38,
+  "tty": 0,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 39,
+  "tty": 0,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 40,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: a b\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 41,
+  "tty": 0,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: a b\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 43,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: a b\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 44,
+  "tty": 0,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 45,
+  "tty": 0,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 0,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 47,
+  "tty": 0,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 0,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 49,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: é\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 50,
+  "tty": 0,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 51,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: é\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 52,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: é\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 53,
+  "tty": 0,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 54,
+  "tty": 0,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 55,
+  "tty": 0,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 56,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 57,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 58,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: \u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 59,
+  "tty": 0,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1
+ },
+ {
+  "run": 60,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: \u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 61,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: \u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 62,
+  "tty": 0,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 64,
+  "tty": 0,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1
+ },
+ {
+  "run": 65,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 67,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope@1.0.0\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 68,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 69,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope@1.0.0\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 70,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope@1.0.0\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 71,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 72,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 74,
+  "tty": 0,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 75,
+  "tty": 0,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 76,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: 01J0000000000000000PLUGZZZ\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 77,
+  "tty": 0,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 78,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: 01J0000000000000000PLUGZZZ\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 79,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: 01J0000000000000000PLUGZZZ\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 80,
+  "tty": 0,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 81,
+  "tty": 0,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 82,
+  "tty": 0,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 83,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 84,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 85,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: acme/internal/nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 87,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: acme/internal/nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: acme/internal/nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 89,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 90,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 91,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 92,
+  "tty": 0,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 93,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 94,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 95,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Cut plugin \u001b[38;5;75mmine@9.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 96,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ mine is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;5;103m→ ht plugin edit mine\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 97,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 98,
+  "tty": 0,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 99,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mmine: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 100,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Plugin \"mine\" is not tagged as a profile.\u001b[39m\n\u001b[38;5;222m⚠ Profile \u001b[38;5;75mmine\u001b[39m\u001b[38;5;222m has no plugin references and no material resources.\u001b[39m\n\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 101,
+  "tty": 0,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 102,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 103,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 104,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Cut plugin \u001b[38;5;75mstack@9.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 105,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ stack is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;5;103m→ ht plugin edit stack\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 106,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 107,
+  "tty": 0,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 108,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mstack: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 109,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Plugin \"stack\" is not tagged as a profile.\u001b[39m\n\u001b[38;5;222m⚠ Profile \u001b[38;5;75mstack\u001b[39m\u001b[38;5;222m has no plugin references and no material resources.\u001b[39m\n\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 110,
+  "tty": 0,
+  "output": "Error: Plugin stack@1.0.0 is frozen and cannot be marked dirty.\n",
+  "code": 1
+ },
+ {
+  "run": 111,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 112,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 113,
+  "tty": 0,
+  "output": "Error: Plugin stack@1.0.0 is frozen and cannot be cut.\n",
+  "code": 1
+ },
+ {
+  "run": 114,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ stack is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;5;103m→ ht plugin edit stack\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 115,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 116,
+  "tty": 0,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mstack: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 118,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Plugin \"stack\" is not tagged as a profile.\u001b[39m\n\u001b[38;5;222m⚠ Profile \u001b[38;5;75mstack\u001b[39m\u001b[38;5;222m has no plugin references and no material resources.\u001b[39m\n\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 119,
+  "tty": 0,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 120,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 121,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 122,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Cut plugin \u001b[38;5;75mstack@9.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 123,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: stack@^1.0.0\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 124,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: stack@^1.0.0\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 125,
+  "tty": 0,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 126,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mstack: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 127,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Plugin \"stack\" is not tagged as a profile.\u001b[39m\n\u001b[38;5;222m⚠ Profile \u001b[38;5;75mstack\u001b[39m\u001b[38;5;222m has no plugin references and no material resources.\u001b[39m\n\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 128,
+  "tty": 0,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 129,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 130,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 131,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Cut plugin \u001b[38;5;75mmine@9.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 132,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ mine is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;5;103m→ ht plugin edit mine\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 133,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 134,
+  "tty": 0,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 135,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mmine: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 136,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Plugin \"mine\" is not tagged as a profile.\u001b[39m\n\u001b[38;5;222m⚠ Profile \u001b[38;5;75mmine\u001b[39m\u001b[38;5;222m has no plugin references and no material resources.\u001b[39m\n\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 137,
+  "tty": 0,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 138,
+  "tty": 0,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 139,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 140,
+  "tty": 0,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 141,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 142,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 143,
+  "tty": 0,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 144,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mcat-plugin: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 145,
+  "tty": 0,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 146,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 147,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 148,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: acme/internal/slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 149,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 150,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: acme/internal/slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 151,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: acme/internal/slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 152,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 153,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mcat-plugin: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 154,
+  "tty": 0,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 155,
+  "tty": 0,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 156,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 157,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 158,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Cut plugin \u001b[38;5;75mcafé@9.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 159,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ café is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;5;103m→ ht plugin edit \"café\"\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 160,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 161,
+  "tty": 0,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 162,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mcafé: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 163,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Plugin \"café\" is not tagged as a profile.\u001b[39m\n\u001b[38;5;222m⚠ Profile \u001b[38;5;75mcafé\u001b[39m\u001b[38;5;222m has no plugin references and no material resources.\u001b[39m\n\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 164,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 165,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 166,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 167,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 168,
+  "tty": 0,
+  "output": "Error: Invalid --type. Valid: instruction, skill, rule, mcp_server, permission, hook, agent, command, env_var, model_config, plugin.\n",
+  "code": 1
+ },
+ {
+  "run": 169,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 170,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 171,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 172,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 173,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 174,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 175,
+  "tty": 0,
+  "output": "Error: cannot use --environment together with --clear-environment.\n",
+  "code": 1
+ },
+ {
+  "run": 176,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 177,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 178,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 179,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 180,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 181,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 182,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 183,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 184,
+  "tty": 0,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 185,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 186,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 187,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 188,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 189,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 190,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 191,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 192,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 193,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 194,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 195,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 196,
+  "tty": 0,
+  "output": "Error: ENOENT: no such file or directory, open '$HOME/proj/x.AP.json'.\n",
+  "code": 1
+ },
+ {
+  "run": 197,
+  "tty": 0,
+  "output": "Error: name is required and must be a string.\n",
+  "code": 1
+ },
+ {
+  "run": 198,
+  "tty": 0,
+  "output": "Error: Plugin not found: file.txt.\n",
+  "code": 1
+ },
+ {
+  "run": 199,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 200,
+  "tty": 0,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 201,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 202,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 203,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 204,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 205,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 206,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 207,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 208,
+  "tty": 0,
+  "output": "(node:11790) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 209,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 210,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 211,
+  "tty": 0,
+  "output": "(node:11819) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 212,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 213,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 214,
+  "tty": 0,
+  "output": "(node:11847) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 215,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 216,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 217,
+  "tty": 0,
+  "output": "(node:11880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 218,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 219,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 220,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 221,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 222,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 223,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 224,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 225,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 226,
+  "tty": 0,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 227,
+  "tty": 0,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 228,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 229,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 230,
+  "tty": 0,
+  "output": "\u001b[38;5;43m✓ Cut plugin \u001b[38;5;75mpkg@9.0.0\u001b[39m\u001b[38;5;43m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 231,
+  "tty": 0,
+  "output": "\u001b[38;5;203m✗ pkg is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;5;103m→ ht plugin edit pkg\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 232,
+  "tty": 0,
+  "prompted": true
+ },
+ {
+  "run": 233,
+  "tty": 0,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 234,
+  "tty": 0,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────┐\n│ \u001b[1m\u001b[38;5;75mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;5;75mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;5;75mMESSAGE\u001b[39m\u001b[22m                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources              │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                      │\n└────────────────────────┴──────────────┴──────────────────────────────────────┘\n\n\u001b[38;5;103mpkg: valid\u001b[39m\n\u001b[38;5;103mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 235,
+  "tty": 0,
+  "output": "\u001b[38;5;222m⚠ Plugin \"pkg\" is not tagged as a profile.\u001b[39m\n\u001b[38;5;222m⚠ Profile \u001b[38;5;75mpkg\u001b[39m\u001b[38;5;222m has no plugin references and no material resources.\u001b[39m\n\u001b[38;5;203m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 1,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 6,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 11,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: \u001b[39m\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 16,
+  "tty": 1,
+  "output": "Error: No plugins found. Create one with `ht plugin create <name>` first.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 21,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 26,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 31,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 36,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 41,
+  "tty": 1,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 46,
+  "tty": 1,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 51,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: é\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 56,
+  "tty": 1,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 61,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: \u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 66,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 71,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 76,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: 01J0000000000000000PLUGZZZ\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 81,
+  "tty": 1,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 86,
+  "tty": 1,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 91,
+  "tty": 1,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 96,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ mine is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;2;107;114;128m→ ht plugin edit mine\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 101,
+  "tty": 1,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 106,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 111,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 116,
+  "tty": 1,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 121,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 126,
+  "tty": 1,
+  "output": "┌────────────────────────┬──────────────┬──────────────────────────────────────────────┐\n│ \u001b[1m\u001b[38;2;59;130;246mCHECK\u001b[39m\u001b[22m                  │ \u001b[1m\u001b[38;2;59;130;246mRESULT\u001b[39m\u001b[22m       │ \u001b[1m\u001b[38;2;59;130;246mMESSAGE\u001b[39m\u001b[22m                                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no resources                      │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────┤\n│ duplicate-resources    │ ✓ pass       │                                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────┤\n│ empty-content          │ ✓ pass       │                                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────┤\n│ plugin-metadata        │ ✓ pass       │                                              │\n├────────────────────────┼──────────────┼──────────────────────────────────────────────┤\n│ skipped-files          │ ✓ pass       │                                              │\n└────────────────────────┴──────────────┴──────────────────────────────────────────────┘\n\n\u001b[38;2;107;114;128mstack: valid\u001b[39m\n\u001b[38;2;107;114;128mResources, imported of discovered: none\u001b[39m\n",
+  "code": 0
+ },
+ {
+  "run": 131,
+  "tty": 1,
+  "output": "\u001b[38;2;20;184;166m✓ Cut plugin \u001b[38;2;59;130;246mmine@9.0.0\u001b[39m\u001b[38;2;20;184;166m\u001b[39m\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 136,
+  "tty": 1,
+  "output": "\u001b[38;2;230;184;77m⚠ Plugin \"mine\" is not tagged as a profile.\u001b[39m\n\u001b[38;2;230;184;77m⚠ Profile \u001b[38;2;59;130;246mmine\u001b[39m\u001b[38;2;230;184;77m has no plugin references and no material resources.\u001b[39m\n\u001b[38;2;239;68;68m✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 141,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 146,
+  "tty": 1,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 151,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: acme/internal/slug\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 156,
+  "tty": 1,
+  "prompted": true
+ },
+ {
+  "run": 161,
+  "tty": 1,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 166,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 171,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 176,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 181,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 186,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 191,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 196,
+  "tty": 1,
+  "output": "Error: ENOENT: no such file or directory, open '$HOME/proj/x.AP.json'.\n",
+  "code": 1
+ },
+ {
+  "run": 201,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 206,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 211,
+  "tty": 1,
+  "output": "(node:12488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 216,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 221,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 226,
+  "tty": 1,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 231,
+  "tty": 1,
+  "output": "\u001b[38;2;239;68;68m✗ pkg is already authored; there is nothing to fork.\u001b[39m\n  \u001b[38;2;107;114;128m→ ht plugin edit pkg\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 2,
+  "tty": 2,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 7,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 12,
+  "tty": 2,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 17,
+  "tty": 2,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 22,
+  "tty": 2,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 27,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 32,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 37,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 42,
+  "tty": 2,
+  "output": "✗ Plugin not found: a b\n",
+  "code": 1
+ },
+ {
+  "run": 47,
+  "tty": 2,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 52,
+  "tty": 2,
+  "output": "✗ Plugin not found: é\n",
+  "code": 1
+ },
+ {
+  "run": 57,
+  "tty": 2,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 62,
+  "tty": 2,
+  "output": "Error: Plugin not found:.\n",
+  "code": 1
+ },
+ {
+  "run": 67,
+  "tty": 2,
+  "output": "✗ Plugin not found: nope@1.0.0\n",
+  "code": 1
+ },
+ {
+  "run": 72,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 77,
+  "tty": 2,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 82,
+  "tty": 2,
+  "output": "Error: Plugin not found: 01J0000000000000000PLUGZZZ.\n",
+  "code": 1
+ },
+ {
+  "run": 87,
+  "tty": 2,
+  "output": "✗ Plugin not found: acme/internal/nope\n",
+  "code": 1
+ },
+ {
+  "run": 92,
+  "tty": 2,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 97,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 102,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 107,
+  "tty": 2,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 112,
+  "tty": 2,
+  "output": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+  "code": 1
+ },
+ {
+  "run": 117,
+  "tty": 2,
+  "output": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\nstack: valid\nResources, imported of discovered: none\n",
+  "code": 0
+ },
+ {
+  "run": 122,
+  "tty": 2,
+  "output": "✓ Cut plugin stack@9.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 127,
+  "tty": 2,
+  "output": "⚠ Plugin \"stack\" is not tagged as a profile.\n⚠ Profile stack has no plugin references and no material resources.\n✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+  "code": 1
+ },
+ {
+  "run": 132,
+  "tty": 2,
+  "output": "✗ mine is already authored; there is nothing to fork.\n  → ht plugin edit mine\n",
+  "code": 1
+ },
+ {
+  "run": 137,
+  "tty": 2,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 142,
+  "tty": 2,
+  "output": "✗ Plugin not found: slug\n",
+  "code": 1
+ },
+ {
+  "run": 147,
+  "tty": 2,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 152,
+  "tty": 2,
+  "output": "Error: Plugin not found: acme/internal/slug.\n",
+  "code": 1
+ },
+ {
+  "run": 157,
+  "tty": 2,
+  "output": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+  "code": 1
+ },
+ {
+  "run": 162,
+  "tty": 2,
+  "output": "+------------------------+--------------+----------------------------------------------+\n| CHECK                  | RESULT       | MESSAGE                                      |\n+------------------------+--------------+----------------------------------------------+\n| empty-plugin           | ✗ warn       | Plugin has no resources                      |\n+------------------------+--------------+----------------------------------------------+\n| duplicate-resources    | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| empty-content          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| plugin-metadata        | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n| skipped-files          | ✓ pass       |                                              |\n+------------------------+--------------+----------------------------------------------+\n\ncafé: valid\nResources, imported of discovered: none\n",
+  "code": 0
+ },
+ {
+  "run": 167,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 172,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 177,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 182,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 187,
+  "tty": 2,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 192,
+  "tty": 2,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 197,
+  "tty": 2,
+  "output": "Error: name is required and must be a string.\n",
+  "code": 1
+ },
+ {
+  "run": 202,
+  "tty": 2,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 207,
+  "tty": 2,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 212,
+  "tty": 2,
+  "output": "\u001b[38;5;203m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 217,
+  "tty": 2,
+  "output": "(node:12969) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\nError: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 222,
+  "tty": 2,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 227,
+  "tty": 2,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 232,
+  "tty": 2,
+  "prompted": true
+ },
+ {
+  "run": 3,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 8,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 13,
+  "tty": 3,
+  "output": "✗ Plugin not found: \n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 18,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 23,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 28,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 33,
+  "tty": 3,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 38,
+  "tty": 3,
+  "output": "Error: Plugin not found: a b.\n",
+  "code": 1
+ },
+ {
+  "run": 43,
+  "tty": 3,
+  "output": "✗ Plugin not found: a b\n",
+  "code": 1
+ },
+ {
+  "run": 48,
+  "tty": 3,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 53,
+  "tty": 3,
+  "output": "Error: Plugin not found: é.\n",
+  "code": 1
+ },
+ {
+  "run": 58,
+  "tty": 3,
+  "output": "✗ Plugin not found: \n",
+  "code": 1
+ },
+ {
+  "run": 63,
+  "tty": 3,
+  "output": "Error: missing required argument 'name'.\n",
+  "code": 1
+ },
+ {
+  "run": 68,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 73,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope@1.0.0.\n",
+  "code": 1
+ },
+ {
+  "run": 78,
+  "tty": 3,
+  "output": "✗ Plugin not found: 01J0000000000000000PLUGZZZ\n",
+  "code": 1
+ },
+ {
+  "run": 83,
+  "tty": 3,
+  "output": "Error: Plugin not found: acme/internal/nope.\n",
+  "code": 1
+ },
+ {
+  "run": 88,
+  "tty": 3,
+  "output": "✗ Plugin not found: acme/internal/nope\n",
+  "code": 1
+ },
+ {
+  "run": 93,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 98,
+  "tty": 3,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ },
+ {
+  "run": 103,
+  "tty": 3,
+  "output": "✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+  "code": 1
+ },
+ {
+  "run": 108,
+  "tty": 3,
+  "output": "┌────────────────────────┬──────────────┬──────────────────┐\n│ CHECK                  │ RESULT       │ MESSAGE          │\n├────────────────────────┼──────────────┼──────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no    │\n│                        │              │ resources        │\n├────────────────────────┼──────────────┼──────────────────┤\n│ duplicate-resources    │ ✓ pass       │                  │\n├────────────────────────┼──────────────┼──────────────────┤\n│ empty-content          │ ✓ pass       │                  │\n├────────────────────────┼──────────────┼──────────────────┤\n│ plugin-metadata        │ ✓ pass       │                  │\n├────────────────────────┼──────────────┼──────────────────┤\n│ skipped-files          │ ✓ pass       │                  │\n└────────────────────────┴──────────────┴──────────────────┘\n\nstack: valid\nResources, imported of discovered: none\n",
+  "code": 0
+ },
+ {
+  "run": 113,
+  "tty": 3,
+  "output": "Error: Plugin stack@1.0.0 is frozen and cannot be cut.\n",
+  "code": 1
+ },
+ {
+  "run": 118,
+  "tty": 3,
+  "output": "⚠ Plugin \"stack\" is not tagged as a profile.\n⚠ Profile stack has no plugin references and no material resources.\n✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+  "code": 1
+ },
+ {
+  "run": 123,
+  "tty": 3,
+  "output": "✗ Plugin not found: stack@^1.0.0\n",
+  "code": 1
+ },
+ {
+  "run": 128,
+  "tty": 3,
+  "output": "Error: Resource not found: x.\n",
+  "code": 1,
+  "after": "plain"
+ },
+ {
+  "run": 133,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 138,
+  "tty": 3,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 143,
+  "tty": 3,
+  "output": "Error: Plugin not found: slug.\n",
+  "code": 1
+ },
+ {
+  "run": 148,
+  "tty": 3,
+  "output": "✗ Plugin not found: acme/internal/slug\n",
+  "code": 1
+ },
+ {
+  "run": 153,
+  "tty": 3,
+  "output": "┌────────────────────────┬──────────────┬──────────────────┐\n│ CHECK                  │ RESULT       │ MESSAGE          │\n├────────────────────────┼──────────────┼──────────────────┤\n│ empty-plugin           │ ✗ warn       │ Plugin has no    │\n│                        │              │ resources        │\n├────────────────────────┼──────────────┼──────────────────┤\n│ duplicate-resources    │ ✓ pass       │                  │\n├────────────────────────┼──────────────┼──────────────────┤\n│ empty-content          │ ✓ pass       │                  │\n├────────────────────────┼──────────────┼──────────────────┤\n│ plugin-metadata        │ ✓ pass       │                  │\n├────────────────────────┼──────────────┼──────────────────┤\n│ skipped-files          │ ✓ pass       │                  │\n└────────────────────────┴──────────────┴──────────────────┘\n\ncat-plugin: valid\nResources, imported of discovered: none\n",
+  "code": 0
+ },
+ {
+  "run": 158,
+  "tty": 3,
+  "output": "✓ Cut plugin café@9.0.0\n",
+  "code": 0,
+  "after": "plain"
+ },
+ {
+  "run": 163,
+  "tty": 3,
+  "output": "⚠ Plugin \"café\" is not tagged as a profile.\n⚠ Profile café has no plugin references and no material resources.\n✗ No publish catalogs registered. Run `ht plugin catalog register org/catalog` first.\n",
+  "code": 1
+ },
+ {
+  "run": 168,
+  "tty": 3,
+  "output": "Error: Invalid --type. Valid: instruction, skill, rule, mcp_server, permission, hook, agent, command, env_var, model_config, plugin.\n",
+  "code": 1
+ },
+ {
+  "run": 173,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 178,
+  "tty": 3,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 183,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 188,
+  "tty": 3,
+  "output": "Error: Invalid --format value: xml. Use human or json.\n",
+  "code": 1
+ },
+ {
+  "run": 193,
+  "tty": 3,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 198,
+  "tty": 3,
+  "output": "Error: Plugin not found: file.txt.\n",
+  "code": 1
+ },
+ {
+  "run": 203,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 208,
+  "tty": 3,
+  "output": "(node:13419) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n(Use `node --trace-warnings ...` to show where the warning was created)\n✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 213,
+  "tty": 3,
+  "output": "\u001b[38;2;239;68;68m✗ Plugin not found: nope\u001b[39m\n",
+  "code": 1
+ },
+ {
+  "run": 218,
+  "tty": 3,
+  "output": "Error: Plugin not found: nope.\n",
+  "code": 1
+ },
+ {
+  "run": 223,
+  "tty": 3,
+  "output": "✗ Plugin not found: nope\n",
+  "code": 1
+ },
+ {
+  "run": 228,
+  "tty": 3,
+  "prompted": true
+ },
+ {
+  "run": 233,
+  "tty": 3,
+  "output": "Error: Plugin not found: other.\n",
+  "code": 1
+ }
+]

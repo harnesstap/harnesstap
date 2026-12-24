@@ -5,8 +5,11 @@
 //! `console.warn` lines `scanHomeDefaults` prints compare too. A held call (the port refuses
 //! what it cannot match) counts apart and must stay at the asserted number.
 
+mod macos;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
+use macos::on_this_system;
 use models_rs::{Ctx, SystemClock, UlidIds};
 use rusqlite::Connection;
 use serde_json::Value;
@@ -123,7 +126,7 @@ fn replays_the_recorded_scanner_calls() {
         "/tests/fixtures/scanner.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "scanner");
     let root = fixture["root"].as_str().unwrap();
     let conn = Connection::open_in_memory().unwrap();
     initialize_schema(&conn, InitializeSchemaOptions::default()).unwrap();
@@ -189,7 +192,7 @@ fn replays_the_recorded_dedup_cases() {
         "/tests/fixtures/scanner.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "scanner");
     let cases = fixture["dedup"].as_array().unwrap();
     let mut dropped = 0;
     for (n, c) in cases.iter().enumerate() {

@@ -1,0 +1,1 @@
+{"name":"upst-copy","version":"1.0.0","mode":"copy","linked_to":"acme/main/upst@1.0.0","upstream":{"kind":"fork","ref":"acme/main/upst@^1.0.0","version_at_link":"1.0.0"}}

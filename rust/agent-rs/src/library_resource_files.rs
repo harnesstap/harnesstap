@@ -227,7 +227,8 @@ pub(crate) fn invalid_selector() -> Response {
     )
 }
 
-fn match_entry(resource: &Resource) -> Value {
+/// `resourceSummary`, also one of `ambiguousResponse`'s matches.
+pub(crate) fn match_entry(resource: &Resource) -> Value {
     json!({
         "id": resource.id,
         "type": resource.resource_type,

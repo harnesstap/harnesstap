@@ -6,9 +6,12 @@
 //! the tree must be unchanged at the end of each scenario. A `Held:` error counts apart, at the
 //! asserted number.
 
+mod macos;
+
 use db_rs::connection::Db;
 use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
 use fs_layer_rs::js_bytes::from_base64;
+use macos::on_this_system;
 use models_rs::Ctx;
 use rusqlite::types::Value as Sql;
 use serde_json::{Value, json};
@@ -167,7 +170,7 @@ fn materialization_plan_matches_the_recording() {
         "/tests/fixtures/materialize.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "materialize");
     let home = fixture["home"].as_str().unwrap();
     let outside = fixture["outside"].as_str().unwrap();
     let db_home = format!("{home}/.harnesstap");
@@ -330,7 +333,7 @@ fn file_contents_drift_matches_the_recording() {
         "/tests/fixtures/materialize.json"
     ))
     .unwrap();
-    let fixture: Value = serde_json::from_str(&text).unwrap();
+    let fixture = on_this_system(serde_json::from_str(&text).unwrap(), "materialize");
     let mut held = 0;
     for u in fixture["units"].as_array().unwrap() {
         let (path, current, expected) = (

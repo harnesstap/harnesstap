@@ -5,6 +5,8 @@
 //! `cache/marketplaces/<name>/catalog.json`; Claude's `known_marketplaces.json` and the
 //! built-in `cursor-public` entry are not part of them (the sidecar's `listVisibleMarketplaces`
 //! is not on this path).
+//! `plugin search` reads the same catalogs; its `--refresh` first clones every marketplace
+//! (`marketplace_refresh`), works out the answer, then replaces the cached copies.
 //! Hands back: `show --refresh` (git over the network, ADR-016), the browse picker, what the
 //! original throws past the action (an invalid `--format`, an unknown `show` name, a catalog
 //! field it cannot read), a stored catalog without `indexVersion` 2 (`persistIndexedCatalog`
@@ -17,9 +19,14 @@ use serde_json::{Map, Value, json};
 use settings_rs::{PluginMarketplaceEntry, load_settings};
 use ui_rs::{Column, TableOptions, render_table};
 
+use super::marketplace_refresh;
+use super::mcp::undriven;
 use super::resource::wizard;
-use super::{Ctx, Format, Printed, output_format, print_json, theme};
+use super::{Ctx, Format, Printed, fail, output_format, print_json, theme};
 use crate::commander::ActionCall;
+
+/// The marketplace `listCatalogSearchMarketplaces` adds to the registered ones.
+const BUILTIN_MARKETPLACE: &str = "cursor-public";
 
 fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
     let dir = harnesstap_dir(ctx);
@@ -30,8 +37,17 @@ fn registered(ctx: &Ctx) -> (String, Vec<PluginMarketplaceEntry>) {
 /// `readStoredCatalog`, then `persistIndexedCatalog`'s check: `Some(None)` when there is no
 /// readable catalog, `None` (hand back) when the original would rewrite it or read it
 /// differently.
-fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
-    let path = posix_join(&[dir, "cache", "marketplaces", name, "catalog.json"]);
+pub(super) fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
+    stored_catalog_at(&posix_join(&[
+        dir,
+        "cache",
+        "marketplaces",
+        name,
+        "catalog.json",
+    ]))
+}
+
+fn stored_catalog_at(path: &str) -> Option<Option<Map<String, Value>>> {
     let Ok(bytes) = std::fs::read(path) else {
         return Some(None);
     };
@@ -62,7 +78,7 @@ fn stored_catalog(dir: &str, name: &str) -> Option<Option<Map<String, Value>>> {
 }
 
 /// `listCatalogPlugins` on a [`stored_catalog`].
-fn plugins_of(stored: Option<&Map<String, Value>>) -> Vec<Value> {
+pub(super) fn plugins_of(stored: Option<&Map<String, Value>>) -> Vec<Value> {
     stored
         .and_then(|raw| raw["plugins"].as_array().cloned())
         .unwrap_or_default()
@@ -126,9 +142,6 @@ pub(super) fn list(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let mut out = Printed::styled();
         out.info("No marketplaces configured.");
         return Some(out);
-    }
-    if ctx.host.stdout_is_tty() {
-        return None;
     }
     let summary = count(rows.len(), "marketplace");
     let table = render_table(
@@ -226,9 +239,6 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         ));
         return Some(out);
     }
-    if ctx.host.stdout_is_tty() {
-        return None;
-    }
     let mut rows = Vec::new();
     for plugin in &plugins {
         let plugin = plugin.as_object()?;
@@ -263,5 +273,197 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         out.warn(warning);
     }
     out.log(&table);
+    Some(out)
+}
+
+/// A string a query is compared with, lower case. `None` hands back.
+fn searched(plugin: &Map<String, Value>, key: &str, words: &mut Vec<String>) -> Option<()> {
+    match plugin.get(key) {
+        None | Some(Value::Null) => {}
+        Some(Value::String(s)) => words.push(s.to_lowercase()),
+        Some(_) => return None,
+    }
+    Some(())
+}
+
+/// What `pluginMatchesQuery` compares. `None` hands back a field it cannot read.
+fn haystack(plugin: &Map<String, Value>) -> Option<Vec<String>> {
+    let mut words = vec![
+        plugin.get("name")?.as_str()?.to_lowercase(),
+        plugin.get("ref")?.as_str()?.to_lowercase(),
+    ];
+    searched(plugin, "description", &mut words)?;
+    for key in ["tags", "contents"] {
+        let items = match plugin.get(key) {
+            None | Some(Value::Null) => continue,
+            Some(Value::Array(items)) => items,
+            Some(_) => return None,
+        };
+        for item in items {
+            if key == "tags" {
+                words.push(item.as_str()?.to_lowercase());
+            } else {
+                let item = item.as_object()?;
+                words.push(item.get("name")?.as_str()?.to_lowercase());
+                searched(item, "description", &mut words)?;
+            }
+        }
+    }
+    Some(words)
+}
+
+/// `plugin search [query]` (`handlePluginSearchCommand`) over the stored catalogs, refreshed
+/// first with `--refresh`. Hands back the browse picker, and a refresh on a terminal.
+pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(printed) => return ctx.answers(printed.themed).then_some(printed),
+    };
+    let (dir, mut marketplaces) = registered(ctx);
+    if !marketplaces.iter().any(|m| m.name == BUILTIN_MARKETPLACE) {
+        marketplaces.push(PluginMarketplaceEntry {
+            name: BUILTIN_MARKETPLACE.into(),
+            url: "https://github.com/cursor/plugins.git".into(),
+            platforms: vec!["cursor".into(), "claude-code".into()],
+            tracked_branches: None,
+        });
+    }
+    if !call.opts().get("refresh").is_some_and(truthy) {
+        let stored = |name: &str| stored_catalog(&dir, name);
+        return search_in(call, ctx, json, &marketplaces, stored);
+    }
+    if wizard(ctx, json) || !ctx.answers(!json) || !super::add::root_locale(ctx) {
+        return None;
+    }
+    marketplace_refresh::supported(&marketplaces)?;
+    let token = super::clone::github_token(ctx)?;
+    let mut prepared: Vec<marketplace_refresh::Prepared> = Vec::new();
+    for entry in &marketplaces {
+        match marketplace_refresh::prepare(ctx, &dir, entry, token.as_deref()) {
+            Some(next) => prepared.push(next),
+            None => {
+                prepared.iter().for_each(|p| p.discard());
+                return None;
+            }
+        }
+    }
+    // A catalog a checkout brings is refused, never handed back, when it cannot be listed.
+    let one = |entry: &PluginMarketplaceEntry, path: &str| {
+        let entry = std::slice::from_ref(entry);
+        search_in(call, ctx, json, entry, |_| stored_catalog_at(path)).is_some()
+    };
+    let mut unlisted: Vec<&str> = Vec::new();
+    for (entry, next) in marketplaces.iter().zip(&mut prepared) {
+        if next.catalog().is_some_and(|path| !one(entry, &path)) {
+            next.refuse();
+        }
+        let cached = [&dir, "cache", "marketplaces", &entry.name, "catalog.json"];
+        if next.refused && !one(entry, &posix_join(&cached)) {
+            unlisted.push(&entry.name);
+        }
+    }
+    // What the original reads once every refresh is in place.
+    let stored = |name: &str| {
+        if unlisted.contains(&name) {
+            return Some(None);
+        }
+        let fresh = prepared.iter().find(|p| p.name == name)?.catalog();
+        fresh.map_or_else(|| stored_catalog(&dir, name), |p| stored_catalog_at(&p))
+    };
+    let Some(mut out) = search_in(call, ctx, json, &marketplaces, stored) else {
+        prepared.iter().for_each(|p| p.discard());
+        return None;
+    };
+    let mut failures: Vec<String> = Vec::new();
+    for next in &prepared {
+        // The original's refreshes are over: from here on nothing is handed back.
+        if next.commit().is_none() {
+            next.discard();
+            failures.push(format!(
+                "{}: Could not replace the cached copy.",
+                undriven(&next.name)
+            ));
+        } else if let Some(message) = &next.failure {
+            failures.push(undriven(&format!("{}: {message}", next.name)));
+        }
+    }
+    if !failures.is_empty() {
+        let failures = failures.join("; ");
+        out.stderr.prepend(&format!(
+            "[ht-agent] marketplace search refresh failed: {failures}\n"
+        ));
+    }
+    Some(out)
+}
+
+/// `searchCatalogPlugins` past the refresh and `printPluginSearchResults`. `stored` reads a
+/// marketplace's catalog.
+fn search_in(
+    call: &ActionCall,
+    ctx: &Ctx,
+    json: bool,
+    marketplaces: &[PluginMarketplaceEntry],
+    stored: impl Fn(&str) -> Option<Option<Map<String, Value>>>,
+) -> Option<Printed> {
+    let query = trim(super::plugin::first_arg(call).unwrap_or("")).to_lowercase();
+    let mut plugins = Vec::new();
+    for entry in marketplaces {
+        for plugin in plugins_of(stored(&entry.name)?.as_ref()) {
+            if query.is_empty()
+                || haystack(plugin.as_object()?)?
+                    .iter()
+                    .any(|w| w.contains(&query))
+            {
+                plugins.push(plugin);
+            }
+        }
+    }
+    if wizard(ctx, json) {
+        // With nothing to pick from, the original does not ask. It asks only where both ends
+        // are a terminal, and prints the table elsewhere.
+        let both = ctx.host.stdin_is_tty() == ctx.host.stdout_is_tty();
+        let out = fail(
+            "No plugins found. Try plugin search <query> --refresh.",
+            &[],
+        );
+        return (plugins.is_empty() && both && ctx.answers(out.themed)).then_some(out);
+    }
+    if json {
+        return Some(print_json(&json!({ "plugins": plugins })));
+    }
+    const EMPTY: &str = "No plugins matched your search.";
+    let mut out = Printed::styled();
+    if plugins.is_empty() {
+        out.muted(EMPTY);
+        return Some(out);
+    }
+    let mut rows = Vec::new();
+    for plugin in &plugins {
+        let plugin = plugin.as_object()?;
+        rows.push([
+            text(plugin, "name")?,
+            text(plugin, "ref")?,
+            display_version(plugin)?,
+            text(plugin, "description")?,
+        ]);
+    }
+    if !rows
+        .iter()
+        .flatten()
+        .all(|cell| super::table::printable(cell))
+    {
+        return None;
+    }
+    out.stdout.push_str(&super::table::render_table(
+        [
+            ("NAME", 24),
+            ("REF", 32),
+            ("VERSION", 12),
+            ("DESCRIPTION", 40),
+        ],
+        &rows,
+        Some(&count(rows.len(), "plugin")),
+        EMPTY,
+    ));
     Some(out)
 }

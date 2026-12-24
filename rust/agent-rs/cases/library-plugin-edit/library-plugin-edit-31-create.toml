@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/v1/library/plugins"
+body = '{"name": " n1 ", "description": "D", "resources": [{"type": "skill", "selector": " s1 "}, {"type": "rule", "selector": "r1"}, {"type": "skill", "selector": "s1"}]}'
+
+[request.headers]
+Authorization = "Bearer ht-replay-token"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json;charset=utf-8"

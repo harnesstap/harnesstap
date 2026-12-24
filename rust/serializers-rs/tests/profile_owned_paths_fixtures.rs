@@ -76,5 +76,5 @@ fn profile_owned_paths_matches_the_recording() {
         matched += 1;
     }
     let _ = fs::remove_dir_all(&home);
-    assert_eq!((matched, held), (180, 12));
+    assert_eq!((matched, held), (192, 0));
 }

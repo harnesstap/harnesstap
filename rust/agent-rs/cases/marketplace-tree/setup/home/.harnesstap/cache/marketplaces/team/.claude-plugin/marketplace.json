@@ -1,0 +1,73 @@
+{
+ "name": "t",
+ "plugins": [
+  7,
+  {
+   "name": "alpha",
+   "source": "./tools/alpha"
+  },
+  {
+   "source": "./tools/by-path//"
+  },
+  {
+   "name": "byurl",
+   "source": {
+    "source": "url",
+    "url": "https://github.com/x/y",
+    "path": "tools/alpha"
+   }
+  },
+  {
+   "name": "urllocal",
+   "source": {
+    "source": "git-subdir",
+    "url": "https://github.com/x/y",
+    "path": "tools/alpha"
+   }
+  },
+  {
+   "name": "gh",
+   "source": {
+    "source": "git-subdir",
+    "repo": "x/y",
+    "path": "not/here"
+   }
+  },
+  {
+   "name": "gone",
+   "source": "./not/here"
+  },
+  {
+   "name": "up",
+   "source": "../bare"
+  },
+  {
+   "name": "abs",
+   "source": "/etc"
+  },
+  {
+   "name": "nosrc"
+  },
+  {
+   "name": "nosrc-dir"
+  },
+  {
+   "name": "dot",
+   "source": "./"
+  },
+  {
+   "name": "dirkind",
+   "source": {
+    "source": "directory",
+    "path": " .\\tools\\alpha ",
+    "url": "https://x"
+   }
+  },
+  {
+   "name": "baddir",
+   "source": {
+    "source": "directory"
+   }
+  }
+ ]
+}

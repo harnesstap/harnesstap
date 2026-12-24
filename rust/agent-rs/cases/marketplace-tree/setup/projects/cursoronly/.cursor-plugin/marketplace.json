@@ -1,0 +1,14 @@
+{
+ "plugins": [
+  {
+   "path": "deep/kit/"
+  },
+  {
+   "path": "/"
+  },
+  {
+   "name": "",
+   "path": "named"
+  }
+ ]
+}
