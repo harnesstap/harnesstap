@@ -16,10 +16,9 @@ import sys
 
 clone = pathlib.Path(sys.argv[1])
 rust = pathlib.Path(__file__).resolve().parents[2]
-# Which lists to compare, and whether to replace an entry (or each of its calls) whole: its random
-# ids go together.
+# Which lists to compare, and whether to replace an entry whole: its random ids go together.
 FILES = {
-    "fs-layer-rs": {"fs-layer": (None, False), "safe-removal": (["scenarios"], "calls")},
+    "fs-layer-rs": {"fs-layer": (None, False), "safe-removal": (["scenarios"], True)},
     "lockfile-rs": {"lockfile": (["diffs"], True)},
     "serializers-rs": {
         "base-serializer": (None, False),
@@ -63,16 +62,10 @@ for crate, files in FILES.items():
                 continue
             assert len(linux[key]) == len(macos[key]), (name, key)
             for i, (a, b) in enumerate(zip(linux[key], macos[key])):
-                if whole == "calls":
-                    assert len(a["calls"]) == len(b["calls"]), a["name"]
-                    # The test skips this one on macOS, which has no second disk to write to.
-                    if a["name"] != "another filesystem":
-                        out += [
-                            [[key, i, "calls", j], y]
-                            for j, (x, y) in enumerate(zip(a["calls"], b["calls"]))
-                            if masked(x) != masked(y)
-                        ]
-                elif masked(a) != masked(b):
+                # The test skips this one on macOS, which has no second disk to write to.
+                if a.get("name") == "another filesystem":
+                    continue
+                if masked(a) != masked(b):
                     out.append([[key, i], b])
         lines = ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in out)
         target = rust / crate / "tests/fixtures/macos" / f"{name}.json"

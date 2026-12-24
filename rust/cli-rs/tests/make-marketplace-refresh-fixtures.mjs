@@ -63,6 +63,7 @@ const repos = {
   bare: { main: { "README.md": "No manifest.\n" } },
   broken: { main: { ".claude-plugin/marketplace.json": "{ \"plugins\": [" } },
   bundled: { main: { ".claude-plugin/marketplace.json": json({ plugins: [{ name: "real", version: "1.0.0" }] }), "catalog.json": json({ plugins: [{ name: "decoy", ref: "decoy@x" }], indexVersion: 2 }) } },
+  // Its answers are edited after a recording: Rust does not use the catalog a repository ships (ADR-031).
   decoy: { main: { "catalog.json": json({ plugins: [{ name: "decoy", ref: "decoy@decoy" }], indexVersion: 2 }) } },
   linked: { main: { ".claude-plugin/marketplace.json": json({ plugins: [{ name: "one", source: "alias" }] }), "alias": { link: "plugins/one" }, ...under("plugins/one", { "plugin.json": json({ name: "one", version: "1.0.0" }), ...skill("inner", "Inside") }), "plugins/one/skills/again": { link: "inner" }, "plugins/one/commands": { link: "../../shared" }, "shared/go.md": "---\ndescription: Go\n---\n" } },
   odd: { main: { ".claude-plugin/marketplace.json": json({ plugins: [{ name: "odd", source: "odd" }] }), "odd/plugin.json": json({ name: "odd", keywords: "text" }) } },

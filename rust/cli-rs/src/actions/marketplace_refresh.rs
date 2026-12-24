@@ -5,8 +5,8 @@
 //!
 //! [`prepare`] clones next to the cached copy and builds the catalog there; nothing the original
 //! reads changes until [`Prepared::commit`]. A link in a checkout is followed only when it stays
-//! inside it and otherwise counts as missing, a `catalog.json` that is a link is dropped, and a
-//! marketplace name that is no plain folder name is refused before any clone.
+//! inside it and otherwise counts as missing, a `catalog.json` of the repository is never used,
+//! and a marketplace name that is no plain folder name is refused before any clone.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -72,8 +72,8 @@ impl Prepared {
         self.refused = true;
     }
 
-    /// The `catalog.json` that will be in the cache after [`Prepared::commit`], when the
-    /// checkout brings one; `None` when it is the one already there.
+    /// The `catalog.json` that will be in the cache after [`Prepared::commit`], when one was
+    /// built; `None` when it is the one already there.
     pub(super) fn catalog(&self) -> Option<String> {
         let path = posix_join(&[self.staged.as_ref()?.root(), "catalog.json"]);
         Path::new(&path).exists().then_some(path)
@@ -163,9 +163,9 @@ fn index(
 ) -> Option<Result<(), String>> {
     let catalog = posix_join(&[staged.root(), "catalog.json"]);
     match fs::symlink_metadata(&catalog) {
-        Ok(m) if m.file_type().is_symlink() => fs::remove_file(&catalog).ok()?,
-        Ok(m) if !m.is_file() => return None,
-        _ => {}
+        Ok(m) if m.is_dir() => return None,
+        Ok(_) => fs::remove_file(&catalog).ok()?,
+        Err(_) => {}
     }
     let checkout = Checkout::new(staged.root())?;
     let loaded = match load(&checkout, entry)? {

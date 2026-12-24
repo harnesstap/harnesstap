@@ -270,7 +270,7 @@ fn content_that_cannot_be_read_is_refused() {
         "fine": { "marketplace.json": fine },
         "keywords": { "marketplace.json": odd, "odd/plugin.json": r#"{"name":"odd","keywords":"x"}"# },
         "replaced": { "marketplace.json": odd.replace("odd", "a\u{FFFD}") },
-        "shipped": { "catalog.json": r#"{"indexVersion":2,"plugins":[{"name":"x","ref":"x","size":1e999}]}"# },
+        "shipped": { "catalog.json": r#"{"indexVersion":2,"plugins":[{"name":"x","ref":"x@shipped"}]}"# },
         "older": { "catalog.json": r#"{"plugins":[{"name":"old","ref":"old@older"}]}"# },
     });
     let (mut entries, mut files) = (Vec::new(), BTreeMap::new());
@@ -319,10 +319,11 @@ fn content_that_cannot_be_read_is_refused() {
         let path = format!("{name}/catalog.json");
         let kept = &files[&format!(".harnesstap/cache/marketplaces/{path}")];
         assert_eq!(&after[&path], kept);
-        assert!(
-            stderr.contains(&format!("{name}: The marketplace has content")),
-            "{stderr}"
-        );
+        let why = match name {
+            "shipped" | "older" => "No marketplace manifest found",
+            _ => "The marketplace has content",
+        };
+        assert!(stderr.contains(&format!("{name}: {why}")), "{stderr}");
     }
     // The five marketplaces and the built-in one: no clone is left behind.
     assert_eq!(left, 6);
