@@ -561,8 +561,7 @@ pub fn restore(ctx: &Ctx, remove: bool, dry_run: bool) -> Outcome<Value> {
                 true => restore_file(&backup, path, target, content.as_bytes()),
                 false => put_back(target, content, *mode),
             };
-            written
-                .map_err(|e| failed(fs_layer_rs::node_error(&e, "open", path)))?;
+            written.map_err(|e| failed(fs_layer_rs::node_error(&e, "open", path)))?;
         }
         if remove {
             write_raw(&stash, rest)?;

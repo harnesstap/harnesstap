@@ -247,7 +247,7 @@ fn failed_step(name: &str, profile: &str, error: &str) -> Value {
 }
 
 /// What a client reads of a failed apply. A case the Rust apply does not cover says so.
-pub(crate) fn apply_error(e: ProfileApplyError) -> String {
+pub fn apply_error(e: ProfileApplyError) -> String {
     match e {
         ProfileApplyError::Thrown { message, .. } => message,
         ProfileApplyError::Held(message) => {
@@ -259,7 +259,7 @@ pub(crate) fn apply_error(e: ProfileApplyError) -> String {
     }
 }
 
-pub(crate) fn lock_error(e: LockRefused) -> String {
+pub fn lock_error(e: LockRefused) -> String {
     match e {
         LockRefused::Busy(message) => message,
         LockRefused::Io(e) => e.to_string(),

@@ -20,6 +20,7 @@
 //! `FORCE_COLOR` set (the status worker thread prints Node's `NO_COLOR` warning), and what
 //! `preview` lists.
 
+use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -28,7 +29,7 @@ use apm_rs::project_config::find_project_config;
 use apm_rs::targets::unique_harness_targets;
 use db_rs::paths::{db_path, harnesstap_dir};
 use emit_rs::js::{trim, truthy};
-use fs_layer_rs::profile_apply_lock::{LockRefused, ProfileApplyLock};
+use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
 use plugin_model_rs::Plugin;
 use plugin_model_rs::claude_pins::resolve_home_root;
 use plugin_model_rs::profile::{active_profile_name, is_profile_plugin, list_profile_plugins};
@@ -45,9 +46,9 @@ use serializers_rs::scanner::resolve_configured_path;
 use super::apply_local::apply_cancelled_message;
 use super::config::write_name_file;
 use super::harness::{ctx as model_ctx, open};
-use super::mcp::{shell_safe, undriven, undriven_lines};
+use super::mcp::{undriven, undriven_lines};
 use super::pack::shell_quote;
-use super::plugin::{Local, filter_local, find_local, show_named, strict_format, version_label};
+use super::plugin::{Local, filter_local, find_local, show_named, version_label};
 use super::plugin_pull::pull_profile;
 use super::prompt::{self, Asked, confirm, select};
 use super::remote_list::collect;
@@ -168,7 +169,10 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     if name == Some("") {
         return missing_name(ctx, "show");
     }
-    let json = matches!(strict_format(call)?, Format::Json);
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(refused) => return Some(refused),
+    };
     let Some(name) = name else {
         // resolvePluginMutationTarget prompts for a missing name.
         if wizard(ctx, json) {
@@ -176,66 +180,284 @@ pub(super) fn show(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         }
         return missing_name(ctx, "show");
     };
-    // showProfileCommand throws past the action for a reserved name, and without a database
-    // for any name.
-    if !Path::new(&db_path(ctx)).exists() || trim(name) == "empty" {
-        return None;
+    if trim(name) == "empty" {
+        let message = format!(
+            "\"{name}\" is a reserved profile name and cannot be created, renamed to, or deleted"
+        );
+        return Some(fail(&message, &[]));
     }
-    if !json && !ctx.answers(uncolored()) {
-        return None;
+    let not_found = || Some(fail(&format!("Profile not found: {}", undriven(name)), &[]));
+    if !Path::new(&db_path(ctx)).exists() {
+        return not_found();
     }
     let db = open(host)?;
     let env = |n: &str| host.var(n);
     let mctx = model_ctx(&db, &env);
-    // Not found and ambiguous are thrown too, and so is a plugin that is not a profile.
-    let Local::Found(profile) = find_local(&mctx, name, true)? else {
-        return None;
+    let profile = match find_local(&mctx, name, true)? {
+        Local::Found(profile) => profile,
+        Local::Missing => return not_found(),
+        Local::Ambiguous(message, hint) => {
+            let hint = hint.replace("ht plugin show", "ht profile show");
+            return Some(fail(&undriven_lines(&message), &[&hint]));
+        }
     };
     if !is_profile_plugin(&profile) {
-        return None;
+        let name = undriven(&profile.name);
+        return Some(fail(
+            &format!("Plugin \"{name}\" is not tagged as a profile"),
+            &[],
+        ));
     }
     let active = active_profile_name(ctx)?.is_some_and(|n| n == profile.name);
     let label = format!("{}@{}", profile.name, profile.version);
     show_named(call, ctx, &mctx, &label, json, Some(active))
 }
 
-/// `profile use` (the action in `src/cli/commands/profile.ts`) up to the catalog: without a
-/// name, "Pass a profile name." (or the `--profile` refusal) when the original would not
-/// prompt or delegate to a project; with a name, [`use_or_switch`]. Hands back an invalid
-/// `--format` (thrown past the action), a `--project` the original expands (`~`, spaces) and
-/// an `apm.yml` the port cannot read.
+/// `profile use`: with a name, [`use_or_switch`]; with `--profile`, the profile of that name in
+/// the project's `apm.yml`; with neither, the refusal (a terminal was asked before).
 pub(super) fn use_profile(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
-    let host = ctx.host;
-    let json = matches!(output_format(call).ok()?, Format::Json);
-    let name = call
+    if call
         .args
         .first()
         .and_then(Value::as_str)
-        .unwrap_or_default();
-    if name.is_empty() {
-        // resolveProfileUseSelection
-        let project = opt_str(call, "project").unwrap_or(".");
-        if project.starts_with('~') || trim(project) != project {
-            return None;
-        }
-        let config = find_project_config(Path::new(&ctx.resolve(project)?)).ok()?;
-        let profile = opt_str(call, "profile").is_some_and(|p| !p.is_empty());
-        let (message, hint) = match (profile, config) {
-            (true, Some(_)) => return None,
-            (true, None) => (
-                "No project config found. Omit --profile to switch a local profile plugin by name.",
-                None,
-            ),
-            (false, _) if wizard(ctx, json) => return None,
-            (false, _) => (
-                "Pass a profile name.",
-                Some("For example: ht profile use \"global default\""),
-            ),
-        };
-        open(host)?;
-        return Some(fail(message, hint.as_slice()));
+        .is_some_and(|n| !n.is_empty())
+    {
+        return use_or_switch(call, ctx, false);
     }
-    use_or_switch(call, ctx, false)
+    if let Err(refused) = output_format(call) {
+        return Some(refused);
+    }
+    let Some(key) = opt_str(call, "profile").filter(|p| !p.is_empty()) else {
+        open(ctx.host)?;
+        return Some(fail(
+            "Pass a profile name.",
+            &["For example: ht profile use \"global default\""],
+        ));
+    };
+    let project = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
+    match find_project_config(Path::new(&project)) {
+        Ok(Some(_)) => use_in_project(call, ctx, key, false),
+        Ok(None) => Some(fail(
+            "No project config found. Omit --profile to switch a local profile plugin by name.",
+            &[],
+        )),
+        Err(e) => Some(fail(&undriven_lines(&e.message), &[])),
+    }
+}
+
+/// Applies the profile `key` of the project's `apm.yml`, or takes the active profile away when
+/// it is the built-in `empty` (`executeProjectUse`), and says what happened
+/// (`renderProjectUseHuman`).
+pub(super) fn use_in_project(
+    call: &ActionCall,
+    ctx: &Ctx,
+    key: &str,
+    switch: bool,
+) -> Option<Printed> {
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(refused) => return Some(refused),
+    };
+    let host = ctx.host;
+    let env = |n: &str| host.var(n);
+    let policy = resolve_apply_conflict_policy(
+        opt_str(call, "onConflict"),
+        !wizard(ctx, json),
+        &env,
+        host.stdin_is_tty(),
+        host.stdout_is_tty(),
+    );
+    let policy = match policy {
+        Ok(policy) => policy,
+        Err(e) => return Some(fail(e.message(), &[])),
+    };
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
+    let project = ctx.resolve(opt_str(call, "project").unwrap_or("."))?;
+    let previous = active_profile_name(ctx).flatten();
+    let db = open(host)?;
+    let mctx = model_ctx(&db, &env);
+    let out = RefCell::new(Printed::styled());
+    let stopped = Cell::new(false);
+    let mut before_switch = |mctx: &models_rs::Ctx, target: &str| {
+        let go_on = sync_before_switch(call, ctx, mctx, target, &mut out.borrow_mut());
+        stopped.set(!go_on);
+        Ok(go_on)
+    };
+    let mut on_conflict = |paths: &[String]| ask_conflicts(ctx, &mut out.borrow_mut(), paths);
+    let mut pull = |mctx: &models_rs::Ctx, selector: &str| {
+        let account = opt_str(call, "account");
+        match pull_profile(ctx, mctx, selector, account, opt_str(call, "baseUrl")) {
+            Ok((plugin, source)) => {
+                if !json {
+                    out.borrow_mut().info(&pulled_line(&plugin.name, &source));
+                }
+                Ok(plugin.id)
+            }
+            Err((step, refusal)) => Err(format!(
+                "Profile {selector} is not installed locally, and {step} failed: {}",
+                refusal.message
+            )),
+        }
+    };
+    let options = agent_rs::ProjectUse {
+        harness: opt_str(call, "harness"),
+        dry_run: flag("dryRun"),
+        force: flag("force"),
+        policy: match policy {
+            "replace" => ConflictPolicy::Replace,
+            "skip" => ConflictPolicy::Skip,
+            _ => ConflictPolicy::Cancel,
+        },
+        before_switch: Some(&mut before_switch),
+        on_conflict: if policy == "prompt" {
+            Some(&mut on_conflict)
+        } else {
+            None
+        },
+        pull: if call.opts().get("pull") == Some(&Value::Bool(false)) {
+            None
+        } else {
+            Some(&mut pull)
+        },
+    };
+    let done = with_service(ctx, |service| {
+        agent_rs::use_project(service, &mctx, key, &project, options)
+    });
+    let mut out = out.into_inner();
+    let result = match done {
+        Ok(result) => result,
+        // What stopped it is said already.
+        Err(_) if stopped.get() => {
+            out.code = 1;
+            return Some(out);
+        }
+        Err(message) => {
+            out.danger(&undriven_lines(&message));
+            out.code = 1;
+            return Some(out);
+        }
+    };
+    if result["cancelled"] == true {
+        out.code = 1;
+    }
+    if json {
+        let answer = if switch {
+            json!({
+                "ok": true, "cancelled": false, "previous_profile": previous,
+                "apply": result, "events": [],
+            })
+        } else {
+            result
+        };
+        out.stdout.push_str(&print_json(&answer).stdout);
+        return Some(out);
+    }
+    print_project_use(&mut out, &result, flag("dryRun"));
+    Some(out)
+}
+
+/// `renderProjectUseHuman`.
+fn print_project_use(out: &mut Printed, result: &Value, dry_run: bool) {
+    let text = |key: &str| result[key].as_str().map(undriven);
+    let texts = |key: &str| -> Vec<String> {
+        let list = result[key].as_array().into_iter().flatten();
+        list.filter_map(|v| v.as_str().map(str::to_owned)).collect()
+    };
+    let accent = |name: &str| theme().style(Token::Accent, name);
+    let environment = text("environment_name");
+    if result["skipped"] == true {
+        let with = environment.map_or(String::new(), |name| {
+            format!(" with environment {}", accent(&name))
+        });
+        out.info(&format!(
+            "Profile {} ({}) is already active and in sync{with}.",
+            accent(&text("profile_key").unwrap_or_default()),
+            text("plugin_name").unwrap_or_default()
+        ));
+        return;
+    }
+    if result["cancelled"] == true {
+        print_cancelled(out, &texts("conflicts"));
+        return;
+    }
+    if result["stashed"] == true {
+        out.info(if dry_run {
+            "Changes the active profile does not hold would be stashed."
+        } else {
+            "Stashed the changes the active profile did not hold. Bring them back with: ht profile stash pop"
+        });
+    }
+    if let Some(name) = environment {
+        out.info(&format!("Environment: {}", accent(&name)));
+    }
+    let skipped = result["skipped_removals"].as_array().into_iter().flatten();
+    let payload = ApplyPayload {
+        profile_name: result["profile_name"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned(),
+        harness_count: result["harnesses"].as_array().map_or(0, Vec::len),
+        file_count: result["files"].as_array().map_or(0, Vec::len),
+        written_files: texts("written_files"),
+        removed_files: texts("removed_files"),
+        skipped_removals: skipped
+            .map(|s| SkippedRemoval {
+                path: s["path"].as_str().unwrap_or_default().to_owned(),
+                reason: s["reason"].as_str().unwrap_or_default().to_owned(),
+                message: s["message"].as_str().map(str::to_owned),
+                forceable: s["forceable"].as_bool(),
+            })
+            .collect(),
+        snapshot_id: result["snapshot_id"].as_str().map(str::to_owned),
+        dry_run,
+    };
+    super::apply_local::lines(out, apply_payload(&payload, &HostPluginView::default()));
+}
+
+/// `reportApplyCancelled(conflicts, "profile")`.
+fn print_cancelled(out: &mut Printed, conflicts: &[String]) {
+    let hint = if conflicts.len() > 1 {
+        "Use --on-conflict replace to replace them."
+    } else {
+        "Use --on-conflict replace to replace it."
+    };
+    let message = apply_cancelled_message("Profile apply cancelled.", conflicts);
+    out.log(&render_warn(&theme(), &message, Some(hint)));
+}
+
+fn pulled_line(plugin: &str, source: &str) -> String {
+    let name = theme().style(Token::Accent, &undriven(plugin));
+    format!("Pulled profile {name} from {}", undriven(source))
+}
+
+/// Asks once what to do with the files that were changed outside HarnessTap, before any is
+/// written. Whoever leaves the question, or cannot be asked, keeps everything as it is.
+pub(super) fn ask_conflicts(ctx: &Ctx, out: &mut Printed, paths: &[String]) -> ConflictPolicy {
+    const SHOWN: usize = 20;
+    if !ctx.host.prompts() {
+        return ConflictPolicy::Cancel;
+    }
+    out.warn(&match paths.len() {
+        1 => "1 file was changed outside HarnessTap:".to_owned(),
+        n => format!("{n} files were changed outside HarnessTap:"),
+    });
+    for path in paths.iter().take(SHOWN) {
+        out.log(&format!("  {}", undriven(path)));
+    }
+    if paths.len() > SHOWN {
+        out.log(&format!("  and {} more", paths.len() - SHOWN));
+    }
+    prompt::show(out);
+    let (replace, keep) = match paths.len() {
+        1 => ("Replace it", "Keep it as it is"),
+        _ => ("Replace them", "Keep them as they are"),
+    };
+    let choices = [replace, keep, "Cancel"].map(str::to_owned);
+    match select(ctx, "What should HarnessTap do?", &choices) {
+        Some(Asked::Answer(0)) => ConflictPolicy::Replace,
+        Some(Asked::Answer(1)) => ConflictPolicy::Skip,
+        _ => ConflictPolicy::Cancel,
+    }
 }
 
 /// `profile status`, human output. Nothing is written.
@@ -505,22 +727,6 @@ struct Pulled<'a> {
     source: &'a str,
 }
 
-/// The answer to a run that pulled its profile and could not go on.
-fn not_applied(pulled: &Pulled, switch: bool) -> Printed {
-    let name = undriven(pulled.plugin_name);
-    let message = format!(
-        "Pulled profile {name} from {}, but did not apply it.",
-        undriven(pulled.source)
-    );
-    let verb = if switch { "switch" } else { "use" };
-    let next = format!("Run it again: ht profile {verb} {name}");
-    let hints: Vec<&str> = Some(next.as_str())
-        .filter(|_| shell_safe(pulled.plugin_name))
-        .into_iter()
-        .collect();
-    fail(&message, &hints)
-}
-
 /// `pullCommand` (`src/services/profile-use-target.ts`).
 fn pull_command(selector: &str) -> String {
     if selector.chars().any(emit_rs::js::is_space) {
@@ -530,48 +736,57 @@ fn pull_command(selector: &str) -> String {
     }
 }
 
-/// `profile use <name>` and `profile switch <name>` up to `resolveProfileUseTarget`'s refusal:
-/// a profile the library does not hold, with `--no-pull` or `--dry-run`, or whose bare name's
-/// catalog lookup fails in a way `crate::catalog` answers. `use` reports it with `failCaught`
-/// (the lookup's hints, else one that names `ht profile pull`), `switch` with `fail` (no hint).
-/// Hands back a missing name, an invalid `--format` or `--on-conflict` (both thrown past the
-/// action), the `empty` profile, an ambiguous one, and everything that would pull. A profile the
-/// library holds goes to [`use_local`].
+/// `profile use <name>` and `profile switch <name>`: a profile the library does not hold is pulled
+/// first, unless `--no-pull` or `--dry-run` stops that. `use` reports a refusal with the lookup's
+/// hints, else one that names `ht profile pull`; `switch` with none. `empty` takes the active
+/// profile away.
 pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Option<Printed> {
     let name = call
         .args
         .first()
         .and_then(Value::as_str)
-        .filter(|n| !n.is_empty())?;
-    strict_format(call)?;
-    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
-    if trim(name) == "empty" {
-        return None;
+        .unwrap_or_default();
+    if name.is_empty() {
+        return missing_name(ctx, if switch { "switch" } else { "use" });
     }
+    let json = match output_format(call) {
+        Ok(format) => matches!(format, Format::Json),
+        Err(refused) => return Some(refused),
+    };
+    if trim(name) == "empty" {
+        return use_in_project(call, ctx, "empty", switch);
+    }
+    let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let stopped = call.opts().get("pull") == Some(&Value::Bool(false)) || flag("dryRun");
     let host = ctx.host;
     let env = |n: &str| host.var(n);
-    // Thrown past the action when it is not valid.
     let policy = resolve_apply_conflict_policy(
         opt_str(call, "onConflict"),
-        matches!(output_format(call).ok()?, Format::Json),
+        json || ctx.args.iter().any(|a| a == "--no-interactive"),
         &env,
         host.stdin_is_tty(),
         host.stdout_is_tty(),
-    )
-    .ok()?;
-    if !ctx.answers(false) {
-        return None;
-    }
+    );
+    let policy = match policy {
+        Ok(policy) => policy,
+        Err(e) => return Some(fail(e.message(), &[])),
+    };
+    let cwd = host.cwd()?;
     super::scan::library(ctx, |db| {
         let mctx = model_ctx(db, &env);
         match find_local(&mctx, name, true)? {
             Local::Missing => {}
             Local::Found(profile) => {
                 let switch_to = switch.then_some(name);
-                return use_local(call, ctx, &mctx, &profile, switch_to, policy, None);
+                return Some(use_local(
+                    call, ctx, &mctx, &profile, switch_to, policy, None, &cwd,
+                ));
             }
-            _ => return None,
+            Local::Ambiguous(message, hint) => {
+                let verb = if switch { "switch" } else { "use" };
+                let hint = hint.replace("ht plugin show", &format!("ht profile {verb}"));
+                return Some(fail(&undriven_lines(&message), &[&hint]));
+            }
         }
         let mut hints = Vec::new();
         let message = if stopped {
@@ -585,10 +800,10 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
                         plugin_name: &profile.name,
                         source: &source,
                     };
-                    let used =
-                        use_local(call, ctx, &mctx, &profile, switch_to, policy, Some(&pulled));
-                    // The library holds it from here on: a run this port cannot finish says so.
-                    return used.or_else(|| Some(not_applied(&pulled, switch)));
+                    let pulled = Some(&pulled);
+                    return Some(use_local(
+                        call, ctx, &mctx, &profile, switch_to, policy, pulled, &cwd,
+                    ));
                 }
                 Err((step, refusal)) => {
                     hints = refusal.hints.iter().map(|h| undriven_lines(h)).collect();
@@ -608,43 +823,30 @@ pub(super) fn use_or_switch(call: &ActionCall, ctx: &Ctx, switch: bool) -> Optio
     })
 }
 
-/// What `maybeSyncActiveProfileBeforeSwitch` decided.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Synced {
-    /// Go on; nothing was written.
-    Go,
-    /// Go on; changes were saved or stashed, so the run is no longer handed back.
-    Wrote,
-    /// Stop with exit code 1.
-    Stop,
-}
-
 /// `maybeSyncActiveProfileBeforeSwitch`: what becomes of the unsaved changes of the active
-/// profile, what to print added to `out`. A change that cannot be saved stops the switch, which
-/// would replace the file (ADR-033). Hands back what [`load_global_drift`] holds or throws.
+/// profile, what to print added to `out`. `false`: stop. A change that cannot be saved stops the
+/// switch, which would replace the file (ADR-033).
 fn sync_before_switch(
     call: &ActionCall,
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
     target: &str,
     out: &mut Printed,
-) -> Option<Synced> {
-    // The full status also reads Claude Code's installed plugins, and throws on odd records.
-    if !claude_installs_readable(&resolve_home_root(ctx)) {
-        return None;
-    }
+) -> bool {
     let mut warnings = Vec::new();
-    let drift = load_global_drift(
-        mctx,
-        opt_str(call, "harness"),
-        &ctx.host.cwd()?,
-        &mut warnings,
-    );
+    let cwd = ctx.host.cwd().unwrap_or_default();
+    let drift = load_global_drift(mctx, opt_str(call, "harness"), &cwd, &mut warnings);
     for warning in &warnings {
         out.stderr.push_str(&format!("{warning}\n"));
     }
-    // The original's status worker prints the stack of what it throws.
-    let drift = drift.ok()?;
+    let drift = match drift {
+        Ok(drift) => drift,
+        Err(e) => {
+            let reason = undriven_lines(&agent_rs::apply_error(e));
+            out.danger(&format!("Error: {reason}"));
+            return false;
+        }
+    };
     let changes: Vec<&DriftChange> = drift
         .changes
         .iter()
@@ -652,7 +854,7 @@ fn sync_before_switch(
         .collect();
     let count = changes.len();
     let Some(active) = drift.active_profile.filter(|a| a != target && count > 0) else {
-        return Some(Synced::Go);
+        return true;
     };
     let plural = if count == 1 { "" } else { "s" };
     let unsaved = format!(
@@ -664,12 +866,11 @@ fn sync_before_switch(
         Some(action @ ("save" | "stash" | "discard")) => action,
         Some(_) => {
             out.danger("Error: Invalid --changes. Use save, stash or discard.");
-            return Some(Synced::Stop);
+            return false;
         }
-        None if wizard(ctx, matches!(output_format(call).ok()?, Format::Json)) => {
-            if !ctx.host.prompts() {
-                return None;
-            }
+        None if wizard(ctx, matches!(output_format(call), Ok(Format::Json)))
+            && ctx.host.prompts() =>
+        {
             out.warn(&unsaved);
             prompt::show(out);
             let choices = [
@@ -678,24 +879,31 @@ fn sync_before_switch(
                 "Discard them".to_owned(),
                 "Cancel".to_owned(),
             ];
-            match select(ctx, "What should HarnessTap do with them?", &choices)? {
+            match select(ctx, "What should HarnessTap do with them?", &choices)
+                .unwrap_or(Asked::Left)
+            {
                 Asked::Answer(0) => "save",
                 Asked::Answer(1) => "stash",
                 Asked::Answer(2) => {
                     let question =
                         format!("Discard {count} change{plural}? A snapshot keeps a copy.");
-                    match confirm(ctx, &question, false)? {
+                    match confirm(ctx, &question, false).unwrap_or(Asked::Left) {
                         Asked::Answer(true) => "discard",
-                        Asked::Answer(false) | Asked::Left => return Some(Synced::Stop),
+                        Asked::Answer(false) | Asked::Left => return false,
                     }
                 }
-                Asked::Answer(_) | Asked::Left => return Some(Synced::Stop),
+                Asked::Answer(_) | Asked::Left => return false,
             }
         }
         None => {
             out.danger(&format!("Error: {unsaved}"));
-            out.hint("Run again with --changes save, stash or discard.");
-            return Some(Synced::Stop);
+            // `ht use` has no `--changes`.
+            out.hint(if call.path[0] == "profile" {
+                "Run again with --changes save, stash or discard."
+            } else {
+                "Stash them first with: ht profile stash"
+            });
+            return false;
         }
     };
     match action {
@@ -723,13 +931,13 @@ fn sync_before_switch(
                 out.hint(
                     "The profile was not switched. Run again with --changes stash or discard.",
                 );
-                return Some(Synced::Stop);
+                return false;
             }
             out.success(&format!(
                 "Saved {count} change{plural} to {}.",
                 quote_name(&active)
             ));
-            Some(Synced::Wrote)
+            true
         }
         "stash" => {
             let paths: Vec<String> = changes.iter().map(|c| c.path.clone()).collect();
@@ -745,59 +953,30 @@ fn sync_before_switch(
                     if !left.is_empty() {
                         out.danger(&format!("Error: Couldn't stash {}.", left.join(", ")));
                         out.hint("The other changes are stashed and the profile was not switched.");
-                        return Some(Synced::Stop);
+                        return false;
                     }
                     let them = if count == 1 { "it" } else { "them" };
                     out.success(&format!(
                         "Stashed {count} change{plural}. Bring {them} back with: ht profile stash pop"
                     ));
-                    Some(Synced::Wrote)
+                    true
                 }
                 Err(failure) => {
                     out.danger(&format!("Error: {}", undriven_lines(failure.message())));
-                    Some(Synced::Stop)
+                    false
                 }
             }
         }
         _ => {
             out.success(&format!("Discarded {count} change{plural}."));
-            Some(Synced::Go)
+            true
         }
     }
 }
 
-/// Whether `loadInstalled` reads `installed_plugins.json` without throwing: no file, no
-/// `plugins`, or lists of records with text fields.
-fn claude_installs_readable(home: &str) -> bool {
-    let Ok(text) =
-        std::fs::read_to_string(format!("{home}/.claude/plugins/installed_plugins.json"))
-    else {
-        return true;
-    };
-    let Ok(file) = serde_json::from_str::<Value>(&text) else {
-        return false;
-    };
-    let text_or_none = |v: Option<&Value>| v.is_none_or(Value::is_string);
-    file.get("plugins").is_none_or(|plugins| {
-        plugins.as_object().is_some_and(|plugins| {
-            plugins.values().all(|records| {
-                records.as_array().is_some_and(|records| {
-                    records.iter().all(|r| {
-                        r.is_object()
-                            && text_or_none(r.get("installPath"))
-                            && text_or_none(r.get("version"))
-                    })
-                })
-            })
-        })
-    })
-}
-
 /// `profile use <name>` of a profile the library holds, or `profile switch` with the name typed
-/// as `switch_to`: for a real run, `maybeSyncActiveProfileBeforeSwitch`; then
-/// `useProfileCommand` or `switchProfile` under the apply lock, and its payload. Hands back,
-/// before any write, a conflict to prompt for, names `failCaught` may reword, and what
-/// [`dry_run_profile`] and [`apply_profile`] hold (host plugin pins, a dependency to pull).
+/// as `switch_to`: what becomes of unsaved changes and of files changed outside HarnessTap is
+/// settled first, then `useProfileCommand` or `switchProfile` runs under the apply lock.
 #[allow(clippy::too_many_arguments)]
 fn use_local(
     call: &ActionCall,
@@ -807,23 +986,17 @@ fn use_local(
     switch_to: Option<&str>,
     policy: &str,
     pulled: Option<&Pulled>,
-) -> Option<Printed> {
-    // Asks about a conflict only: applied as a cancel, which writes nothing and hands back.
-    let prompts = policy == "prompt";
+    cwd: &str,
+) -> Printed {
     let flag = |key: &str| call.opts().get(key).is_some_and(truthy);
     let dry_run = flag("dryRun");
     let mut out = Printed::styled();
-    // Before any write.
-    if !ctx.answers(out.themed) || (switch_to.is_none() && reworded(&profile.name)) {
-        return None;
-    }
-    let options = ProfileApplyOptions {
+    let mut options = ProfileApplyOptions {
         harness: opt_str(call, "harness"),
         conflict_policy: match policy {
             "replace" => ConflictPolicy::Replace,
             "skip" => ConflictPolicy::Skip,
-            "cancel" | "prompt" => ConflictPolicy::Cancel,
-            _ => return None,
+            _ => ConflictPolicy::Cancel,
         },
         pull: Some(call.opts().get("pull") != Some(&Value::Bool(false))),
         any_plugin: false,
@@ -832,63 +1005,16 @@ fn use_local(
         pin_skill_emits: None,
         merge_live_skill_markdown: None,
         plan_plugin_folders: dry_run,
-        cwd: &ctx.host.cwd()?,
+        cwd,
     };
-    let json = matches!(output_format(call).ok()?, Format::Json);
+    let json = matches!(output_format(call), Ok(Format::Json));
     if let Some(pulled) = pulled.filter(|_| !json) {
-        let name = theme().style(Token::Accent, &undriven(pulled.plugin_name));
-        out.info(&format!(
-            "Pulled profile {name} from {}",
-            undriven(pulled.source)
-        ));
+        out.info(&pulled_line(pulled.plugin_name, pulled.source));
     }
-    let synced = if dry_run {
-        Synced::Go
-    } else {
-        sync_before_switch(call, ctx, mctx, &profile.name, &mut out)?
-    };
-    match synced {
-        Synced::Stop => {
-            out.code = 1;
-            Some(out)
-        }
-        Synced::Go => apply_use(
-            ctx, mctx, profile, switch_to, prompts, json, pulled, &options, out,
-        ),
-        Synced::Wrote => {
-            let mut said = Printed::styled();
-            std::mem::swap(&mut said, &mut out);
-            let (stdout, stderr) = (said.stdout.to_string(), said.stderr.to_string());
-            let run = apply_use(
-                ctx, mctx, profile, switch_to, prompts, json, pulled, &options, said,
-            );
-            Some(run.unwrap_or_else(|| {
-                out.stdout.push_str(&stdout);
-                out.stderr.push_str(&stderr);
-                let message = format!(
-                    "Couldn't switch to {}. Run the command again to go on.",
-                    quote_name(&profile.name)
-                );
-                failed(out, &message, &[])
-            }))
-        }
+    if !dry_run && !sync_before_switch(call, ctx, mctx, &profile.name, &mut out) {
+        out.code = 1;
+        return out;
     }
-}
-
-/// The apply of [`use_local`], once the changes of the profile before are dealt with.
-#[allow(clippy::too_many_arguments)]
-fn apply_use(
-    ctx: &Ctx,
-    mctx: &models_rs::Ctx,
-    profile: &Plugin,
-    switch_to: Option<&str>,
-    prompts: bool,
-    json: bool,
-    pulled: Option<&Pulled>,
-    options: &ProfileApplyOptions,
-    mut out: Printed,
-) -> Option<Printed> {
-    let dry_run = options.plan_plugin_folders;
     let sigint = switch_to.map(|_| Sigint::watch());
     if switch_to.is_some() && !argv_requests_json(ctx.args) {
         out.hint(
@@ -897,37 +1023,29 @@ fn apply_use(
     }
     let _lock = match ProfileApplyLock::acquire(mctx.env) {
         Ok(lock) => lock,
-        // A dry run wrote nothing: the original can still say it.
-        Err(LockRefused::Busy(message)) if switch_to.is_none() && dry_run && reworded(&message) => {
-            return None;
-        }
-        Err(LockRefused::Busy(message)) => return Some(failed(out, &message, &[])),
-        Err(LockRefused::Io(_)) => return None,
+        Err(refused) => return failed(out, &agent_rs::lock_error(refused), &[]),
     };
+    if policy == "prompt" && !dry_run {
+        let check = ProfileApplyOptions {
+            plan_plugin_folders: true,
+            ..options
+        };
+        // What it throws, the apply throws too.
+        if let Ok(planned) = dry_run_profile(mctx, &profile.id, &check, &mut Vec::new())
+            && !planned.conflicts.is_empty()
+        {
+            options.conflict_policy = ask_conflicts(ctx, &mut out, &planned.conflicts);
+        }
+    }
     if let (Some(selector), Some(sigint)) = (switch_to, sigint) {
-        return switch_local(ctx, mctx, out, selector, options, prompts, json, &sigint);
+        return switch_local(ctx, mctx, out, selector, &options, json, &sigint);
     }
     let mut warnings = Vec::new();
-    let run = apply_or_dry_run(mctx, &profile.id, options, &mut warnings);
-    // The only ways back to the original: nothing is written by a held apply or a dry run.
-    let run = match run {
-        Err(ProfileApplyError::Held(_)) => return None,
-        Ok(run) if prompts && has_conflict(&run, dry_run) => return None,
-        Err(ProfileApplyError::Thrown { message, .. }) if dry_run && reworded(&message) => {
-            return None;
-        }
-        run => run,
-    };
+    let run = apply_or_dry_run(mctx, &profile.id, &options, &mut warnings);
     for warning in &warnings {
         out.stderr.push_str(&format!("{warning}\n"));
     }
-    Some(report_use(ctx, out, run, options, dry_run, json, pulled))
-}
-
-/// Whether an apply that cancels on conflicts met one, and so wrote nothing: a real one says it
-/// was cancelled, a dry run only lists them.
-fn has_conflict(run: &ProfileApply, dry_run: bool) -> bool {
-    run.cancelled || (dry_run && !run.conflicts.is_empty())
+    report_use(ctx, out, run, &options, dry_run, json, pulled)
 }
 
 /// `applyProfilePlugin`: `plan_plugin_folders` is what a dry run of the CLI asks for.
@@ -1053,48 +1171,21 @@ fn record_use(
     })
 }
 
-fn apply_error_message(e: ProfileApplyError) -> String {
-    match e {
-        ProfileApplyError::Held(message) | ProfileApplyError::Thrown { message, .. } => message,
-    }
-}
-
 /// `switchProfile` under the apply lock, and what `profile switch` prints of it: the target
 /// is applied by the name typed, as the original does (which refuses a shared profile it finds by
-/// its short name), and the profile active before is applied again when that fails. Hands back
-/// only before the first write: when the target is held or has a conflict to prompt for, or when
-/// the profile to go back to would, which a dry run finds out first. A Ctrl-C pressed by then cancels instead: the original
-/// would never hear of it.
-#[allow(clippy::too_many_arguments)]
+/// its short name), and the profile active before is applied again when that fails.
 fn switch_local(
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
     mut out: Printed,
     selector: &str,
     options: &ProfileApplyOptions,
-    prompts: bool,
     json: bool,
     sigint: &Sigint,
-) -> Option<Printed> {
+) -> Printed {
     let dry_run = options.plan_plugin_folders;
-    let previous = active_profile_name(ctx)?;
+    let previous = active_profile_name(ctx).flatten();
     let back_to = previous.as_deref().filter(|p| *p != selector);
-    // What only the original can go on with, nothing being written.
-    let hands_back = |run: &Result<ProfileApply, ProfileApplyError>, dry_run: bool| match run {
-        Err(ProfileApplyError::Held(_)) => true,
-        Ok(run) => prompts && has_conflict(run, dry_run),
-        Err(ProfileApplyError::Thrown { .. }) => false,
-    };
-    let back_to_is_held = back_to.filter(|_| !dry_run).is_some_and(|back_to| {
-        let check = ProfileApplyOptions {
-            plan_plugin_folders: true,
-            ..*options
-        };
-        hands_back(
-            &dry_run_profile(mctx, back_to, &check, &mut Vec::new()),
-            true,
-        )
-    });
     let mut events = vec![
         json!({ "step": "validate_baseline", "status": "started" }),
         json!({ "step": "validate_baseline", "status": "completed" }),
@@ -1109,14 +1200,11 @@ fn switch_local(
             out.code = 1;
             out.warn("Profile switch cancelled.");
         }
-        Some(out)
+        out
     };
     if sigint.take() {
         events.push(json!({ "step": "apply_home", "status": "cancelled" }));
         return cancelled(out, events);
-    }
-    if back_to_is_held {
-        return None;
     }
     events.push(json!({ "step": "apply_home", "status": "started", "profile_name": selector }));
     let ignored_sigint = |out: &mut Printed| {
@@ -1126,15 +1214,9 @@ fn switch_local(
         }
     };
     let applied = use_unlocked(ctx, mctx, &mut out, selector, options);
-    if hands_back(&applied, dry_run) {
-        // Nothing is written yet, so it can still be cancelled.
-        if sigint.take() {
-            events.push(
-                json!({ "step": "apply_home", "status": "cancelled", "profile_name": selector }),
-            );
-            return cancelled(out, events);
-        }
-        return None;
+    // Nothing is written yet, so there is nothing to restore.
+    if let Err(e @ ProfileApplyError::Held(_)) = applied {
+        return failed(out, &agent_rs::apply_error(e), &[]);
     }
     ignored_sigint(&mut out);
     let error = match applied {
@@ -1154,36 +1236,33 @@ fn switch_local(
                     "apply": run.to_value(dry_run), "events": events,
                 });
                 out.stdout.push_str(&print_json(&result).stdout);
-                return Some(out);
+                return out;
             }
             if let Some(name) = run.default_environment_name.as_ref().filter(|_| !dry_run) {
                 out.info(&format!("Default environment: {}", undriven(name)));
             }
             print_payload(&mut out, &run, options, dry_run);
-            return Some(out);
+            return out;
         }
-        Err(e) => apply_error_message(e),
+        Err(e) => agent_rs::apply_error(e),
     };
     events.push(json!({
         "step": "apply_home", "status": "failed", "profile_name": selector, "error": error,
     }));
     let Some(back_to) = back_to else {
-        return Some(failed(out, &error, &[]));
+        return failed(out, &error, &[]);
     };
     events
         .push(json!({ "step": "restore_previous", "status": "started", "profile_name": back_to }));
     let restored = use_unlocked(ctx, mctx, &mut out, back_to, options);
     ignored_sigint(&mut out);
     let restored = match restored {
-        // A dry run wrote nothing, so the original can still answer. After a real one, a conflict
-        // the failed apply itself made is not asked about: the restore fails.
-        restored if dry_run && hands_back(&restored, true) => return None,
         Ok(run) if !run.cancelled => run,
         _ => {
             let message = format!(
                 "Failed to switch to profile \"{selector}\" and could not restore \"{back_to}\"."
             );
-            return Some(failed(out, &message, &[]));
+            return failed(out, &message, &[]);
         }
     };
     events.push(
@@ -1195,7 +1274,7 @@ fn switch_local(
             "apply_error": error, "restored": restored.to_value(dry_run), "events": events,
         });
         out.stdout.push_str(&print_json(&result).stdout);
-        return Some(out);
+        return out;
     }
     let mut out = failed_as_is(
         out,
@@ -1210,7 +1289,7 @@ fn switch_local(
         "Restored previous profile {}.",
         theme().style(Token::Accent, &restored.profile_name)
     ));
-    Some(out)
+    out
 }
 
 /// What `profile use` prints once its apply ran, the active profile recorded first. Files may be
@@ -1226,13 +1305,15 @@ fn report_use(
 ) -> Printed {
     let run = match run {
         Ok(run) => run,
-        Err(ProfileApplyError::Held(message)) => return failed(out, &message, &[]),
+        Err(e @ ProfileApplyError::Held(_)) => {
+            return failed(out, &agent_rs::apply_error(e), &[]);
+        }
         Err(ProfileApplyError::Thrown { message, hints, .. }) => {
             return failed(out, &message, &hints);
         }
     };
     if let Err(e) = record_use(ctx, &mut out, &run, dry_run) {
-        return failed(out, &apply_error_message(e), &[]);
+        return failed(out, &agent_rs::apply_error(e), &[]);
     }
     if run.cancelled {
         out.code = 1;
@@ -1247,14 +1328,7 @@ fn report_use(
         return out;
     }
     if run.cancelled {
-        // `reportApplyCancelled(conflicts, "profile")`.
-        let hint = if run.conflicts.len() > 1 {
-            "Use --on-conflict replace to replace them."
-        } else {
-            "Use --on-conflict replace to replace it."
-        };
-        let message = apply_cancelled_message("Profile apply cancelled.", &run.conflicts);
-        out.log(&render_warn(&theme(), &message, Some(hint)));
+        print_cancelled(&mut out, &run.conflicts);
         return out;
     }
     if let Some(name) = &run.default_environment_name {

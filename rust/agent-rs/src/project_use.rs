@@ -18,8 +18,10 @@ use fs_layer_rs::profile_apply_lock::ProfileApplyLock;
 use models_rs::environment as env_model;
 use models_rs::resource::{ConflictPolicy, UpsertResourceInput, UpsertResult, upsert_resource};
 use plugin_model_rs::profile::is_profile_plugin;
+use plugin_model_rs::resolve::{ParsedPluginSelector, parse_plugin_selector};
 use plugin_model_rs::{
-    CreatePluginInput, add_resource_to_plugin, create_plugin, resolve_plugin_selector,
+    CreatePluginInput, Plugin, add_resource_to_plugin, create_plugin, list_plugin_versions,
+    list_plugins, resolve_plugin_selector,
 };
 use serde_json::{Map, Value, json};
 use serializers_rs::global_profile_drift::load_global_drift;
@@ -41,10 +43,10 @@ fn text(e: impl std::fmt::Display) -> String {
 /// Decides what becomes of the unsaved changes of the active profile before `target` replaces it.
 /// `false`: stop.
 pub type BeforeSwitch<'a> = &'a mut dyn FnMut(&models_rs::Ctx, &str) -> Result<bool, String>;
-/// What to do with files changed outside HarnessTap. `None`: stop.
-pub type OnConflict<'a> = &'a mut dyn FnMut(&[String]) -> Option<ApplyPolicy>;
-/// Brings a published profile into the library.
-pub type Pull<'a> = &'a mut dyn FnMut(&models_rs::Ctx, &str) -> Result<(), String>;
+/// What to do with files changed outside HarnessTap.
+pub type OnConflict<'a> = &'a mut dyn FnMut(&[String]) -> ApplyPolicy;
+/// Brings a published profile into the library: the id of its plugin.
+pub type Pull<'a> = &'a mut dyn FnMut(&models_rs::Ctx, &str) -> Result<String, String>;
 
 /// How a project's profile is applied.
 pub struct ProjectUse<'a> {
@@ -108,6 +110,12 @@ pub fn execute_with(
     let entry = get_profile_entry(config, profile).map_err(|e| e.message)?;
     let environment = resolve_profile_environment(config, entry);
     let expected = resolve_expected_plugin_name(mctx, &resolved, entry).map_err(|e| e.message)?;
+    let mut held = match entry.source {
+        ProfileSource::Inline => None,
+        ProfileSource::Catalog | ProfileSource::Local => {
+            library_plugin(mctx, entry.selector.as_deref().unwrap_or_default())?
+        }
+    };
     let cwd = cwd();
 
     let drift = load_global_drift(mctx, harness, &cwd, &mut Vec::new()).map_err(apply_error)?;
@@ -121,7 +129,17 @@ pub fn execute_with(
         }
         out
     };
+    // The active profile is recorded by name: another version of it is not the one asked for.
+    let same_plugin = entry.source == ProfileSource::Inline
+        || match (
+            &held,
+            resolve_plugin_selector(mctx, &expected).map_err(text)?,
+        ) {
+            (Some(held), Some(active)) => held.id == active.id,
+            _ => false,
+        };
     if !force
+        && same_plugin
         && drift.active_profile.as_deref() == Some(&expected)
         && environments::global_active_name(ctx).as_deref() == environment
         && !drift.has_drift
@@ -142,30 +160,24 @@ pub fn execute_with(
         }
         Ok(Value::Object(out))
     };
-    if dry_run {
-        let mut warnings = Vec::new();
-        let run = dry_run_profile(mctx, &expected, &options, &mut warnings);
-        for warning in &warnings {
-            eprintln!("{warning}");
-        }
-        return answer(run.map_err(apply_error)?);
-    }
-
     let table = match entry.source {
         ProfileSource::Inline => Some(inline_table(config, entry)?),
         ProfileSource::Catalog | ProfileSource::Local => {
             let selector = entry.selector.as_deref().unwrap_or_default();
-            if let Some(pull) = pull.filter(|_| entry.source == ProfileSource::Catalog)
-                && resolve_plugin_selector(mctx, selector)
-                    .map_err(text)?
-                    .is_none()
+            if held.is_none()
+                && !dry_run
+                && entry.source == ProfileSource::Catalog
+                && let Some(pull) = pull
             {
-                pull(mctx, selector)?;
+                let id = pull(mctx, selector)?;
+                held = resolve_plugin_selector(mctx, &id).map_err(text)?;
             }
-            check_library_profile(mctx, entry)?;
+            check_library_profile(held.as_ref(), entry)?;
             None
         }
     };
+    // The very plugin that was checked, not the newest one of that name.
+    let target = held.as_ref().map_or(expected.as_str(), |plugin| &plugin.id);
     if let Some(name) = environment
         && !config.environments.iter().any(|e| e.name == name)
         && env_model::get_environment_by_name(mctx, name)
@@ -173,6 +185,30 @@ pub fn execute_with(
             .is_none()
     {
         return Err(format!("Environment not found: {name}"));
+    }
+    let import = || -> Done<()> {
+        import_environments(mctx, config)?;
+        match table {
+            Some(table) => import_inline_plugin(mctx, &expected, table),
+            None => Ok(()),
+        }
+    };
+    // What the apply would do, the project's own plugin and environments imported for that time
+    // only: nothing stays in the library until the answer is yes.
+    let plan = |options: &ProfileApplyOptions| -> Done<ProfileApply> {
+        let _undone = mctx.db.conn.unchecked_transaction().map_err(text)?;
+        import()?;
+        let mut warnings = Vec::new();
+        let run = dry_run_profile(mctx, target, options, &mut warnings);
+        if dry_run {
+            for warning in &warnings {
+                eprintln!("{warning}");
+            }
+        }
+        run.map_err(apply_error)
+    };
+    if dry_run {
+        return answer(plan(&options)?);
     }
     let go_on = match before_switch {
         Some(before_switch) => before_switch(mctx, &expected)?,
@@ -187,30 +223,34 @@ pub fn execute_with(
     }
 
     let _lock = ProfileApplyLock::acquire(ctx.env).map_err(lock_error)?;
-    let tx = mctx.db.conn.unchecked_transaction().map_err(text)?;
-    import_environments(mctx, config)?;
-    if let Some(table) = table {
-        import_inline_plugin(mctx, &expected, table)?;
-    }
-    tx.commit().map_err(text)?;
-    if let Some(on_conflict) = on_conflict {
-        let check = ProfileApplyOptions {
+    if on_conflict.is_some() || policy == ApplyPolicy::Cancel {
+        let planned = plan(&ProfileApplyOptions {
             conflict_policy: ApplyPolicy::Cancel,
             plan_plugin_folders: true,
             ..options
-        };
-        let planned = dry_run_profile(mctx, &expected, &check, &mut Vec::new());
-        let conflicts = planned.map_err(apply_error)?.conflicts;
-        if !conflicts.is_empty() {
-            options.conflict_policy = on_conflict(&conflicts).ok_or("Profile apply cancelled.")?;
+        })?;
+        if !planned.conflicts.is_empty() {
+            if let Some(on_conflict) = on_conflict {
+                options.conflict_policy = on_conflict(&planned.conflicts);
+            }
+            if options.conflict_policy == ApplyPolicy::Cancel {
+                return answer(ProfileApply {
+                    cancelled: true,
+                    written_files: Vec::new(),
+                    ..planned
+                });
+            }
         }
     }
-    // The environment is made active only once the apply can no longer be refused by a question.
+    let tx = mctx.db.conn.unchecked_transaction().map_err(text)?;
+    import()?;
+    tx.commit().map_err(text)?;
+    // The environment is made active only once the apply can no longer be cancelled.
     if let Some(name) = environment {
         environments::write_active(ctx, name)
             .ok_or("active-environment.json could not be written")?;
     }
-    answer(use_unlocked(ctx, mctx, &expected, &options)?)
+    answer(use_unlocked(ctx, mctx, target, &options)?)
 }
 
 /// The built-in `empty` profile: what the active profile does not hold goes to the stash, then the
@@ -280,11 +320,48 @@ fn not_a_profile(plugin: &str, entry: &ProjectProfileEntry) -> String {
     )
 }
 
+/// The plugin of the library `selector` names. A published one matches by its catalog and, when
+/// the selector pins one, its version; else its newest version.
+fn library_plugin(mctx: &models_rs::Ctx, selector: &str) -> Done<Option<Plugin>> {
+    let Ok(ParsedPluginSelector::Published {
+        org,
+        catalog,
+        name,
+        version,
+    }) = parse_plugin_selector(selector)
+    else {
+        return resolve_plugin_selector(mctx, selector).map_err(text);
+    };
+    let locator = format!("{org}/{catalog}/{name}");
+    let mut found: Vec<Plugin> = list_plugins(mctx)
+        .map_err(text)?
+        .into_iter()
+        .filter(|p| {
+            p.origin_locator.as_deref() == Some(&locator)
+                || (p.org_slug == org && p.catalog_slug == catalog && p.name == name)
+        })
+        .collect();
+    if let Some(version) = version {
+        return Ok(found.into_iter().find(|p| p.version == version));
+    }
+    let Some(first) = found.first() else {
+        return Ok(None);
+    };
+    let versions = list_plugin_versions(mctx, &first.name).map_err(text)?;
+    found.sort_by_key(|p| {
+        versions
+            .iter()
+            .position(|v| *v == p.version)
+            .unwrap_or(usize::MAX)
+    });
+    Ok(found.into_iter().next())
+}
+
 /// `resolveProjectProfilePluginName` for a profile that names a plugin of the library.
-fn check_library_profile(mctx: &models_rs::Ctx, entry: &ProjectProfileEntry) -> Done<()> {
+fn check_library_profile(held: Option<&Plugin>, entry: &ProjectProfileEntry) -> Done<()> {
     let selector = entry.selector.as_deref().unwrap_or_default();
-    match resolve_plugin_selector(mctx, selector).map_err(text)? {
-        Some(plugin) if is_profile_plugin(&plugin) => Ok(()),
+    match held {
+        Some(plugin) if is_profile_plugin(plugin) => Ok(()),
         Some(plugin) => Err(not_a_profile(&plugin.name, entry)),
         None if entry.source == ProfileSource::Catalog => Err(format!(
             "Profile plugin not found locally: {selector}. Re-run with pull enabled or install the plugin first."

@@ -45,6 +45,12 @@ pub enum ApplyError {
 }
 
 impl ApplyError {
+    pub fn message(&self) -> &str {
+        match self {
+            ApplyError::Thrown { message, .. } | ApplyError::Held(message) => message,
+        }
+    }
+
     /// A plain `Error`, or a hold when the message is one (`Held: …`).
     fn error(message: impl Into<String>) -> Self {
         let message = message.into();
