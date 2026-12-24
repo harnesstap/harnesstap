@@ -1,5 +1,5 @@
-// Records `plugin check` of dist/bin.js (built with HT_RELEASE=1) on plugins and links of a
-// catalog, for tests/catalog_check.rs. The catalog is a server of this script: a run lists its
+// Records `plugin check` and `plugin update` of dist/bin.js (built with HT_RELEASE=1) on plugins
+// and links of a catalog, for tests/catalog_check.rs. The catalog is a server of this script: a run lists its
 // answers by request, given in order, the last one again and again. Each run gets its own HOME
 // and library; it records the output, the exit code, the requests, what the library holds after
 // and the files the check writes, with the server as <root>
@@ -43,7 +43,19 @@ const libraries = {
     plugin("any", "0.1.0", link("extends", "acme/tools/any@nonsense", "")),
   ],
   one: [plugin("solo", "1.0.0", at("solo"))],
+  frozen: [plugin("solo", "1.0.0", at("solo")), plugin("solo", "1.4.0", { frozen_at: "2026-01-01" })],
+  open: [plugin("solo", "1.0.0", { origin_locator: "harnesstap-cloud/tools/solo" })],
+  plain: [plugin("solo", "1.0.0", { origin_locator: "acme/default/solo" })],
 };
+// What `solo` (and `other`, which shares `shared`) hold before an update.
+const held = [
+  { type: "skill", name: "kept", content: "old", plugins: [0] },
+  { type: "skill", name: "dropped", content: "old", plugins: [0] },
+  { type: "rule", name: "linked", namespace: "solo", content: "old", origin_kind: "marketplace_link", origin_ref: "acme/tools/solo", plugins: [0] },
+  { type: "skill", name: "shared", content: "old", plugins: [0, 1] },
+  { type: "skill", name: "apart", content: "old", plugins: [] },
+];
+libraries.held = [...libraries.one, plugin("other", "1.0.0", { origin: "authored" })];
 
 const list = (kind, slug, cursor = "") => `GET /api/${kind}/plugins?catalog=tools&limit=50${cursor && `&cursor=${cursor}`}&org=acme&selector=acme%2Ftools%2F${slug}`;
 const row = (slug, latestVersion, more = {}) => ({ orgSlug: "acme", catalogSlug: "tools", slug, latestVersion, ...more });
@@ -62,7 +74,49 @@ const J = ["--format", "json"];
 const C = ["plugin", "check"];
 const both = (run) => [run, { ...run, args: [...run.args, ...J] }];
 
+const U = ["plugin", "update"];
+const text = (content) => ({ encoding: "utf8", content });
+const skill = (name, body = "new") => ({ [`skills/${name}/SKILL.md`]: text(`---\nname: ${name}\ndescription: About ${name}\n---\n${body}\n`) });
+const packed = (version, files) => ({ body: JSON.stringify({ schema: "urn:harnesstap:ap-package:v1", files: { "plugin.json": text(JSON.stringify({ name: "solo", version, description: "One" })), ...files } }) });
+const good = packed("1.4.0", { ...skill("kept"), ...skill("added") });
+const pkg = (kind, version = "1.4.0", path = "acme/tools/solo") => `GET /api/${kind}/${path}/versions/${version}/package`;
+const newer = (kind) => ({ [list(kind, "solo")]: [page([row("solo", "1.4.0")])] });
+const acme = JSON.stringify({ catalog: { connectedOrgs: ["Acme "] } });
+const one = (note, stub, more = {}) => ({ library: "one", args: [...U, "solo", ...J], note, config: acme, stub: { ...newer("public"), ...stub }, ...more });
+const mine = (note, stub, more = {}) => one(note, { ...newer("catalog"), ...stub }, { accounts: signedIn(), config: undefined, ...more });
+const other = (path) => ({ [`GET /api/public/plugins?catalog=${path[1]}&limit=50&org=${path[0]}&selector=${path.join("%2F")}`]: [page([{ orgSlug: path[0], catalogSlug: path[1], slug: path[2], latestVersion: "1.4.0" }])] });
+const updates = [
+  ...both({ library: "held", args: [...U, "solo"], config: acme, resources: held, stub: { ...newer("public"), [pkg("public")]: [packed("1.4.0", { ...skill("kept"), ...skill("added"), "rules/linked.md": text("new rule\n"), "mcp.json": text(JSON.stringify({ mcpServers: { s: { command: "npx", args: ["-y", "x"] } } })) })] } }),
+  ...both({ library: "mixed", args: [...U, "--all", "--yes"], config: acme, stub: { ...lists("public"), [pkg("public", "1.2.0", "acme/tools/older")]: [packed("1.2.0", skill("a"))], [pkg("public", "2.0.0", "acme/tools/moved")]: [{ status: 500 }] } }),
+  { library: "mixed", args: [...U, "--all", "--yes", "--force", ...J], config: acme, stub: { ...lists("public"), ...Object.fromEntries(Object.entries(latest).map(([slug, version]) => [pkg("public", version, `acme/tools/${slug}`), [packed(version, skill(slug))]])) } },
+  { library: "mixed", args: ["layer", "update", "same"], config: acme, stub: lists("public") },
+  ...both(one("not in scope", {}, { args: [...U, "solo"], config: undefined })),
+  one("a connected plugin", { [pkg("public")]: [good] }, { config: JSON.stringify({ catalog: { connectedPlugins: ["acme/tools/solo"] } }) }),
+  { library: "plain", args: [...U, "solo", ...J], note: "a connected plugin of the default catalog", config: JSON.stringify({ catalog: { connectedPlugins: ["acme/default/solo"] } }), stub: other(["acme", "default", "solo"]) },
+  { library: "open", args: [...U, "solo", ...J], stub: { ...other(["harnesstap-cloud", "tools", "solo"]), [pkg("public", "1.4.0", "harnesstap-cloud/tools/solo")]: [good] } },
+  mine("signed in", { [pkg("catalog")]: [good] }),
+  mine("a renewed token", { [pkg("catalog")]: [{ status: 401 }, good], [RENEW]: [{ body: JSON.stringify({ access_token: "fake-2", refresh_token: "fake-r2" }) }] }),
+  mine("a token that is not renewed", { [pkg("catalog")]: [{ status: 401 }], [RENEW]: [{ status: 401 }] }),
+  mine("not in the account's catalogs", { [pkg("catalog")]: [{ status: 404 }], [pkg("public")]: [good] }, { config: acme }),
+  mine("not in the account's catalogs nor in scope", { [pkg("catalog")]: [{ status: 404 }] }),
+  mine("refused", { [pkg("catalog")]: [{ status: 403, body: "no" }] }),
+  mine("yanked for the account", { [pkg("catalog")]: [{ status: 410, body: '{"error":"yanked","reason":" Broken "}' }] }),
+  one("not found", { [pkg("public")]: [{ status: 404 }] }),
+  ...['{"error":"yanked","reason":"Bad build"}', '{"error":"yanked"}', '{"error":"other","reason":"x"}', ""].map((body) => one(`yanked ${body}`, { [pkg("public")]: [{ status: 410, body }] })),
+  ...both(one("a failed download", { [pkg("public")]: [{ status: 500 }] }, { args: [...U, "solo"] })),
+  one("another schema", { [pkg("public")]: [{ body: '{"schema":"x","files":{}}' }] }),
+  one("a list", { [pkg("public")]: [{ body: "[]" }] }),
+  one("no manifest", { [pkg("public")]: [{ body: JSON.stringify({ schema: "urn:harnesstap:ap-package:v1", files: {} }) }] }),
+  one("a path outside", { [pkg("public")]: [packed("1.4.0", { "../x": text("x") })] }),
+  one("another version in the package", { [pkg("public")]: [packed("1.3.9", skill("a"))] }),
+  one("no resources", { [pkg("public")]: [packed("1.4.0", {})] }, { library: "held", resources: held }),
+  one("a frozen cut of that version", { [pkg("public")]: [good] }, { library: "frozen" }),
+  one("a list that fails", { [list("public", "solo")]: [{ status: 503 }] }),
+  one("a list that needs an account", { [list("public", "solo")]: [{ status: 401 }] }),
+];
+
 const runs = [
+  ...updates,
   ...both({ library: "empty", args: C, stub: {} }),
   ...both({ library: "mixed", args: C, stub: { ...lists("public"), [UPDATES]: [found] } }),
   ...both({ library: "mixed", args: [...C, "older"], stub: { ...lists("public"), [UPDATES]: [found] } }),
@@ -132,7 +186,7 @@ function run(args) {
 }
 const file = (path) => (existsSync(path) ? shown(readFileSync(path, "utf8")) : null);
 const recorded = [];
-for (const { library, args, accounts, cached, note, stub } of runs) {
+for (const { library, args, accounts, cached, config, resources = [], note, stub } of runs) {
   rmSync(HOME, { recursive: true, force: true });
   mkdirSync(`${HOME}/.harnesstap/cache`, { recursive: true });
   current = { stub: {}, seen: [] };
@@ -140,22 +194,31 @@ for (const { library, args, accounts, cached, note, stub } of runs) {
   const plugins = libraries[library];
   const db = new DatabaseSync(`${HOME}/.harnesstap/harnesstap.db`);
   plugins.forEach((plugin, i) => {
-    const row = { id: `P${String(i).padStart(25, "0")}`, created_at: "2026-01-01", updated_at: "2026-01-01", ...Object.fromEntries(COLUMNS.map((c) => [c, plugin[c] ?? ""])) };
+    const row = { id: `P${String(i).padStart(25, "0")}`, created_at: "2026-01-01", updated_at: "2026-01-01", ...Object.fromEntries(COLUMNS.map((c) => [c, plugin[c] ?? ""])), ...(plugin.frozen_at && { frozen_at: plugin.frozen_at }) };
     db.prepare(`INSERT INTO plugins (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`).run(...Object.values(row));
   });
-  const before = { accounts: accounts && JSON.stringify(accounts), cache: cached && cacheOf({ ref: "acme/tools/solo", constraint: "^1.0.0", latest_in_range: "1.4.0" }) };
+  resources.forEach(({ plugins: holders, ...resource }, i) => {
+    const row = { id: `R${String(i).padStart(25, "0")}`, namespace: "", origin_kind: "local_snapshot", origin_ref: "", content_hash: `h${i}`, created_at: "2026-01-01", updated_at: "2026-01-01", ...resource };
+    db.prepare(`INSERT INTO resources (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`).run(...Object.values(row));
+    for (const holder of holders) db.prepare('INSERT INTO plugin_resources (plugin_id, resource_id, "order") VALUES (?, ?, ?)').run(`P${String(holder).padStart(25, "0")}`, row.id, i);
+  });
+  if (config) writeFileSync(`${HOME}/.harnesstap/config.jsonc`, config);
+  const before = { config, accounts: accounts && JSON.stringify(accounts), cache: cached && cacheOf({ ref: "acme/tools/solo", constraint: "^1.0.0", latest_in_range: "1.4.0" }) };
   if (before.accounts) writeFileSync(`${HOME}/.harnesstap/cloud-accounts.json`, real(before.accounts), { mode: 0o600 });
   // A cache's key holds the server inside a JSON text.
   if (before.cache) writeFileSync(`${HOME}/.harnesstap/cache/updates-since.json`, real(before.cache));
   current = { stub, seen: [] };
   const done = await run(args);
   recorded.push({
-    library, args, note, stub, plugins, before,
+    library, args, note, stub, plugins, resources, before,
     stdout: shown(done.stdout), stderr: shown(done.stderr), code: done.code, requests: current.seen,
     after: {
       accounts: file(`${HOME}/.harnesstap/cloud-accounts.json`),
       cache: file(`${HOME}/.harnesstap/cache/updates-since.json`),
-      plugins: db.prepare("SELECT name, origin_locator, origin_fingerprint, origin_fingerprint_kind FROM plugins ORDER BY id").all().map((r) => Object.values(r).join("|")),
+      plugins: db.prepare("SELECT name, version, origin_locator, origin_fingerprint, origin_fingerprint_kind FROM plugins ORDER BY id").all().map((r) => Object.values(r).join("|")),
+      resources: db.prepare("SELECT type, name, namespace, description, source, origin_kind, origin_ref, metadata, content_hash FROM resources ORDER BY type, name, namespace").all().map((r) => Object.values(r).join("|")),
+      attached: db.prepare('SELECT p.name AS plugin, r.type, r.name, r.namespace, a."order", a.harness_scope FROM plugin_resources a JOIN plugins p ON p.id = a.plugin_id JOIN resources r ON r.id = a.resource_id ORDER BY p.id, a."order"').all().map((r) => Object.values(r).join("|")),
+      lock: file(`${HOME}/.harnesstap/upstream-update.lock`),
       checks: db.prepare("SELECT plugin_name, ref, local_version, latest_in_range, latest_major, status, dismissed_version, message FROM upstream_checks ORDER BY plugin_name, ref").all().map((r) => Object.values(r).join("|")),
       notifications: db.prepare("SELECT kind, title, body, plugin_name, payload FROM notifications ORDER BY plugin_name, kind").all().map((r) => Object.values(r).join("|")),
     },

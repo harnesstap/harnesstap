@@ -1,4 +1,4 @@
-//! `plugin check` on plugins and links of a catalog against the original's recorded runs
+//! `plugin check` and `plugin update` on plugins and links of a catalog against the original's recorded runs
 //! (`make-catalog-check-fixtures.mjs`): output, exit code, requests, library and files. The
 //! catalog is a server of the test on 127.0.0.1 and the tokens are made up.
 
@@ -143,6 +143,34 @@ fn library(home: &Home) -> rusqlite::Connection {
     rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap()
 }
 
+fn insert(db: &rusqlite::Connection, table: &str, row: &Map<String, Value>) {
+    let columns: Vec<&str> = row.keys().map(String::as_str).collect();
+    let holes = vec!["?"; columns.len()].join(", ");
+    let columns = columns.join("\", \"");
+    let sql = format!("INSERT INTO {table} (\"{columns}\") VALUES ({holes})");
+    let values = row.values().map(|v| v.as_str().unwrap());
+    db.execute(&sql, rusqlite::params_from_iter(values))
+        .unwrap();
+}
+
+/// Adds `resources` to the library, attached to the plugins they name by position.
+fn hold(home: &Home, resources: &Value) {
+    let db = library(home);
+    for (i, resource) in resources.as_array().unwrap().iter().enumerate() {
+        let mut row = json!({ "id": format!("R{i:025}"), "origin_kind": "local_snapshot", "content_hash": format!("h{i}"), "created_at": "2026-01-01", "updated_at": "2026-01-01" });
+        let row = row.as_object_mut().unwrap();
+        row.extend(resource.as_object().unwrap().clone());
+        let holders = row.shift_remove("plugins").unwrap();
+        insert(&db, "resources", row);
+        for holder in holders.as_array().unwrap() {
+            let plugin = format!("P{:025}", holder.as_u64().unwrap());
+            let link =
+                json!({ "plugin_id": plugin, "resource_id": row["id"], "order": i.to_string() });
+            insert(&db, "plugin_resources", link.as_object().unwrap());
+        }
+    }
+}
+
 /// A home with a library of `plugins`, on a server that answers as `stub` says.
 fn start(plugins: &Value, stub: &Value) -> (Home, Seen) {
     static COUNT: AtomicU32 = AtomicU32::new(0);
@@ -177,15 +205,7 @@ fn start(plugins: &Value, stub: &Value) -> (Home, Seen) {
         for time in ["created_at", "updated_at"] {
             row.insert(time.into(), json!("2026-01-01"));
         }
-        let columns: Vec<&str> = row.keys().map(String::as_str).collect();
-        let holes = vec!["?"; columns.len()].join(", ");
-        let sql = format!(
-            "INSERT INTO plugins ({}) VALUES ({holes})",
-            columns.join(", ")
-        );
-        let values = row.values().map(|v| v.as_str().unwrap());
-        db.execute(&sql, rusqlite::params_from_iter(values))
-            .unwrap();
+        insert(&db, "plugins", &row);
     }
     (home, seen)
 }
@@ -194,8 +214,12 @@ fn rows(db: &rusqlite::Connection, sql: &str) -> Value {
     let mut stmt = db.prepare(sql).unwrap();
     let count = stmt.column_count();
     let row = |r: &rusqlite::Row| {
-        let cells: Vec<String> = (0..count).map(|i| r.get(i).unwrap()).collect();
-        Ok(cells.join("|"))
+        let cell = |i| match r.get(i).unwrap() {
+            rusqlite::types::Value::Integer(n) => n.to_string(),
+            rusqlite::types::Value::Text(text) => text,
+            other => panic!("{other:?}"),
+        };
+        Ok((0..count).map(cell).collect::<Vec<String>>().join("|"))
     };
     let rows = stmt.query_map([], row).unwrap();
     json!(rows.map(Result::unwrap).collect::<Vec<String>>())
@@ -219,7 +243,10 @@ fn after(home: &Home) -> Value {
     json!({
         "accounts": file("cloud-accounts.json"),
         "cache": file("cache/updates-since.json"),
-        "plugins": rows(&db, "SELECT name, origin_locator, origin_fingerprint, origin_fingerprint_kind FROM plugins ORDER BY id"),
+        "plugins": rows(&db, "SELECT name, version, origin_locator, origin_fingerprint, origin_fingerprint_kind FROM plugins ORDER BY id"),
+        "resources": rows(&db, "SELECT type, name, namespace, description, source, origin_kind, origin_ref, metadata, content_hash FROM resources ORDER BY type, name, namespace"),
+        "attached": rows(&db, "SELECT p.name, r.type, r.name, r.namespace, a.\"order\", a.harness_scope FROM plugin_resources a JOIN plugins p ON p.id = a.plugin_id JOIN resources r ON r.id = a.resource_id ORDER BY p.id, a.\"order\""),
+        "lock": file("upstream-update.lock"),
         "checks": rows(&db, "SELECT plugin_name, ref, local_version, latest_in_range, latest_major, status, dismissed_version, message FROM upstream_checks ORDER BY plugin_name, ref"),
         "notifications": rows(&db, "SELECT kind, title, body, plugin_name, payload FROM notifications ORDER BY plugin_name, kind"),
     })
@@ -235,7 +262,7 @@ fn difference(want: &Value, got: &Value) -> String {
 }
 
 #[test]
-fn check_runs_match_the_original() {
+fn runs_match_the_original() {
     let runs: Vec<Value> =
         serde_json::from_str(include_str!("fixtures/catalog-check-runs.json")).unwrap();
     let mut failures = Vec::new();
@@ -248,9 +275,11 @@ fn check_runs_match_the_original() {
             .collect();
         let label = format!("{} {} {}", run["library"], args.join(" "), run["note"]);
         let (mut home, seen) = start(&run["plugins"], &run["stub"]);
+        hold(&home, &run["resources"]);
         for (key, name) in [
             ("accounts", "cloud-accounts.json"),
             ("cache", "cache/updates-since.json"),
+            ("config", "config.jsonc"),
         ] {
             if let Some(text) = run["before"][key].as_str() {
                 let path = home.dir.join(".harnesstap").join(name);
@@ -310,7 +339,10 @@ fn text_of_the_server_is_escaped() {
                 "The catalog's latest version is not a valid version"
             );
         }
-        assert_eq!(after(&home)["plugins"], json!(["solo|acme/tools/solo||"]));
+        assert_eq!(
+            after(&home)["plugins"],
+            json!(["solo|1.0.0|acme/tools/solo||"])
+        );
     }
 }
 
@@ -343,8 +375,103 @@ fn nothing_is_asked_when_the_run_is_handed_back() {
         "a proxy"
     );
     assert!(!asked(&solo(), &verbose, |_| {}), "-v");
+    let update = ["plugin", "update", "--all", "--yes"];
+    assert!(!asked(&both, &update, |_| {}), "a git origin to update");
     assert!(
-        !asked(&solo(), &["plugin", "update", "solo"], |_| {}),
-        "update"
+        !asked(&named, &update, |_| {}),
+        "a name the table cannot hold"
     );
+    assert!(
+        !asked(&solo(), &update, |home| home.proxied = true),
+        "an update through a proxy"
+    );
+}
+
+const PACKAGE: &str = "GET /api/public/acme/tools/solo/versions/1.4.0/package";
+
+/// A catalog in scope where `solo` has a version 1.4.0 that holds `files`.
+fn offered(files: Value) -> Value {
+    let mut all = json!({ "plugin.json": { "encoding": "utf8", "content": r#"{"name":"solo","version":"1.4.0"}"# } });
+    all.as_object_mut()
+        .unwrap()
+        .extend(files.as_object().unwrap().clone());
+    let body = json!({ "schema": "urn:harnesstap:ap-package:v1", "files": all }).to_string();
+    let list =
+        "GET /api/public/plugins?catalog=tools&limit=50&org=acme&selector=acme%2Ftools%2Fsolo";
+    let row = json!({ "orgSlug": "acme", "catalogSlug": "tools", "slug": "solo", "latestVersion": "1.4.0" });
+    json!({ list: [{ "body": json!({ "plugins": [row], "nextCursor": null }).to_string() }], PACKAGE: [{ "body": body }] })
+}
+
+/// `plugin update solo` on `stub`, with `resources` in the library: its row, and what is there
+/// before and after.
+fn updated(stub: &Value, resources: &Value) -> (Value, Value, Value) {
+    let (mut home, _seen) = start(&solo(), stub);
+    hold(&home, resources);
+    let config = r#"{"catalog":{"connectedOrgs":["acme"]}}"#;
+    std::fs::write(home.dir.join(".harnesstap/config.jsonc"), config).unwrap();
+    let before = after(&home);
+    let out = cli(&mut home, &["plugin", "update", "solo", "--format", "json"]).unwrap();
+    let rows: Value = serde_json::from_str(&out.0).unwrap();
+    let row = rows["results"][0].clone();
+    (row, before, after(&home))
+}
+
+#[test]
+fn a_package_that_is_not_safe_changes_nothing() {
+    let text = |content: &str| json!({ "encoding": "utf8", "content": content });
+    let skill = "---\nname: a\ndescription: b\n---\nc\n";
+    for path in [
+        "../x",
+        "/x",
+        "skills/../../x/SKILL.md",
+        "skills/a/../../../x",
+    ] {
+        let files = json!({ "skills/a/SKILL.md": text(skill), path: text("x") });
+        let (row, before, after) = updated(&offered(files), &json!([]));
+        assert_eq!(row["status"], "failed", "{path}: {row}");
+        assert_eq!(
+            after["plugins"][0].as_str().unwrap().split('|').nth(1),
+            Some("1.0.0")
+        );
+        for kept in ["resources", "attached", "lock"] {
+            assert_eq!(after[kept], before[kept], "{path}");
+        }
+    }
+}
+
+#[test]
+fn an_update_leaves_a_resource_of_the_same_name_alone() {
+    let mine = json!([{ "type": "skill", "name": "a", "content": "mine", "plugins": [] }]);
+    let skill = "---\nname: a\ndescription: b\n---\nc\n";
+    let files = json!({ "skills/a/SKILL.md": { "encoding": "utf8", "content": skill } });
+    let (row, before, after) = updated(&offered(files), &mine);
+    assert_eq!(row["status"], "updated", "{row}");
+    let mine = before["resources"][0].as_str().unwrap();
+    let kept = after["resources"].as_array().unwrap();
+    assert!(kept.iter().any(|r| r == mine), "{kept:?}");
+    assert_eq!(kept.len(), 2);
+    assert_eq!(after["attached"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn a_reason_of_the_server_is_escaped() {
+    let mut stub = offered(json!({}));
+    let body = json!({ "error": "yanked", "reason": "bad \u{1b}[2J\u{202e}" }).to_string();
+    stub[PACKAGE] = json!([{ "status": 410, "body": body }]);
+    let (row, ..) = updated(&stub, &json!([]));
+    let message = row["message"].as_str().unwrap();
+    assert!(message.contains("bad "), "{message}");
+    assert!(!message.contains(['\u{1b}', '\u{202e}']), "{message:?}");
+}
+
+/// Another update runs: the original waits for it or takes the lock over.
+#[test]
+fn an_update_under_way_is_handed_back() {
+    let (mut home, seen) = start(&solo(), &offered(json!({})));
+    let lock = home.dir.join(".harnesstap/upstream-update.lock");
+    std::fs::write(&lock, "1").unwrap();
+    let before = after(&home);
+    assert!(cli(&mut home, &["plugin", "update", "solo", "--format", "json"]).is_none());
+    assert_eq!(after(&home), before);
+    assert_eq!(seen.lock().unwrap().len(), 0);
 }

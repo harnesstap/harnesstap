@@ -1,15 +1,25 @@
-//! `checkPluginOrigins` (`services/plugin-origin-update.ts`) around its requests:
-//! [`plan_origins`] gives the rows that need none and the origins to ask, [`catalog_rows`] the
-//! rows of a catalog's answer.
+//! `checkPluginOrigins` and `updatePluginOrigins` (`services/plugin-origin-update.ts`) around
+//! their requests: [`plan_origins`] gives the rows that need none and the origins to ask,
+//! [`catalog_rows`] the rows of a catalog's answer, [`update_step`] what an update does with
+//! each row, and [`apply_catalog_origin`] stores a package (`services/plugin-origin-apply.ts`).
 
 use models_rs::Ctx;
+use models_rs::resource::{
+    ConflictPolicy, LISTABLE_RESOURCE_TYPES, UpsertResourceInput, UpsertResult, delete_resource,
+    list_resources_by_origin_ref, upsert_resource,
+};
+use rusqlite::{OptionalExtension, params};
 use serde::Serialize;
 
 use crate::origin_locator::{
     OriginLocator, format_origin_locator, list_origin_update_candidates, recover_origin_locator,
     select_origin_update_target,
 };
-use crate::{Plugin, Result, StampOrigin, get_plugin_by_id, resolve_plugin_selector};
+use crate::{
+    Plugin, Result, StampOrigin, add_resource_to_plugin, assert_no_frozen_working_version,
+    bump_plugin_working_version, err, get_plugin_by_id, get_plugin_resources,
+    remove_resource_from_plugin, resolve_plugin_selector, stamp_plugin_origin, transaction,
+};
 
 pub const AUTHORED_CHECK_MESSAGE: &str = "authored plugin; there is no upstream to sync from";
 pub const DUPLICATE_LOCATOR_MESSAGE: &str = "another working head owns this origin";
@@ -48,9 +58,9 @@ pub struct OriginPlan {
     pub asks: Vec<OriginAsk>,
 }
 
-/// `PluginOriginUpdateRow` for a plugin that is skipped.
+/// `PluginOriginUpdateRow`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct OriginSkipRow {
+pub struct OriginUpdateRow {
     pub plugin_id: String,
     pub name: String,
     pub status: &'static str,
@@ -59,13 +69,12 @@ pub struct OriginSkipRow {
     pub message: Option<String>,
 }
 
+/// What `rowForCheck` does with a row of the check.
 #[derive(Debug, Clone, PartialEq)]
-pub enum Checked<T> {
-    /// No plugin has that name.
-    NotFound,
-    /// An origin has to be asked over the network.
-    Remote,
-    Rows(Vec<T>),
+pub enum UpdateStep {
+    Done(OriginUpdateRow),
+    /// The package of the origin has to be stored.
+    Apply(Box<Plugin>),
 }
 
 fn frozen(plugin: &Plugin) -> bool {
@@ -90,11 +99,16 @@ fn check_row(
     }
 }
 
-fn skip_row(plugin: &Plugin, message: Option<String>) -> OriginSkipRow {
-    OriginSkipRow {
+/// `updateRow`.
+pub fn update_row(
+    plugin: &Plugin,
+    status: &'static str,
+    message: Option<String>,
+) -> OriginUpdateRow {
+    OriginUpdateRow {
         plugin_id: plugin.id.clone(),
         name: plugin.name.clone(),
-        status: "skipped",
+        status,
         local_version: plugin.version.clone(),
         message,
     }
@@ -198,19 +212,10 @@ pub fn plan_origins(ctx: &Ctx, name: Option<&str>) -> Result<Option<OriginPlan>>
     Ok(Some(OriginPlan { rows, asks }))
 }
 
-/// `checkPluginOrigins` where there is nothing to ask.
-fn check_origins(ctx: &Ctx, name: Option<&str>) -> Result<Checked<OriginCheckRow>> {
-    Ok(match plan_origins(ctx, name)? {
-        None => Checked::NotFound,
-        Some(plan) if !plan.asks.is_empty() => Checked::Remote,
-        Some(plan) => Checked::Rows(plan.rows),
-    })
-}
-
-/// `catalogErrorMessage`.
-fn catalog_error(message: &str) -> String {
+/// `catalogErrorMessage` and `applyErrorMessage`: `doing` is what needs an account.
+fn catalog_error(message: &str, doing: &str) -> String {
     if message.contains("401") && !message.to_lowercase().contains("sign in") {
-        return format!("{message}; sign in required to check this catalog plugin");
+        return format!("{message}; sign in required to {doing} this catalog plugin");
     }
     message.to_owned()
 }
@@ -227,7 +232,7 @@ pub fn catalog_rows(
     let latest = match latest {
         Ok(latest) => latest,
         Err(message) => {
-            let message = catalog_error(message);
+            let message = catalog_error(message, "check");
             let plugins = std::iter::once(&ask.target).chain(&ask.skipped);
             let rows = plugins.map(|p| row(p, "error", Some(&message))).collect();
             return (rows, None);
@@ -255,35 +260,169 @@ pub fn catalog_rows(
     (rows, stamp)
 }
 
-/// `updatePluginOrigins`: without an origin to ask, every plugin is skipped.
-pub fn update_origins(ctx: &Ctx, name: Option<&str>) -> Result<Checked<OriginSkipRow>> {
-    let checks = match check_origins(ctx, name)? {
-        Checked::Rows(rows) => rows,
-        Checked::NotFound => return Ok(Checked::NotFound),
-        Checked::Remote => return Ok(Checked::Remote),
+/// The report of `updatePluginOrigins(name)` when the check has no row: a frozen plugin.
+pub fn frozen_row(ctx: &Ctx, name: &str) -> Result<Option<OriginUpdateRow>> {
+    let eligible = list_origin_update_candidates(ctx)?;
+    let named = named_plugin(ctx, &eligible, name)?.filter(frozen);
+    Ok(named.map(|plugin| update_row(&plugin, "skipped", Some(FROZEN_UPDATE_MESSAGE.to_owned()))))
+}
+
+/// `rowForCheck`, up to the package of a catalog. `force`: a current plugin is updated too.
+pub fn update_step(ctx: &Ctx, check: &OriginCheckRow, force: bool) -> Result<UpdateStep> {
+    let Some(plugin) = get_plugin_by_id(ctx, &check.plugin_id)? else {
+        return Ok(UpdateStep::Done(OriginUpdateRow {
+            plugin_id: check.plugin_id.clone(),
+            name: check.name.clone(),
+            status: "failed",
+            local_version: check.local_version.clone(),
+            message: Some(format!("Plugin not found: {}", check.plugin_id)),
+        }));
     };
-    if let Some(name) = name.filter(|_| checks.is_empty()) {
-        let eligible = list_origin_update_candidates(ctx)?;
-        if let Some(named) = named_plugin(ctx, &eligible, name)?.filter(frozen) {
-            return Ok(Checked::Rows(vec![skip_row(
-                &named,
-                Some(FROZEN_UPDATE_MESSAGE.to_owned()),
-            )]));
+    let done = |status, message: Option<&str>| {
+        let row = update_row(&plugin, status, message.map(str::to_owned));
+        Ok(UpdateStep::Done(row))
+    };
+    let said = check.message.as_deref();
+    let missing = Some(said.unwrap_or(MISSING_LOCATOR_MESSAGE));
+    if frozen(&plugin) {
+        return done("skipped", Some(FROZEN_UPDATE_MESSAGE));
+    }
+    if plugin.origin == "authored" || said == Some(AUTHORED_CHECK_MESSAGE) {
+        return done("skipped", Some(AUTHORED_CHECK_MESSAGE));
+    }
+    if said == Some(DUPLICATE_LOCATOR_MESSAGE) {
+        return done("skipped", said);
+    }
+    if check.origin_locator.is_empty() && recover_origin_locator(ctx, &plugin)?.is_none() {
+        return done("skipped", missing);
+    }
+    match check.status {
+        "current" if !force => done("skipped", None),
+        "current" | "outdated" => Ok(UpdateStep::Apply(Box::new(plugin))),
+        "error" => done("failed", said),
+        _ => done("skipped", missing),
+    }
+}
+
+/// `originApplyFailureRow`.
+pub fn apply_failure_row(plugin: &Plugin, message: &str) -> OriginUpdateRow {
+    update_row(plugin, "failed", Some(catalog_error(message, "update")))
+}
+
+/// `applyCheckedPluginOrigin` once the package of a catalog is read: the plugin holds
+/// `resources`, has the package's `version`, and `fingerprint`, the catalog's version of it. One
+/// savepoint: a failure leaves the plugin as it was. Returns the plugin as stored.
+pub fn apply_catalog_origin(
+    ctx: &Ctx,
+    plugin: &Plugin,
+    locator: &OriginLocator,
+    fingerprint: &str,
+    version: &str,
+    resources: &[UpsertResourceInput],
+) -> Result<Plugin> {
+    let locator = format_origin_locator(locator);
+    transaction(ctx, || {
+        assert_no_frozen_working_version(ctx, plugin, version)?;
+        replace_attachments(ctx, plugin, resources, &locator)?;
+        bump_plugin_working_version(ctx, &plugin.id, version)?;
+        let stamp = StampOrigin {
+            locator: locator.clone(),
+            fingerprint: Some(fingerprint.to_owned()),
+            fingerprint_kind: Some("catalog_version".to_owned()),
+        };
+        stamp_plugin_origin(ctx, &plugin.id, &stamp)?;
+        get_plugin_by_id(ctx, &plugin.id)?.ok_or_else(|| format!("Plugin not found: {}", plugin.id))
+    })
+}
+
+/// A material type: every listable one but `plugin`.
+fn is_material(resource_type: &str) -> bool {
+    resource_type != "plugin" && LISTABLE_RESOURCE_TYPES.contains(&resource_type)
+}
+
+/// `replacePluginAttachments`, which never writes over a resource that is neither this
+/// plugin's nor this origin's (ADR-ZZZ).
+fn replace_attachments(
+    ctx: &Ctx,
+    plugin: &Plugin,
+    resources: &[UpsertResourceInput],
+    locator: &str,
+) -> Result<()> {
+    let linked = list_resources_by_origin_ref(ctx, locator, Some("marketplace_link"))?;
+    let before = get_plugin_resources(ctx, &plugin.id)?;
+    let mut keep: Vec<String> = Vec::new();
+    for resource in resources.iter().filter(|r| is_material(&r.resource_type)) {
+        let kind = resource.resource_type.as_str();
+        // Apply syncs the plugin under its name as namespace: that row is used again.
+        let same = || {
+            linked
+                .iter()
+                .filter(|row| row.resource_type == kind && row.name == resource.name)
+        };
+        let row = same().find(|row| row.namespace == plugin.name);
+        let namespace = match row.or_else(|| same().next()) {
+            Some(row) => row.namespace.as_str(),
+            None => {
+                let ours = |namespace: &str| -> Result<bool> {
+                    let id: Option<String> = ctx
+                        .db
+                        .conn
+                        .query_row(
+                            "SELECT id FROM resources WHERE type = ? AND name = ? AND namespace = ?",
+                            params![kind, resource.name, namespace],
+                            |r| r.get(0),
+                        )
+                        .optional()
+                        .map_err(err)?;
+                    Ok(id.is_none_or(|id| {
+                        keep.contains(&id) || before.iter().any(|a| a.resource.id == id)
+                    }))
+                };
+                if ours(&resource.namespace)? {
+                    resource.namespace.as_str()
+                } else if ours(&plugin.name)? {
+                    plugin.name.as_str()
+                } else {
+                    return Err(format!(
+                        "The library has another {kind} named {}: rename it, then update again",
+                        resource.name
+                    ));
+                }
+            }
+        };
+        let input = UpsertResourceInput {
+            namespace: namespace.to_owned(),
+            origin_kind: "marketplace_link".to_owned(),
+            origin_ref: locator.to_owned(),
+            ..resource.clone()
+        };
+        let stored = match upsert_resource(ctx, &input, Some(ConflictPolicy::Overwrite), None)? {
+            UpsertResult::Created { resource }
+            | UpsertResult::Unchanged { resource }
+            | UpsertResult::Updated { resource } => resource,
+            UpsertResult::Skipped { existing } => existing,
+        };
+        add_resource_to_plugin(ctx, &plugin.id, &stored.id, None)?;
+        keep.push(stored.id);
+    }
+    for attached in get_plugin_resources(ctx, &plugin.id)? {
+        let resource = attached.resource;
+        if !is_material(&resource.resource_type) || keep.contains(&resource.id) {
+            continue;
+        }
+        remove_resource_from_plugin(ctx, &plugin.id, &resource.id)?;
+        let others: i64 = ctx
+            .db
+            .conn
+            .query_row(
+                "SELECT COUNT(*) FROM plugin_resources WHERE resource_id = ?",
+                [&resource.id],
+                |r| r.get(0),
+            )
+            .map_err(err)?;
+        if others == 0 {
+            delete_resource(ctx, &resource.id)?;
         }
     }
-    let mut rows = Vec::new();
-    for check in checks {
-        let Some(plugin) = get_plugin_by_id(ctx, &check.plugin_id)? else {
-            return Ok(Checked::Remote);
-        };
-        rows.push(skip_row(
-            &plugin,
-            Some(
-                check
-                    .message
-                    .unwrap_or_else(|| MISSING_LOCATOR_MESSAGE.to_owned()),
-            ),
-        ));
-    }
-    Ok(Checked::Rows(rows))
+    Ok(())
 }
