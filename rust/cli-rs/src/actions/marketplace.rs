@@ -332,11 +332,7 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let stored = |name: &str| stored_catalog(&dir, name);
         return search_in(call, ctx, json, &marketplaces, stored);
     }
-    if wizard(ctx, json)
-        || !ctx.answers(!json)
-        || (!json && ctx.host.stdout_is_tty())
-        || !super::add::root_locale(ctx)
-    {
+    if wizard(ctx, json) || !ctx.answers(!json) || !super::add::root_locale(ctx) {
         return None;
     }
     marketplace_refresh::supported(&marketplaces)?;
@@ -393,10 +389,9 @@ pub(super) fn search(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
     }
     if !failures.is_empty() {
         let failures = failures.join("; ");
-        out.stderr.insert_str(
-            0,
-            &format!("[ht-agent] marketplace search refresh failed: {failures}\n"),
-        );
+        out.stderr.prepend(&format!(
+            "[ht-agent] marketplace search refresh failed: {failures}\n"
+        ));
     }
     Some(out)
 }

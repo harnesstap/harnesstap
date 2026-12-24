@@ -234,8 +234,7 @@ pub(super) fn check(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         if asked {
             if !plan.asks.iter().all(in_catalog)
                 || !ctx.answers(!json)
-                || !json
-                    && (host.stdout_is_tty() || !local_text_prints(&mctx, &results, &plan.asks)?)
+                || !json && !local_text_prints(&mctx, &results, &plan.asks)?
             {
                 return None;
             }
@@ -420,8 +419,7 @@ pub(super) fn update(call: &ActionCall, ctx: &Ctx) -> Option<Printed> {
         let rows = if asked {
             if !plan.asks.iter().all(in_catalog)
                 || !ctx.answers(!json)
-                || !json
-                    && (host.stdout_is_tty() || !local_text_prints(&mctx, &plan.rows, &plan.asks)?)
+                || !json && !local_text_prints(&mctx, &plan.rows, &plan.asks)?
             {
                 return None;
             }

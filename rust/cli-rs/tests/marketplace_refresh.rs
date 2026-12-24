@@ -194,6 +194,7 @@ fn answer(home: &mut Home, args: &[String]) -> Option<(String, String, u8)> {
             stdout,
             stderr,
             code,
+            ..
         } => Some((stdout, stderr, code)),
     }
 }

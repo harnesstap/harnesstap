@@ -135,6 +135,7 @@ fn cli(home: &mut Home, args: &[&str]) -> Option<(String, String, u8)> {
             stdout,
             stderr,
             code,
+            ..
         } => Some((stdout, stderr, code)),
     }
 }
