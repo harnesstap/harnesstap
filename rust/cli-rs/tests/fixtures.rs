@@ -6776,7 +6776,14 @@ fn cluster_runs_match_the_original() {
                         run.code, run.stdout, run.stderr, got.2, got.0, got.1
                     ));
                 }
-                let want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                let mut want = run.after.clone().map_or_else(|| before.clone(), sorted);
+                // A checkout replaces the cached one as it is (ADR-033): the original leaves
+                // the `catalog.json` an earlier version had.
+                if matches!(run.state.as_str(), "gitcache" | "gitcreatecache")
+                    && let Some(files) = want["files"].as_object_mut()
+                {
+                    files.remove(".harnesstap/cache/sources/acme/skills/catalog.json");
+                }
                 let (want, after) = if hashes {
                     (without_hashes(&want), without_hashes(&after))
                 } else {
