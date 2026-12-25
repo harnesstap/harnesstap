@@ -457,7 +457,9 @@ jobs:
           cargo test --locked --manifest-path rust/os-rs/Cargo.toml --target-dir rust/target
           cargo build --locked --manifest-path rust/app/Cargo.toml --target-dir rust/target
           bun install --frozen-lockfile
-          HT_BIN="$PWD/rust/target/debug/ht.exe" bun run test:cli
+          # The rest of test/cli checks release scripts, which run on Linux only.
+          HT_BIN="$PWD/rust/target/debug/ht.exe" bun test --dots --timeout 30000 \
+            test/cli/scenario-smoke.test.ts test/cli/apply-roundtrip.test.ts
 
   # Cargo.lock must match Cargo.toml. A dependency added without its lock
   # entries passes every other job (none of them build the Tauri crate) and
