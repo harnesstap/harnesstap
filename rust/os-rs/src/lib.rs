@@ -139,9 +139,24 @@ pub fn canonicalize(path: impl AsRef<Path>) -> io::Result<PathBuf> {
     fs::canonicalize(path).map(slashed)
 }
 
-/// [`fs::read_link`], with `/`.
+/// [`fs::read_link`], with `/`. What is not a link gives `InvalidInput` on every system.
 pub fn read_link(path: impl AsRef<Path>) -> io::Result<PathBuf> {
-    fs::read_link(path).map(slashed)
+    fs::read_link(path).map(slashed).map_err(not_a_link)
+}
+
+#[cfg(unix)]
+fn not_a_link(error: io::Error) -> io::Error {
+    error
+}
+
+/// Windows says `ERROR_NOT_A_REPARSE_POINT`, which Rust gives no kind. `ERROR_INVALID_PARAMETER`
+/// is its `EINVAL`.
+#[cfg(windows)]
+fn not_a_link(error: io::Error) -> io::Error {
+    match error.raw_os_error() {
+        Some(4390) => io::Error::from_raw_os_error(87),
+        _ => error,
+    }
 }
 
 /// The bytes of a name. On Windows they are UTF-8 for every name that is valid Unicode.
@@ -396,6 +411,14 @@ mod tests {
             ("", ""),
         ] {
             assert_eq!(windows_root(path), root, "{path}");
+        }
+    }
+
+    #[test]
+    fn reading_what_is_not_a_link_is_invalid_input() {
+        for path in [std::env::temp_dir(), std::env::current_exe().unwrap()] {
+            let kind = read_link(&path).unwrap_err().kind();
+            assert_eq!(kind, io::ErrorKind::InvalidInput, "{}", path.display());
         }
     }
 }
