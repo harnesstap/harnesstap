@@ -110,7 +110,7 @@ fn handle_library_resource_files(
 
 /// The process working folder, against which the original resolves relative paths.
 pub(crate) fn process_cwd() -> Option<String> {
-    std::env::current_dir()
+    os_rs::current_dir()
         .ok()?
         .into_os_string()
         .into_string()
@@ -342,7 +342,7 @@ mod tests {
 
     #[test]
     fn relative_paths_resolve_against_the_process_folder() {
-        let cwd = std::env::current_dir().unwrap();
+        let cwd = os_rs::current_dir().unwrap();
         assert_eq!(process_cwd().as_deref(), cwd.to_str());
     }
 

@@ -354,9 +354,9 @@ pub(crate) fn relocate(refreshing: &Refreshing, dir: &str, from: &str, to: &str)
         return;
     }
     // A disk that ignores case has one folder for both names.
-    let same = std::fs::canonicalize(&from)
+    let same = os_rs::canonicalize(&from)
         .ok()
-        .is_some_and(|from| std::fs::canonicalize(&to).is_ok_and(|to| to == from));
+        .is_some_and(|from| os_rs::canonicalize(&to).is_ok_and(|to| to == from));
     if !same && Path::new(&to).is_dir() {
         let _ = std::fs::remove_dir_all(&to);
     }
@@ -475,7 +475,7 @@ mod tests {
         std::fs::create_dir_all(&cache).unwrap();
         std::fs::create_dir_all(&outside).unwrap();
         std::fs::write(outside.join("f"), "f").unwrap();
-        std::os::unix::fs::symlink(&outside, cache.join("m")).unwrap();
+        os_rs::symlink(&outside, cache.join("m")).unwrap();
         home.with(&Default::default(), |ctx| {
             let catalogs = &ctx.state.catalogs;
             assert!(!refresh(catalogs, ctx.env, "m", true).ok);
@@ -494,7 +494,7 @@ mod tests {
             "---\nname: secret\ndescription: secret\n---\nx",
         )
         .unwrap();
-        std::os::unix::fs::symlink(home.path().join("private"), repo.join("out")).unwrap();
+        os_rs::symlink(home.path().join("private"), repo.join("out")).unwrap();
         commit(
             &repo,
             &[(

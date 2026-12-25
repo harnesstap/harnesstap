@@ -103,7 +103,7 @@ fn resource_mtime_ms(root_path: &str, resource: &Value) -> Result<Option<f64>, S
         Some(Value::String(s)) => s,
         Some(_) => return Err(held("with a resource source that is not a string")),
     };
-    let full = if source.starts_with('/') {
+    let full = if os_rs::is_absolute(source) {
         source.clone()
     } else {
         join(&[root_path, source])

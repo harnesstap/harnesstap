@@ -448,7 +448,7 @@ pub fn verify_packed_bundle_bytes(files: &[(String, Vec<u8>)]) -> R<()> {
     present_paths.sort_by(|a, b| utf16_cmp(a, b));
 
     for (path, expected) in listed_paths {
-        if path.split('/').any(|s| s == "..") || path.starts_with('/') {
+        if path.split('/').any(|s| s == "..") || os_rs::is_absolute(path) {
             return Err(integrity(format!(
                 "Unsafe pack.bundle_files path {path}: pack aborted closed"
             )));
@@ -565,7 +565,7 @@ pub(crate) fn read_linked_package_files(root: &str) -> R<ApPackageFiles> {
             let Some(relative) = path.strip_prefix(root).ok().and_then(Path::to_str) else {
                 continue;
             };
-            let Ok(real) = std::fs::canonicalize(&path) else {
+            let Ok(real) = os_rs::canonicalize(&path) else {
                 continue;
             };
             let Ok(meta) = std::fs::metadata(&real) else {
@@ -589,7 +589,7 @@ pub(crate) fn read_linked_package_files(root: &str) -> R<ApPackageFiles> {
         }
         Ok(())
     }
-    let real = std::fs::canonicalize(root).map_err(|e| fs_error(&e, "realpath", root))?;
+    let real = os_rs::canonicalize(root).map_err(|e| fs_error(&e, "realpath", root))?;
     let mut files = Vec::new();
     walk(&real, &real, &mut files)?;
     to_package_files(&files)

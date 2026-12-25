@@ -302,7 +302,7 @@ impl PackageLookup<'_> {
                 return Err(held(format!("would resolve the install path {trimmed}")));
             }
             None if trimmed.contains('/')
-                && !trimmed.starts_with('/')
+                && !os_rs::is_absolute(trimmed)
                 && !trimmed.contains("://") =>
             {
                 return Err(held(format!("would resolve the install path {trimmed}")));
@@ -332,7 +332,7 @@ impl PackageLookup<'_> {
         {
             return would_resolve();
         }
-        if !trimmed.starts_with('/') && !relative {
+        if !os_rs::is_absolute(trimmed) && !relative {
             return Ok(None);
         }
         // The original tries `isPluginInstallRoot(trimmed)` against the process folder before

@@ -456,7 +456,7 @@ pub fn emit_host_plugin_trees_for_serializer(
         &db_rs::paths::ProcessEnv,
         &models_rs::SystemClock,
     );
-    let cwd = std::env::current_dir()
+    let cwd = os_rs::current_dir()
         .map(|d| d.to_string_lossy().into_owned())
         .unwrap_or_default();
     let options = EmitHostPluginTreesOptions {

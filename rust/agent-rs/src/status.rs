@@ -130,7 +130,7 @@ pub(crate) fn handle_status(target: &Target, ctx: &Ctx) -> Option<Response> {
     };
     let given = |name: &str| target.param(name).filter(|p| !p.is_empty());
     let project = given("projectPath");
-    if project.as_ref().is_some_and(|p| !p.starts_with('/')) {
+    if project.as_ref().is_some_and(|p| !os_rs::is_absolute(p)) {
         return Some(bad_request(
             "invalid_project_path",
             Some("projectPath must be an absolute path"),

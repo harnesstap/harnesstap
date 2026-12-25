@@ -35,7 +35,7 @@ pub(crate) fn handle_resource_directories_list(request: &Request, ctx: &Ctx) -> 
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
     if custom_directories(&harnesstap_dir)?
         .iter()
-        .any(|d| !d.starts_with('/'))
+        .any(|d| !os_rs::is_absolute(d))
     {
         return None;
     }
@@ -69,7 +69,7 @@ fn tracked(ctx: &Ctx) -> Option<Tracked> {
     let home = resolve_home_root_in(ctx.env);
     let harnesstap_dir = db_rs::paths::harnesstap_dir(ctx.env);
     let custom = custom_directories(&harnesstap_dir)?;
-    if !home.starts_with('/') || custom.iter().any(|d| !d.starts_with('/')) {
+    if !os_rs::is_absolute(&home) || custom.iter().any(|d| !os_rs::is_absolute(d)) {
         return None;
     }
     Some(Tracked {
@@ -131,7 +131,7 @@ pub(crate) fn handle_resource_directory_add(request: &Request, ctx: &Ctx) -> Opt
         Err(response) => return Some(response),
     };
     let input = emit_rs::js::trim(&input);
-    let state = tracked(ctx).filter(|_| input.starts_with('/'))?;
+    let state = tracked(ctx).filter(|_| os_rs::is_absolute(input))?;
     let resolved = db_rs::paths::posix_resolve("/", input);
     if !Path::new(&resolved).exists() {
         return Some(error(format!("Directory not found: {resolved}")));
@@ -175,7 +175,7 @@ pub(crate) fn handle_resource_directory_remove(request: &Request, ctx: &Ctx) -> 
         Err(response) => return Some(response),
     };
     let input = emit_rs::js::trim(&input);
-    let state = tracked(ctx).filter(|_| input.starts_with('/'))?;
+    let state = tracked(ctx).filter(|_| os_rs::is_absolute(input))?;
     let resolved = db_rs::paths::posix_resolve("/", input);
     if resolved == state.home {
         return Some(error("Cannot remove home harness defaults."));

@@ -7,7 +7,6 @@
 //! known text type are opened; anything else is shown in the file manager.
 
 use std::io::Write;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::Path;
 
 use db_rs::paths::{harnesstap_dir, posix_join};
@@ -46,12 +45,18 @@ impl Opener {
     fn start(&self, program: &str, args: &[&str]) -> std::io::Result<()> {
         use std::process::Stdio;
         let mut command = std::process::Command::new(program);
+        // Explorer reads its own command line, so its arguments are quoted by the caller.
+        #[cfg(windows)]
+        for arg in args {
+            std::os::windows::process::CommandExt::raw_arg(&mut command, arg);
+        }
+        #[cfg(not(windows))]
+        command.args(args);
         command
-            .args(args)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
-        std::os::unix::process::CommandExt::process_group(&mut command, 0);
+        os_rs::own_group(&mut command);
         let mut child = command.spawn()?;
         std::thread::spawn(move || child.wait());
         Ok(())
@@ -61,6 +66,17 @@ impl Opener {
     /// path.
     fn open(&self, path: &str, reveal: bool) -> Result<(), String> {
         let mac = cfg!(target_os = "macos");
+        if cfg!(windows) {
+            // A Windows file name has no `"`. `cmd /c start` would read `&` in a name.
+            let quoted = format!("\"{}\"", path.replace('/', "\\"));
+            let argument = match decide(path, reveal, mac)? {
+                Action::Reveal => format!("/select,{quoted}"),
+                Action::Edit | Action::Browse => quoted,
+            };
+            return self
+                .start("explorer", &[&argument])
+                .map_err(|e| format!("Couldn't open {path}: {e}"));
+        }
         let parent = Path::new(path).parent().and_then(Path::to_str);
         let started = match (mac, decide(path, reveal, mac)?) {
             (true, Action::Reveal) => self.start("open", &["-R", path]),
@@ -93,7 +109,7 @@ const TEXT_TYPES: [&str; 10] = [
 fn decide(path: &str, reveal: bool, mac: bool) -> Result<Action, String> {
     let at = Path::new(path);
     let unreadable = |e: std::io::Error| format!("Couldn't read {path}: {e}");
-    if std::fs::canonicalize(at).map_err(unreadable)? != at {
+    if os_rs::canonicalize(at).map_err(unreadable)? != at {
         return Err(format!("{path} is a link."));
     }
     let meta = std::fs::symlink_metadata(at).map_err(unreadable)?;
@@ -108,7 +124,7 @@ fn decide(path: &str, reveal: bool, mac: bool) -> Result<Action, String> {
         });
     }
     let text = extension.is_some_and(|e| TEXT_TYPES.contains(&e.as_str()));
-    let plain = meta.is_file() && meta.permissions().mode() & 0o111 == 0;
+    let plain = meta.is_file() && os_rs::mode(&meta) & 0o111 == 0;
     Ok(if text && plain && !reveal {
         Action::Edit
     } else {
@@ -251,12 +267,10 @@ fn write_scratch(path: &str, content: &str) -> std::io::Result<()> {
     if Path::new(path).exists() {
         std::fs::remove_file(path)?;
     }
-    std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(path)?
-        .write_all(content.as_bytes())
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    os_rs::create_mode(&mut options, 0o600);
+    options.open(path)?.write_all(content.as_bytes())
 }
 
 #[cfg(test)]
@@ -273,7 +287,7 @@ mod tests {
     }
 
     fn real(home: &Home, relative: &str) -> String {
-        let path = std::fs::canonicalize(home.at(relative)).unwrap();
+        let path = os_rs::canonicalize(home.at(relative)).unwrap();
         path.to_string_lossy().into_owned()
     }
 
@@ -282,8 +296,7 @@ mod tests {
         let home = Home::new("open-path");
         home.write("notes/a.md", "x");
         home.write("notes/run", "x");
-        let run = std::fs::Permissions::from_mode(0o755);
-        std::fs::set_permissions(home.at("notes/run"), run).unwrap();
+        os_rs::set_mode(home.at("notes/run"), 0o755).unwrap();
         for (body, path) in [
             (json!({"path": "~/notes"}), "notes"),
             (json!({"path": " ~/notes/a.md "}), "notes/a.md"),
@@ -353,8 +366,7 @@ mod tests {
             }
         }
         home.write("run.md", "x");
-        let run = std::fs::Permissions::from_mode(0o755);
-        std::fs::set_permissions(home.at("run.md"), run).unwrap();
+        os_rs::set_mode(home.at("run.md"), 0o755).unwrap();
         assert_eq!(decided(&home, "run.md", false, true), Action::Reveal);
     }
 
@@ -390,7 +402,7 @@ mod tests {
     fn a_path_that_is_not_real_or_not_there_is_refused() {
         let home = Home::new("open-links");
         home.write("a.md", "x");
-        std::os::unix::fs::symlink(home.at("a.md"), home.at("b.md")).unwrap();
+        os_rs::symlink(home.at("a.md"), home.at("b.md")).unwrap();
         let folder = std::path::PathBuf::from(real(&home, "a.md"));
         for name in ["b.md", "none.md"] {
             let path = folder.with_file_name(name);
@@ -406,7 +418,7 @@ mod tests {
     fn a_link_is_resolved_first() {
         let home = Home::new("open-resolved");
         home.write("tool.sh", "x");
-        std::os::unix::fs::symlink(home.at("tool.sh"), home.at("notes.md")).unwrap();
+        os_rs::symlink(home.at("tool.sh"), home.at("notes.md")).unwrap();
         let (status, answer, started) = send(&home, json!({"path": "~/notes.md"}));
         let tool = real(&home, "tool.sh");
         assert_eq!((status, &answer["path"]), (200, &json!(tool)));
@@ -432,7 +444,7 @@ mod tests {
 
         home.write("kept", "mine");
         std::fs::remove_file(home.at(scratch)).unwrap();
-        std::os::unix::fs::symlink(home.at("kept"), home.at(scratch)).unwrap();
+        os_rs::symlink(home.at("kept"), home.at(scratch)).unwrap();
         let (status, _, started) = send(&home, json!({"selector": "rule:pl/ain"}));
         assert_eq!((status, started.len()), (400, 0));
         assert_eq!(home.read("kept").as_deref(), Some("mine"));
@@ -442,7 +454,7 @@ mod tests {
     fn what_is_not_opened() {
         let home = Home::new("open-refused");
         home.write("project/a.md", "x");
-        std::os::unix::fs::symlink("/usr/bin", home.at("out")).unwrap();
+        os_rs::symlink("/usr/bin", home.at("out")).unwrap();
         for (body, error) in [
             (json!([]), "invalid_body"),
             (json!({"path": " "}), "invalid_request"),

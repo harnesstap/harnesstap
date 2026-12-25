@@ -282,7 +282,7 @@ pub(super) fn plan_install<'a>(
         Some(p) => ctx.resolve(p).ok_or("Couldn't read the current folder.")?,
         None => home,
     };
-    if !base.starts_with('/') || !package.root.starts_with('/') {
+    if !os_rs::is_absolute(&base) || !os_rs::is_absolute(&package.root) {
         return Err("Skills can only be installed from and into an absolute path.".into());
     }
     let plan = match targets {
@@ -340,7 +340,7 @@ fn real_path(path: &Path) -> Result<PathBuf, String> {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(_) => return Err(unreadable()),
             Ok(_) => {
-                let real = fs::canonicalize(dir).map_err(|_| unreadable())?;
+                let real = os_rs::canonicalize(dir).map_err(|_| unreadable())?;
                 let rest = path.strip_prefix(dir).map_err(|_| unreadable())?;
                 if !real.is_dir() {
                     return Err(unreadable());
@@ -462,7 +462,7 @@ impl Made {
             let _ = fs::remove_dir_all(copy);
         }
         for (link, target) in &self.replaced {
-            let _ = std::os::unix::fs::symlink(target, link);
+            let _ = os_rs::symlink(target, link);
         }
         for dir in self.dirs.iter().rev() {
             let _ = fs::remove_dir(dir);
@@ -504,7 +504,7 @@ impl Plan<'_> {
         if !ready {
             return Err(failed());
         }
-        if let Ok(old) = fs::read_link(path) {
+        if let Ok(old) = os_rs::read_link(path) {
             if !self.copy && old == Path::new(target) {
                 return Ok(());
             }
@@ -513,7 +513,7 @@ impl Plan<'_> {
         }
         if !self.copy {
             // Fails where something was put meanwhile.
-            std::os::unix::fs::symlink(target, path).map_err(|_| failed())?;
+            os_rs::symlink(target, path).map_err(|_| failed())?;
             made.links.push(path.to_owned());
             return Ok(());
         }
@@ -534,7 +534,7 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         fs::write(root.join("file"), "x").unwrap();
-        std::os::unix::fs::symlink("/elsewhere", root.join("old")).unwrap();
+        os_rs::symlink("/elsewhere", root.join("old")).unwrap();
         let package = Package {
             root: root.to_str().unwrap().to_owned(),
             namespace: "n".into(),
@@ -550,7 +550,7 @@ mod tests {
                 .collect(),
             files: Vec::new(),
         };
-        let points = |p: &str| fs::read_link(root.join(p)).unwrap();
+        let points = |p: &str| os_rs::read_link(root.join(p)).unwrap();
         assert!(plan(&["a/b/x", "old", "file/y"]).make().is_err());
         assert!(!root.join("a").exists());
         assert!(root.join("file").is_file());

@@ -366,8 +366,7 @@ pub(crate) mod tests {
         );
 
         home.write("secret/SKILL.md", "---\nname: s\ndescription: S\n---\nS\n");
-        std::os::unix::fs::symlink(home.at("secret"), home.at(&format!("{root}/skills/two")))
-            .unwrap();
+        os_rs::symlink(home.at("secret"), home.at(&format!("{root}/skills/two"))).unwrap();
         let (status, answer) =
             home.json("POST", &to, r#"{"force":true,"on_conflict":"overwrite"}"#);
         assert_eq!(status, 500, "{answer}");

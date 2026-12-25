@@ -20,6 +20,7 @@ There is no cargo workspace: each folder has its own `Cargo.lock`. Build and tes
 | Commands | `cli-rs` (commands, help, prompts), `ui-rs` (tables, panels, colors) |
 | Packages | `apm-bundle-rs`, `apm-import-rs`, `apm-rs`, `lockfile-rs`, `resolve-rs`, `plugin-model-rs`, `plugin-semver-rs`, `package-cache-paths-rs` |
 | Harnesses | `platforms-rs` (registry), `serializers-rs` (scan and write, one file per harness), `serializer-services-rs` (MCP, agent and skill bridges), `host-plugins-rs`, `harness-rs`, `harness-scope-rs` |
+| System | `os-rs` (what differs between Unix and Windows) |
 | State | `db-rs`, `models-rs`, `settings-rs`, `fs-layer-rs` (writes, backups, revert) |
 | Network | `cloud-rs`, `telemetry-rs`, `self-update-rs` |
 | Formats | `yaml-rs`, `emit-rs`, `js-json-rs`, `frontmatter-rs`, `config-edit-rs`, `collate-rs`, `picomatch-rs`, `node-semver-rs`, `version-rs` |
@@ -65,7 +66,8 @@ and exit code are compared.
 
 ## Known gaps
 
-- Windows: the crates do not build there yet (ADR-035).
+- Windows: CI builds `ht` and `ht-agent` and runs the command tests there; most crate tests
+  assume Unix.
 - `yaml-rs` reads `.inf` and `.nan` as `null`, because its value type has no such numbers;
   the other differences are in `KNOWN` in `yaml-rs/tests/fixtures.rs`.
 - `self-update-rs` reads a date that is not ISO as invalid and looks the version up again.

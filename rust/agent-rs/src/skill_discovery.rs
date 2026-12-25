@@ -110,7 +110,7 @@ impl Within {
 /// The real path of `path`, when that is inside `root` (itself a real path). The `.git` of a
 /// checkout is not a part of what it holds.
 pub fn real_within(path: &str, root: &Path) -> Option<PathBuf> {
-    let real = fs::canonicalize(path).ok()?;
+    let real = os_rs::canonicalize(path).ok()?;
     let first = real.strip_prefix(root).ok()?.components().next();
     let git = first.is_some_and(|c| c.as_os_str().eq_ignore_ascii_case(".git"));
     (!git).then_some(real)
@@ -249,7 +249,7 @@ mod tests {
     fn a_frontmatter_is_never_run() {
         let dir = std::env::temp_dir().join(format!("ht-add-js-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let within = Within::new(std::fs::canonicalize(&dir).unwrap());
+        let within = Within::new(os_rs::canonicalize(&dir).unwrap());
         std::fs::write(dir.join("SKILL.md"), "---js\n{ name: 'x' }\n---\n").unwrap();
         let (name, _) = read_skill_md(dir.to_str().unwrap(), &within)
             .unwrap()
@@ -265,13 +265,13 @@ mod tests {
         let skill = root.join("skills/a");
         std::fs::create_dir_all(&skill).unwrap();
         std::fs::write(skill.join("SKILL.md"), "---\nname: a\n---\n").unwrap();
-        std::os::unix::fs::symlink("/etc", root.join("skills/out")).unwrap();
-        std::os::unix::fs::symlink("skills", root.join(".agents")).unwrap();
-        let within = Within::new(std::fs::canonicalize(&root).unwrap());
+        os_rs::symlink("/etc", root.join("skills/out")).unwrap();
+        os_rs::symlink("skills", root.join(".agents")).unwrap();
+        let within = Within::new(os_rs::canonicalize(&root).unwrap());
         let found = discover(root.to_str().unwrap(), &within).unwrap();
         assert_eq!(found.len(), 1);
         std::fs::remove_file(skill.join("SKILL.md")).unwrap();
-        std::os::unix::fs::symlink("/etc/hosts", skill.join("SKILL.md")).unwrap();
+        os_rs::symlink("/etc/hosts", skill.join("SKILL.md")).unwrap();
         assert!(
             discover(root.to_str().unwrap(), &within)
                 .unwrap()

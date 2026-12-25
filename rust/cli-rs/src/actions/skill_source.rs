@@ -7,7 +7,6 @@
 //! it. A link that leads out of a skill's source is refused, as in a plugin source (ADR-028).
 
 use std::fs;
-use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::time::SystemTime;
 
@@ -55,12 +54,15 @@ fn local(ctx: &Ctx, given: &str) -> Option<String> {
     if !given.split('/').any(|part| part == "..") {
         return ctx.resolve(given).filter(|path| Path::new(path).exists());
     }
-    let path = if given.starts_with('/') {
+    let path = if os_rs::is_absolute(given) {
         given.to_owned()
     } else {
         format!("{}/{given}", ctx.resolve(".")?)
     };
-    fs::canonicalize(path).noted()?.to_str().map(str::to_owned)
+    os_rs::canonicalize(path)
+        .noted()?
+        .to_str()
+        .map(str::to_owned)
 }
 
 fn resolve(ctx: &Ctx, source: &str) -> Result<Source, String> {
@@ -151,13 +153,14 @@ pub(super) struct Package {
 pub(super) struct Checkout {
     staged: Staged,
     /// What tells its folder from one another run makes at the same path.
-    made: Option<(u64, SystemTime)>,
+    made: Option<((u64, u64), SystemTime)>,
 }
 
 impl Checkout {
-    fn identity(&self) -> Option<(u64, SystemTime)> {
+    fn identity(&self) -> Option<((u64, u64), SystemTime)> {
         let folder = fs::symlink_metadata(self.staged.root()).noted()?;
-        Some((folder.ino(), folder.created().noted()?))
+        let entry = os_rs::identity(self.staged.root())?;
+        Some((entry, folder.created().noted()?))
     }
 
     fn is_own(&self) -> bool {
@@ -200,7 +203,7 @@ impl Package {
 
     /// A bound on what is read of it, and the folder it stays in. Once in place.
     pub(super) fn within(&self) -> Result<Within, String> {
-        let real = fs::canonicalize(&self.root)
+        let real = os_rs::canonicalize(&self.root)
             .map_err(|_| format!("Couldn't read the folder {}.", self.root))?;
         Ok(Within::new(real))
     }
@@ -213,7 +216,7 @@ fn read(root: &str, name: &str) -> Result<Vec<Skill>, String> {
             "Couldn't read the skills of {name}: a folder cannot be listed, or they hold too many files."
         )
     };
-    let real = fs::canonicalize(root).map_err(|_| unreadable())?;
+    let real = os_rs::canonicalize(root).map_err(|_| unreadable())?;
     let within = Within::new(real);
     let skills = classify(root, name, &within)
         .ok_or_else(unreadable)?

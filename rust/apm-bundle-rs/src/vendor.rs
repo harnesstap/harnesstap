@@ -81,7 +81,7 @@ fn outside(token: &str) -> bool {
     let drive = bare.as_bytes();
     bare == "~"
         || bare.starts_with("~/")
-        || bare.starts_with('/')
+        || os_rs::is_absolute(bare)
         || (drive.len() > 2
             && drive[0].is_ascii_alphabetic()
             && drive[1] == b':'
@@ -91,13 +91,12 @@ fn outside(token: &str) -> bool {
 
 /// The text of a script outside the package.
 fn read_script(path: &str) -> Option<String> {
-    use std::os::unix::fs::PermissionsExt;
     let meta = std::fs::metadata(path).ok()?;
     if !meta.is_file() || meta.len() > 1024 * 1024 {
         return None;
     }
     let text = String::from_utf8(std::fs::read(path).ok()?).ok()?;
-    (text.starts_with("#!") || meta.permissions().mode() & 0o111 != 0).then_some(text)
+    (text.starts_with("#!") || os_rs::mode(&meta) & 0o111 != 0).then_some(text)
 }
 
 struct Bundler<'a> {
@@ -357,8 +356,6 @@ pub(crate) fn plan_vendor_extensions(
 
 #[cfg(test)]
 mod tests {
-    use std::os::unix::fs::PermissionsExt;
-
     use super::*;
 
     #[test]
@@ -368,7 +365,7 @@ mod tests {
         let write = |name: &str, text: &str| {
             let path = dir.join(name);
             std::fs::write(&path, text).unwrap();
-            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600)).unwrap();
+            os_rs::set_mode(path, 0o600).unwrap();
         };
         write("check.sh", "#!/bin/sh\n");
         write("notes.txt", "private\n");

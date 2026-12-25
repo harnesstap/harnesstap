@@ -76,9 +76,7 @@ pub(crate) fn catalog() -> Vec<Value> {
 
 /// The identity of an absolute project folder; `None` holds.
 fn identity_of(project_path: &str) -> Option<Identity> {
-    project_path
-        .starts_with('/')
-        .then(|| resolve_project_identity("/", project_path))
+    os_rs::is_absolute(project_path).then(|| resolve_project_identity("/", project_path))
 }
 
 /// A project block with its stored config (`registeredHarnessesOf` of a list the model has

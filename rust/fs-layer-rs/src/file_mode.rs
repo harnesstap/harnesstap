@@ -2,7 +2,6 @@
 
 use models_rs::Ctx;
 use models_rs::apply_removal_backup::removal_backup_trash_file;
-use std::os::unix::fs::PermissionsExt;
 
 const S_IFMT: i64 = 0o170000;
 const S_IFLNK: i64 = 0o120000;
@@ -15,7 +14,7 @@ pub fn permission_bits(mode: u32) -> u32 {
 fn stat_bits(path: &str) -> Option<u32> {
     std::fs::metadata(path)
         .ok()
-        .map(|m| permission_bits(m.permissions().mode()))
+        .map(|m| permission_bits(os_rs::mode(&m)))
 }
 
 /// `backupFileMode`: the row's mode when it has one; a row from before modes
@@ -39,9 +38,6 @@ pub fn backup_file_mode(ctx: &Ctx, mode: i64, apply_id: &str, relative_path: &st
 /// without modes keeps what it has.
 pub fn restore_file_mode(full_path: &str, mode: Option<u32>) {
     if let Some(mode) = mode {
-        let _ = std::fs::set_permissions(
-            full_path,
-            std::fs::Permissions::from_mode(permission_bits(mode)),
-        );
+        let _ = os_rs::set_mode(full_path, permission_bits(mode));
     }
 }

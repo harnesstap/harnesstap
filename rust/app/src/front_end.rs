@@ -31,13 +31,12 @@ impl Host for ProcessHost {
         cfg!(target_os = "macos")
     }
     fn cwd(&self) -> Option<String> {
-        std::env::current_dir()
+        os_rs::current_dir()
             .ok()
             .and_then(|p| p.to_str().map(str::to_string))
     }
-    #[cfg(unix)]
     fn parent_id(&self) -> Option<u32> {
-        Some(std::os::unix::process::parent_id())
+        os_rs::parent_id()
     }
     /// `getDb` + `initializeSchema` + `listProfilePluginsCommand` (`src/cli/runtime.ts`).
     fn profile_names(&mut self) -> ProfileNames {
@@ -154,7 +153,7 @@ impl telemetry_rs::Transport for PostHog {
 /// Node-shaped argv (`[execPath, script, ...args]`): the binary stands for both.
 fn node_argv(args: &[String]) -> Vec<String> {
     let exe = std::env::current_exe()
-        .map(|p| p.to_string_lossy().into_owned())
+        .map(|p| os_rs::slash(&p.to_string_lossy()).into_owned())
         .unwrap_or_default();
     let mut argv = vec![exe.clone(), exe];
     argv.extend(args.iter().cloned());

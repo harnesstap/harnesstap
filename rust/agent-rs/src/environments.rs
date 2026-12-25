@@ -235,7 +235,8 @@ fn local_active_name(ctx: &Ctx) -> Option<String> {
     }
     // `environmentSessionKey`: `process.ppid` when the variable names none.
     let key = set("HARNESSTAP_SESSION")
-        .unwrap_or_else(|| std::os::unix::process::parent_id().to_string());
+        .or_else(|| os_rs::parent_id().map(|id| id.to_string()))
+        .unwrap_or_default();
     let dir = db_rs::paths::harnesstap_dir(ctx.env);
     read_active_name(&join(&[&dir, "sessions", &key, "active-environment.json"]))
 }
@@ -462,7 +463,7 @@ fn create(
     let source = match mode {
         Some("from-project") => {
             let root = text("projectPath");
-            if !root.starts_with('/') {
+            if !os_rs::is_absolute(root) {
                 return Err(error(
                     400,
                     "projectPath_required",

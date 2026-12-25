@@ -50,7 +50,7 @@ pub fn read_import<'a>(
         _ => namespace,
     };
     let imported_at = SystemClock.now_iso();
-    let real = fs::canonicalize(package.read_from)
+    let real = os_rs::canonicalize(package.read_from)
         .map_err(|_| format!("Couldn't read the folder {}.", package.root))?;
     let mut inputs = Vec::new();
     for skill in skills {

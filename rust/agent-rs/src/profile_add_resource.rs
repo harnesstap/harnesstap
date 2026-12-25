@@ -501,7 +501,7 @@ pub(crate) fn tracked_map(
 pub(crate) fn origin_for(input: &Input, ctx: &Ctx) -> Thrown<String> {
     if input.project {
         return match input.project_path.as_deref() {
-            Some(path) if path.starts_with('/') => Ok(db_rs::paths::posix_resolve("/", path)),
+            Some(path) if os_rs::is_absolute(path) => Ok(db_rs::paths::posix_resolve("/", path)),
             _ => Err("projectPath must be an absolute path".to_owned()),
         };
     }
@@ -511,7 +511,7 @@ pub(crate) fn origin_for(input: &Input, ctx: &Ctx) -> Thrown<String> {
 /// The home folder, without a trailing or doubled slash.
 pub(crate) fn home_root(ctx: &Ctx) -> Thrown<String> {
     let home = crate::health::resolve_home_root_in(ctx.env);
-    if !home.starts_with('/') {
+    if !os_rs::is_absolute(&home) {
         return Err("The home folder must be an absolute path".to_owned());
     }
     Ok(db_rs::paths::posix_resolve("/", &home))

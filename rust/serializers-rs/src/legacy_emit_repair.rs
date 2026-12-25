@@ -463,7 +463,7 @@ mod tests {
         fs::write(dir.join("a.txt"), "a").unwrap();
         let d = dir.to_string_lossy().into_owned();
         assert_eq!(list_markdown_files(&d), ["c.md"]);
-        std::os::unix::fs::symlink(dir.join("gone"), dir.join("d.md")).unwrap();
+        os_rs::symlink(dir.join("gone"), dir.join("d.md")).unwrap();
         assert!(list_markdown_files(&d).is_empty());
         assert!(list_markdown_files(&format!("{d}/missing")).is_empty());
         let _ = fs::remove_dir_all(&dir);

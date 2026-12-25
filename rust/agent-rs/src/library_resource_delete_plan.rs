@@ -165,7 +165,7 @@ fn collect_ledger_candidates(
         // Only the Cursor host-managed check reads `relative_path`. Derived from the resolved
         // path it can never match where the path does not, so only a recorded relative path,
         // kept as written, is worth carrying.
-        let relative_path = (!row.path.starts_with('/')).then(|| row.path.clone());
+        let relative_path = (!os_rs::is_absolute(&row.path)).then(|| row.path.clone());
         upsert(
             candidates,
             Candidate {
@@ -358,7 +358,7 @@ fn to_absolute_under_root(root: &str, value: &str, home: &str) -> String {
     if value == "~" || value.starts_with("~/") {
         return expand_user_path(value, home);
     }
-    if value.starts_with('/') {
+    if os_rs::is_absolute(value) {
         return resolve(&[value]);
     }
     resolve(&[root, value])
@@ -370,7 +370,7 @@ fn exists(path: &str) -> bool {
 
 /// `realpathSync`: `Some(None)` where it throws, `None` for a path that is not UTF-8.
 fn realpath(path: &str) -> Option<Option<String>> {
-    match fs::canonicalize(path) {
+    match os_rs::canonicalize(path) {
         Ok(real) => real.into_os_string().into_string().ok().map(Some),
         Err(_) => Some(None),
     }
@@ -601,7 +601,7 @@ mod tests {
             std::env::temp_dir().join(format!("ht-delete-plan-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
-        fs::canonicalize(dir)
+        os_rs::canonicalize(dir)
             .unwrap()
             .into_os_string()
             .into_string()
@@ -656,10 +656,10 @@ mod tests {
         fs::create_dir_all(format!("{root}/sub")).unwrap();
         fs::write(format!("{root}/sub/in.md"), "x").unwrap();
         fs::write(format!("{dir}/out.md"), "x").unwrap();
-        std::os::unix::fs::symlink(format!("{dir}/out.md"), format!("{root}/escape.md")).unwrap();
-        std::os::unix::fs::symlink(format!("{root}/sub/in.md"), format!("{dir}/into.md")).unwrap();
-        std::os::unix::fs::symlink(&dir, format!("{root}/up")).unwrap();
-        std::os::unix::fs::symlink(format!("{root}/sub"), format!("{dir}/side")).unwrap();
+        os_rs::symlink(format!("{dir}/out.md"), format!("{root}/escape.md")).unwrap();
+        os_rs::symlink(format!("{root}/sub/in.md"), format!("{dir}/into.md")).unwrap();
+        os_rs::symlink(&dir, format!("{root}/up")).unwrap();
+        os_rs::symlink(format!("{root}/sub"), format!("{dir}/side")).unwrap();
         let safe = |p: &str| is_safe_absolute_path(&root, p);
         assert_eq!(safe(&format!("{root}/sub/in.md")), Some(true));
         assert_eq!(safe(&format!("{root}/new/deeper/x.md")), Some(true));

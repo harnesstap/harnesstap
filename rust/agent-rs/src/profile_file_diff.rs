@@ -432,7 +432,7 @@ fn scope_to_env_var(content: &str, name: &str) -> Option<String> {
 /// `resolveLiveAbsolute`, `None` for a path outside the root.
 fn resolve_live_absolute(path: &str, root: &str) -> Option<String> {
     let normalized = normalize_managed_path(path, Some(root));
-    let absolute = if normalized.starts_with('/') {
+    let absolute = if os_rs::is_absolute(&normalized) {
         serializers_rs::js::join(&[&normalized])
     } else {
         serializers_rs::js::join(&[root, &normalized])
@@ -445,7 +445,7 @@ fn resolve_live_absolute(path: &str, root: &str) -> Option<String> {
 
 /// Whether what `path` leads to, links followed, is inside the root.
 fn really_inside(path: &str, root: &str) -> bool {
-    match (std::fs::canonicalize(path), std::fs::canonicalize(root)) {
+    match (os_rs::canonicalize(path), os_rs::canonicalize(root)) {
         (Ok(path), Ok(root)) => path.starts_with(root),
         _ => false,
     }

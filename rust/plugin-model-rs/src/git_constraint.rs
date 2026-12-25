@@ -35,7 +35,7 @@ pub fn is_valid_git_ref_name(name: &str) -> bool {
     if name.is_empty() || name == "@" {
         return false;
     }
-    if name.starts_with('-') || name.starts_with('/') || name.ends_with('/') {
+    if name.starts_with('-') || os_rs::is_absolute(name) || name.ends_with('/') {
         return false;
     }
     if name.ends_with('.') || name.ends_with(".lock") {

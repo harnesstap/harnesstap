@@ -44,7 +44,7 @@ fn validation_json(validation: &ProjectConfigValidation) -> Value {
 
 /// The normalized project path. A relative one would depend on where the sidecar was started.
 pub(crate) fn absolute_project_path(path: &str) -> Result<String, Response> {
-    if path.starts_with('/') {
+    if os_rs::is_absolute(path) {
         return Ok(db_rs::paths::posix_resolve("/", path));
     }
     Err(refused(

@@ -96,7 +96,7 @@ pub(crate) fn handle_profile_apply_preview(request: &Request, ctx: &Ctx) -> Opti
         Ok(parsed) => parsed,
         Err(response) => return Some(response),
     };
-    let relative = |p: &String| !p.starts_with('/');
+    let relative = |p: &String| !os_rs::is_absolute(p);
     if parsed.project && parsed.project_path.as_ref().is_some_and(relative) {
         return Some(bad_request(
             "invalid_project_path",

@@ -236,7 +236,7 @@ fn open(path: &Path) -> std::io::Result<()> {
         command.arg(path);
     }
     #[cfg(unix)]
-    std::os::unix::process::CommandExt::process_group(&mut command, 0);
+    os_rs::own_group(&mut command);
     let command = command.stdin(Stdio::null()).stdout(Stdio::null());
     let mut child = command.stderr(Stdio::null()).spawn()?;
     std::thread::spawn(move || child.wait());

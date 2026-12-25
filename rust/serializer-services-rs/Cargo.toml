@@ -7,6 +7,7 @@ publish = false
 description = "Services the harness writers (src/platforms/*.ts) call: mcp-target, skill-command-metadata, merge-skill-markdown, agent-bridge, mcp-config-bridge"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 emit-rs = { path = "../emit-rs" }

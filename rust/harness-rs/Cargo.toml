@@ -7,6 +7,7 @@ publish = false
 description = "What `ht harness` reaches: the non-interactive harness selection (src/services/harness-config.ts, harness-targets.ts), scanner detection (detectPlatforms) and project identity"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 db-rs = { path = "../db-rs" }
 emit-rs = { path = "../emit-rs" }
 models-rs = { path = "../models-rs" }

@@ -58,7 +58,6 @@ use models_rs::preexisting_path::record_preexisting_path;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -507,7 +506,7 @@ fn inside(resolved: &str, root: &str) -> bool {
 }
 
 fn realpath(path: &str) -> JsResult<String> {
-    fs::canonicalize(path)
+    os_rs::canonicalize(path)
         .map(|p| p.to_string_lossy().into_owned())
         .map_err(|e| node_fs_error(&e, "realpath", path))
 }
@@ -517,7 +516,7 @@ fn realpath(path: &str) -> JsResult<String> {
 pub fn assert_materialized_path_is_safe(root_path: &str, relative_path: &str) -> JsResult<String> {
     if relative_path.is_empty()
         || has_parent_traversal_segment(relative_path)
-        || relative_path.starts_with('/')
+        || os_rs::is_absolute(relative_path)
         || relative_path.starts_with('\\')
     {
         return Err(outside_root(relative_path));
@@ -918,7 +917,7 @@ pub(crate) fn write_serialized_file(
     fs::write(full_path, &bytes).map_err(|e| node_fs_error(&e, "open", full_path))?;
     if let Some(mode) = file_mode(file) {
         // Some file systems do not support chmod.
-        let _ = fs::set_permissions(full_path, fs::Permissions::from_mode(mode));
+        let _ = os_rs::set_mode(full_path, mode);
     }
     if settings {
         let content = text(file, "content");
@@ -952,7 +951,7 @@ fn note_host_plugin_view_write(ctx: &Ctx, full_path: &str) {
 /// loop, an unreadable link, a missing folder).
 fn write_target(full_path: &str) -> Option<String> {
     let real = |p: &str| {
-        fs::canonicalize(p)
+        os_rs::canonicalize(p)
             .ok()
             .map(|r| r.to_string_lossy().into_owned())
     };
@@ -965,7 +964,7 @@ fn write_target(full_path: &str) -> Option<String> {
         if !meta.file_type().is_symlink() {
             return real(&path);
         }
-        let link = fs::read_link(&path).ok()?;
+        let link = os_rs::read_link(&path).ok()?;
         path = resolve(&[&real(&dirname(&path))?, &link.to_string_lossy()]);
     }
     None
@@ -981,7 +980,7 @@ pub(crate) fn link_write_escapes(root_path: &str, full_path: &str) -> bool {
     {
         return false;
     }
-    let Ok(root) = fs::canonicalize(root_path) else {
+    let Ok(root) = os_rs::canonicalize(root_path) else {
         return true;
     };
     let root = root.to_string_lossy();

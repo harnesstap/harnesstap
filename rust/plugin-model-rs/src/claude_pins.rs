@@ -92,7 +92,7 @@ fn hint(name: &str) -> Option<&'static InstallHint> {
 pub fn resolve_home_root(env: &dyn db_rs::paths::Env) -> String {
     env.var("HOME")
         .or_else(|| env.var("USERPROFILE"))
-        .or_else(|| std::env::home_dir().map(|p| p.to_string_lossy().into_owned()))
+        .or_else(|| std::env::home_dir().map(|p| os_rs::slash(&p.to_string_lossy()).into_owned()))
         .unwrap_or_default()
 }
 

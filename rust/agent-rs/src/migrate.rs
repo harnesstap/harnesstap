@@ -43,7 +43,7 @@ fn client_error_status(message: &str) -> u16 {
 /// The absolute path a request names, or why it cannot be used: a relative one would depend on the
 /// folder the sidecar was started in, which the caller does not see.
 fn absolute(path: &str) -> Result<String, Response> {
-    if !path.starts_with('/') || path.contains('\0') {
+    if !os_rs::is_absolute(path) || path.contains('\0') {
         let message = "path must be absolute";
         return Err(Response::json(
             400,
@@ -389,7 +389,7 @@ mod tests {
         place.write("inputs/a/manifest.json", r#"{"version":2}"#);
         std::fs::create_dir_all(place.base.join("inputs/a/plugins")).unwrap();
         let link = place.base.join("inputs/a/plugins/x.ap.json");
-        std::os::unix::fs::symlink(place.at("secret.txt"), link).unwrap();
+        os_rs::symlink(place.at("secret.txt"), link).unwrap();
         let tar = |args: &[&str]| {
             let run = std::process::Command::new("tar").args(args).output();
             assert!(run.unwrap().status.success());
@@ -429,7 +429,7 @@ mod tests {
         std::fs::create_dir_all(place.base.join("linked/skills")).unwrap();
         std::fs::create_dir_all(place.base.join("elsewhere")).unwrap();
         let link = |to: &str, at: &str| {
-            std::os::unix::fs::symlink(place.at(to), place.base.join(at)).unwrap();
+            os_rs::symlink(place.at(to), place.base.join(at)).unwrap();
         };
         link("elsewhere", "linked/skills/one");
         let export = |path: &str| {

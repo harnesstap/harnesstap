@@ -702,9 +702,9 @@ fn home_relative_segments(source: &str, home_root: &str) -> Option<Vec<String>> 
     let source = inventory_source_for_matching(source);
     let rel = if let Some(rest) = source.strip_prefix("~/") {
         rest.to_owned()
-    } else if source.starts_with('/') {
+    } else if os_rs::is_absolute(source) {
         let from_home = relative(home_root, source);
-        if from_home.is_empty() || from_home.starts_with('/') {
+        if from_home.is_empty() || os_rs::is_absolute(&from_home) {
             return None;
         }
         from_home
@@ -795,11 +795,13 @@ fn is_home_inventory_row(resource: &Resource, home_root: &str) -> bool {
         return false;
     }
     let origin = resource.origin_ref.as_str();
-    if origin.is_empty() || origin == home_root || !origin.starts_with('/') {
+    if origin.is_empty() || origin == home_root || !os_rs::is_absolute(origin) {
         return true;
     }
     let from_home = relative(home_root, origin);
-    !(from_home.is_empty() || from_home.starts_with('/') || from_home.split('/').any(|s| s == ".."))
+    !(from_home.is_empty()
+        || os_rs::is_absolute(&from_home)
+        || from_home.split('/').any(|s| s == ".."))
 }
 
 /// `stringField`: a string, trimmed; `""` otherwise.
@@ -846,7 +848,7 @@ fn hook_wire(resource: &Resource) -> Option<Value> {
 
 /// The process working folder, which `path.resolve` uses for a relative path.
 fn cwd() -> String {
-    std::env::current_dir()
+    os_rs::current_dir()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_else(|_| "/".to_owned())
 }
@@ -873,7 +875,7 @@ fn is_dir(path: &str) -> bool {
 
 /// `realpathSync`, or the path when it fails.
 fn canonical(path: &str) -> String {
-    fs::canonicalize(path)
+    os_rs::canonicalize(path)
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_else(|_| path.to_owned())
 }
@@ -901,7 +903,7 @@ fn looks_like_filesystem_source(trimmed: &str) -> bool {
 fn is_bare_relative_path(trimmed: &str) -> bool {
     looks_like_filesystem_source(trimmed)
         && !trimmed.starts_with('~')
-        && !trimmed.starts_with('/')
+        && !os_rs::is_absolute(trimmed)
         && !is_plugin_ref_hint(trimmed)
 }
 
@@ -1464,7 +1466,7 @@ mod tests {
     fn user_paths_expand_against_home_or_the_working_folder() {
         assert_eq!(expand_user_path(" ~/a/../b ", "/h"), "/h/b");
         assert_eq!(expand_user_path("~", "/h"), "/h");
-        let here = std::env::current_dir().unwrap();
+        let here = os_rs::current_dir().unwrap();
         assert_eq!(
             expand_user_path("x", "/h"),
             here.join("x").to_string_lossy()
@@ -1475,7 +1477,7 @@ mod tests {
     #[test]
     fn lookup_roots_add_an_existing_origin_folder_and_the_hub() {
         // The real path: macOS's temporary folder sits behind a link, and answers are resolved.
-        let temp = fs::canonicalize(std::env::temp_dir()).unwrap();
+        let temp = os_rs::canonicalize(std::env::temp_dir()).unwrap();
         let root = temp.join(format!("agent-rs-roots-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let home = root.join("home");

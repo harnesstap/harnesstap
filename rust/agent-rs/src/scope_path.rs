@@ -11,12 +11,12 @@ pub(crate) fn outside(path: &str) -> String {
 /// Whether `full` is inside `root` once links are followed. The part of `full` that does not
 /// exist yet is judged by the nearest folder that does; a dangling link is refused.
 pub(crate) fn stays_inside(root: &str, full: &str) -> bool {
-    let Ok(root) = std::fs::canonicalize(root) else {
+    let Ok(root) = os_rs::canonicalize(root) else {
         return false;
     };
     let full = db_rs::paths::posix_resolve("/", full);
     for probe in Path::new(&full).ancestors() {
-        if let Ok(real) = std::fs::canonicalize(probe) {
+        if let Ok(real) = os_rs::canonicalize(probe) {
             return real.starts_with(&root);
         }
         if std::fs::symlink_metadata(probe).is_ok() {
@@ -43,7 +43,7 @@ mod tests {
         std::fs::create_dir_all(base.join("out")).unwrap();
         std::fs::write(base.join("out/file"), "x").unwrap();
         let link = |target: &str, at: &str| {
-            std::os::unix::fs::symlink(base.join(target), base.join(at)).unwrap();
+            os_rs::symlink(base.join(target), base.join(at)).unwrap();
         };
         link("out/file", "root/leaf");
         link("out", "root/folder");
@@ -75,7 +75,7 @@ mod tests {
         let base = std::env::temp_dir().join(format!("agent-rs-leaves-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         std::fs::create_dir_all(&base).unwrap();
-        let base = std::fs::canonicalize(&base).unwrap();
+        let base = os_rs::canonicalize(&base).unwrap();
         let (home, project, out) = (base.join("home"), base.join("project"), base.join("out"));
         std::fs::create_dir_all(&out).unwrap();
         std::fs::write(out.join("helper.md"), "KEPT\n").unwrap();
@@ -84,7 +84,7 @@ mod tests {
         for root in [&home, &project] {
             std::fs::create_dir_all(root.join(".claude/agents")).unwrap();
             let link = |target: &str, at: &str| {
-                std::os::unix::fs::symlink(out.join(target), root.join(at)).unwrap();
+                os_rs::symlink(out.join(target), root.join(at)).unwrap();
             };
             link("helper.md", ".claude/agents/helper.md");
             link("mcp.json", ".mcp.json");

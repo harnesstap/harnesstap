@@ -32,6 +32,8 @@ fn package_version() -> Result<String, String> {
 }
 
 fn main() -> ExitCode {
+    // SAFETY: no thread has started.
+    unsafe { os_rs::slash_environment() };
     let version = package_version().unwrap_or_default();
     if std::env::args()
         .skip(1)

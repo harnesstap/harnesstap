@@ -341,7 +341,7 @@ Options:
   network are off.
 
 Decision: the first one.
-- The package holds the macOS and Linux binaries for x64 and arm64, and `dist/bin.js`,
+- The package holds the macOS, Linux and Windows binaries for x64 and arm64, and `dist/bin.js`,
   which starts the right one and passes on its exit code and signals.
 - No runtime dependency and no install script. The original compiled SQLite at install
   time on some machines; this one never does.
@@ -349,11 +349,10 @@ Decision: the first one.
 - `prepublishOnly` refuses a package with a missing binary or another version. The release
   workflow builds each binary on its own runner and publishes only once it has them all.
 - `ht-agent` is not in the npm package: the Desktop bundle carries it.
-- Windows: the Rust code does not build there yet. `main` switches without it and CI does
-  not test it for now. Windows is ported before the next published version, and until then
-  `prepublishOnly` refuses to publish.
+- The Windows binaries link the C runtime statically, so nothing has to be installed beside
+  them.
 
-Consequences: a download of about 40 MB for four platforms, instead of a small package and
+Consequences: a download of about 40 MB for six platforms, instead of a small package and
 its dependencies. The JavaScript library entry point is gone with the bundle; the package
 only ever documented the commands. `bin`, `engines` and the package name do not change.
 
@@ -375,3 +374,27 @@ Decision:
 Consequences: a comparison with the original needs an older tag. ADR-005 is done. The
 dependency embedded in an export has no option to ask for it, so only the crate tests
 cover its shape.
+
+## ADR-037: Paths are written with `/` on every system
+
+Context: the code builds, splits and compares paths as strings with `/`, as the original did
+for the paths it stored as keys. Windows accepts `/` wherever it accepts `\`.
+
+Options:
+- Use the system separator, and `std::path` everywhere. Changes several hundred places and
+  the bytes written on Unix.
+- Keep `/` inside the program and convert where a path comes from the system or the user.
+
+Decision: the second one (`os-rs`).
+- The current folder, resolved links and link targets, and the folder variables (`HOME`,
+  `USERPROFILE`, `HARNESSTAP_HOME`, `APPDATA`, `DSH_HOME`) are converted as they are read.
+  The `\\?\` prefix goes away.
+- A path is absolute when it starts with `/`, a drive (`C:/`) or a share (`//server`).
+  `..` never removes that start.
+- Unix behaviour is unchanged: there `\` is a character like any other.
+- Lockfiles and the library written on Windows hold `/`. The original wrote `\` in some of
+  them.
+- What Windows does not have: the executable bit, so an imported script keeps none; POSIX
+  file modes; signals other than Ctrl-C.
+- Links are file or folder links, which need Developer Mode or an elevated prompt.
+

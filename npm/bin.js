@@ -5,11 +5,12 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const platform = `${process.platform}-${process.arch}`;
-const binary = fileURLToPath(new URL(`./native/ht-${platform}`, import.meta.url));
+const suffix = process.platform === "win32" ? ".exe" : "";
+const binary = fileURLToPath(new URL(`./native/ht-${platform}${suffix}`, import.meta.url));
 
 if (!existsSync(binary)) {
   console.error(`HarnessTap has no build for ${platform}.`);
-  console.error("It runs on macOS and Linux, on x64 and arm64.");
+  console.error("It runs on macOS, Linux and Windows, on x64 and arm64.");
   process.exit(1);
 }
 

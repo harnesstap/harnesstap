@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
  */
 
 const repoRoot = resolve(import.meta.dir, "..");
-const sidecarPath = join(repoRoot, "dist", "sidecar", "ht-agent");
+const sidecarPath = join(repoRoot, "dist", "sidecar", process.platform === "win32" ? "ht-agent.exe" : "ht-agent");
 const packageVersion = (JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as { version: string }).version;
 const READY_TIMEOUT_MS = 30_000;
 

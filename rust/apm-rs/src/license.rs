@@ -37,9 +37,14 @@ fn from_plugin_json(path: &Path) -> Option<String> {
 
 /// Node's `path.dirname` on POSIX.
 fn posix_dirname(path: &str) -> String {
+    let dir = posix_dirname_uncut(path);
+    os_rs::keep_root(path, &dir).to_owned()
+}
+
+fn posix_dirname_uncut(path: &str) -> String {
     let trimmed = path.trim_end_matches('/');
     if trimmed.is_empty() {
-        return if path.starts_with('/') {
+        return if os_rs::is_absolute(path) {
             "/".into()
         } else {
             ".".into()

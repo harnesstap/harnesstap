@@ -16,10 +16,10 @@ use crate::support::node_fs_error;
 use apm_rs::path_containment::has_parent_traversal_segment;
 use fs_layer_rs::safe_removal::leaf_link_leaves_root;
 use models_rs::Ctx;
+use os_rs::symlink;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::os::unix::fs::{MetadataExt, symlink};
 use std::path::{Path, PathBuf};
 
 /// What [`plan_alias_writes`] found.
@@ -56,7 +56,7 @@ impl AliasWrites {
 
 /// Whether `path`, once links are followed, is there and not inside `real_root`.
 fn resolves_outside(real_root: &Path, path: &Path) -> bool {
-    fs::canonicalize(path).is_ok_and(|real| !real.starts_with(real_root))
+    os_rs::canonicalize(path).is_ok_and(|real| !real.starts_with(real_root))
 }
 
 /// The first entry under `dir` that resolves outside `real_root`. Each folder is read once.
@@ -68,7 +68,7 @@ pub(crate) fn entry_outside(
     if resolves_outside(real_root, dir) {
         return Some(dir.to_owned());
     }
-    if !seen.insert(fs::canonicalize(dir).ok()?) {
+    if !seen.insert(os_rs::canonicalize(dir).ok()?) {
         return None;
     }
     fs::read_dir(dir).ok()?.flatten().find_map(|entry| {
@@ -103,7 +103,7 @@ fn gemini_context_outside(real_root: &Path) -> Option<PathBuf> {
 /// resolves outside it: an entry at its top, or anything in a dot folder or a plugin's folders.
 pub fn harness_path_outside(root: &str) -> Option<String> {
     const FOLDERS: [&str; 5] = ["skills", "agents", "commands", "rules", "hooks"];
-    let real_root = fs::canonicalize(root).ok()?;
+    let real_root = os_rs::canonicalize(root).ok()?;
     let mut seen = HashSet::new();
     let found = fs::read_dir(&real_root).ok()?.flatten().find_map(|entry| {
         let name = entry.file_name();
@@ -130,7 +130,7 @@ pub fn harness_path_outside(root: &str) -> Option<String> {
 /// Whether a scanned resource was read, in whole or in part, from outside the project at `root`.
 pub fn read_from_outside(root: &str, resource: &Value) -> bool {
     let text = |key: &str| resource.get(key).and_then(Value::as_str).unwrap_or("");
-    let Ok(real_root) = fs::canonicalize(root) else {
+    let Ok(real_root) = os_rs::canonicalize(root) else {
         return true;
     };
     let source = PathBuf::from(resolve(&[root, text("source")]));
@@ -169,15 +169,10 @@ fn without_error_prefix(message: String) -> String {
     }
 }
 
-/// The file identity behind `path` itself (a link is not followed).
-fn identity(path: &str) -> Option<(u64, u64)> {
-    fs::symlink_metadata(path).ok().map(|m| (m.dev(), m.ino()))
-}
-
 /// Whether following `target` passes through the entry at `full_path`: replacing that entry with
 /// a link to `target` would lose the only copy and leave a link to itself.
 fn target_goes_through(full_path: &str, target: &str) -> bool {
-    let Some(entry) = identity(full_path) else {
+    let Some(entry) = os_rs::identity(full_path) else {
         return false;
     };
     let mut path = target.to_owned();
@@ -185,13 +180,13 @@ fn target_goes_through(full_path: &str, target: &str) -> bool {
         let Ok(meta) = fs::symlink_metadata(&path) else {
             return false;
         };
-        if (meta.dev(), meta.ino()) == entry {
+        if os_rs::identity(&path) == Some(entry) {
             return true;
         }
         if !meta.file_type().is_symlink() {
             return false;
         }
-        let (Ok(link), Ok(folder)) = (fs::read_link(&path), fs::canonicalize(dirname(&path)))
+        let (Ok(link), Ok(folder)) = (os_rs::read_link(&path), os_rs::canonicalize(dirname(&path)))
         else {
             return false;
         };
@@ -206,7 +201,7 @@ fn link_text(root: &str, full_path: &str, main_path: &str) -> JsResult<String> {
     let target = resolve(&[root, main_path]);
     let parent = dirname(full_path);
     let real = |p: &str| {
-        fs::canonicalize(p)
+        os_rs::canonicalize(p)
             .map(|r| r.to_string_lossy().into_owned())
             .map_err(|e| node_fs_error(&e, "realpath", p))
     };
@@ -246,7 +241,7 @@ pub fn plan_alias_writes(
         // Only the text matters here: a link is made to it, nothing is written through it.
         if let Some(main_path) = &link_to
             && (main_path.is_empty()
-                || main_path.starts_with('/')
+                || os_rs::is_absolute(main_path)
                 || has_parent_traversal_segment(main_path))
         {
             return Ok(AliasPlan::Refused(format!(

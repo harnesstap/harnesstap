@@ -7,6 +7,7 @@ publish = false
 description = "The Desktop sidecar's routes that share their work with the CLI's commands: the catalogs, the updates and the applies"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 agent-rs = { path = "../agent-rs" }
 apm-bundle-rs = { path = "../apm-bundle-rs" }
 apm-import-rs = { path = "../apm-import-rs" }

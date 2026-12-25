@@ -32,7 +32,7 @@ fn start_opener(ctx: &Ctx, path: &str) -> Option<Option<String>> {
         .stderr(Stdio::null());
     // Out of this process group: Ctrl-C in the terminal does not reach it.
     #[cfg(unix)]
-    std::os::unix::process::CommandExt::process_group(&mut command, 0);
+    os_rs::own_group(&mut command);
     match command.spawn() {
         Ok(_) => Some(None),
         Err(error) if error.kind() == ErrorKind::NotFound => Some(Some(format!(

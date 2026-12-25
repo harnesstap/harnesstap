@@ -12,6 +12,7 @@ name = "ht"
 path = "src/main.rs"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 serde_json = "1"
 version-rs = { path = "../version-rs" }
 cli-rs = { path = "../cli-rs" }

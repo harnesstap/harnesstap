@@ -101,16 +101,8 @@ fn is_abandoned(path: &str) -> bool {
         .is_some_and(|pid| pid > 0 && !process_exists(pid))
 }
 
-#[cfg(unix)]
 fn process_exists(pid: i32) -> bool {
-    // SAFETY: signal 0 only asks whether the process exists.
-    let found = unsafe { libc::kill(pid, 0) } == 0;
-    found || std::io::Error::last_os_error().raw_os_error() != Some(libc::ESRCH)
-}
-
-#[cfg(not(unix))]
-fn process_exists(_pid: i32) -> bool {
-    true
+    os_rs::process_exists(pid)
 }
 
 impl Drop for ProfileApplyLock {

@@ -356,9 +356,7 @@ fn left_behind(path: &str) -> bool {
     let Some(pid) = text.trim().parse::<i32>().ok().filter(|pid| *pid > 0) else {
         return false;
     };
-    // SAFETY: signal 0 only asks whether the process exists.
-    let alive = unsafe { libc::kill(pid, 0) } == 0;
-    !alive && std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
+    !os_rs::process_exists(pid)
 }
 
 impl Drop for UpdateLock {

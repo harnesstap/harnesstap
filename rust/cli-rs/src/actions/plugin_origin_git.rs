@@ -232,7 +232,7 @@ fn plugin_folder(root: &str, name: &str) -> Option<String> {
         return None;
     }
     let found = marketplace_plugin_directory(root, name).noted()??;
-    let real = real_within(&found, &fs::canonicalize(root).noted()?)?;
+    let real = real_within(&found, &os_rs::canonicalize(root).noted()?)?;
     real.to_str().map(str::to_owned)
 }
 
@@ -336,7 +336,7 @@ pub(super) fn holds(mctx: &models_rs::Ctx, plugin: &Plugin, fetched: &Fetched) -
 
 /// `scanOriginTree`.
 fn origin_tree(root: &str, name: &str) -> Option<Source> {
-    let real = fs::canonicalize(root).noted()?;
+    let real = os_rs::canonicalize(root).noted()?;
     for manifest in MANIFESTS {
         let path = posix_join(&[root, manifest]);
         if real_within(&path, &real).is_some()
@@ -392,7 +392,7 @@ fn refresh_host_copy(
     let (next, previous) = (beside(""), beside(".previous"));
     let _ = fs::remove_dir_all(&next);
     let swapped = copy_tree(source, &next)
-        .and_then(|()| links_stay_inside(&fs::canonicalize(&next)?, &next))
+        .and_then(|()| links_stay_inside(&os_rs::canonicalize(&next)?, &next))
         .and_then(|()| fs::rename(cached, &previous))
         .and_then(|()| {
             fs::rename(&next, cached).inspect_err(|_| {
@@ -429,7 +429,7 @@ fn same_tree(a: &Path, b: &Path) -> std::io::Result<bool> {
         let same = if kind.is_dir() {
             same_tree(&l, &r)?
         } else if kind.is_symlink() {
-            fs::read_link(l)? == fs::read_link(r)?
+            os_rs::read_link(l)? == os_rs::read_link(r)?
         } else {
             fs::read(l)? == fs::read(r)?
         };
@@ -447,8 +447,8 @@ fn links_stay_inside(root: &Path, dir: &Path) -> std::io::Result<()> {
         if kind.is_dir() {
             links_stay_inside(root, &path)?;
         } else if kind.is_symlink()
-            && (fs::read_link(&path)?.is_absolute()
-                || !fs::canonicalize(&path).is_ok_and(|to| to.starts_with(root)))
+            && (os_rs::read_link(&path)?.is_absolute()
+                || !os_rs::canonicalize(&path).is_ok_and(|to| to.starts_with(root)))
         {
             let name = entry.file_name();
             let message = format!("the link {} leaves the package", name.to_string_lossy());
@@ -465,7 +465,7 @@ fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
         if kind.is_dir() {
             copy_tree(&entry.path(), &to)?;
         } else if kind.is_symlink() {
-            std::os::unix::fs::symlink(fs::read_link(entry.path())?, to)?;
+            os_rs::symlink(os_rs::read_link(entry.path())?, to)?;
         } else {
             fs::copy(entry.path(), to)?;
         }

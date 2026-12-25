@@ -19,10 +19,12 @@ impl std::error::Error for PathEscapeError {}
 
 /// `path.posix.normalize` for a non-empty path.
 pub fn posix_normalize(path: &str) -> String {
-    let absolute = path.starts_with('/');
+    let path = os_rs::slash(path);
+    let root = os_rs::root(&path);
+    let absolute = !root.is_empty();
     let trailing = path.ends_with('/');
     let mut parts: Vec<&str> = Vec::new();
-    for seg in path.split('/') {
+    for seg in path[root.len()..].split('/') {
         match seg {
             "" | "." => {}
             ".." => {
@@ -42,7 +44,11 @@ pub fn posix_normalize(path: &str) -> String {
     if trailing && !out.is_empty() {
         out.push('/');
     }
-    if absolute { format!("/{out}") } else { out }
+    if absolute {
+        format!("{root}{out}")
+    } else {
+        out
+    }
 }
 
 /// `path.resolve(...)` on POSIX.
@@ -57,12 +63,12 @@ pub fn posix_resolve(parts: &[&str]) -> String {
         } else {
             format!("{p}/{acc}")
         };
-        if p.starts_with('/') {
+        if os_rs::is_absolute(p) {
             break;
         }
     }
-    if !acc.starts_with('/') {
-        let cwd = std::env::current_dir()
+    if !os_rs::is_absolute(&acc) {
+        let cwd = os_rs::current_dir()
             .map(|d| d.to_string_lossy().into_owned())
             .unwrap_or_else(|_| "/".into());
         acc = if acc.is_empty() {
@@ -86,6 +92,10 @@ pub fn posix_relative(from: &str, to: &str) -> String {
     if from == to {
         return String::new();
     }
+    // Another drive: no relative path leads there.
+    if os_rs::root(&from) != os_rs::root(&to) {
+        return to;
+    }
     let f: Vec<&str> = from.split('/').filter(|s| !s.is_empty()).collect();
     let t: Vec<&str> = to.split('/').filter(|s| !s.is_empty()).collect();
     let common = f.iter().zip(&t).take_while(|(a, b)| a == b).count();
@@ -101,12 +111,12 @@ pub fn has_parent_traversal_segment(entry: &str) -> bool {
 
 /// `isContainedPath(root, entry)`.
 pub fn is_contained_path(root: &str, entry: &str) -> bool {
-    if entry.starts_with('/') || has_parent_traversal_segment(entry) {
+    if os_rs::is_absolute(entry) || has_parent_traversal_segment(entry) {
         return false;
     }
     let resolved_root = posix_resolve(&[root]);
     let rel = posix_relative(&resolved_root, &posix_resolve(&[&resolved_root, entry]));
-    !(rel.is_empty() || rel == ".." || rel.starts_with("../") || rel.starts_with('/'))
+    !(rel.is_empty() || rel == ".." || rel.starts_with("../") || os_rs::is_absolute(&rel))
 }
 
 /// `assertContainedPath(root, entry)`.
@@ -133,7 +143,7 @@ pub enum WalkError {
 /// symlink that leaves the root throws, and a real folder already walked is skipped.
 pub fn list_contained_files(root: &str) -> Result<Vec<String>, WalkError> {
     let real = |p: &str| {
-        std::fs::canonicalize(p)
+        os_rs::canonicalize(p)
             .map(|r| r.to_string_lossy().into_owned())
             .map_err(WalkError::Io)
     };
@@ -158,7 +168,7 @@ pub fn list_contained_files(root: &str) -> Result<Vec<String>, WalkError> {
             let absolute = format!("{dir}/{name}");
             let target = real(&absolute)?;
             let rel = posix_relative(root, &target);
-            if rel == ".." || rel.starts_with("../") || rel.starts_with('/') {
+            if rel == ".." || rel.starts_with("../") || os_rs::is_absolute(&rel) {
                 let entry = posix_relative(root, &absolute);
                 return Err(WalkError::Escape(PathEscapeError {
                     message: format!("Path escapes the package root: {entry} (root: {root})"),

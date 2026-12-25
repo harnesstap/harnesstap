@@ -461,7 +461,7 @@ impl SkillSource {
 /// The skills of the package in `folder`, which messages call `root`.
 fn package_skills(folder: &str, root: &str) -> Result<Vec<Skill>, String> {
     let unreadable = || format!("{root} cannot be read, or leads outside its folder.");
-    let real = std::fs::canonicalize(folder).map_err(|_| unreadable())?;
+    let real = os_rs::canonicalize(folder).map_err(|_| unreadable())?;
     let skills = discover(folder, &Within::new(real)).ok_or_else(unreadable)?;
     if skills.is_empty() {
         let detected = if has_plugin_source_layout(folder) {
@@ -812,7 +812,7 @@ mod tests {
         home.write("source/skills/one/SKILL.md", SKILL);
         home.write("pack/skills/one/SKILL.md", SKILL);
         for link in ["source/skills/two", "pack/skills/one/more"] {
-            std::os::unix::fs::symlink(home.at("secret"), home.at(link)).unwrap();
+            os_rs::symlink(home.at("secret"), home.at(link)).unwrap();
         }
         for body in [
             json!({"kind": "scan", "projectPath": text(&home, "source")}),

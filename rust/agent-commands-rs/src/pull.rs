@@ -42,7 +42,7 @@ fn remote(
 
 /// `isInvalidPreviewPath`.
 fn is_invalid_preview_path(path: &str) -> bool {
-    path.contains('\0') || path.starts_with('/') || path.split(['/', '\\']).any(|p| p == "..")
+    path.contains('\0') || os_rs::is_absolute(path) || path.split(['/', '\\']).any(|p| p == "..")
 }
 
 /// `GET /v1/catalogs/plugins/preview`: the files of a package, or one of them.
