@@ -236,7 +236,7 @@ pub(crate) fn handle_bootstrap(request: &Request, ctx: &Ctx) -> Option<Response>
             ));
         }
     };
-    if !project_path.starts_with('/') || project_path.contains(['\0', '\u{fffd}']) {
+    if !os_rs::is_absolute(&project_path) || project_path.contains(['\0', '\u{fffd}']) {
         return None;
     }
     let root = db_rs::paths::posix_resolve("/", &project_path);

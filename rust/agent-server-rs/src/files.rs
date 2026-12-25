@@ -30,7 +30,7 @@ pub fn write_private(dir: &str, name: &str, text: &str) -> std::io::Result<()> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    os_rs::create_mode(&mut options, 0o600);
     let written = options
         .open(&temporary)
         .and_then(|mut file| writeln!(file, "{text}"))

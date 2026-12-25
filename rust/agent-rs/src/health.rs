@@ -14,7 +14,7 @@ pub(crate) fn resolve_home_root_in(env: &dyn db_rs::paths::Env) -> String {
 /// `os.homedir()` once `HOME` and `USERPROFILE` are unset: the password database.
 fn os_homedir() -> String {
     std::env::home_dir()
-        .map(|p| p.to_string_lossy().into_owned())
+        .map(|p| os_rs::slash(&p.to_string_lossy()).into_owned())
         .unwrap_or_default()
 }
 

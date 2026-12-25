@@ -62,7 +62,7 @@ fn dirname(path: &str) -> &str {
     match trimmed.rfind('/') {
         None => ".",
         Some(0) => "/",
-        Some(i) => &trimmed[..i],
+        Some(i) => os_rs::keep_root(path, &trimmed[..i]),
     }
 }
 

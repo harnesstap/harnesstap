@@ -7,6 +7,7 @@ publish = false
 description = "The CLI front end of `ht`: src/bin.ts and src/cli/runtime.ts before the action runs, on a port of commander 13's parser over the original's dumped command tree"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 agent-rs = { path = "../agent-rs" }
 apm-bundle-rs = { path = "../apm-bundle-rs" }
 apm-import-rs = { path = "../apm-import-rs" }
@@ -22,7 +23,6 @@ harness-scope-rs = { path = "../harness-scope-rs" }
 host-plugins-rs = { path = "../host-plugins-rs" }
 js-json-rs = { path = "../js-json-rs" }
 lockfile-rs = { path = "../lockfile-rs" }
-libc = "0.2"
 models-rs = { path = "../models-rs" }
 node-semver-rs = { path = "../node-semver-rs" }
 package-cache-paths-rs = { path = "../package-cache-paths-rs" }

@@ -226,6 +226,9 @@ jobs:
     env:
       HT_RELEASE: "1"
       HT_RUST_TARGET: ${{ matrix.target }}
+    defaults:
+      run:
+        shell: bash
     strategy:
       matrix:
         include:
@@ -233,6 +236,8 @@ jobs:
           - { target: x86_64-apple-darwin, runner: macos-15-intel }
           - { target: x86_64-unknown-linux-musl, runner: ubuntu-24.04 }
           - { target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
+          - { target: x86_64-pc-windows-msvc, runner: windows-latest }
+          - { target: aarch64-pc-windows-msvc, runner: windows-11-arm }
     steps:
       - name: Check out sources
         uses: actions/checkout@v4

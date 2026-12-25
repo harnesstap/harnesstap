@@ -704,7 +704,7 @@ fn is_git_url(raw: &str) -> bool {
 /// `isRelativePluginSourcePath`.
 pub(crate) fn is_relative_plugin_source_path(path: Option<&str>) -> bool {
     let trimmed = trim(path.unwrap_or(""));
-    !trimmed.is_empty() && !is_git_url(trimmed) && !trimmed.starts_with('/')
+    !trimmed.is_empty() && !is_git_url(trimmed) && !os_rs::is_absolute(trimmed)
 }
 
 /// `checkoutPluginManifestVersion`.

@@ -33,7 +33,7 @@ fn failed(error: &str, message: impl std::fmt::Display) -> Response {
 
 /// The project of a folder. A relative one would depend on where the sidecar was started.
 fn find_project(mctx: &models_rs::Ctx, path: &str) -> Result<Option<Project>, Response> {
-    if !path.starts_with('/') {
+    if !os_rs::is_absolute(path) {
         return Err(refused(
             400,
             "invalid_project_path",
@@ -123,7 +123,7 @@ fn plan(mctx: &models_rs::Ctx, id: &str) -> Result<Option<RevertPlan>, Response>
     match resolve_revert_plan(mctx, id) {
         Err(_) => Err(refusal("its stored state cannot be read.")),
         Ok(ResolvedRevert::Error(_)) => Ok(None),
-        Ok(ResolvedRevert::Plan(plan)) if !plan.root_path.starts_with('/') => {
+        Ok(ResolvedRevert::Plan(plan)) if !os_rs::is_absolute(&plan.root_path) => {
             Err(refusal("its folder is not an absolute path."))
         }
         Ok(ResolvedRevert::Plan(plan)) if revert_leaves_root(&plan) => {

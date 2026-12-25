@@ -25,10 +25,10 @@ use crate::{dirname, join, js_assign, js_sort, parse_json, read_text, relative};
 use db_rs::paths::{harnesstap_dir_for_home_root, posix_join};
 use emit_rs::js::ordered_entries;
 use models_rs::Ctx;
+use os_rs::symlink;
 use serde_json::{Map, Value, json};
 use std::cell::RefCell;
 use std::fs;
-use std::os::unix::fs::{MetadataExt, symlink};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -146,12 +146,8 @@ fn list_files(root: &str) -> Vec<String> {
 }
 
 fn same_file(a: &str, b: &str) -> bool {
-    match (fs::symlink_metadata(a), fs::symlink_metadata(b)) {
-        (Ok(l), Ok(r)) => {
-            l.is_file() && r.is_file() && l.ino() == r.ino() && l.dev() == r.dev() && l.ino() != 0
-        }
-        _ => false,
-    }
+    let file = |p| fs::symlink_metadata(p).is_ok_and(|m| m.is_file());
+    file(a) && file(b) && os_rs::same_file(a, b)
 }
 
 fn present(path: &str) -> bool {
@@ -168,7 +164,7 @@ fn place_twin(source: &str, dest: &str) -> bool {
         return false;
     };
     if meta.file_type().is_symlink() {
-        let Ok(target) = fs::read_link(source) else {
+        let Ok(target) = os_rs::read_link(source) else {
             return false;
         };
         return symlink(target.to_string_lossy().as_ref(), dest).is_ok();
@@ -225,7 +221,8 @@ impl TreeBackup<'_> {
 
 /// `treeFile`: the file `rel` names in `target`, unless `rel` leaves the tree.
 fn tree_file(target: &str, rel: &str) -> Option<String> {
-    if rel.is_empty() || rel.starts_with('/') || rel.split(['/', '\\']).any(|part| part == "..") {
+    if rel.is_empty() || os_rs::is_absolute(rel) || rel.split(['/', '\\']).any(|part| part == "..")
+    {
         return None;
     }
     let full = join(target, rel);
@@ -236,7 +233,7 @@ fn tree_file(target: &str, rel: &str) -> Option<String> {
 /// kept) when it is not under home or the backup fails.
 fn back_up_and_remove(backup: &TreeBackup, full_path: &str) -> Result<bool> {
     let rel = relative(backup.home_root, full_path);
-    if rel.is_empty() || rel == ".." || rel.starts_with("../") || rel.starts_with('/') {
+    if rel.is_empty() || rel == ".." || rel.starts_with("../") || os_rs::is_absolute(&rel) {
         return Ok(false);
     }
     let apply_id = backup.apply_id();
@@ -562,10 +559,10 @@ mod tests {
     use db_rs::connection::Db;
     use db_rs::schema::{InitializeSchemaOptions, initialize_schema};
     use models_rs::{Clock, Ctx, Ids};
+    use os_rs::symlink;
     use rusqlite::Connection;
     use std::cell::{Cell, RefCell};
     use std::fs;
-    use std::os::unix::fs::symlink;
     use std::path::Path;
 
     struct FixedClock;

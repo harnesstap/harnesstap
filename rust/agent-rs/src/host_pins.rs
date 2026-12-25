@@ -179,7 +179,7 @@ pub(crate) fn declared(host: &Host, claude: Option<&Value>, name: &str) -> Optio
             .map(str::to_owned),
         // It only means something on the machine that has it.
         Some("directory") => text("path")
-            .filter(|path| path.starts_with('/') && Path::new(path).is_dir())
+            .filter(|path| os_rs::is_absolute(path) && Path::new(path).is_dir())
             .map(str::to_owned),
         _ => None,
     };

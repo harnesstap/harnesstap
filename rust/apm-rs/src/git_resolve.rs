@@ -187,7 +187,7 @@ pub fn assert_safe_apm_virtual_path(path: &str) -> Result<(), GitResolveError> {
             "dependencies.apm path must be a non-empty repository subpath".into(),
         ));
     }
-    if normalized.starts_with('/') || has_parent_traversal_segment(normalized) {
+    if os_rs::is_absolute(normalized) || has_parent_traversal_segment(normalized) {
         return Err(GitResolveError::resolve(format!(
             "Unsafe dependencies.apm path {path}: apply aborted closed"
         )));

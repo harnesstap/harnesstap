@@ -119,6 +119,7 @@ impl CreatedFiles {
 struct NewFile {
     path: String,
     bytes: Vec<u8>,
+    #[cfg_attr(not(unix), allow(dead_code))]
     executable: bool,
 }
 

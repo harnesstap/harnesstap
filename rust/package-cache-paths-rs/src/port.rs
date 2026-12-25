@@ -23,6 +23,10 @@ fn posix_join(parts: &[&str]) -> String {
 
 /// Node's `path.posix.normalize`.
 fn posix_normalize(path: &str) -> String {
+    os_rs::keep_drive(path, posix_normalize_rooted)
+}
+
+fn posix_normalize_rooted(path: &str) -> String {
     if path.is_empty() {
         return ".".to_owned();
     }

@@ -572,7 +572,7 @@ mod tests {
         repository(&home.at("out"), &[(".claude-plugin/plugin.json", &plugin)]);
         home.write("secret/SKILL.md", SKILL);
         std::fs::create_dir_all(home.at("out/skills")).unwrap();
-        std::os::unix::fs::symlink(home.at("secret"), home.at("out/skills/one")).unwrap();
+        os_rs::symlink(home.at("secret"), home.at("out/skills/one")).unwrap();
         commit(&home.at("out"), &[("README.md", "x")]);
         let code = |repo: &str, reference: Option<&str>| {
             from_url(&home, &home.at(repo), reference)

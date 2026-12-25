@@ -14,7 +14,6 @@ use models_rs::{Ctx, Result};
 use serde_json::{Map, Value, json};
 use std::collections::HashSet;
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
 
 /// `emptySnapshotState`.
 pub fn empty_snapshot_state() -> Value {
@@ -316,7 +315,7 @@ fn read_live_link(root_path: &str, relative_path: &str) -> Option<String> {
     if !meta.file_type().is_symlink() {
         return None;
     }
-    fs::read_link(&full)
+    os_rs::read_link(&full)
         .ok()
         .map(|t| t.to_string_lossy().into_owned())
 }
@@ -336,7 +335,7 @@ fn read_live_file(root_path: &str, relative_path: &str) -> Option<LiveFile> {
         return None;
     }
     let bytes = fs::read(&full).ok()?;
-    let mode = permission_bits(fs::metadata(&full).ok()?.permissions().mode());
+    let mode = permission_bits(os_rs::mode(&fs::metadata(&full).ok()?));
     Some(match String::from_utf8(bytes) {
         Ok(text) => LiveFile::Text(text, mode),
         Err(e) => LiveFile::Base64(to_base64(e.as_bytes()), mode),

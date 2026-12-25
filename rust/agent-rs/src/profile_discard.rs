@@ -497,7 +497,7 @@ fn is_package_cache_path(normalized: &str, origin: &str, ht_dir: &str) -> bool {
     let (ht_dir, origin) = (slashed(ht_dir), slashed(origin));
     let b = posix.as_bytes();
     let drive = b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':';
-    let absolute = if posix.starts_with('/') || drive {
+    let absolute = if os_rs::is_absolute(&posix) || drive {
         posix
     } else {
         format!("{origin}/{posix}")
@@ -695,7 +695,7 @@ mod tests {
         std::fs::create_dir_all(outside.join("beta")).unwrap();
         std::fs::write(outside.join("beta/SKILL.md"), "---\nname: beta\n---\nB\n").unwrap();
         std::fs::remove_dir_all(home.at(".claude/skills")).unwrap();
-        std::os::unix::fs::symlink(&outside, home.at(".claude/skills")).unwrap();
+        os_rs::symlink(&outside, home.at(".claude/skills")).unwrap();
         home.json(
             "POST",
             "/v1/profiles/work/discard-all-resources",

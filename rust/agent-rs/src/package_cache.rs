@@ -49,17 +49,17 @@ fn copy_into(from: &Path, to: &Path, root: &Path, top: bool) -> Result<(), Strin
         let target = to.join(&name);
         if kind.is_symlink() {
             // A link to nothing has nothing to copy.
-            let Ok(real) = std::fs::canonicalize(&path) else {
+            let Ok(real) = os_rs::canonicalize(&path) else {
                 continue;
             };
-            let link = std::fs::read_link(&path).map_err(|e| failed(&path, e))?;
+            let link = os_rs::read_link(&path).map_err(|e| failed(&path, e))?;
             if link.is_absolute() || !real.starts_with(root) {
                 return Err(format!(
                     "Refusing to copy a plugin with a link that leads outside its folder: {}",
                     path.display()
                 ));
             }
-            std::os::unix::fs::symlink(&link, &target).map_err(|e| failed(&path, e))?;
+            os_rs::symlink(&link, &target).map_err(|e| failed(&path, e))?;
         } else if kind.is_dir() {
             copy_into(&path, &target, root, false)?;
         } else if kind.is_file() {
@@ -82,11 +82,11 @@ impl Drop for Staging {
 /// back when the last rename fails.
 pub(crate) fn copy_tree(source: &str, base: &str, target: &str) -> Result<(), String> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
-    if !target.starts_with('/') || crate::git::link_below(base, target) {
+    if !os_rs::is_absolute(target) || crate::git::link_below(base, target) {
         return Err(format!("{target} is a link or not an absolute path"));
     }
     let failed = |e: std::io::Error| format!("Couldn't write {target}: {e}");
-    let root = std::fs::canonicalize(source).map_err(failed)?;
+    let root = os_rs::canonicalize(source).map_err(failed)?;
     let parent = Path::new(target).parent().unwrap_or(Path::new("/"));
     std::fs::create_dir_all(parent).map_err(failed)?;
     let unique = format!(
@@ -175,19 +175,19 @@ mod tests {
         home.write("src/.claude-plugin/plugin.json", r#"{"name":"a"}"#);
         home.write("src/.git/config", "x");
         home.write("src/skills/a/SKILL.md", "A");
-        std::os::unix::fs::symlink("SKILL.md", home.at("src/skills/a/again.md")).unwrap();
+        os_rs::symlink("SKILL.md", home.at("src/skills/a/again.md")).unwrap();
         let text = |relative: &str| home.at(relative).to_string_lossy().into_owned();
         copy_tree(&text("src"), &text(""), &text("copy/one")).unwrap();
         assert_eq!(home.read("copy/one/skills/a/again.md").unwrap(), "A");
         assert!(!home.at("copy/one/.git").exists());
 
         home.write("secret", "S");
-        std::os::unix::fs::symlink("../secret", home.at("src/out")).unwrap();
+        os_rs::symlink("../secret", home.at("src/out")).unwrap();
         assert!(copy_tree(&text("src"), &text(""), &text("copy/two")).is_err());
         let left: Vec<_> = std::fs::read_dir(home.at("copy")).unwrap().collect();
         assert_eq!(left.len(), 1);
 
-        std::os::unix::fs::symlink(home.at("copy"), home.at("linked")).unwrap();
+        os_rs::symlink(home.at("copy"), home.at("linked")).unwrap();
         assert!(copy_tree(&text("copy/one"), &text(""), &text("linked/three")).is_err());
         assert!(!home.at("copy/three").exists());
     }

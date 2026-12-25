@@ -7,6 +7,7 @@ publish = false
 description = "Agent Plugins bundles: reading and verifying .ap.json envelopes, .zip bundles and package folders (src/services/apm-bundle.ts, agent-plugins/envelope.ts), and packing a project (src/services/apm-pack.ts)"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 apm-rs = { path = "../apm-rs" }
 collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }

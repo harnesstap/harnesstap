@@ -123,7 +123,7 @@ fn resolve_walk_root(start_path: &Path) -> PathBuf {
 /// Node's `path.resolve(p)` on POSIX: absolute against the current directory, normalized,
 /// without a trailing slash.
 fn absolute(path: &Path) -> PathBuf {
-    let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("/"));
+    let cwd = os_rs::current_dir().unwrap_or_else(|_| PathBuf::from("/"));
     let joined = cwd.join(path);
     let mut out = PathBuf::from("/");
     for part in joined.components() {

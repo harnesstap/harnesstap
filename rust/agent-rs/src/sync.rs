@@ -79,7 +79,7 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
         Err(response) => return Some(response),
     };
     let identity = match &body.project {
-        Some(path) if !path.starts_with('/') => {
+        Some(path) if !os_rs::is_absolute(path) => {
             return Some(error(
                 400,
                 "invalid_project_path",
@@ -91,7 +91,7 @@ pub(crate) fn handle_harness_sync(request: &Request, ctx: &Ctx) -> Option<Respon
     };
     let db = open_library(ctx.env).ok()?;
     let model = model(&db, ctx.env);
-    let cwd = std::env::current_dir().ok()?.to_string_lossy().into_owned();
+    let cwd = os_rs::current_dir().ok()?.to_string_lossy().into_owned();
     let mut stderr = Vec::new();
     let answer = sync_configured(
         &model,

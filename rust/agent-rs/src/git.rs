@@ -96,7 +96,7 @@ pub(crate) fn check_url(url: &str) -> Result<(), String> {
             host_ok(rest)
         } else if url.contains("://") {
             url.starts_with("file:///")
-        } else if url.starts_with('/') {
+        } else if os_rs::is_absolute(url) {
             true
         } else {
             // `user@host:path`.
@@ -224,7 +224,7 @@ pub(crate) fn stage(
     if let Some(reference) = reference {
         check_ref(reference)?;
     }
-    if !target.starts_with('/') || link_below(base, target) {
+    if !os_rs::is_absolute(target) || link_below(base, target) {
         return Err(format!("{target} is a link or not an absolute path"));
     }
     let staging = PathBuf::from(format!(
@@ -356,7 +356,7 @@ impl Drop for Staged {
 
 /// Whether `url` is on this disk.
 pub(crate) fn is_local(url: &str) -> bool {
-    url.starts_with('/') || url.starts_with("file:///")
+    os_rs::is_absolute(url) || url.starts_with("file:///")
 }
 
 /// git with `args`. `remote` is the URL it talks to, which decides whether it gets the token.
@@ -604,7 +604,7 @@ pub(crate) mod tests {
             std::fs::read_dir(home.dot().join("cache")).unwrap().count(),
             1
         );
-        std::os::unix::fs::symlink(&source, home.dot().join("cache/l")).unwrap();
+        os_rs::symlink(&source, home.dot().join("cache/l")).unwrap();
         assert!(stage(&env, &url, None, &base, &format!("{base}/cache/l")).is_err());
         assert!(stage(&env, &url, None, &base, &format!("{base}/cache/l/x")).is_err());
     }

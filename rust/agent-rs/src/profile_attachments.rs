@@ -97,7 +97,7 @@ fn probe_resource_path(
     mctx: &models_rs::Ctx,
     resource: &models_rs::resource::Resource,
 ) -> Option<()> {
-    let cwd = std::env::current_dir()
+    let cwd = os_rs::current_dir()
         .ok()?
         .into_os_string()
         .into_string()

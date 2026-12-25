@@ -154,7 +154,7 @@ pub(crate) fn preview_target(root: &str, plugin: &str) -> Preview {
 
 /// Whether `path`, links followed, is inside `root` and not under a `.git` folder of it.
 pub(crate) fn inside(root: &str, path: &str) -> bool {
-    let (Ok(root), Ok(path)) = (std::fs::canonicalize(root), std::fs::canonicalize(path)) else {
+    let (Ok(root), Ok(path)) = (os_rs::canonicalize(root), os_rs::canonicalize(path)) else {
         return false;
     };
     path.strip_prefix(&root).is_ok_and(|relative| {
@@ -208,7 +208,7 @@ fn preview_from_root(root: &str, plugin: &str, path: &str) -> Response {
     }
     // `isInvalidPreviewPath`.
     if path.contains('\0')
-        || path.starts_with('/')
+        || os_rs::is_absolute(path)
         || path.split(['/', '\\']).any(|part| part == "..")
     {
         return Response::json(400, &json!({ "error": "invalid_path" }));
@@ -375,7 +375,7 @@ mod tests {
         write(&cache.join("n/p/f.md"), "f");
         write(&cache.join("m/.git/config"), "x");
         write(&cache.join("m/p/.git/config"), "x");
-        let link = |to: &str, from: &str| std::os::unix::fs::symlink(to, cache.join(from)).unwrap();
+        let link = |to: &str, from: &str| os_rs::symlink(to, cache.join(from)).unwrap();
         link("../n", "m/out");
         link("p", "m/in");
         link("../../n/p/f.md", "m/p/out.md");

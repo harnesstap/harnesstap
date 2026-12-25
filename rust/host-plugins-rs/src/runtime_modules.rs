@@ -93,6 +93,11 @@ fn is_module_ref_string(value: &str) -> bool {
 
 /// Node's `path.posix.dirname`.
 fn dirname(path: &str) -> String {
+    let dir = dirname_uncut(path);
+    os_rs::keep_root(path, &dir).to_owned()
+}
+
+fn dirname_uncut(path: &str) -> String {
     if path.is_empty() {
         return ".".into();
     }

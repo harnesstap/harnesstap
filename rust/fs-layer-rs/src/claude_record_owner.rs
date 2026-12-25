@@ -12,7 +12,7 @@ const HARNESSTAP_RECORD_KEYS: [&str; 3] = ["installPath", "scope", "version"];
 /// `claudeRecordInstallPath`: the absolute folder a record points at.
 pub fn claude_record_install_path(home_root: &str, row: &Value) -> Option<String> {
     let path = row.as_object()?.get("installPath")?.as_str()?;
-    Some(if path.starts_with('/') {
+    Some(if os_rs::is_absolute(path) {
         path.to_owned()
     } else {
         db_rs::paths::posix_join(&[home_root, ".claude", "plugins", path])

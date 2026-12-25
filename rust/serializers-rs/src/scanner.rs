@@ -79,6 +79,11 @@ fn exists(path: &str) -> bool {
 
 /// Node's `path.posix.dirname`, its loop as written.
 fn dirname(path: &str) -> String {
+    let dir = dirname_uncut(path);
+    os_rs::keep_root(path, &dir).to_owned()
+}
+
+fn dirname_uncut(path: &str) -> String {
     let b = path.as_bytes();
     if b.is_empty() {
         return ".".into();

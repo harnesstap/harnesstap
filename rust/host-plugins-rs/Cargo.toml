@@ -7,6 +7,7 @@ publish = false
 description = "Read-only host plugin inventories: Claude's installed_plugins.json and Cursor's plugin folders (src/plugins/*.ts)"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }

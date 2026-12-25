@@ -235,14 +235,14 @@ struct Tree {
 impl Tree {
     fn new(root_path: &str) -> Self {
         let root =
-            fs::canonicalize(root_path).unwrap_or_else(|_| PathBuf::from(resolve(&[root_path])));
+            os_rs::canonicalize(root_path).unwrap_or_else(|_| PathBuf::from(resolve(&[root_path])));
         let given = PathBuf::from(root_path);
         Tree { root, given }
     }
 
     fn guard(&self, path: impl AsRef<Path>) -> JsResult<()> {
         let path = path.as_ref();
-        let Ok(real) = fs::canonicalize(path) else {
+        let Ok(real) = os_rs::canonicalize(path) else {
             return Ok(());
         };
         if real.starts_with(&self.root) {
@@ -1490,7 +1490,7 @@ pub fn path_outside(source_path: &str) -> Option<String> {
     } else {
         marketplace_repo_root(source_path)
     };
-    let root = fs::canonicalize(&folder).ok()?;
+    let root = os_rs::canonicalize(&folder).ok()?;
     let found = entry_outside(&root, &root, &mut HashSet::new()).or_else(|| {
         // The paths a manifest names start from the folder as given, which may be a link.
         let folders = [resolve(&[&folder]), root.to_string_lossy().into_owned()];
@@ -1535,7 +1535,7 @@ fn names_outside(root: &Path, folders: &[String], value: &JsonValue) -> bool {
                 (0..ups).any(|depth| {
                     let base = format!("{folder}{}", "/-".repeat(depth));
                     [text.as_str(), command.as_str()].into_iter().any(|name| {
-                        fs::canonicalize(join(&[base.as_str(), name]))
+                        os_rs::canonicalize(join(&[base.as_str(), name]))
                             .is_ok_and(|real| !real.starts_with(root))
                     })
                 })

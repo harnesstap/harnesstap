@@ -39,12 +39,10 @@ use models_rs::preexisting_path::is_preexisting_path;
 use models_rs::resource_materialization::{
     delete_materializations_for_root_paths, list_materializations_for_root_path,
 };
+use os_rs::symlink;
 use serde_json::{Value, json};
 use std::collections::HashSet;
-use std::ffi::OsStr;
 use std::fs;
-use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::{MetadataExt, symlink};
 use std::time::UNIX_EPOCH;
 
 /// `APPLY_TRASH_KEEP`.
@@ -187,13 +185,13 @@ pub fn is_symlink_path(full_path: &str) -> bool {
 }
 
 fn read_link_text(full_path: &str) -> Option<String> {
-    fs::read_link(full_path)
+    os_rs::read_link(full_path)
         .ok()
-        .map(|t| String::from_utf8_lossy(t.as_os_str().as_bytes()).into_owned())
+        .map(|t| String::from_utf8_lossy(os_rs::os_bytes(t.as_os_str())).into_owned())
 }
 
 fn realpath(path: &str) -> Option<String> {
-    fs::canonicalize(path)
+    os_rs::canonicalize(path)
         .ok()
         .map(|p| p.to_string_lossy().into_owned())
 }
@@ -505,7 +503,7 @@ fn link_to_trash(ctx: &Ctx, apply_id: &str, relative_path: &str, target: &[u8]) 
         return Ok(());
     }
     mkdir_p(&dirname(&dest))?;
-    if symlink(OsStr::from_bytes(target), &dest).is_err() {
+    if symlink(os_rs::os_string(target.to_vec()), &dest).is_err() {
         fs::write(&dest, target).map_err(|e| node_error(&e, "open", &dest))?;
     }
     Ok(())
@@ -608,7 +606,7 @@ fn stash_pristine_file(
     if move_file {
         if let Err(e) = fs::rename(full_path, &dest) {
             // Another filesystem: copy; the caller removes the original.
-            if e.raw_os_error() != Some(18) {
+            if e.kind() != std::io::ErrorKind::CrossesDevices {
                 return Err(node_error(
                     &e,
                     "rename",
@@ -660,10 +658,10 @@ fn backup_on_disk_file(
     let full_path = resolve(&[root_path, relative_path]);
     if is_symlink_path(&full_path) {
         // A link is backed up as its target, so it can be put back as a link.
-        let target = fs::read_link(&full_path)
+        let target = os_rs::read_link(&full_path)
             .map_err(|e| node_error(&e, "readlink", &full_path))?
-            .into_os_string()
-            .into_vec();
+            .into_os_string();
+        let target = os_rs::os_bytes(&target).to_vec();
         record_apply_removal_backup(
             ctx,
             apply_id,
@@ -674,7 +672,7 @@ fn backup_on_disk_file(
         )?;
         return link_to_trash(ctx, apply_id, relative_path, &target);
     }
-    let mode = fs::metadata(&full_path).map_or(0, |m| i64::from(m.mode()));
+    let mode = fs::metadata(&full_path).map_or(0, |m| i64::from(os_rs::mode(&m)));
     if pristine
         && stash_pristine_file(
             ctx,
@@ -699,8 +697,6 @@ fn backup_on_disk_file(
     record_apply_removal_backup(ctx, apply_id, snapshot_id, relative_path, &bytes, mode)?;
     copy_to_trash(ctx, apply_id, relative_path, &bytes)
 }
-
-use std::os::unix::ffi::OsStringExt;
 
 /// `removeFileOrLink`: one file or link, never what a link points to.
 /// Folders are refused. `false` when nothing was there.
@@ -890,7 +886,7 @@ pub fn restore_safe_removal_backup(
         mkdir_p(&dirname(&full_path))?;
         let content = backup.content(ctx)?;
         if (backup.mode & S_IFMT) == S_IFLNK {
-            symlink(OsStr::from_bytes(&content), &full_path)
+            symlink(os_rs::os_string(content.to_vec()), &full_path)
                 .map_err(|e| node_error(&e, "symlink", &full_path))?;
         } else {
             fs::write(&full_path, &content).map_err(|e| node_error(&e, "open", &full_path))?;
@@ -938,12 +934,13 @@ pub fn restore_safe_removal_backup(
             mkdir_p(&dirname(&dest))?;
             if meta.file_type().is_symlink() {
                 // A link goes back as a link, never as the bytes it points to.
-                let target = fs::read_link(&full).map_err(|e| node_error(&e, "readlink", &full))?;
+                let target =
+                    os_rs::read_link(&full).map_err(|e| node_error(&e, "readlink", &full))?;
                 symlink(target, &dest).map_err(|e| node_error(&e, "symlink", &dest))?;
             } else {
                 let bytes = fs::read(&full).map_err(|e| node_error(&e, "open", &full))?;
                 fs::write(&dest, bytes).map_err(|e| node_error(&e, "open", &dest))?;
-                restore_file_mode(&dest, Some(permission_bits(meta.mode())));
+                restore_file_mode(&dest, Some(permission_bits(os_rs::mode(&meta))));
             }
             restored.push(rel);
         }

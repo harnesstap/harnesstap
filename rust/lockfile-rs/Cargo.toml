@@ -7,6 +7,7 @@ publish = false
 description = "Rust port of src/services/lockfile.ts: apm.lock.yaml, built from a resolution, written, read and checked"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 collate-rs = { path = "../collate-rs" }
 config-edit-rs = { path = "../config-edit-rs" }
 db-rs = { path = "../db-rs" }

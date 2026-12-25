@@ -197,7 +197,7 @@ fn marker_text(entries: &[Entry]) -> String {
 
 /// Whether the folder is, or a link leads it into, a host plugin's own folder.
 fn in_plugin_source(marker_dir: &str) -> bool {
-    fs::canonicalize(marker_dir).is_ok_and(|real| {
+    os_rs::canonicalize(marker_dir).is_ok_and(|real| {
         let real = format!("{}/", real.to_string_lossy().replace('\\', "/"));
         ["/plugins/cache/", "/plugins/marketplaces/"]
             .iter()
@@ -416,7 +416,7 @@ fn copy_tree(source: &Path, dest: &Path) -> std::io::Result<()> {
 }
 
 fn make_symlink(target: &str, dest: &str) -> Result<(), String> {
-    std::os::unix::fs::symlink(target, dest)
+    os_rs::symlink(target, dest)
         .map_err(|e| node_fs_error(&e, "symlink", &format!("{target}' -> '{dest}")))
 }
 
@@ -455,7 +455,7 @@ fn at_link(
     };
     if mode == LinkMode::Symlink
         && meta.file_type().is_symlink()
-        && fs::read_link(&dest).is_ok_and(|t| t.to_str() == Some(relative_target))
+        && os_rs::read_link(&dest).is_ok_and(|t| t.to_str() == Some(relative_target))
     {
         return Ok(Place::Identical);
     }
@@ -535,7 +535,7 @@ fn at_hub_dest(ctx: &Ctx, input: &MaterialInput, plan: &SkillHubPlan) -> Result<
     let name = skill_name(plan);
     let unowned = Place::Left(LeftAloneReason::Unowned);
     if meta.file_type().is_symlink() {
-        let link = fs::read_link(&dest).map_err(|e| node_fs_error(&e, "readlink", &dest))?;
+        let link = os_rs::read_link(&dest).map_err(|e| node_fs_error(&e, "readlink", &dest))?;
         let target = resolve(&[&dirname(&dest), &link.to_string_lossy()]);
         if input.mode == LinkMode::Symlink && target == resolve(&[&plan.source_dir]) {
             return Ok(Place::Identical);
@@ -767,7 +767,7 @@ mod tests {
             assert_eq!(sync(LinkMode::Copy), MaterialResult::default());
             assert_eq!(sync(LinkMode::Symlink).linked, [".claude/CLAUDE.md"]);
             assert_eq!(
-                fs::read_link(&dest).unwrap().to_str(),
+                os_rs::read_link(&dest).unwrap().to_str(),
                 Some("../.codex/AGENTS.md")
             );
             // The same link again: nothing to do, nothing to report.
@@ -799,7 +799,7 @@ mod tests {
         let other = join(&[&dir.0, "other"]);
         fs::create_dir_all(&root).unwrap();
         fs::create_dir_all(&other).unwrap();
-        std::os::unix::fs::symlink(&other, join(&[&root, ".claude"])).unwrap();
+        os_rs::symlink(&other, join(&[&root, ".claude"])).unwrap();
         let none = Extracted::default();
         let links = vec![InstructionLink {
             path: ".claude/CLAUDE.md".into(),
@@ -906,14 +906,17 @@ mod tests {
             for _ in 0..2 {
                 assert_eq!(sync(LinkMode::Symlink).unwrap(), none);
             }
-            assert_eq!(fs::read_link(&dest).unwrap().to_str(), Some(&*source_dir));
+            assert_eq!(
+                os_rs::read_link(&dest).unwrap().to_str(),
+                Some(&*source_dir)
+            );
             assert!(lstat_or_none(&marker).unwrap().is_none());
             // Recorded as HarnessTap's, so a copy may take its place.
             assert_eq!(sync(LinkMode::Copy).unwrap(), none);
             assert!(!fs::symlink_metadata(&dest).unwrap().is_symlink());
 
             // Nothing is copied from a folder with links in it.
-            std::os::unix::fs::symlink("SKILL.md", join(&[&source_dir, "link.md"])).unwrap();
+            os_rs::symlink("SKILL.md", join(&[&source_dir, "link.md"])).unwrap();
             assert!(sync(LinkMode::Copy).unwrap_err().starts_with(HELD_PREFIX));
         });
     }
@@ -1003,7 +1006,7 @@ mod tests {
         assert_eq!(repeated[0]["name"], json!("z"));
         fs::remove_file(&path).unwrap();
         assert!(matches!(read_marker(&path), Ok(Marker::Missing)));
-        std::os::unix::fs::symlink("elsewhere", &path).unwrap();
+        os_rs::symlink("elsewhere", &path).unwrap();
         assert!(matches!(read_marker(&path), Ok(Marker::Foreign)));
     }
 }

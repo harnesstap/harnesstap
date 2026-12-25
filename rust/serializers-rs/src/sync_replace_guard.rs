@@ -76,7 +76,7 @@ fn folder_hash_lines(full_path: &str, prefix: &str, lines: &mut Vec<String>) -> 
         let meta = fs::symlink_metadata(&child).map_err(|e| node_fs_error(&e, "lstat", &child))?;
         if meta.file_type().is_symlink() {
             let target =
-                fs::read_link(&child).map_err(|e| node_fs_error(&e, "readlink", &child))?;
+                os_rs::read_link(&child).map_err(|e| node_fs_error(&e, "readlink", &child))?;
             lines.push(format!("l {label} {}", target.to_string_lossy()));
         } else if meta.is_dir() {
             lines.push(format!("d {label}"));

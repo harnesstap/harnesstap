@@ -603,7 +603,7 @@ fn assert_contained_path(root: &str, entry: &str) -> Result<()> {
 /// `resolvePolicyFile`.
 fn resolve_policy_file(project_root: &str, policy_path: Option<&str>) -> Result<Option<String>> {
     if let Some(p) = policy_path.filter(|p| !trim(p).is_empty()) {
-        let resolved = if p.starts_with('/') {
+        let resolved = if os_rs::is_absolute(p) {
             posix_resolve(&[p])
         } else {
             posix_resolve(&[project_root, p])

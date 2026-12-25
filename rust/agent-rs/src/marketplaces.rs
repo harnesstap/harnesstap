@@ -151,7 +151,7 @@ fn discover_claude_marketplaces(home_root: &str) -> Vec<Visible> {
         };
         let install_location = non_blank(value.get("installLocation"))
             .map(trim)
-            .filter(|location| location.starts_with('/'));
+            .filter(|location| os_rs::is_absolute(location));
         let url = match source.get("source").and_then(Value::as_str) {
             Some("github") => {
                 let Some(repo) = non_blank(source.get("repo")) else {
@@ -451,7 +451,7 @@ pub(crate) fn handle_marketplaces_detect(
     };
     let normalized = normalize_source(&trimmed, ctx);
     let error = |message: &str| detect_result("error", &[], &[], message);
-    let body = if normalized.starts_with('/') && Path::new(&normalized).exists() {
+    let body = if os_rs::is_absolute(&normalized) && Path::new(&normalized).exists() {
         result_from_manifests(&manifests_in(&normalized))
     } else if is_local_filesystem_source(&trimmed) {
         error("Local path not found.")
@@ -482,7 +482,7 @@ fn source_branches(source: &str, ctx: &Ctx) -> Result<(Vec<String>, Option<Strin
     if url.is_empty() {
         return Err("Marketplace URL or path is required".into());
     }
-    if url.starts_with('/') && Path::new(&url).exists() {
+    if os_rs::is_absolute(&url) && Path::new(&url).exists() {
         let heads = git::in_dir(
             ctx.env,
             &url,
@@ -553,7 +553,7 @@ pub(crate) fn is_local_filesystem_source(value: &str) -> bool {
 /// `assertMarketplaceSourceReachable`: the message and the hint of a refusal.
 fn assert_source_reachable(source: &str, ctx: &Ctx) -> Result<(), (String, &'static str)> {
     let url = normalize_source(source, ctx);
-    if is_local_filesystem_source(source) && url.starts_with('/') {
+    if is_local_filesystem_source(source) && os_rs::is_absolute(&url) {
         let hint = "Nothing was saved.";
         if !Path::new(&url).exists() {
             let message = format!("Error: Couldn't find a marketplace at \"{url}\".");

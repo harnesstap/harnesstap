@@ -203,7 +203,7 @@ mod tests {
         home.write("p/CLAUDE.md", "mine\n");
         std::fs::create_dir_all(home.at("p/.claude")).unwrap();
         std::fs::create_dir_all(home.at("elsewhere")).unwrap();
-        std::os::unix::fs::symlink(home.at("elsewhere"), home.at("p/.claude/agents")).unwrap();
+        os_rs::symlink(home.at("elsewhere"), home.at("p/.claude/agents")).unwrap();
         assert_eq!(
             home.held("POST", ROUTE, &body(Some(&home), "p", agent)),
             Some(400)
@@ -216,7 +216,7 @@ mod tests {
         home.write("elsewhere/target.md", "theirs\n");
         for target in ["elsewhere/target.md", "elsewhere/nothing.md"] {
             let _ = std::fs::remove_file(home.at("q").join(agent));
-            std::os::unix::fs::symlink(home.at(target), home.at("q").join(agent)).unwrap();
+            os_rs::symlink(home.at(target), home.at("q").join(agent)).unwrap();
             assert_eq!(
                 home.held("POST", ROUTE, &body(Some(&home), "q", agent)),
                 Some(400)

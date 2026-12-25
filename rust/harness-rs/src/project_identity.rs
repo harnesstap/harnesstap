@@ -19,7 +19,7 @@ pub const PATH_PROJECT_ID_PREFIX: &str = "path:";
 /// `realOrResolved`: `resolve`, then `realpath` when the folder exists.
 fn real_or_resolved(cwd: &str, path: &str) -> String {
     let absolute = posix_resolve(cwd, path);
-    std::fs::canonicalize(&absolute)
+    os_rs::canonicalize(&absolute)
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or(absolute)
 }
@@ -196,7 +196,7 @@ fn backup_database(ctx: &Ctx, reason: &str) -> Result<()> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    os_rs::create_mode(&mut options, 0o600);
     options.open(&file).map_err(plain)?;
     let copied = ctx
         .db

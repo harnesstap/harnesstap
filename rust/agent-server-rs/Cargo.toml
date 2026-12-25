@@ -12,6 +12,7 @@ name = "ht-agent"
 path = "src/main.rs"
 
 [dependencies]
+os-rs = { path = "../os-rs" }
 agent-commands-rs = { path = "../agent-commands-rs" }
 agent-rs = { path = "../agent-rs" }
 bytes = "1"

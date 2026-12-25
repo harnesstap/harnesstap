@@ -182,16 +182,14 @@ fn read_raw(path: &str) -> Outcome<Vec<JsonValue>> {
 fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut options = std::fs::OpenOptions::new();
     options.write(true).create_new(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    os_rs::create_mode(&mut options, 0o600);
     options.open(path)?.write_all(bytes)
 }
 
 /// The permission bits of a file, unless they are the usual `0644`.
 #[cfg(unix)]
 fn unusual_mode(path: &str) -> Option<u32> {
-    let mode =
-        std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(path).ok()?.permissions());
+    let mode = os_rs::mode(&std::fs::metadata(path).ok()?);
     Some(mode & 0o777).filter(|m| *m != 0o644)
 }
 
@@ -210,13 +208,7 @@ fn put_back(path: &Path, content: &str, mode: Option<u32>) -> std::io::Result<()
         return std::fs::write(path, content);
     };
     write_private(path, content.as_bytes())?;
-    #[cfg(unix)]
-    std::fs::set_permissions(
-        path,
-        std::os::unix::fs::PermissionsExt::from_mode(mode & 0o777),
-    )?;
-    #[cfg(not(unix))]
-    let _ = mode;
+    os_rs::set_mode(path, mode & 0o777)?;
     Ok(())
 }
 
@@ -224,7 +216,7 @@ fn put_back(path: &Path, content: &str, mode: Option<u32>) -> std::io::Result<()
 fn write_raw(path: &str, entries: Vec<Value>) -> Outcome<()> {
     let text = emit_rs::json::to_file_string(&json!({ "entries": entries }));
     // The file a link points to, not the link.
-    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+    let target = os_rs::canonicalize(path).unwrap_or_else(|_| path.into());
     let mut aside = target.clone().into_os_string();
     aside.push(format!(".{}", std::process::id()));
     let written = (|| {
@@ -269,7 +261,7 @@ fn lock(ctx: &Ctx) -> Outcome<ProfileApplyLock> {
 
 fn home_root(ctx: &Ctx) -> Outcome<String> {
     let home = crate::health::resolve_home_root_in(ctx.env);
-    if home.starts_with('/') {
+    if os_rs::is_absolute(&home) {
         Ok(home)
     } else {
         Err(failed(format!(
@@ -389,7 +381,7 @@ pub fn push(ctx: &Ctx, harness: Option<&str>, dry_run: bool) -> Outcome<Value> {
         .map(serde_json::to_value)
         .collect::<Result<_, _>>()
         .map_err(failed)?;
-    let cwd = std::env::current_dir().ok();
+    let cwd = os_rs::current_dir().ok();
     let generated = generate_files(
         &mctx,
         &values,
@@ -662,7 +654,7 @@ mod tests {
             let _ = std::fs::remove_dir_all(&root);
             std::fs::create_dir_all(root.join("home/.claude/dir")).unwrap();
             // The scan needs the real path of the home folder.
-            let root = std::fs::canonicalize(&root).unwrap();
+            let root = os_rs::canonicalize(&root).unwrap();
             let home = Home {
                 root,
                 state: Default::default(),
@@ -873,7 +865,7 @@ mod tests {
         let home = Home::new("refused");
         std::fs::create_dir(home.root.join("outside")).unwrap();
         #[cfg(unix)]
-        std::os::unix::fs::symlink(home.root.join("outside"), home.at(".claude/link")).unwrap();
+        os_rs::symlink(home.root.join("outside"), home.at(".claude/link")).unwrap();
         let outside = home.root.join("outside/x").to_string_lossy().into_owned();
         for path in ["../escape", &outside, "", ".claude/link/x", ".claude/dir"] {
             let text = format!(

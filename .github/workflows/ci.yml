@@ -423,14 +423,13 @@ jobs:
   desktop-sidecar:
     name: desktop-sidecar (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         # PR and merge queue runs do not wait for a macOS runner: that check runs
-        # on a Mac before a PR is queued. Every other event runs both. Windows
-        # comes back with its port, before the next release (ADR-035).
-        os: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group') && '["ubuntu-26.04"]' || '["ubuntu-26.04", "macos-latest"]') }}
+        # on a Mac before a PR is queued. Every other event runs it too.
+        os: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group') && '["ubuntu-26.04", "windows-latest"]' || '["ubuntu-26.04", "windows-latest", "macos-latest"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -449,6 +448,16 @@ jobs:
       - name: Build and run compiled sidecar
         shell: bash
         run: bun run check:compiled-sidecar
+      # The other test jobs run on Linux. These are what runs ht on Windows.
+      - name: Build and test ht on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --manifest-path rust/os-rs/Cargo.toml --target-dir rust/target
+          cargo build --locked --manifest-path rust/app/Cargo.toml --target-dir rust/target
+          bun install --frozen-lockfile
+          HT_BIN="$PWD/rust/target/debug/ht.exe" bun run test:cli
 
   # Cargo.lock must match Cargo.toml. A dependency added without its lock
   # entries passes every other job (none of them build the Tauri crate) and

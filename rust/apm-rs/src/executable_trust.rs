@@ -615,7 +615,7 @@ pub fn gated_types_for_plugin(ctx: &Ctx, plugin_id: &str, cwd: &str) -> Result<V
     }
     let plugin = plugin_model_rs::get_plugin_by_id(ctx, plugin_id).map_err(TrustError::Model)?;
     let locator = plugin.and_then(|p| p.origin_locator).unwrap_or_default();
-    if (locator.starts_with('/') || locator.starts_with("./") || locator.starts_with("../"))
+    if (os_rs::is_absolute(&locator) || locator.starts_with("./") || locator.starts_with("../"))
         && exists(&db_rs::paths::posix_resolve(cwd, &format!("{locator}/bin")))
     {
         push_unique(&mut types, "bin".into());

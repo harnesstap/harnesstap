@@ -123,7 +123,7 @@ pub fn list_contained_files_page(
         names.sort_by(|a, b| collate_rs::locale_compare(a, b));
         for name in names {
             let absolute = dir.join(&name);
-            let real = fs::canonicalize(&absolute).map_err(|_| Stop::Thrown)?;
+            let real = os_rs::canonicalize(&absolute).map_err(|_| Stop::Thrown)?;
             name_of(&real)?;
             if real.strip_prefix(w.root).is_err() {
                 return Err(Stop::Thrown);
@@ -150,7 +150,7 @@ pub fn list_contained_files_page(
         }
         Ok(false)
     }
-    let Ok(real_root) = fs::canonicalize(root) else {
+    let Ok(real_root) = os_rs::canonicalize(root) else {
         return Some(FilesPage::default());
     };
     name_of(&real_root).ok()?;

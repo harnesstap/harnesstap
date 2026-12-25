@@ -68,6 +68,10 @@ pub fn js_string(value: &JsValue) -> String {
 
 /// Node's `path.normalize` on POSIX.
 pub fn normalize(path: &str) -> String {
+    os_rs::keep_drive(path, normalize_rooted)
+}
+
+fn normalize_rooted(path: &str) -> String {
     if path.is_empty() {
         return ".".to_owned();
     }
@@ -120,12 +124,12 @@ pub fn resolve(parts: &[&str]) -> String {
         } else {
             format!("{part}/{resolved}")
         };
-        if part.starts_with('/') {
+        if os_rs::is_absolute(part) {
             break;
         }
     }
-    if !resolved.starts_with('/') {
-        let cwd = std::env::current_dir()
+    if !os_rs::is_absolute(&resolved) {
+        let cwd = os_rs::current_dir()
             .map(|p| p.to_string_lossy().into_owned())
             .unwrap_or_else(|_| "/".to_owned());
         resolved = if resolved.is_empty() {
@@ -163,6 +167,11 @@ pub fn relative(from: &str, to: &str) -> String {
 
 /// `path.dirname` on POSIX.
 pub fn dirname(path: &str) -> String {
+    let dir = dirname_uncut(path);
+    os_rs::keep_root(path, &dir).to_owned()
+}
+
+fn dirname_uncut(path: &str) -> String {
     let bytes = path.as_bytes();
     let Some(&first) = bytes.first() else {
         return ".".to_owned();

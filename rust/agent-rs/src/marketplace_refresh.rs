@@ -235,7 +235,7 @@ struct Checkout {
 
 impl Checkout {
     fn new(root: &str) -> Option<Self> {
-        let real = fs::canonicalize(root).ok()?;
+        let real = os_rs::canonicalize(root).ok()?;
         Some(Checkout {
             within: Within::new(real),
         })

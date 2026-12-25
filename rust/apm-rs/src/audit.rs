@@ -142,7 +142,7 @@ fn collect_source_targets(project_root: &str) -> R<Vec<String>> {
 }
 
 fn resolve_file_target(project_root: &str, file: &str) -> R<String> {
-    let resolved = if file.starts_with('/') {
+    let resolved = if os_rs::is_absolute(file) {
         posix_resolve(&[file])
     } else {
         posix_resolve(&[project_root, file])

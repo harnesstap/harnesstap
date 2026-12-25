@@ -10,7 +10,7 @@ use crate::resource_tracked_directories::list_resource_tracked_directories;
 
 /// `realExistingPath`. `Some(None)`: it does not exist; `None`: a real path that is not UTF-8.
 fn real_existing_path(path: &str) -> Option<Option<String>> {
-    match fs::canonicalize(path) {
+    match os_rs::canonicalize(path) {
         Ok(real) => real.into_os_string().into_string().ok().map(Some),
         Err(_) => Some(None),
     }

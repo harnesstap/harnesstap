@@ -40,7 +40,7 @@ fn is_file(path: &str) -> bool {
 /// `openableFileOrSkill`: the file's real path, else its folder's `SKILL.md`. `None` (hand
 /// back) for a real path that is not UTF-8.
 fn openable(path: &str) -> Option<Option<String>> {
-    let real = |p: &str| match fs::canonicalize(p) {
+    let real = |p: &str| match os_rs::canonicalize(p) {
         Ok(real) => real.into_os_string().into_string().ok(),
         Err(_) => Some(p.to_owned()),
     };

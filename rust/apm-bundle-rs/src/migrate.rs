@@ -115,11 +115,14 @@ struct TempDir(String);
 impl TempDir {
     fn new(tmp: &str) -> R<TempDir> {
         use std::hash::{BuildHasher, RandomState};
-        use std::os::unix::fs::DirBuilderExt;
         for attempt in 0u32..100 {
             let random = RandomState::new().hash_one(attempt);
             let path = posix_join(&[tmp, &format!("harnesstap-migrate-{random:016x}")]);
-            match fs::DirBuilder::new().mode(0o700).create(&path) {
+            #[cfg_attr(not(unix), allow(unused_mut))]
+            let mut builder = fs::DirBuilder::new();
+            #[cfg(unix)]
+            std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+            match builder.create(&path) {
                 Ok(()) => return Ok(TempDir(path)),
                 Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
                 Err(e) => return Err(node_error(&e, "mkdir", &path)),
@@ -140,6 +143,10 @@ impl Drop for TempDir {
 }
 
 fn parent(path: &str) -> &str {
+    os_rs::keep_root(path, parent_uncut(path))
+}
+
+fn parent_uncut(path: &str) -> &str {
     match path.rfind('/') {
         Some(0) | None => "/",
         Some(i) => &path[..i],
@@ -159,8 +166,7 @@ fn replace_private(path: &str, bytes: &[u8]) -> R<()> {
 
 fn replace(path: &str, bytes: &[u8], mode: u32) -> R<()> {
     use std::io::Write;
-    use std::os::unix::fs::OpenOptionsExt;
-    let path = &fs::canonicalize(path).map_or_else(
+    let path = &os_rs::canonicalize(path).map_or_else(
         |_| path.to_owned(),
         |real| real.to_string_lossy().into_owned(),
     );
@@ -171,18 +177,16 @@ fn replace(path: &str, bytes: &[u8], mode: u32) -> R<()> {
     let folder = parent(path);
     fs::create_dir_all(folder).map_err(|e| node_error(&e, "mkdir", folder))?;
     let temp = format!("{path}.{}.tmp", std::process::id());
-    let written = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(mode)
-        .open(&temp)
-        .and_then(|mut file| {
-            if let Some(known) = &known {
-                file.set_permissions(known.permissions())?;
-            }
-            file.write_all(bytes)?;
-            fs::rename(&temp, path)
-        });
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    os_rs::create_mode(&mut options, mode);
+    let written = options.open(&temp).and_then(|mut file| {
+        if let Some(known) = &known {
+            file.set_permissions(known.permissions())?;
+        }
+        file.write_all(bytes)?;
+        fs::rename(&temp, path)
+    });
     written.map_err(|e| {
         if e.kind() != ErrorKind::AlreadyExists {
             let _ = fs::remove_file(&temp);
@@ -1015,7 +1019,7 @@ impl Archive {
             ));
         }
         for member in tar(&["-tzf", "-"])?.lines().filter(|l| !l.is_empty()) {
-            if member.starts_with('/') || has_parent_traversal_segment(member) {
+            if os_rs::is_absolute(member) || has_parent_traversal_segment(member) {
                 return Err(format!("Path escapes the archive: {member}"));
             }
         }

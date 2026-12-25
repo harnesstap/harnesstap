@@ -18,6 +18,10 @@ fn join(parts: &[&str]) -> String {
     if joined.is_empty() {
         return ".".to_owned();
     }
+    os_rs::keep_drive(&joined, normalize_rooted)
+}
+
+fn normalize_rooted(joined: &str) -> String {
     let absolute = joined.starts_with('/');
     let trailing = joined.ends_with('/');
     let mut segments: Vec<&str> = Vec::new();

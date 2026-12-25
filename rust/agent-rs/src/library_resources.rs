@@ -16,7 +16,7 @@ pub(crate) fn handle_library_resources(request: &Request, ctx: &Ctx) -> Option<R
         return Some(denied);
     }
     // The original resolves relative sources against its own working folder.
-    let cwd = std::env::current_dir()
+    let cwd = os_rs::current_dir()
         .ok()?
         .into_os_string()
         .into_string()

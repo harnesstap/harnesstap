@@ -268,7 +268,7 @@ pub fn lock_error(e: LockRefused) -> String {
 
 /// `process.cwd()`.
 pub fn cwd() -> String {
-    std::env::current_dir()
+    os_rs::current_dir()
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_else(|_| "/".to_owned())
 }

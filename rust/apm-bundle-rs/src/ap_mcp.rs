@@ -46,7 +46,7 @@ fn inside_root(root: &str, path: &str) -> bool {
 
 /// `escapesRoot`, on the path with every link followed.
 fn escapes_root(root: &str, start: &str) -> bool {
-    let real = |path: &str| std::fs::canonicalize(path).ok();
+    let real = |path: &str| os_rs::canonicalize(path).ok();
     last_entry_escapes(root, start)
         || real(root)
             .zip(real(start))
@@ -61,13 +61,13 @@ fn last_entry_escapes(root: &str, start: &str) -> bool {
         if !link {
             return !inside_root(root, &current);
         }
-        let Some(target) = std::fs::read_link(&current)
+        let Some(target) = os_rs::read_link(&current)
             .ok()
             .and_then(|t| t.to_str().map(str::to_owned))
         else {
             return true;
         };
-        if target.starts_with('/') {
+        if os_rs::is_absolute(&target) {
             return !inside_root(root, &posix_resolve(&[&target]));
         }
         // `windowsAbsolute`.

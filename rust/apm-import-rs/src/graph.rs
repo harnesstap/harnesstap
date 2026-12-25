@@ -121,7 +121,7 @@ pub fn resolve_filesystem_package_root(
     dependency: &ParsedApmDependency,
 ) -> Result<String> {
     let expanded = expand_home(ctx, &dependency.origin_ref);
-    if expanded.starts_with('/') {
+    if os_rs::is_absolute(&expanded) {
         return Ok(posix_resolve(&[&expanded]));
     }
     let relative = expanded

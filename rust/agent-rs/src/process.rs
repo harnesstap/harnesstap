@@ -4,7 +4,7 @@ use db_rs::paths::Env;
 
 /// The sidecar's working folder.
 pub(crate) fn cwd() -> String {
-    std::env::current_dir().map_or_else(|_| "/".into(), |dir| dir.to_string_lossy().into_owned())
+    os_rs::current_dir().map_or_else(|_| "/".into(), |dir| dir.to_string_lossy().into_owned())
 }
 
 /// The GitHub token git may use for github.com. The unit tests never look for one.

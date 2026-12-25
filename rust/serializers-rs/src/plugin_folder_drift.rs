@@ -88,7 +88,7 @@ fn tree_files(root: &str, package: bool) -> Vec<String> {
 
 /// `sameBytes`, for links: the same link.
 fn same_bytes(a: &str, b: &str) -> bool {
-    let link = |p: &str| std::fs::read_link(p).ok();
+    let link = |p: &str| os_rs::read_link(p).ok();
     match (link(a), link(b)) {
         (Some(a), Some(b)) => a == b,
         (None, None) => match (std::fs::read(a), std::fs::read(b)) {

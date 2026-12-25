@@ -48,9 +48,9 @@ use models_rs::global_apply_snapshot::{get_global_apply_snapshot, list_global_ap
 use models_rs::project::get_project;
 use models_rs::resource_materialization::clear_managed_entries_at;
 use models_rs::snapshot::find_snapshot_by_id;
+use os_rs::symlink;
 use serde_json::Value;
 use std::fs;
-use std::os::unix::fs::symlink;
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -131,7 +131,7 @@ fn resolve_home_root(ctx: &Ctx) -> String {
     ctx.env
         .var("HOME")
         .or_else(|| ctx.env.var("USERPROFILE"))
-        .or_else(|| std::env::home_dir().map(|p| p.to_string_lossy().into_owned()))
+        .or_else(|| std::env::home_dir().map(|p| os_rs::slash(&p.to_string_lossy()).into_owned()))
         .unwrap_or_default()
 }
 
@@ -328,7 +328,7 @@ fn link_outcome(root_path: &str, link: &SnapshotLink) -> LinkOutcome {
     // `undefined` when nothing is there, `null` for anything but a link.
     let current: Option<Option<String>> = match fs::symlink_metadata(&full_path) {
         Err(_) => None,
-        Ok(m) if m.file_type().is_symlink() => match fs::read_link(&full_path) {
+        Ok(m) if m.file_type().is_symlink() => match os_rs::read_link(&full_path) {
             Ok(t) => Some(Some(t.to_string_lossy().into_owned())),
             Err(_) => None,
         },

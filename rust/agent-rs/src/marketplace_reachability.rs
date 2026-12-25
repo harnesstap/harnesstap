@@ -86,7 +86,7 @@ fn check(source: &str, ctx: &Ctx) -> Check {
     if normalized.is_empty() {
         return Check::Done(Err(REQUIRED));
     }
-    if is_local_filesystem_source(trimmed) && normalized.starts_with('/') {
+    if is_local_filesystem_source(trimmed) && os_rs::is_absolute(&normalized) {
         return Check::Done(check_local_path(&normalized));
     }
     Check::Remote(normalized)

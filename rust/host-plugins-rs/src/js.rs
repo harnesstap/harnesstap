@@ -33,6 +33,10 @@ pub fn join(parts: &[&str]) -> String {
 
 /// Node's `path.normalize` on POSIX.
 pub fn normalize(path: &str) -> String {
+    os_rs::keep_drive(path, normalize_rooted)
+}
+
+fn normalize_rooted(path: &str) -> String {
     if path.is_empty() {
         return ".".to_owned();
     }
@@ -140,9 +144,21 @@ fn node_error(error: &std::io::Error, syscall: &str, path: &str) -> JsError {
 
 /// `statSync(path).mtimeMs`.
 pub fn mtime_ms(path: &str) -> Option<f64> {
-    use std::os::unix::fs::MetadataExt;
     let meta = std::fs::metadata(path).ok()?;
-    Some(meta.mtime() as f64 * 1e3 + meta.mtime_nsec() as f64 / 1e6)
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Some(meta.mtime() as f64 * 1e3 + meta.mtime_nsec() as f64 / 1e6)
+    }
+    #[cfg(not(unix))]
+    {
+        let since = meta
+            .modified()
+            .ok()?
+            .duration_since(std::time::UNIX_EPOCH)
+            .ok()?;
+        Some(since.as_secs_f64() * 1e3)
+    }
 }
 
 /// `a > b` on strings: UTF-16 code unit order.
@@ -173,7 +189,7 @@ pub fn received(value: Option<&Value>) -> String {
 /// `path.isAbsolute(value)`, which throws for anything but a string.
 pub fn is_absolute(value: Option<&Value>) -> Result<bool, JsError> {
     match value {
-        Some(Value::String(s)) => Ok(s.starts_with('/')),
+        Some(Value::String(s)) => Ok(os_rs::is_absolute(s)),
         other => Err(JsError::type_error(format!(
             "The \"path\" argument must be of type string. {}",
             received(other)

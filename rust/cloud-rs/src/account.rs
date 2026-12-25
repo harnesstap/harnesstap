@@ -327,7 +327,7 @@ struct NewStore {
 
 impl NewStore {
     fn open(path: &Path) -> Option<Self> {
-        let target = fs::canonicalize(path).ok()?;
+        let target = os_rs::canonicalize(path).ok()?;
         // `writeFileSync` fails on a file this user may not write; a rename would not.
         OpenOptions::new().write(true).open(&target).ok()?;
         let name = format!(".cloud-accounts.{}.tmp", std::process::id());

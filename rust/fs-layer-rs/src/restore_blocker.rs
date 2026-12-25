@@ -7,7 +7,7 @@ use std::io::ErrorKind;
 fn dirname(path: &str) -> &str {
     match path.rfind('/') {
         Some(0) => "/",
-        Some(i) => &path[..i],
+        Some(i) => os_rs::keep_root(path, &path[..i]),
         None => ".",
     }
 }
@@ -44,7 +44,7 @@ fn inside(path: &str, root: &str) -> bool {
 
 /// Where a path is once its links are followed, relative to a root.
 fn real_path_leaves(path: &str, real_root: &str) -> bool {
-    !fs::canonicalize(path).is_ok_and(|real| inside(&real.to_string_lossy(), real_root))
+    !os_rs::canonicalize(path).is_ok_and(|real| inside(&real.to_string_lossy(), real_root))
 }
 
 /// Where a write to an absolute path lands: links are followed, those on disk and those `planned`
@@ -52,20 +52,28 @@ fn real_path_leaves(path: &str, real_root: &str) -> bool {
 /// that cannot be read exactly.
 fn landing(path: &str, planned: &dyn Fn(&str) -> Option<String>) -> Option<String> {
     let parts = |p: &str| -> Vec<String> { p.split('/').rev().map(str::to_owned).collect() };
-    let mut left = parts(path);
-    let mut at = String::new();
+    // What the walk starts from: nothing for `/`, the drive or the share's first slash on
+    // Windows. `..` does not go above it.
+    let base_of = |p: &str| match os_rs::root(p) {
+        "//" => "/".to_owned(),
+        root => root.trim_end_matches('/').to_owned(),
+    };
+    let after_root = |p: &str| parts(&p[os_rs::root(p).len()..]);
+    let mut base = base_of(path);
+    let mut left = after_root(path);
+    let mut at = base.clone();
     let mut links = 0;
     while let Some(part) = left.pop() {
         match part.as_str() {
             "" | "." => continue,
             ".." => {
-                at.truncate(at.rfind('/').unwrap_or(0));
+                at.truncate(at.rfind('/').unwrap_or(0).max(base.len()));
                 continue;
             }
             _ => {}
         }
         let next = format!("{at}/{part}");
-        let target = match fs::read_link(&next) {
+        let target = match os_rs::read_link(&next) {
             // A target that is not UTF-8 would be followed to another path than the write's.
             Ok(target) => Some(target.into_os_string().into_string().ok()?),
             Err(e) => match e.kind() {
@@ -84,10 +92,13 @@ fn landing(path: &str, planned: &dyn Fn(&str) -> Option<String>) -> Option<Strin
         if links > 40 {
             return None;
         }
-        if target.starts_with('/') {
-            at.clear();
+        if os_rs::is_absolute(&target) {
+            base = base_of(&target);
+            at.clone_from(&base);
+            left.extend(after_root(&target));
+        } else {
+            left.extend(parts(&target));
         }
-        left.extend(parts(&target));
     }
     Some(if at.is_empty() { "/".to_owned() } else { at })
 }
@@ -136,7 +147,7 @@ pub fn tree_leaves_root(root_path: &str, relative_path: &str) -> bool {
     if fs::symlink_metadata(&top).is_err() {
         return false;
     }
-    let Ok(root) = fs::canonicalize(posix_resolve(&[root_path])) else {
+    let Ok(root) = os_rs::canonicalize(posix_resolve(&[root_path])) else {
         return true;
     };
     fn walk(path: &str, root: &str) -> bool {

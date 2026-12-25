@@ -19,10 +19,12 @@ pub fn posix_normalize(path: &str) -> String {
     if path.is_empty() {
         return ".".to_owned();
     }
-    let absolute = path.starts_with('/');
+    let path = os_rs::slash(path);
+    let root = os_rs::root(&path);
+    let absolute = !root.is_empty();
     let trailing = path.ends_with('/');
     let mut segments: Vec<&str> = Vec::new();
-    for segment in path.split('/') {
+    for segment in path[root.len()..].split('/') {
         match segment {
             "" | "." => {}
             ".." => {
@@ -42,12 +44,16 @@ pub fn posix_normalize(path: &str) -> String {
     if !out.is_empty() && trailing {
         out.push('/');
     }
-    if absolute { format!("/{out}") } else { out }
+    if absolute {
+        format!("{root}{out}")
+    } else {
+        out
+    }
 }
 
 /// Node's `path.posix.resolve(path)` against `cwd`.
 pub fn posix_resolve(cwd: &str, path: &str) -> String {
-    let joined = if path.starts_with('/') {
+    let joined = if os_rs::is_absolute(path) {
         path.to_owned()
     } else {
         format!("{cwd}/{path}")
@@ -88,7 +94,7 @@ fn harnesstap_home(env: &dyn Env) -> Option<String> {
 #[allow(deprecated)]
 fn os_homedir() -> String {
     std::env::home_dir()
-        .map(|p| p.to_string_lossy().into_owned())
+        .map(|p| os_rs::slash(&p.to_string_lossy()).into_owned())
         .unwrap_or_default()
 }
 

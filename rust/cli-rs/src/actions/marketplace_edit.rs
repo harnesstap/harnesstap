@@ -58,7 +58,7 @@ fn file_path(url: &str) -> Option<String> {
         None => rest,
     };
     let path = path.split(['?', '#']).next()?;
-    if !path.starts_with('/') {
+    if !os_rs::is_absolute(path) {
         return None;
     }
     let mut bytes = Vec::new();
@@ -96,7 +96,7 @@ fn normalized(ctx: &Ctx, url: &str) -> Option<String> {
     };
     let short = without_git(&path);
     // A bare repository keeps its suffix: without it, the folder is not there.
-    let bare = path.starts_with('/') && !Path::new(short).exists() && Path::new(&path).exists();
+    let bare = os_rs::is_absolute(&path) && !Path::new(short).exists() && Path::new(&path).exists();
     Some(if bare { path } else { short.to_owned() })
 }
 

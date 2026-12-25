@@ -58,6 +58,11 @@ pub fn relative(from: &str, to: &str) -> String {
 
 /// `path.posix.dirname`, Node's algorithm.
 pub(crate) fn dirname(path: &str) -> String {
+    let dir = dirname_uncut(path);
+    os_rs::keep_root(path, &dir).to_owned()
+}
+
+fn dirname_uncut(path: &str) -> String {
     let b = path.as_bytes();
     if b.is_empty() {
         return ".".into();
@@ -96,7 +101,7 @@ mod errno {
     pub const ENAMETOOLONG: i32 = 63;
     pub const ENOTEMPTY: i32 = 66;
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(all(unix, not(target_os = "macos")))]
 mod errno {
     pub const ENAMETOOLONG: i32 = 36;
     pub const ENOTEMPTY: i32 = 39;
@@ -105,6 +110,30 @@ mod errno {
 
 /// Node's code and text (libuv's `uv_strerror`) for an error of the file system; `None` for one
 /// not listed here.
+#[cfg(windows)]
+fn node_code(e: &std::io::Error) -> Option<(&'static str, &'static str)> {
+    // The Windows error codes libuv translates to each of these.
+    Some(match e.raw_os_error()? {
+        1314 => ("EPERM", "operation not permitted"),
+        2 | 3 | 123 => ("ENOENT", "no such file or directory"),
+        1117 => ("EIO", "i/o error"),
+        5 => ("EPERM", "operation not permitted"),
+        32 | 33 => ("EBUSY", "resource busy or locked"),
+        80 | 183 => ("EEXIST", "file already exists"),
+        17 => ("EXDEV", "cross-device link not permitted"),
+        267 => ("ENOTDIR", "not a directory"),
+        87 => ("EINVAL", "invalid argument"),
+        4 => ("EMFILE", "too many open files"),
+        39 | 112 => ("ENOSPC", "no space left on device"),
+        19 => ("EROFS", "read-only file system"),
+        206 => ("ENAMETOOLONG", "name too long"),
+        145 => ("ENOTEMPTY", "directory not empty"),
+        1921 => ("ELOOP", "too many symbolic links encountered"),
+        _ => return None,
+    })
+}
+
+#[cfg(unix)]
 fn node_code(e: &std::io::Error) -> Option<(&'static str, &'static str)> {
     Some(match e.raw_os_error()? {
         1 => ("EPERM", "operation not permitted"),
@@ -260,6 +289,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn node_error_uses_node_texts() {
         // libuv's uv_strerror texts, as Node prints them.

@@ -933,7 +933,7 @@ impl DeepSeekHarnessSerializer {
         // `dshRelative`: `$DSH_HOME` must sit inside the home root.
         let rel = |subpath: &str| -> JsResult<String> {
             let rel = relative(project_root, &join(&[&dsh_home, subpath]));
-            if rel.starts_with('/') || rel.starts_with("..") {
+            if os_rs::is_absolute(&rel) || rel.starts_with("..") {
                 return Err("Error: $DSH_HOME must be inside the home directory for apply".into());
             }
             Ok(rel)

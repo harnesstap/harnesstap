@@ -128,7 +128,7 @@ pub(crate) fn collect(parsed: &Parsed, ctx: &Ctx, mctx: &models_rs::Ctx) -> Thro
 fn root(parsed: &Parsed, ctx: &Ctx) -> Thrown<String> {
     match &parsed.project_path {
         _ if !parsed.project => add::home_root(ctx),
-        Some(path) if path.starts_with('/') => Ok(db_rs::paths::posix_resolve("/", path)),
+        Some(path) if os_rs::is_absolute(path) => Ok(db_rs::paths::posix_resolve("/", path)),
         _ => Err("projectPath must be an absolute path".into()),
     }
 }

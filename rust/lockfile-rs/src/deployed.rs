@@ -185,7 +185,7 @@ pub fn diff_deployed_file_hashes(
     let mut issues = Vec::new();
 
     for path in &keys {
-        if has_parent_traversal_segment(path) || path.starts_with('/') {
+        if has_parent_traversal_segment(path) || os_rs::is_absolute(path) {
             issues.push(issue(IssueKind::UnsafePath, path, None, None));
         }
     }
