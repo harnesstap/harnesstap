@@ -45,8 +45,8 @@ describe("apply and revert with the built ht", () => {
       expect(readFileSync(target.file, "utf-8")).toContain("caveman");
       expect(apply().files).toEqual([]);
 
-      run("revert", first.snapshot!);
-      expect(existsSync(target.file)).toBe(false);
+      const reverted = run("revert", first.snapshot!);
+      expect(existsSync(target.file), `${target.args.join(" ")}: ${JSON.stringify(reverted)}`).toBe(false);
     }
   });
 });
