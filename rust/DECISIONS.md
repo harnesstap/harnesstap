@@ -307,7 +307,8 @@ Decision:
 - On SIGINT, SIGTERM or the end of the parent, a running switch stops after its current
   step and a change gets 5 seconds to finish.
 - A request log line holds the method, path, status and time, never the query.
-- A request no route can answer gets an error that says nothing was changed.
+- A request no route can answer gets an error that says nothing was changed. A relative path
+  is named as such.
 
 Differences from the original seen by `record/cross-check.ts` (all 149 routes, signed out
 and signed in):
@@ -322,8 +323,6 @@ and signed in):
 Other differences:
 - The apply preview records a file the library does not know, as the original does. A status
   only counts such files and records nothing.
-- In a project laid out as a plugin source, the preview lists the harness files, not the
-  package's own resources.
 
 Consequences: the Desktop app already sends the token on every call. Packaging and
 launching `ht-agent` is a separate change.

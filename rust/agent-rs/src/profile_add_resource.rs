@@ -603,7 +603,15 @@ pub(crate) fn untracked_scan(
     let tracked = tracked_map(mctx, profile)?;
     let origin = origin_for(input, ctx)?;
     let scanned = scan(input, mctx, &origin, input.harness.as_deref())?;
-    let results = not_staged(input, mctx, &origin, scanned, &tracked, Mode::NotStaged)?;
+    let results = not_staged(
+        input,
+        mctx,
+        &origin,
+        scanned,
+        Vec::new(),
+        &tracked,
+        Mode::NotStaged,
+    )?;
     Ok((origin, tracked, results))
 }
 
@@ -622,7 +630,8 @@ pub(crate) fn not_staged(
     input: &Input,
     mctx: &models_rs::Ctx,
     origin: &str,
-    scanned: Vec<ScanResult>,
+    mut scanned: Vec<ScanResult>,
+    package: Vec<Value>,
     tracked: &[(String, Resource)],
     mode: Mode,
 ) -> Thrown<Vec<ScanResult>> {
@@ -634,6 +643,12 @@ pub(crate) fn not_staged(
     };
     let owned =
         profile_owned_paths(mctx, &input.selector, origin, &platforms, target).map_err(plain)?;
+    if !package.is_empty() {
+        scanned.push(ScanResult {
+            platform_id: "plugin-source".into(),
+            resources: package,
+        });
+    }
     Ok(filter_results(scanned, |resource| {
         if !is_material(text(resource, "type")) {
             return false;

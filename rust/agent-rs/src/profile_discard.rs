@@ -314,6 +314,7 @@ fn discard(
         &mctx,
         &origin,
         scanned.clone(),
+        Vec::new(),
         &stack,
         add::Mode::Untracked,
     )?

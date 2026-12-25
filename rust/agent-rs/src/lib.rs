@@ -278,6 +278,14 @@ pub fn unanswered(request: &Request, ctx: &Ctx) -> Response {
             "library_unreadable",
             "HarnessTap cannot read its library",
         )
+    } else if let Some(path) =
+        Target::parse(&request.target).and_then(|t| relative_path(request, &t))
+    {
+        answer(
+            400,
+            "invalid_path",
+            &format!("Use an absolute path, not \"{path}\". Nothing was changed"),
+        )
     } else {
         answer(
             422,
@@ -286,6 +294,21 @@ pub fn unanswered(request: &Request, ctx: &Ctx) -> Response {
         )
     };
     cors::with_cors(request, response)
+}
+
+/// A folder the request names by a relative path, which the routes decline: the server's own
+/// folder says nothing about the one the app meant.
+fn relative_path(request: &Request, target: &Target) -> Option<String> {
+    let body = serde_json::from_slice::<serde_json::Value>(&request.body).ok();
+    let field = |name| Some(body.as_ref()?.get(name)?.as_str()?.to_owned());
+    let folder = (target.pathname == "/v1/library/resource-directories")
+        .then(|| field("path"))
+        .flatten();
+    [target.param("projectPath"), field("projectPath"), folder]
+        .into_iter()
+        .flatten()
+        .map(|path| emit_rs::js::trim(&path).to_owned())
+        .find(|path| !path.is_empty() && !os_rs::is_absolute(path))
 }
 
 /// Whether [`handle`] routes `request` by exactly its method and `path`. It routes by the
@@ -668,6 +691,8 @@ mod tests {
         };
         assert_eq!(of("POST", "/v1/bootstrap"), 422);
         assert_eq!(of("DELETE", "/v1/profiles/%zz"), 400);
+        assert_eq!(of("GET", "/v1/profiles?projectPath=rel%2Fdir"), 400);
+        assert_eq!(of("GET", "/v1/profiles?projectPath="), 422);
         home.write(
             ".harnesstap/profile-apply.lock",
             &format!("{}", std::process::id()),
