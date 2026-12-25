@@ -5,9 +5,7 @@ The CLI and the sidecar run on Rust only, on macOS, Linux and Windows (ADR-037);
 
 ## Before the next published version
 
-1. Sidecar: some inputs still end in an error that says nothing was changed, and the apply
-   preview does not list the resources of a project that is itself a plugin source.
-2. Not checked yet: a walk through the native app, the 960x640 screens, an expired login.
+1. Not checked yet: a walk through the native app, the 960x640 screens, an expired login.
 
 ## Before you run anything
 

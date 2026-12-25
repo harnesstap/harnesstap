@@ -13,6 +13,10 @@ use serde_json::{Map, Value, json};
 use serializers_rs::harness_live_status::{
     DeclaredMcp, declared_mcp_from_files, harness_live_status, harnesses_value,
 };
+use serializers_rs::plugin_source::scan_plugin_source_for_merge;
+use serializers_rs::scanner::{
+    drop_harness_skills_duplicating_plugin_source, has_plugin_source_layout,
+};
 
 use crate::auth::require_agent_bearer_auth;
 use crate::body::request_json;
@@ -239,7 +243,38 @@ pub(crate) fn not_staged_files(
     let tracked = add::tracked_map(mctx, &profile)?;
     let origin = add::origin_for(input, ctx)?;
     let scanned = add::scan(input, mctx, &origin, input.harness.as_deref())?;
-    let results = add::not_staged(input, mctx, &origin, scanned, &tracked, Mode::NotStaged)?;
+    // A project that is itself a plugin source also has the package's own resources. A package
+    // that cannot be read adds none.
+    let mut package: Vec<Value> = Vec::new();
+    if input.project && has_plugin_source_layout(&origin) {
+        for import in scan_plugin_source_for_merge(&origin, mctx.clock).unwrap_or_default() {
+            package.extend(
+                import["resources"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .cloned(),
+            );
+        }
+    }
+    let imports = [json!({ "resources": package })];
+    let scanned =
+        drop_harness_skills_duplicating_plugin_source(scanned, &imports).map_err(plain)?;
+    for resource in &mut package {
+        // Its rows keep their own namespace, never the harness files' `project` one.
+        if resource["namespace"].is_null() {
+            resource["namespace"] = json!("");
+        }
+    }
+    let results = add::not_staged(
+        input,
+        mctx,
+        &origin,
+        scanned,
+        package,
+        &tracked,
+        Mode::NotStaged,
+    )?;
     let mut seen = std::collections::HashSet::new();
     let found = results
         .iter()
@@ -435,6 +470,32 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(row.id, id);
+    }
+
+    #[test]
+    fn a_plugin_source_project_lists_the_package_s_own_resources() {
+        let home = Home::new("package");
+        let project = home.0.join("project");
+        std::fs::create_dir_all(project.join(".claude-plugin")).unwrap();
+        std::fs::write(
+            project.join(".claude-plugin/plugin.json"),
+            r#"{"name": "pack", "version": "1.0.0"}"#,
+        )
+        .unwrap();
+        std::fs::create_dir_all(project.join("skills/mine")).unwrap();
+        std::fs::write(
+            project.join("skills/mine/SKILL.md"),
+            "---\nname: mine\ndescription: d\n---\ntext\n",
+        )
+        .unwrap();
+        let (status, body) = home.post(json!({
+            "profile": "global default",
+            "scope": "project",
+            "projectPath": project.to_string_lossy(),
+        }));
+        assert_eq!(status, 200, "{body}");
+        assert_eq!(body["not_staged"][0]["name"], "mine", "{body}");
+        assert_eq!(body["not_staged"][0]["not_staged_kind"], "add");
     }
 
     #[test]
