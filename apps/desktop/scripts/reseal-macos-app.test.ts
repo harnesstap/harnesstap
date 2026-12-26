@@ -126,6 +126,10 @@ exit 0
     const signed = (await Bun.file(signLog).text()).trim().split("\n");
     expect(signed.some((line) => line.includes("ht-agent") && line.includes("--force"))).toBe(true);
     expect(signed.some((line) => line.includes("harnesstap-desktop"))).toBe(true);
+    // codesign refuses the main executable while the sidecar is unsigned.
+    expect(signed.findIndex((line) => line.endsWith("/ht-agent"))).toBeLessThan(
+      signed.findIndex((line) => line.endsWith("/harnesstap-desktop")),
+    );
     expect(signed.some((line) => line.includes("--deep") && line.includes(app))).toBe(true);
     expect(signed.some((line) => line.includes("-dv"))).toBe(true);
 
