@@ -218,8 +218,36 @@ fn set_resolved(mctx: &Model, pin: &Resource, version: &str) -> Result<(), Strin
     Ok(())
 }
 
+/// The marketplace plugins of `root` that a harness already installed, put in the library from
+/// that copy: nothing is fetched. One that cannot be read stays missing, and an apply says why.
+pub(crate) fn adopt(ctx: &Ctx, mctx: &Model, root: &str) {
+    let host = Host::of(ctx);
+    let options = Options {
+        policy: ConflictPolicy::Overwrite,
+        dry_run: false,
+        force: false,
+    };
+    for dependency in list_dependencies(mctx, root).unwrap_or_default() {
+        let parsed = parse_dependency_ref(&dependency.reference);
+        if parsed.source_kind != "marketplace" || parsed.namespace == "local" {
+            continue;
+        }
+        let reference = parsed.origin_ref.as_str();
+        let constraint = dependency.version_constraint.as_str().unwrap_or("");
+        if !matches!(held(mctx, reference, constraint, false), Ok(None)) {
+            continue;
+        }
+        let Ok(Some(path)) = resolve_install_root(mctx, reference, &host.home, &host.cwd) else {
+            continue;
+        };
+        if let Ok(row) = ensure_plugin_resource(mctx, reference, wanted(constraint), None) {
+            let _ = sync_plugin(mctx, &host, &row, Some(path), &options);
+        }
+    }
+}
+
 /// `syncPluginPinsForApply` for one pin: its version.
-fn install(
+pub(crate) fn install(
     ctx: &Ctx,
     mctx: &Model,
     host: &Host,
@@ -329,7 +357,7 @@ fn round(
         }
         let dependencies = list_dependencies(mctx, &id)?;
         let mut merged = None;
-        for dependency in dependencies {
+        for dependency in &dependencies {
             let parsed = parse_dependency_ref(&dependency.reference);
             let reference = parsed.origin_ref.as_str();
             let constraint = dependency.version_constraint.as_str().unwrap_or("");
@@ -353,6 +381,16 @@ fn round(
             }
             let version = match held(mctx, reference, constraint, git)? {
                 Some(version) => version,
+                // A home can have one name from two marketplaces. The library keeps one of
+                // them, and the profile that lists both gets that one.
+                None if !git
+                    && dependencies.iter().any(|other| {
+                        other.name == parsed.name && other.reference != dependency.reference
+                    })
+                    && assert_no_marketplace_plugin_name_collision(mctx, reference).is_err() =>
+                {
+                    continue;
+                }
                 None => {
                     let version = if matches!(mode, Mode::Plan) {
                         let version = planned_version(&host, reference, constraint, git)

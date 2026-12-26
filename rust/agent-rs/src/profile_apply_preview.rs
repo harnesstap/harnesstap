@@ -175,6 +175,9 @@ fn preview(parsed: &Parsed, ctx: &Ctx) -> Thrown<Value> {
     if let Some(recovery) = expected.recovery_actions {
         out.insert("recovery_actions".into(), recovery);
     }
+    if let Some(missing) = expected.missing_plugins {
+        out.insert("missing_plugins".into(), missing);
+    }
     if not_set_up {
         out.insert("not_set_up".into(), json!(true));
     }

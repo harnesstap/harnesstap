@@ -580,6 +580,9 @@ fn create(input: &Input, ctx: &Ctx) -> Result<(Plugin, usize), Refusal> {
         }
     };
     tx.commit().map_err(|_| Refusal::Library)?;
+    if !matches!(input.source, Source::Compose { .. }) {
+        crate::host_pins::adopt(ctx, &mctx, &created.0.id);
+    }
     Ok(created)
 }
 
@@ -791,5 +794,58 @@ mod tests {
             (201, &json!(3)),
             "{created}"
         );
+    }
+
+    /// What Claude Code records for the plugins it installed.
+    fn install_in_claude(home: &Home, plugins: &[(&str, &str, &str)]) {
+        let mut installed = serde_json::Map::new();
+        for (name, market, version) in plugins {
+            let dir = format!(".claude/plugins/cache/{market}/{name}/{version}");
+            let manifest = json!({ "name": name }).to_string();
+            home.write(&format!("{dir}/.claude-plugin/plugin.json"), &manifest);
+            let skill = format!("---\nname: {name}-{market}\ndescription: d\n---\nDo it\n");
+            home.write(&format!("{dir}/skills/{name}-{market}/SKILL.md"), &skill);
+            let entry =
+                json!([{"scope": "user", "installPath": home.at(&dir), "version": version}]);
+            installed.insert(format!("{name}@{market}"), entry);
+        }
+        let file = json!({"version": 2, "plugins": installed}).to_string();
+        home.write(".claude/plugins/installed_plugins.json", &file);
+    }
+
+    /// The installed plugins are in the library, and the profile applies, also when one name
+    /// comes from two marketplaces.
+    #[test]
+    fn a_profile_from_home_has_its_installed_plugins() {
+        let home = Home::new("create-from-home-plugins");
+        home.write(".claude/CLAUDE.md", "Be kind\n");
+        install_in_claude(
+            &home,
+            &[
+                ("alpha", "mk", "f39d4f44b248"),
+                ("twin", "m1", "1.0.0"),
+                ("twin", "m2", "1.1.0"),
+            ],
+        );
+        let harness = json!({"global": {"registered_harnesses": ["claude-code"]}});
+        let state = Default::default();
+        assert_eq!(home.send(&state, "PUT", "/v1/harness", &harness).0, 200);
+        let (status, created) = home.json("POST", CREATE, &body("home", "h", ""));
+        assert_eq!(status, 201, "{created}");
+
+        let preview = r#"{"profile":"h","scope":"home"}"#;
+        let (status, preview) = home.json("POST", "/v1/profiles/apply-preview", preview);
+        assert_eq!(status, 200, "{preview}");
+        assert_eq!(preview["warning"], Value::Null, "{preview}");
+        assert_eq!(preview["missing_plugins"], Value::Null, "{preview}");
+
+        let switch = json!({"profile": "h", "scope": "home", "confirmOwnedOverwrite": true});
+        let (status, job) = home.send(&state, "POST", "/v1/switch", &switch);
+        assert_eq!(status, 202, "{job}");
+        home.with(&state, crate::switch::run_pending);
+        let settings = std::fs::read_to_string(home.path().join(".claude/settings.json")).unwrap();
+        for enabled in ["alpha@mk", "twin@m1", "twin@m2"] {
+            assert!(settings.contains(enabled), "{settings}");
+        }
     }
 }

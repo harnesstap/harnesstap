@@ -1,0 +1,5 @@
+kind: Fixed
+body: A profile created from your current setup now includes its installed plugins in the library, Install on a missing plugin adds it, and Detach removes every copy of the name.
+time: 2026-12-26T08:29:20.000000Z
+custom:
+    Issue: ""

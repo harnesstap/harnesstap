@@ -114,6 +114,8 @@ import {
 } from "../lib/harness-scope-ui";
 import { ScopeInventoryShell } from "./live/ScopeInventoryShell";
 import { ConflictRecoveryChoices, isResourceConflictChooser } from "./live/ConflictRecoveryChoices";
+import { MissingPluginsList, type RunRecoveryBatch } from "./live/MissingPluginsList";
+import { missingPluginsToList } from "../lib/missing-plugins";
 import { ScopeAddToProfileModal } from "./ScopeAddToProfileModal";
 import { ResourceTypeModal } from "./ResourceTypeModal";
 import { ResourceCreatePanel } from "./ResourceCreatePanel";
@@ -1494,6 +1496,7 @@ export interface LiveStatePanelProps {
   onDismissResourceActionError?: () => void;
   onRecoveryAction?: (action: RecoveryAction) => void;
   recoveryBusy?: boolean;
+  onRecoveryBatch?: RunRecoveryBatch;
   /** Opens Harness > Detect harnesses when apply has no harness to write to. */
   onSetUpHarness?: () => void;
   onSuccess?: (message: string) => void;
@@ -1550,6 +1553,7 @@ export function LiveStatePanel({
   onDismissResourceActionError,
   onRecoveryAction,
   recoveryBusy = false,
+  onRecoveryBatch,
   onSetUpHarness,
   onSuccess,
   onLibraryChanged,
@@ -1817,6 +1821,9 @@ export function LiveStatePanel({
     !showNotTrackedActions && applyPreview?.recovery_actions?.length
       ? expandRecoveryActions(applyPreview.recovery_actions)
       : null;
+  // Several plugins to install or detach are one list, not the resolver's first one.
+  const missingPlugins = recoveryActions ? missingPluginsToList(applyPreview) : null;
+  const missingList = missingPlugins && selectedProfile && onRecoveryBatch;
 
   return (
     <>
@@ -1910,13 +1917,22 @@ export function LiveStatePanel({
             && isResourceConflictChooser(recoveryActions)
               ? "has-conflict-choices"
               : "",
+            missingList ? "has-conflict-choices" : "",
           ]
             .filter(Boolean)
             .join(" ")}
           role="status"
         >
-          <div style={{ whiteSpace: "pre-wrap" }}>{previewWarning}</div>
-          {showNotTrackedActions ? (
+          {missingList ? null : <div className="banner-message">{previewWarning}</div>}
+          {missingList ? (
+            <MissingPluginsList
+              key={selectedProfile}
+              profile={selectedProfile}
+              missing={missingPlugins}
+              busy={recoveryBusy}
+              onRunBatch={onRecoveryBatch}
+            />
+          ) : showNotTrackedActions ? (
             <div className="banner-actions">
               {onBootstrap ? (
                 <IconActionButton
