@@ -108,6 +108,8 @@ Or without a global install: `bun x harnesstap@latest init`.
 <details>
 <summary><strong>Install from source</strong></summary>
 
+You need Bun and a Rust toolchain.
+
 ```bash
 git clone https://github.com/harnesstap/harnesstap.git
 cd harnesstap
@@ -124,7 +126,7 @@ export PATH="$HOME/.bun/bin:$PATH"
 
 </details>
 
-`bun x harnesstap@latest` runs the CLI on the Node.js on `PATH`, which must be 22.12 or newer. With an older Node, `bun x --bun harnesstap@latest init` runs it on Bun instead, which needs no native SQLite build.
+`ht` is a native binary for macOS, Linux and Windows, on x64 and arm64. The npm package starts it with Node.js 22.12 or newer.
 
 ---
 
@@ -200,6 +202,13 @@ brew install --cask harnesstap/tap/harnesstap-desktop
 ```
 
 The cask installs the same unsigned DMG, so the first launch still needs **Open Anyway** under System Settings > Privacy & Security.
+
+Each GitHub Release includes a `SHA256SUMS` file for the Desktop installers. Each installer and that checksums file has a build provenance attestation. After you download an installer and `SHA256SUMS`, verify the digest and the attestation:
+
+```bash
+sha256sum -c SHA256SUMS --ignore-missing
+gh attestation verify <file> -R harnesstap/harnesstap
+```
 
 ---
 
