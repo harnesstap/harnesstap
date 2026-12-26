@@ -10,7 +10,7 @@ use js_json_rs::JsonValue;
 use plugin_model_rs::dependency::{DependencyView, list_dependencies};
 use plugin_model_rs::resolve::{set_plugin_resource_override, set_plugin_version_override};
 use serde_json::json;
-use std::collections::HashSet;
+use std::collections::{HashSet, VecDeque};
 
 use crate::body::request_json;
 use crate::boot::{model, open_library};
@@ -269,15 +269,15 @@ fn sync_install(
 }
 
 /// The dependencies of the plugin `root` and of every plugin it depends on that the library holds,
-/// each with the id of the plugin that declares it. The root's own come first.
+/// each with the id of the plugin that declares it, nearest to the root first.
 fn graph_dependencies(
     mctx: &models_rs::Ctx,
     root: &str,
 ) -> Result<Vec<(String, DependencyView)>, String> {
-    let mut queue = vec![root.to_owned()];
+    let mut queue = VecDeque::from([root.to_owned()]);
     let mut seen = HashSet::new();
     let mut found = Vec::new();
-    while let Some(id) = queue.pop() {
+    while let Some(id) = queue.pop_front() {
         if !seen.insert(id.clone()) {
             continue;
         }
@@ -405,6 +405,45 @@ mod tests {
                 (&profile, "gone@m1"),
                 (&profile, "child"),
                 (&child, "gone@m2"),
+            ] {
+                let options = plugin_model_rs::dependency::AddDependencyOptions {
+                    version_constraint: None,
+                    embed_on_export: false,
+                    mark_dirty: None,
+                };
+                plugin_model_rs::dependency::add_dependency(&mctx, plugin, reference, &options)
+                    .unwrap();
+            }
+        });
+        let action = json!({"id": "sync-install", "label": "i", "pluginName": "gone",
+            "rootName": "p", "sourceKind": "marketplace"});
+        let body = json!({"root": "p", "action": action});
+        let (status, failed) = home.json("POST", "/v1/recovery/run", &body.to_string());
+        assert_eq!(status, 400, "{failed}");
+        let failed = failed.to_string();
+        assert!(failed.contains("m1") && !failed.contains("m2"), "{failed}");
+    }
+
+    #[test]
+    fn install_takes_the_pin_of_the_shallowest_plugin() {
+        let home = Home::new("recovery-run-shallowest");
+        home.with(&Default::default(), |ctx| {
+            let db = open_library(ctx.env).unwrap();
+            let mctx = model(&db, ctx.env);
+            let create = |name: &str| {
+                let input = plugin_model_rs::CreatePluginInput {
+                    name: name.into(),
+                    ..Default::default()
+                };
+                plugin_model_rs::create_plugin(&mctx, &input).unwrap().id
+            };
+            let (root, a, b, c) = (create("p"), create("a"), create("b"), create("c"));
+            for (plugin, reference) in [
+                (&root, "a"),
+                (&root, "b"),
+                (&a, "gone@m1"),
+                (&b, "c"),
+                (&c, "gone@m2"),
             ] {
                 let options = plugin_model_rs::dependency::AddDependencyOptions {
                     version_constraint: None,
