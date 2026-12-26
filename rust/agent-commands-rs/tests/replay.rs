@@ -37,11 +37,10 @@ fn crate_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../agent-rs")
 }
 
-/// The version an `HT_RELEASE=1` build bakes: package.json's.
+/// The version the cases were recorded with, so a release changes nothing.
 fn package_version() -> String {
-    let text = std::fs::read_to_string(crate_dir().join("../../package.json")).unwrap();
-    let json: Value = serde_json::from_str(&text).unwrap();
-    json["version"].as_str().unwrap().to_owned()
+    let file = crate_dir().join("../recorded-version");
+    std::fs::read_to_string(file).unwrap().trim().to_owned()
 }
 
 fn normalizers(dir: &Path) -> Vec<Regex> {

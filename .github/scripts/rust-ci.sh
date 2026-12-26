@@ -144,7 +144,14 @@ run_replay() {
   done
 
   echo "::group::HT_RELEASE=1 cargo build --manifest-path rust/app/Cargo.toml"
-  HT_RELEASE=1 cargo build --manifest-path rust/app/Cargo.toml --locked
+  # The cases hold the version they were recorded with: build as that version.
+  local built=0
+  cp package.json package.json.release
+  sed -i.bak -E "s/^(  \"version\": \")[^\"]*/\1$(cat rust/recorded-version)/" package.json
+  HT_RELEASE=1 cargo build --manifest-path rust/app/Cargo.toml --locked || built=$?
+  mv package.json.release package.json
+  rm -f package.json.bak
+  [ "${built}" -eq 0 ] || return "${built}"
   echo "::endgroup::"
 
   local bin="${CARGO_TARGET_DIR}/debug/ht"

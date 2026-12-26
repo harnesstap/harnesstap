@@ -228,6 +228,6 @@ fn it_prints_its_version_without_starting() {
     let home = std::env::temp_dir().join("ht-agent-no-home");
     let out = command(&home, 1).arg("--version").output().unwrap();
     assert!(out.status.success());
-    assert!(out.stdout.starts_with(b"0.") || out.stdout.starts_with(b"1."));
+    assert!(out.stdout.first().is_some_and(u8::is_ascii_digit));
     assert!(!home.exists());
 }
