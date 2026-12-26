@@ -216,7 +216,7 @@ fn sync_install(
     let dependencies = graph_dependencies(mctx, root_id)?;
     let matches: Vec<_> = dependencies
         .iter()
-        .filter(|d| {
+        .filter(|(_, d)| {
             let reference = if kind == "git" {
                 let r = d.reference.strip_suffix(".git").unwrap_or(&d.reference);
                 r.trim_end_matches('/')
@@ -226,6 +226,14 @@ fn sync_install(
             d.source_kind == kind
                 && (d.name == name || reference == name || reference.ends_with(&format!("/{name}")))
         })
+        .collect();
+    // Only the pins of the nearest plugin that declares the name, the root first: another
+    // plugin's pin never stands in for them.
+    let nearest = matches.first().map(|(holder, _)| holder);
+    let matches: Vec<_> = matches
+        .iter()
+        .filter(|(holder, _)| Some(holder) == nearest)
+        .map(|(_, dependency)| dependency)
         .collect();
     match (kind, matches.as_slice()) {
         ("catalog", []) => Err(format!(
@@ -260,8 +268,12 @@ fn sync_install(
     }
 }
 
-/// The dependencies of the plugin `root` and of every plugin it depends on that the library holds.
-fn graph_dependencies(mctx: &models_rs::Ctx, root: &str) -> Result<Vec<DependencyView>, String> {
+/// The dependencies of the plugin `root` and of every plugin it depends on that the library holds,
+/// each with the id of the plugin that declares it. The root's own come first.
+fn graph_dependencies(
+    mctx: &models_rs::Ctx,
+    root: &str,
+) -> Result<Vec<(String, DependencyView)>, String> {
     let mut queue = vec![root.to_owned()];
     let mut seen = HashSet::new();
     let mut found = Vec::new();
@@ -272,7 +284,7 @@ fn graph_dependencies(mctx: &models_rs::Ctx, root: &str) -> Result<Vec<Dependenc
         for dependency in list_dependencies(mctx, &id)? {
             let plugin = plugin_model_rs::get_plugin_by_name(mctx, &dependency.name, None)?;
             queue.extend(plugin.map(|plugin| plugin.id));
-            found.push(dependency);
+            found.push((id.clone(), dependency));
         }
     }
     Ok(found)
@@ -375,6 +387,43 @@ mod tests {
     /// A profile that lists installed plugins the library does not have: the preview names them
     /// all, one install puts one in the library, and a detach takes a name from every
     /// marketplace.
+    #[test]
+    fn install_does_not_fall_back_to_a_pin_of_another_plugin() {
+        let home = Home::new("recovery-run-nearest");
+        home.with(&Default::default(), |ctx| {
+            let db = open_library(ctx.env).unwrap();
+            let mctx = model(&db, ctx.env);
+            let create = |name: &str| {
+                let input = plugin_model_rs::CreatePluginInput {
+                    name: name.into(),
+                    ..Default::default()
+                };
+                plugin_model_rs::create_plugin(&mctx, &input).unwrap().id
+            };
+            let (profile, child) = (create("p"), create("child"));
+            for (plugin, reference) in [
+                (&profile, "gone@m1"),
+                (&profile, "child"),
+                (&child, "gone@m2"),
+            ] {
+                let options = plugin_model_rs::dependency::AddDependencyOptions {
+                    version_constraint: None,
+                    embed_on_export: false,
+                    mark_dirty: None,
+                };
+                plugin_model_rs::dependency::add_dependency(&mctx, plugin, reference, &options)
+                    .unwrap();
+            }
+        });
+        let action = json!({"id": "sync-install", "label": "i", "pluginName": "gone",
+            "rootName": "p", "sourceKind": "marketplace"});
+        let body = json!({"root": "p", "action": action});
+        let (status, failed) = home.json("POST", "/v1/recovery/run", &body.to_string());
+        assert_eq!(status, 400, "{failed}");
+        let failed = failed.to_string();
+        assert!(failed.contains("m1") && !failed.contains("m2"), "{failed}");
+    }
+
     #[test]
     fn missing_plugins_are_listed_installed_and_detached() {
         let home = Home::new("recovery-run-missing");
