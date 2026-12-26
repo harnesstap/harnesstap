@@ -1,5 +1,0 @@
-kind: Changed
-body: The CLI is now a native binary. The npm package has no dependencies to install or compile and starts faster; commands, files and settings stay the same.
-time: 2026-12-24T21:00:00.000000Z
-custom:
-  Issue: ""
