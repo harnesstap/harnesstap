@@ -349,8 +349,95 @@
   flex-wrap: wrap;
 }
 
+/* Plugin and profile names have no length limit: messages and buttons wrap them. */
+.banner > div:first-child,
+.banner-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.banner-message {
+  white-space: pre-wrap;
+}
+
+.banner-actions .btn {
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.missing-plugins {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.missing-plugins-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.missing-plugins-head .btn {
+  width: auto;
+}
+
+.missing-plugins-all,
+.missing-plugins-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.missing-plugins-choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.missing-plugins-all,
+.missing-plugins-choice {
+  min-height: 32px;
+}
+
+.missing-plugins-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.missing-plugins-row {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+.missing-plugins-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.missing-plugins-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missing-plugins-error {
+  color: var(--danger-fg);
+  overflow-wrap: anywhere;
+}
+
 .banner.has-conflict-choices {
   flex-direction: column;
+  flex-wrap: nowrap;
   align-items: stretch;
 }
 
@@ -498,6 +585,7 @@
 }
 
 .dialog {
+  overflow-wrap: anywhere;
   width: min(480px, 100%);
   background: var(--surface);
   border: 1px solid var(--border);

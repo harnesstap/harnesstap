@@ -419,6 +419,23 @@ export type RecoveryAction =
   | { id: "clear-override"; label: string; rootName: string; pluginName: string }
   | { id: "tag-as-profile"; label: string; pluginName: string };
 
+/** A plugin of a profile that the library has no version of. */
+export interface MissingPlugin {
+  pluginName: string;
+  sourceKind: string;
+  requiredBy: string;
+  /** The profile lists it itself, so it can be detached. */
+  detachable: boolean;
+}
+
+/** The recovery actions that are about one plugin. */
+export type PluginRecoveryAction = Extract<RecoveryAction, { pluginName: string }>;
+
+export type RecoveryBatchStep =
+  | { kind: "running" }
+  | { kind: "done" }
+  | { kind: "failed"; message: string };
+
 export interface PlannedRemovals {
   owned_unmodified: string[];
   owned_modified: string[];
@@ -444,6 +461,7 @@ export interface ProfileApplyPreview {
   relative_to_active: boolean;
   warning?: string;
   recovery_actions?: RecoveryAction[];
+  missing_plugins?: MissingPlugin[];
   /** No harness is registered, so apply has nowhere to write. */
   not_set_up?: boolean;
 }
