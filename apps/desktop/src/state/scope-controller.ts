@@ -64,7 +64,9 @@ import type {
   ProfileContentsResource,
   ProfileSummary,
   ProfileSwitchStepEvent,
+  PluginRecoveryAction,
   RecoveryAction,
+  RecoveryBatchStep,
 } from "../lib/types";
 import type { AgentClient } from "./agent-session";
 import {
@@ -76,6 +78,7 @@ import {
 } from "./status-store";
 import { addedAndAppliedTitle, addedToProfileToast } from "../lib/ui-copy";
 import { toast } from "./toast-store";
+import { runInTurn } from "../lib/missing-plugins";
 import { applySuccessToast, type ApplySnapshotView } from "../lib/apply-result";
 import { recoveryActionLabel } from "../lib/desktop-agent-message";
 import { addedProfileAttachments, type ProfileAttachmentRef } from "../lib/profile-attachment-diff";
@@ -673,6 +676,49 @@ export function useScopeController(input: ScopeControllerInput) {
             ? `Recovered: ${recoveryActionLabel(action)}. Review remaining issues.`
             : `Recovered: ${recoveryActionLabel(action)}`,
         });
+        if (selectedProfile === statusStore.getState().status?.active_profile) {
+          await refreshStatus("full");
+        }
+      } catch (error) {
+        statusStore.setPreviewError(key, messageOf(error, "Could not run recovery action"));
+      } finally {
+        setRecoveryBusy(false);
+      }
+    },
+    [client, keyFor, loadPreviewFor, projectPath, recoveryBusy, refreshStatus, selectedProfile, view],
+  );
+
+  /** One recovery action after the other: a failure does not stop the rest. */
+  const handleRecoveryBatch = useCallback(
+    async (
+      actions: PluginRecoveryAction[],
+      onStep: (pluginName: string, step: RecoveryBatchStep) => void,
+    ) => {
+      if (!client || !selectedProfile || recoveryBusy) {
+        return;
+      }
+      const key = keyFor(selectedProfile);
+      setRecoveryBusy(true);
+      statusStore.setPreviewError(key, null);
+      try {
+        const failed = await runInTurn(
+          actions,
+          (action) =>
+            runConstraintRecoveryAction(client.baseUrl, client.token, {
+              root: selectedProfile,
+              action,
+              ...(view === "project" && projectPath ? { projectPath } : {}),
+            }),
+          onStep,
+          (error) => messageOf(error, "Could not run recovery action"),
+        );
+        await loadPreviewFor(selectedProfile);
+        const done = actions.length - failed;
+        toast(
+          failed
+            ? { tone: "error", title: `${failed} of ${actions.length} failed. See the list.` }
+            : { tone: "success", title: `${done} ${done === 1 ? "plugin" : "plugins"} done` },
+        );
         if (selectedProfile === statusStore.getState().status?.active_profile) {
           await refreshStatus("full");
         }
@@ -1767,6 +1813,7 @@ export function useScopeController(input: ScopeControllerInput) {
     handleAddFileChange,
     handleDropFileChange,
     handleRecoveryAction,
+    handleRecoveryBatch,
     pendingRestoreChange,
     setPendingRestoreChange,
     onConfirmRestoreFile,

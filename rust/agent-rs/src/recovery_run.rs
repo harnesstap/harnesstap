@@ -7,8 +7,10 @@
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
+use plugin_model_rs::dependency::{DependencyView, list_dependencies};
 use plugin_model_rs::resolve::{set_plugin_resource_override, set_plugin_version_override};
 use serde_json::json;
+use std::collections::HashSet;
 
 use crate::body::request_json;
 use crate::boot::{model, open_library};
@@ -169,11 +171,12 @@ fn run(
         .id;
     match action.id {
         "detach-dependency" => plugin_model_rs::transaction(mctx, || {
-            if plugin_model_rs::dependency::remove_dependency(mctx, &id, name)? {
-                Ok(())
-            } else {
-                Err(format!("Dependency {name} not found on {root}"))
+            if !plugin_model_rs::dependency::remove_dependency(mctx, &id, name)? {
+                return Err(format!("Dependency {name} not found on {root}"));
             }
+            // The same name from another marketplace is the same missing plugin.
+            while plugin_model_rs::dependency::remove_dependency(mctx, &id, name)? {}
+            Ok(())
         }),
         "clear-override" => set_plugin_version_override(mctx, &id, name, None),
         "override-version" => set_plugin_version_override(mctx, &id, name, chosen_version),
@@ -196,7 +199,7 @@ fn run(
     }
 }
 
-/// `sync-install`: a marketplace pin is fetched into HarnessTap's package cache.
+/// `sync-install`: a marketplace pin is installed into the library, as an apply would.
 fn sync_install(
     ctx: &Ctx,
     mctx: &models_rs::Ctx,
@@ -210,7 +213,7 @@ fn sync_install(
             "Automated sync-install is only supported for marketplace, catalog and git dependencies. Create or import {name} first (ht plugin create {name})."
         ));
     };
-    let dependencies = plugin_model_rs::dependency::list_dependencies(mctx, root_id)?;
+    let dependencies = graph_dependencies(mctx, root_id)?;
     let matches: Vec<_> = dependencies
         .iter()
         .filter(|d| {
@@ -237,24 +240,42 @@ fn sync_install(
         )),
         ("marketplace", []) => Err(format!("No marketplace pin for {name} on {root}")),
         ("marketplace", pins) => {
+            // Profiles keep one plugin per name: one pin that installs is enough.
             let host = Host::of(ctx);
+            let mut failed = Vec::new();
             for pin in pins {
-                let constraint = pin.version_constraint.as_str();
-                host.install_pin(mctx, &pin.reference, constraint)
-                    .map_err(|message| {
-                        format!(
-                            "Could not install {name} from marketplace. {}: {message}",
-                            pin.reference
-                        )
-                    })?;
+                let constraint = pin.version_constraint.as_str().unwrap_or("");
+                match crate::host_pins::install(ctx, mctx, &host, &pin.reference, constraint, false)
+                {
+                    Ok(_) => return Ok(()),
+                    Err(message) => failed.push(message),
+                }
             }
-            Ok(())
+            Err(failed.join(" "))
         }
         (_, []) => Err(format!("No git dependency on {name} in {root}")),
         _ => Err(format!(
             "{name} is not in the library yet. Import it from its git repository, then try again."
         )),
     }
+}
+
+/// The dependencies of the plugin `root` and of every plugin it depends on that the library holds.
+fn graph_dependencies(mctx: &models_rs::Ctx, root: &str) -> Result<Vec<DependencyView>, String> {
+    let mut queue = vec![root.to_owned()];
+    let mut seen = HashSet::new();
+    let mut found = Vec::new();
+    while let Some(id) = queue.pop() {
+        if !seen.insert(id.clone()) {
+            continue;
+        }
+        for dependency in list_dependencies(mctx, &id)? {
+            let plugin = plugin_model_rs::get_plugin_by_name(mctx, &dependency.name, None)?;
+            queue.extend(plugin.map(|plugin| plugin.id));
+            found.push(dependency);
+        }
+    }
+    Ok(found)
 }
 
 #[cfg(test)]
@@ -349,5 +370,79 @@ mod tests {
             assert_eq!((status, &body["error"]), (400, &json!("recovery_failed")));
         }
         assert_eq!(rows(&library()), before);
+    }
+
+    /// A profile that lists installed plugins the library does not have: the preview names them
+    /// all, one install puts one in the library, and a detach takes a name from every
+    /// marketplace.
+    #[test]
+    fn missing_plugins_are_listed_installed_and_detached() {
+        let home = Home::new("recovery-run-missing");
+        let dir = ".claude/plugins/cache/mk/alpha/1.0.0";
+        home.write(
+            &format!("{dir}/.claude-plugin/plugin.json"),
+            r#"{"name":"alpha"}"#,
+        );
+        home.write(
+            &format!("{dir}/skills/a/SKILL.md"),
+            "---\nname: a\ndescription: d\n---\nDo it\n",
+        );
+        let installed = json!({"version": 2, "plugins": {"alpha@mk": [
+            {"scope": "user", "installPath": home.at(dir), "version": "1.0.0"}
+        ]}});
+        home.write(
+            ".claude/plugins/installed_plugins.json",
+            &installed.to_string(),
+        );
+        home.with(&Default::default(), |ctx| {
+            let db = open_library(ctx.env).unwrap();
+            let mctx = model(&db, ctx.env);
+            let input = plugin_model_rs::CreatePluginInput {
+                name: "p".into(),
+                tags: Some(vec!["profile".into()]),
+                ..Default::default()
+            };
+            let profile = plugin_model_rs::create_plugin(&mctx, &input).unwrap();
+            for reference in ["alpha@mk", "gone@m1", "gone@m2"] {
+                let options = plugin_model_rs::dependency::AddDependencyOptions {
+                    version_constraint: None,
+                    embed_on_export: false,
+                    mark_dirty: None,
+                };
+                plugin_model_rs::dependency::add_dependency(
+                    &mctx,
+                    &profile.id,
+                    reference,
+                    &options,
+                )
+                .unwrap();
+            }
+        });
+        let missing = || {
+            let body = r#"{"profile":"p","scope":"home"}"#;
+            let (status, preview) = home.json("POST", "/v1/profiles/apply-preview", body);
+            assert_eq!(status, 200, "{preview}");
+            preview["missing_plugins"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|p| p["pluginName"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        };
+        let run = |id: &str, name: &str| {
+            let action = json!({"id": id, "label": id, "pluginName": name,
+                "rootName": "p", "sourceKind": "marketplace"});
+            let body = json!({"root": "p", "action": action});
+            home.json("POST", "/v1/recovery/run", &body.to_string())
+        };
+        assert_eq!(missing(), ["alpha", "gone"]);
+        let (status, failed) = run("sync-install", "gone");
+        assert_eq!(status, 400, "{failed}");
+        let (status, done) = run("sync-install", "alpha");
+        assert_eq!(status, 200, "{done}");
+        assert_eq!(missing(), ["gone"]);
+        let (status, done) = run("detach-dependency", "gone");
+        assert_eq!(status, 200, "{done}");
+        assert_eq!(missing(), Vec::<String>::new());
     }
 }

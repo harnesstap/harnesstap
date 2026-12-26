@@ -2,9 +2,14 @@
 //! profile would leave in the home or in a project, and the ones it would remove. Shared by the
 //! file diff, the restore of one file and the apply preview. Nothing here writes.
 
+use std::collections::{HashSet, VecDeque};
+
 use fs_layer_rs::safe_removal::SafeRemovalSkip;
 use harness_rs::project_identity::{look_up_project, resolve_project_identity};
+use plugin_model_rs::Plugin;
 use plugin_model_rs::apply_merge::merge_plugins_for_apply;
+use plugin_model_rs::dependency::list_dependencies;
+use plugin_model_rs::extends::list_composed_dependencies;
 use plugin_model_rs::profile::{collect_profile_plugin_ids, is_profile_plugin};
 use plugin_model_rs::resolve::{ResolveError, resolve_composition};
 use serde_json::{Value, json};
@@ -33,6 +38,9 @@ pub(crate) struct Expected {
     /// Why there is nothing to expect.
     pub(crate) warning: Option<String>,
     pub(crate) recovery_actions: Option<Value>,
+    /// Every plugin of the profile that the library has no version of. The resolver stops at the
+    /// first one.
+    pub(crate) missing_plugins: Option<Value>,
     /// The dry run in the home.
     pub(crate) apply: Option<ProfileApply>,
 }
@@ -112,6 +120,7 @@ pub(crate) fn collect(parsed: &Parsed, ctx: &Ctx, mctx: &models_rs::Ctx) -> Thro
         Err(message) => {
             out.warning = Some(message);
             out.recovery_actions = recovery_actions(mctx, &plugin.name);
+            out.missing_plugins = missing_plugins(mctx, &plugin);
         }
     }
     if parsed.project && out.warning.is_none() {
@@ -181,6 +190,34 @@ fn recovery_actions(mctx: &models_rs::Ctx, name: &str) -> Option<Value> {
         Err(ResolveError::SingletonConflict(e)) => serde_json::to_value(e.actions).ok(),
         _ => None,
     }
+}
+
+/// The missing plugins of `root`, through every plugin the library does hold. `detachable` is
+/// whether `root` lists it itself.
+fn missing_plugins(mctx: &models_rs::Ctx, root: &Plugin) -> Option<Value> {
+    let own = list_dependencies(mctx, &root.id).ok()?;
+    let mut queue = VecDeque::from([(root.id.clone(), root.name.clone())]);
+    let mut seen = HashSet::new();
+    let mut names = HashSet::new();
+    let mut missing = Vec::new();
+    while let Some((id, requirer)) = queue.pop_front() {
+        if !seen.insert(id.clone()) {
+            continue;
+        }
+        for dependency in list_composed_dependencies(mctx, &id).ok()? {
+            match plugin_model_rs::get_plugin_by_name(mctx, &dependency.name, None).ok()? {
+                Some(plugin) => queue.push_back((plugin.id, plugin.name)),
+                None if names.insert(dependency.name.clone()) => missing.push(json!({
+                    "pluginName": dependency.name,
+                    "sourceKind": dependency.source_kind,
+                    "requiredBy": requirer,
+                    "detachable": own.iter().any(|d| d.name == dependency.name),
+                })),
+                None => {}
+            }
+        }
+    }
+    (!missing.is_empty()).then(|| Value::Array(missing))
 }
 
 /// The library's project for a folder. One still recorded by its path is found by it: only a
