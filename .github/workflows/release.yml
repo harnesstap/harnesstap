@@ -10,6 +10,11 @@ on:
         description: Git tag to publish or attach desktop assets to (default latest Changie version)
         required: false
         type: string
+      dry_run:
+        description: Build and check everything, publish nothing
+        required: false
+        type: boolean
+        default: false
   # Tag release pushes tags with GITHUB_TOKEN, which does not trigger a tag-push
   # workflow. Run after that job succeeds. Publish when Tag release created a
   # tag (artifact), including a stamp commit that is a descendant of this run's
@@ -256,6 +261,9 @@ jobs:
       - name: Build ht
         run: bash scripts/build-cli.sh
 
+      - name: Run the binary
+        run: dist/native/ht-* --version
+
       - name: Upload the binary
         uses: actions/upload-artifact@v4
         with:
@@ -298,7 +306,18 @@ jobs:
           node-version: "24"
           registry-url: https://registry.npmjs.org
 
+      # Install the package as a user would, so a broken one never reaches npm.
+      - name: Check the package
+        run: |
+          set -euo pipefail
+          bash scripts/check-npm-package.sh
+          mkdir -p "$RUNNER_TEMP/pack"
+          npm pack --pack-destination "$RUNNER_TEMP/pack"
+          npm install -g --prefix "$RUNNER_TEMP/smoke" "$RUNNER_TEMP"/pack/harnesstap-*.tgz
+          "$RUNNER_TEMP/smoke/bin/ht" --version
+
       - name: Publish to npm
+        if: inputs.dry_run != true
         run: |
           set -euo pipefail
           VERSION="${{ needs.prepare.outputs.tag }}"
@@ -322,6 +341,7 @@ jobs:
       # Create a draft here; the desktop matrix uploads installers to it and
       # publish-release publishes it once every installer is attached.
       - name: Create draft GitHub release
+        if: inputs.dry_run != true
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
@@ -349,7 +369,7 @@ jobs:
   verify-cli-surface:
     name: verify released CLI surface
     needs: release
-    if: needs.release.result == 'success' && needs.release.outputs.skip != 'true'
+    if: needs.release.result == 'success' && needs.release.outputs.skip != 'true' && inputs.dry_run != true
     runs-on: ubuntu-latest
     steps:
       - name: Check out sources
@@ -582,8 +602,10 @@ jobs:
               exit 1
             fi
           fi
-          gh release upload "$TAG" "${files[@]}" --clobber --repo "${{ github.repository }}"
-          echo "Uploaded ${files[*]} to $TAG"
+          if [ "${{ inputs.dry_run }}" != "true" ]; then
+            gh release upload "$TAG" "${files[@]}" --clobber --repo "${{ github.repository }}"
+            echo "Uploaded ${files[*]} to $TAG"
+          fi
           {
             echo "subject_path<<EOF"
             printf '%s\n' "${files[@]}"
@@ -594,9 +616,18 @@ jobs:
       # reseal and DMG recreation). Globs would match empty types on other
       # platforms and fail, so the subject list is the uploaded files only.
       - name: Attest Desktop installers
+        if: inputs.dry_run != true
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ steps.attach.outputs.subject_path }}
+
+      - name: Keep the installers of a dry run
+        if: inputs.dry_run == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.name }}
+          path: ${{ steps.attach.outputs.subject_path }}
+          retention-days: 3
 
   # Publish the draft only when the npm package checked out and every desktop
   # installer is attached. Expected per tag: 2 .dmg (macOS aarch64, x64), 2
@@ -610,7 +641,7 @@ jobs:
       - release
       - verify-cli-surface
       - desktop
-    if: needs.release.result == 'success' && needs.release.outputs.skip != 'true'
+    if: needs.release.result == 'success' && needs.release.outputs.skip != 'true' && inputs.dry_run != true
     runs-on: ubuntu-latest
     permissions:
       contents: write

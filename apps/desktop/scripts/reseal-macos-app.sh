@@ -52,11 +52,16 @@ sign_adhoc() {
 
 MACOS_DIR="$APP/Contents/MacOS"
 if [ -d "$MACOS_DIR" ]; then
+  # The app's own executable goes last: signing it seals the bundle, which
+  # codesign refuses while a sidecar beside it is unsigned (Intel builds).
+  main="$MACOS_DIR/harnesstap-desktop"
   for bin in "$MACOS_DIR"/*; do
     [ -e "$bin" ] || continue
     [ -d "$bin" ] && continue
+    [ "$bin" = "$main" ] && continue
     sign_adhoc "$bin"
   done
+  [ ! -f "$main" ] || sign_adhoc "$main"
 fi
 
 log "codesign --force --deep --sign - $APP"

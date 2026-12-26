@@ -28,3 +28,47 @@ Each GitHub Release includes a `SHA256SUMS` file for the Desktop installers. Eac
 sha256sum -c SHA256SUMS --ignore-missing
 gh attestation verify <file> -R harnesstap/harnesstap
 ```
+
+## Install > npm global
+<!-- replace -->
+```bash
+npm install -g harnesstap
+ht init
+```
+
+`ht` is shorthand for `harnesstap`.
+
+<details>
+<summary><strong>Bun</strong> (alternative)</summary>
+
+```bash
+bun install -g harnesstap
+ht init
+```
+
+Or without a global install: `bun x harnesstap@latest init`.
+
+</details>
+
+<details>
+<summary><strong>Install from source</strong></summary>
+
+You need Bun and a Rust toolchain.
+
+```bash
+git clone https://github.com/harnesstap/harnesstap.git
+cd harnesstap
+bun install
+bun run link
+ht init
+```
+
+`bun run link` builds the CLI and registers `harnesstap` and `ht`. If your shell cannot find them, add Bun's global bin directory to `PATH`:
+
+```bash
+export PATH="$HOME/.bun/bin:$PATH"
+```
+
+</details>
+
+`ht` is a native binary for macOS, Linux and Windows, on x64 and arm64. The npm package starts it with Node.js 22.12 or newer.
