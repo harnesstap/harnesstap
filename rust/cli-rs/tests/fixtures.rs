@@ -158,10 +158,9 @@ fn differences(path: &str, want: &Value, got: &Value, out: &mut Vec<String>) {
     }
 }
 
+/// The version the fixtures were recorded with. The tests pass it in, so a release changes nothing.
 fn package_version() -> String {
-    let manifest: serde_json::Value =
-        serde_json::from_str(include_str!("../../../package.json")).expect("package.json");
-    manifest["version"].as_str().expect("version").to_string()
+    include_str!("../../recorded-version").trim().to_string()
 }
 
 #[test]
