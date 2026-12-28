@@ -7,6 +7,8 @@ Agent harness configuration toolkit. Follow these conventions when working in th
 - **Runtime**: the CLI and the Desktop sidecar are Rust (1.90, crates under `rust/`); Bun 1.3+ runs the scripts, the TypeScript tests and the Desktop UI. The published npm package starts the native binary from a small Node launcher (`npm/bin.js`).
 - **Verify changes**: `bun run preflight` (lint + typecheck + tests + build).
 - **Run the CLI from source**: `bun run start -- <args>` (runs `cargo run` on `rust/app`).
+- **Rust tests on Linux** from another system: use the image in `scripts/linux-test.Dockerfile` (the commands are at its top) instead of installing tools in a fresh container each time.
+- **Mutation tests**: only the lines you changed, from the crate's folder: `git diff --relative origin/main > /tmp/changes.diff && cargo mutants --in-diff /tmp/changes.diff` (without `--relative` it finds nothing to test). Keep a full run for before a large merge.
 - **Changelog**: Use Changie (`changie new`); do not edit `CHANGELOG.md` manually.
 
 ## Code style
