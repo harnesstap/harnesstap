@@ -191,6 +191,11 @@ jobs:
           restore-keys: |
             rust-1.90-${{ matrix.cache }}-${{ runner.os }}-
 
+      # The fixture tests build thousands of SQLite databases there, and wait
+      # for the disk at every commit.
+      - name: Keep /tmp in memory
+        run: sudo mount -t tmpfs tmpfs /tmp
+
       - name: cargo test
         run: bash .github/scripts/rust-ci.sh ${{ matrix.run }}
 
