@@ -278,6 +278,11 @@ jobs:
       - name: Unpack the cli-rs tests
         run: mkdir -p rust/target && zstd -d --long=30 -c "$RUNNER_TEMP/cli-tests.tar.zst" | tar -C rust/target -xf -
 
+      # The fixture tests build thousands of SQLite databases there, and wait
+      # for the disk at every commit.
+      - name: Keep /tmp in memory
+        run: sudo mount -t tmpfs tmpfs /tmp
+
       - name: Run the cli-rs tests
         run: bash .github/scripts/rust-ci.sh test-cli ${{ matrix.shard }}
 
