@@ -17,6 +17,6 @@ The CLI and the sidecar run on Rust only, on macOS, Linux and Windows (ADR-037);
 - `bun run desktop:e2e` on macOS needs its window on screen: in a hidden window WebKit stops
   CSS animations, so dialogs stay invisible and their tests fail.
 - `rust-check` and `rust-replay` are required checks; the work runs in `rust-lint`, the
-  `rust-test` shards and `rust-replay-run`.
+  `rust-test` and `rust-test-cli` shards and `rust-replay-run`.
 
 See [MAP.md](MAP.md) for the crates and tests, [DECISIONS.md](DECISIONS.md) for the decisions.

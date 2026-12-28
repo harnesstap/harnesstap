@@ -92,8 +92,10 @@ check_shard() {
   fi
 }
 
-# cli-rs holds the bulk of the test time, so its tests are split by name.
+# cli-rs holds the bulk of the test time, so its tests are split by name. They are compiled once
+# (build-cli), as cli-tests/ in the target folder: the shards only run them.
 CLI_MANIFEST=rust/cli-rs/Cargo.toml
+CLI_TESTS="${CARGO_TARGET_DIR:-}/cli-tests"
 
 # Every crate but cli-rs.
 run_test_crates() {
@@ -107,11 +109,43 @@ run_test_crates() {
   return "${failed}"
 }
 
+# Doc tests have no binary to keep: they run here.
+run_build_cli() {
+  local built bin
+  echo "::group::cargo test --no-run --manifest-path ${CLI_MANIFEST}"
+  built="$(cargo test --manifest-path "${CLI_MANIFEST}" --locked --no-run --message-format json-render-diagnostics |
+    jq -r 'select(.reason == "compiler-artifact" and .profile.test and .executable) | .executable')"
+  rm -rf "${CLI_TESTS}"
+  mkdir -p "${CLI_TESTS}"
+  while IFS= read -r bin; do
+    ln "${bin}" "${CLI_TESTS}/"
+  done <<<"${built}"
+  echo "::endgroup::"
+  test_crate "${CLI_MANIFEST}" --doc
+}
+
+# Runs every binary of build-cli with these arguments where cargo would, in the crate's folder.
+run_cli_tests() {
+  local bin failed=0
+  for bin in "${CLI_TESTS}"/*; do
+    echo "     Running $(basename "${bin}")" >&2
+    if ! (cd "$(dirname "${CLI_MANIFEST}")" && "${bin}" "$@"); then
+      echo "::error::$(basename "${bin}") failed" >&2
+      failed=1
+    fi
+  done
+  return "${failed}"
+}
+
 # cli-rs: a name that two test binaries share runs in both.
 run_test_cli() {
   check_shard "$1" "$2"
+  if [ ! -d "${CLI_TESTS}" ]; then
+    echo "::error::no ${CLI_TESTS}: run build-cli first"
+    return 1
+  fi
   local listing all names=() name
-  listing="$(cargo test --manifest-path "${CLI_MANIFEST}" --locked -- --list --format terse)"
+  listing="$(run_cli_tests --list --format terse)"
   all="$(sed -n 's/: test$//p' <<<"${listing}" | LC_ALL=C sort -u)"
   while IFS= read -r name; do
     [ -z "${name}" ] || names+=("${name}")
@@ -121,13 +155,13 @@ run_test_cli() {
     return 1
   fi
   echo "shard $1 of $2: ${#names[@]} of $(wc -l <<<"${all}") cli-rs tests"
-  test_crate "${CLI_MANIFEST}" -- --exact "${names[@]}"
+  run_cli_tests --exact "${names[@]}"
 }
 
 run_test() {
   local failed=0
   run_test_crates 1 1 || failed=1
-  run_test_cli 1 1 || failed=1
+  { run_build_cli && run_test_cli 1 1; } || failed=1
   return "${failed}"
 }
 
@@ -184,7 +218,7 @@ run_replay() {
 }
 
 usage() {
-  echo "usage: $0 fmt|clippy|test|test-crates I N|test-cli I N|replay|has-crates|has-front-door" >&2
+  echo "usage: $0 fmt|clippy|test|test-crates I N|build-cli|test-cli I N|replay|has-crates|has-front-door" >&2
   exit 2
 }
 
@@ -193,6 +227,7 @@ case "${1:-}" in
   clippy) run_clippy ;;
   test) run_test ;;
   test-crates) run_test_crates "${2:-}" "${3:-}" ;;
+  build-cli) run_build_cli ;;
   test-cli) run_test_cli "${2:-}" "${3:-}" ;;
   replay) run_replay ;;
   has-crates)
