@@ -269,7 +269,7 @@ Global options:
 
 After a successful command, the CLI may print a one-time notice when a newer published version exists (`current → newer`, plus an install path). npm installs compare against the `harnesstap` package on the npm registry; GitHub/binary installs compare against the latest GitHub release. Lookups are cached in `~/.harnesstap/update-check.json` (at most once per day). The same discovered version is announced only once. Lookup failures and timeouts are silent and never fail `ht`. JSON output (`--json`, `--format json`) skips the notice.
 
-Desktop always uses GitHub release assets. When a newer Desktop version exists, the header shows an **Update available** icon (red badge). The dialog lists what’s new, links to the GitHub release, and can download/apply the matching unsigned installer for the current OS/architecture.
+Desktop always uses GitHub release assets. When a newer Desktop version exists, the header shows an **Update available** icon (red badge). The dialog lists what’s new and links to the GitHub release. On macOS, Windows and the Linux AppImage, **Update and restart** downloads the update named by the release’s `latest.json`, installs it in place and restarts the app. The app installs it only when its minisign signature matches the public key built into the app and names the announced version. Debian and RPM packages and development builds cannot replace themselves; their dialog offers **Open release**. The Homebrew cask is marked `auto_updates`, and the `ht` CLI installed by Homebrew or npm upgrades on its own.
 
 ### Noun shorthand aliases
 

@@ -214,6 +214,14 @@ jobs:
           bun run test:cli
           bun run test:docs
 
+      # A release nobody can update to must fail here, before anything is public.
+      - name: Check the updater signing key
+        if: steps.resolve.outputs.skip != 'true' && inputs.dry_run != true
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: bun scripts/updater-manifest.ts check-key
+
       - name: Name the commit to build
         id: commit
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -404,7 +412,8 @@ jobs:
 
   # Native GitHub-hosted runners (no cross-compile). Tauri v2 filters
   # bundle.targets to the host OS, so each job only produces that platform's
-  # installers. Builds are unsigned; see apps/desktop/README.md.
+  # installers. Builds are unsigned for the OS; see apps/desktop/README.md.
+  # publish-release signs the files the in-app updater installs.
   desktop:
     name: desktop (${{ matrix.name }})
     needs: release
@@ -505,6 +514,18 @@ jobs:
           RESEAL_REQUIRE: "1"
         run: bash apps/desktop/scripts/reseal-macos-app.sh
 
+      # The updater replaces the whole app from an archive of the resealed bundle.
+      - name: Archive the macOS app for in-app updates
+        if: startsWith(matrix.name, 'macos-')
+        env:
+          NAME: ${{ matrix.name }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
+          BUNDLE="apps/desktop/src-tauri/target/release/bundle/macos"
+          COPYFILE_DISABLE=1 tar -czf "$BUNDLE/HarnessTap_${VERSION}_${NAME#macos-}.app.tar.gz" \
+            -C "$BUNDLE" HarnessTap.app
+
       # Linux: tauri.conf.json lists appimage before deb/rpm, and a single
       # `tauri build` stops at the first bundler failure. Keep the split so
       # a later AppImage-only failure is obvious and .deb/.rpm are already built.
@@ -568,6 +589,7 @@ jobs:
           files=()
           for match in \
             "$BUNDLE"/dmg/*.dmg \
+            "$BUNDLE"/macos/*.app.tar.gz \
             "$BUNDLE"/nsis/*.exe \
             "$BUNDLE"/msi/*.msi \
             "$BUNDLE"/appimage/*.AppImage \
@@ -632,7 +654,8 @@ jobs:
   # Publish the draft only when the npm package checked out and every desktop
   # installer is attached. Expected per tag: 2 .dmg (macOS aarch64, x64), 2
   # NSIS .exe and 2 .msi (Windows x64, arm64), 2 .AppImage, 2 .deb and 2 .rpm
-  # (Linux x64, arm64): 12 installers. SHA256SUMS is written, uploaded, and
+  # (Linux x64, arm64): 12 installers, plus 2 macOS .app.tar.gz for the in-app
+  # updater, whose signed latest.json is uploaded here too. SHA256SUMS is written, uploaded, and
   # attested while the release is still a draft. Releases are immutable once
   # published, so that file must land before the undraft.
   publish-release:
@@ -684,7 +707,13 @@ jobs:
             exit 1
           fi
           mkdir -p "$ASSET_DIR"
+          archives="$(jq '[.assets[].name | select(endswith(".app.tar.gz"))] | length' <<<"$INFO")"
+          if [ "$archives" -lt 2 ]; then
+            echo "::error::Expected 2 .app.tar.gz updater archives on $TAG, found $archives."
+            exit 1
+          fi
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$ASSET_DIR" \
+            --pattern '*.app.tar.gz' \
             --pattern '*.dmg' --pattern '*.exe' --pattern '*.msi' \
             --pattern '*.AppImage' --pattern '*.deb' --pattern '*.rpm'
           bash scripts/release-sha256sums.sh "$ASSET_DIR" "$SUMS_PATH"
@@ -703,6 +732,39 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ runner.temp }}/SHA256SUMS
+
+      - name: Set up Bun
+        if: steps.sums.outputs.skip != 'true'
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Install the Tauri signer
+        if: steps.sums.outputs.skip != 'true'
+        working-directory: apps/desktop
+        # No dependency script runs in the job that goes on to hold the key.
+        run: bun install --frozen-lockfile --ignore-scripts
+
+      - name: Sign the updates
+        if: steps.sums.outputs.skip != 'true'
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+          ASSET_DIR: ${{ runner.temp }}/release-assets
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          bun scripts/updater-manifest.ts publish "${TAG#v}" "$ASSET_DIR" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" \
+            ".changes/${TAG}.md" "$RUNNER_TEMP/latest.json"
+
+      - name: Upload latest.json
+        if: steps.sums.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          gh release upload "$TAG" "$RUNNER_TEMP/latest.json" --clobber --repo "$GITHUB_REPOSITORY"
 
       - name: Publish GitHub release
         if: steps.sums.outputs.skip != 'true'

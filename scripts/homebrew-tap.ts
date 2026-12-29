@@ -153,6 +153,7 @@ export function renderCask(release: HomebrewRelease): string {
     strategy :github_latest
   end
 
+  auto_updates true
   depends_on :macos
 
   app "HarnessTap.app"

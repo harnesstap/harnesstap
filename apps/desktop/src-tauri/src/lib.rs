@@ -1,8 +1,11 @@
+mod updater;
+
 use std::collections::VecDeque;
 use std::fs;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::PathBuf;
 use std::process::{Command as StdCommand, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -97,6 +100,9 @@ struct SidecarState {
     process: Mutex<Option<std::process::Child>>,
     port: Mutex<Option<u16>>,
     starting: Mutex<bool>,
+    /// Set while an update replaces the app, so nothing relaunches the
+    /// sidecar from a half-written bundle.
+    suspended: AtomicBool,
     log: SidecarLog,
 }
 
@@ -429,6 +435,10 @@ fn wait_for_port_file(timeout_ms: u64) -> Option<u16> {
 
 #[tauri::command]
 async fn start_sidecar(app: AppHandle, state: State<'_, AppState>) -> Result<u16, String> {
+    if state.sidecar.suspended.load(Ordering::SeqCst) {
+        return Err("HarnessTap is being updated".to_string());
+    }
+
     {
         let mut process_guard = state
             .sidecar
@@ -490,12 +500,18 @@ async fn start_sidecar(app: AppHandle, state: State<'_, AppState>) -> Result<u16
 
     let spawn_result = (|| {
         match spawn_sidecar_via_process(&state.sidecar.log) {
-            Ok(child) => {
+            Ok(mut child) => {
                 let mut process_guard = state
                     .sidecar
                     .process
                     .lock()
                     .map_err(|_| "lock poisoned".to_string())?;
+                // Checked under the lock: an update may have begun since entry.
+                if state.sidecar.suspended.load(Ordering::SeqCst) {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err("HarnessTap is being updated".to_string());
+                }
                 *process_guard = Some(child);
                 Ok(())
             }
@@ -508,6 +524,10 @@ async fn start_sidecar(app: AppHandle, state: State<'_, AppState>) -> Result<u16
                             .child
                             .lock()
                             .map_err(|_| "lock poisoned".to_string())?;
+                        if state.sidecar.suspended.load(Ordering::SeqCst) {
+                            let _ = child.kill();
+                            return Err("HarnessTap is being updated".to_string());
+                        }
                         *child_guard = Some(child);
                         Ok(())
                     }
@@ -568,6 +588,7 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.show();
@@ -587,9 +608,11 @@ pub fn run() {
                 process: Mutex::new(None),
                 port: Mutex::new(Some(7474)),
                 starting: Mutex::new(false),
+                suspended: AtomicBool::new(false),
                 log: SidecarLog::default(),
             },
         })
+        .manage(updater::PendingUpdate::default())
         .setup(|app| {
             // Dev ergonomics: when prepare-sidecar rewrites the binary + stamp,
             // restart the managed agent without relaunching Tauri.
@@ -616,7 +639,9 @@ pub fn run() {
             read_agent_token,
             get_sidecar_port,
             get_sidecar_diagnostics,
-            e2e_project_path
+            e2e_project_path,
+            updater::in_app_update_check,
+            updater::install_app_update
         ])
         .build(tauri::generate_context!())
         .expect("error while building HarnessTap desktop")

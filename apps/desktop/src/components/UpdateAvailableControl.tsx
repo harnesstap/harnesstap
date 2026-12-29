@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpCircle, X } from "lucide-react";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import { AgentApiError } from "../lib/api/http";
 import {
-  applyDesktopUpdate,
+  checkInAppUpdate,
   fetchDesktopUpdateStatus,
+  installAppUpdate,
+  updateProgressLabel,
   type DesktopUpdateStatus,
+  type UpdateProgress,
 } from "../lib/api/self-update";
 import {
   shouldCloseDialogOnBackdrop,
@@ -56,69 +60,37 @@ export function useDesktopUpdateStatus(): DesktopUpdateStatus | null {
 }
 
 export interface UpdateAvailableControlProps {
-  baseUrl: string | null;
-  token: string | null;
   connected: boolean;
   disabled?: boolean;
   variant?: "icon" | "menuitem";
+  onOpen: () => void;
 }
 
 function errorMessage(error: unknown): string {
   if (error instanceof AgentApiError || error instanceof Error) {
     return error.message;
   }
+  // Native commands reject with a plain string.
+  if (typeof error === "string") {
+    return error;
+  }
   return "Could not update HarnessTap Desktop";
 }
 
+/** Opens the update dialog; renders nothing while the app is up to date. */
 export function UpdateAvailableControl({
-  baseUrl,
-  token,
   connected,
   disabled = false,
   variant = "icon",
+  onOpen,
 }: UpdateAvailableControlProps) {
-  const titleId = useId();
   const status = useDesktopUpdateStatus();
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const dialogRef = useDialogDismiss(open, () => setOpen(false), busy);
-
-  const refreshStatus = useCallback(async () => {
-    if (!baseUrl || !connected) {
-      return;
-    }
-    await refreshDesktopUpdateStatus(baseUrl, token);
-  }, [baseUrl, connected, token]);
-
-  useEffect(() => {
-    void refreshStatus();
-  }, [refreshStatus]);
-
-  async function onApply() {
-    if (!baseUrl) {
-      return;
-    }
-    setBusy(true);
-    setError(null);
-    try {
-      await applyDesktopUpdate(baseUrl, token);
-    } catch (caught) {
-      setError(errorMessage(caught));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   if (!status?.updateAvailable) {
     return null;
   }
 
   const latest = status.latestVersion ?? "newer";
-  const openDialog = () => {
-    setError(null);
-    setOpen(true);
-  };
 
   let trigger: ReactNode;
   switch (variant) {
@@ -129,7 +101,7 @@ export function UpdateAvailableControl({
           role="menuitem"
           className="header-more-item"
           data-testid="open-app-update-more"
-          onClick={openDialog}
+          onClick={onOpen}
           disabled={disabled || !connected}
         >
           <ArrowUpCircle size={HEADER_ICON_SIZE} strokeWidth={2} aria-hidden="true" />
@@ -146,7 +118,7 @@ export function UpdateAvailableControl({
             className="icon-action update-available-action"
             type="button"
             data-testid="open-app-update"
-            onClick={openDialog}
+            onClick={onOpen}
             disabled={disabled || !connected}
             aria-label={`Update available: ${status.currentVersion} to ${latest}`}
           >
@@ -162,79 +134,160 @@ export function UpdateAvailableControl({
     }
   }
 
-  return (
-    <>
-      {trigger}
-      <Presence
-        open={open}
-        enter="m-scrim-in"
-        exit="m-scrim-out"
-        className="dialog-backdrop"
-        role="presentation"
-        onClick={(event) => {
-          if (shouldCloseDialogOnBackdrop(event.target, event.currentTarget, busy)) {
-            setOpen(false);
-          }
-        }}
-      >
-        {(state) => (
-          <div
-            ref={dialogRef}
-            className={motionClass("dialog update-available-dialog", "m-rise", state)}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            data-testid="app-update-dialog"
-          >
-            <h2 id={titleId}>Update available</h2>
+  return trigger;
+}
+
+/**
+ * Mounted outside the More menu: the menu closes when the dialog takes focus,
+ * and its transform would trap a fixed backdrop inside it.
+ */
+export function AppUpdateDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const titleId = useId();
+  const status = useDesktopUpdateStatus();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<UpdateProgress | null>(null);
+  // undefined while checking; null when this install cannot update itself.
+  const [installable, setInstallable] = useState<string | null | undefined>(undefined);
+  const dialogRef = useDialogDismiss(open, onClose, busy);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    let cancelled = false;
+    setError(null);
+    setInstallable(undefined);
+    void checkInAppUpdate().then((version) => {
+      if (!cancelled) {
+        setInstallable(version);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  async function onInstall() {
+    setBusy(true);
+    setError(null);
+    setProgress(null);
+    try {
+      await installAppUpdate(setProgress);
+    } catch (caught) {
+      setError(errorMessage(caught));
+      setBusy(false);
+    }
+  }
+
+  if (!status?.updateAvailable) {
+    return null;
+  }
+
+  const latest = status.latestVersion ?? "newer";
+  const checking = installable === undefined;
+  let installLabel = "Update and restart";
+  if (checking) {
+    installLabel = "Checking...";
+  } else if (busy) {
+    installLabel = updateProgressLabel(progress);
+  }
+
+  return createPortal(
+    <Presence
+      open={open}
+      enter="m-scrim-in"
+      exit="m-scrim-out"
+      className="dialog-backdrop"
+      role="presentation"
+      onClick={(event) => {
+        if (shouldCloseDialogOnBackdrop(event.target, event.currentTarget, busy)) {
+          onClose();
+        }
+      }}
+    >
+      {(state) => (
+        <div
+          ref={dialogRef}
+          className={motionClass("dialog update-available-dialog", "m-rise", state)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={titleId}
+          data-testid="app-update-dialog"
+        >
+          <h2 id={titleId}>Update available</h2>
+          <p className="muted">
+            HarnessTap Desktop {status.currentVersion} → {installable ?? latest}
+          </p>
+          {status.notes.trim().length > 0 ? (
+            <pre className="update-available-notes">{status.notes.trim()}</pre>
+          ) : (
+            <p className="muted">Release notes were not included with this version.</p>
+          )}
+          {installable === null ? (
             <p className="muted">
-              HarnessTap Desktop {status.currentVersion} → {latest}
+              This version can&apos;t be installed from the app. Get it from the release page.
             </p>
-            {status.notes.trim().length > 0 ? (
-              <pre className="update-available-notes">{status.notes.trim()}</pre>
-            ) : (
-              <p className="muted">Release notes were not included with this version.</p>
-            )}
-            {error ? (
-              <div className="banner error" role="alert">
-                {error}
-              </div>
-            ) : null}
-            <div className="dialog-actions">
-              <button
-                className="btn"
-                type="button"
-                onClick={() => setOpen(false)}
-                disabled={busy}
-              >
-                <X size={16} aria-hidden />
-                Close
-              </button>
-              <a
-                className="link-btn"
-                href={status.htmlUrl}
-                onClick={(event) => {
-                  event.preventDefault();
-                  void openUrl(status.htmlUrl);
-                }}
-              >
-                GitHub release
-              </a>
-              <button
-                className={["btn", "primary", busy ? "is-busy" : ""].filter(Boolean).join(" ")}
-                type="button"
-                onClick={() => void onApply()}
-                disabled={busy || !status.asset}
-                aria-busy={busy}
-              >
-                {busy ? <ButtonSpinner size={16} /> : <ArrowUpCircle size={16} aria-hidden />}
-                {busy ? "Downloading..." : "Update"}
-              </button>
+          ) : null}
+          {error ? (
+            <div className="banner error" role="alert">
+              {error}
             </div>
+          ) : null}
+          <div className="dialog-actions">
+            <button
+              className="btn"
+              type="button"
+              onClick={onClose}
+              disabled={busy}
+            >
+              <X size={16} aria-hidden />
+              Close
+            </button>
+            {installable === null ? (
+              <button
+                className="btn primary"
+                type="button"
+                onClick={() => void openUrl(status.htmlUrl)}
+              >
+                <ArrowUpCircle size={16} aria-hidden />
+                Open release
+              </button>
+            ) : (
+              <>
+                <a
+                  className="link-btn"
+                  href={status.htmlUrl}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void openUrl(status.htmlUrl);
+                  }}
+                >
+                  GitHub release
+                </a>
+                <button
+                  className={["btn", "primary", busy || checking ? "is-busy" : ""]
+                    .filter(Boolean)
+                    .join(" ")}
+                  type="button"
+                  onClick={() => void onInstall()}
+                  disabled={busy || checking}
+                  aria-busy={busy || checking}
+                >
+                  {busy || checking ? (
+                    <ButtonSpinner size={16} />
+                  ) : (
+                    <ArrowUpCircle size={16} aria-hidden />
+                  )}
+                  {installLabel}
+                </button>
+              </>
+            )}
           </div>
-        )}
-      </Presence>
-    </>
+        </div>
+      )}
+    </Presence>,
+    document.body,
   );
 }
 

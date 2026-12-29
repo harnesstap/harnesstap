@@ -41,5 +41,13 @@
       "minimumSystemVersion": "11.0"
     }
   },
-  "plugins": {}
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEU2N0U1NjI1QTc1MzEyQjQKUldTMEVsT25KVlorNWlmNFJ1YmhlMlRqN3ozcFF2ZHd5cDhWR0lINk1BQ1QwZVZ6WCtvTUNjTUUK",
+      "requireSignedVersion": true,
+      "endpoints": [
+        "https://github.com/harnesstap/harnesstap/releases/latest/download/latest.json"
+      ]
+    }
+  }
 }

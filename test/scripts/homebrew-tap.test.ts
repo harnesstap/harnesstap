@@ -73,6 +73,8 @@ describe("homebrew tap render", () => {
     expect(cask).toContain(`sha256 arm:   "${ARM}",\n         intel: "${INTEL}"`);
     expect(cask).toContain("/releases/download/v#{version}/HarnessTap_#{version}_#{arch}.dmg");
     expect(cask).toContain('app "HarnessTap.app"');
+    // The app updates itself, so plain "brew upgrade" leaves it alone.
+    expect(cask).toContain("auto_updates true");
     expect(cask).toContain("depends_on :macos");
     expect(cask).not.toContain("xattr");
     expect(cask).not.toContain("quarantine");

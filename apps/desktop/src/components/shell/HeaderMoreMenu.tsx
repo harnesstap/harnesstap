@@ -107,6 +107,18 @@ export function HeaderMoreMenu({
         aria-label="More"
         className="header-more-menu w-auto p-1"
         onKeyDown={onMenuKeyDown}
+        onClick={(event) => {
+          // Children are menu items too: choosing one closes the menu.
+          if ((event.target as HTMLElement).closest('[role="menuitem"]')) {
+            setOpen(false);
+          }
+        }}
+        onCloseAutoFocus={(event) => {
+          // A dialog opened from the menu keeps the focus it just took.
+          if (document.activeElement?.closest('[role="dialog"][aria-modal="true"]')) {
+            event.preventDefault();
+          }
+        }}
       >
         {items.map((item) => (
           <button
@@ -116,10 +128,7 @@ export function HeaderMoreMenu({
             className="header-more-item"
             data-testid={item.testId}
             disabled={item.disabled}
-            onClick={() => {
-              item.onSelect();
-              setOpen(false);
-            }}
+            onClick={item.onSelect}
           >
             {item.icon}
             {item.label}
