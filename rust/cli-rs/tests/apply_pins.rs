@@ -304,6 +304,80 @@ fn a_profile_installs_its_marketplace_plugin_once_that_is_agreed_to() {
     assert!(!text.contains("Installed plugin"), "{text}");
 }
 
+/// A marketplace plugin whose source is a subdirectory, with no version in the
+/// marketplace entry or in plugin.json, and only an MCP server: the shape of
+/// `context7@claude-plugins-official`. `*` and `latest` store the pin as
+/// `market#*` / `market#latest`; the install has to stamp that same row.
+#[test]
+fn a_star_or_latest_pin_installs_an_unversioned_subdirectory_plugin() {
+    for (name, constraint) in [("star", "*"), ("latest", "latest")] {
+        let mut home = Home::new(name);
+        let list = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+            {"name": "docs", "source": "./external_plugins/docs"},
+            {"name": "remote", "source": {"source": "url", "url": "https://example.invalid/remote.git"}}
+        ]});
+        let plugin = json!({"name": "docs", "description": "Looks up library docs"}).to_string();
+        let mcp =
+            json!({"mcpServers": {"docs": {"type": "http", "url": "https://example.invalid/mcp"}}})
+                .to_string();
+        home.repository(
+            "market-repo",
+            &[
+                (".claude-plugin/marketplace.json", &list.to_string()),
+                ("external_plugins/docs/.claude-plugin/plugin.json", &plugin),
+                ("external_plugins/docs/.mcp.json", &mcp),
+            ],
+        );
+        home.ok(&["profile", "create", "work"]);
+        home.ok(&[
+            "plugin",
+            "edit",
+            "work",
+            "--add",
+            "plugin:docs@market",
+            "--version",
+            constraint,
+        ]);
+        let path = home.dir.join("market-repo").display().to_string();
+        let claude = json!({"marketplaces": {
+            "market": {"source": {"source": "directory", "path": path}},
+        }});
+        let db = rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap();
+        db.execute(
+            "UPDATE plugins SET claude_config = ?1 WHERE name = 'work'",
+            [claude.to_string()],
+        )
+        .unwrap();
+        drop(db);
+
+        let text = home.ok(&["apply", "work", "--yes"]);
+        assert!(
+            text.contains("Installed plugin docs@market"),
+            "{constraint}: {text}"
+        );
+        assert!(
+            !text.contains("folder holds no plugin"),
+            "{constraint}: {text}"
+        );
+        let shown = home.ok(&["plugin", "show", "docs"]);
+        assert!(shown.contains("mcp_server"), "{constraint}: {shown}");
+
+        let db = rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap();
+        let metadata: String = db
+            .query_row(
+                "SELECT metadata FROM resources WHERE type = 'plugin' AND name = 'docs' AND namespace = ?1",
+                [format!("market#{constraint}")],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert!(
+            metadata.contains("\"resolved_version\""),
+            "{constraint}: {metadata}"
+        );
+        assert!(metadata.contains("\"synced\""), "{constraint}: {metadata}");
+    }
+}
+
 #[test]
 fn a_dry_run_says_what_it_would_install_and_installs_nothing() {
     let mut home = Home::with_pin("dry");
