@@ -76,9 +76,12 @@ fn recorded(json: &str) -> String {
         )
         .unwrap()
     });
-    // `init` leaves the default profile's description blank on purpose.
-    NODE.replace_all(json, "")
-        .replace("Bootstrap profile from init", "")
+    without_init_description(&NODE.replace_all(json, ""))
+}
+
+/// `init` leaves the default profile's description blank on purpose.
+fn without_init_description(json: &str) -> String {
+    json.replace("Bootstrap profile from init", "")
 }
 
 /// Compares what a replay found (runs that differ from the original, runs handed back, counts)
@@ -7255,9 +7258,9 @@ fn tty_runs_match_the_original() {
         if only.as_deref().is_some_and(|only| only != name) {
             continue;
         }
-        let source: Value = serde_json::from_str(plain).unwrap();
+        let source: Value = serde_json::from_str(&without_init_description(plain)).unwrap();
         let plain = source.get("runs").unwrap_or(&source).as_array().unwrap();
-        let runs: Vec<TtyRun> = serde_json::from_str(tty).unwrap();
+        let runs: Vec<TtyRun> = serde_json::from_str(&without_init_description(tty)).unwrap();
         let next = std::sync::atomic::AtomicUsize::new(0);
         let answered = std::sync::atomic::AtomicUsize::new(0);
         let one = |i: usize| {

@@ -1,1 +1,1 @@
-{"source":"compose","name":"fresh","totalImports":4,"conflicts":[],"warnings":[]}
+{"source":"compose","name":"fresh","totalImports":4,"items":[{"type":"plugin","name":"dep","harness":null},{"type":"plugin","name":"other","harness":null},{"type":"skill","name":"s1","harness":null},{"type":"plugin","name":"dep","harness":null}],"conflicts":[],"warnings":[]}
