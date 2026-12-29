@@ -1,6 +1,6 @@
 # Supported harnesses
 
-HarnessTap registers **44 agent harnesses** today. Each harness declares which **resource types** it can scan, compose in plugins, and materialize on disk, plus default **project** and **global** paths. The registry in `apps/desktop/src/shared/platforms/registry.ts` is the source of truth; `ht harness list` prints the same set at runtime.
+HarnessTap registers **45 agent harnesses** today. Each harness declares which **resource types** it can scan, compose in plugins, and materialize on disk, plus default **project** and **global** paths. The registry in `apps/desktop/src/shared/platforms/registry.ts` is the source of truth; `ht harness list` prints the same set at runtime.
 
 For portability caveats (hooks with `${*_PLUGIN_ROOT}`, Claude Code mods, OpenCode server plugins, instruction-only skill emission, and mirror warnings), see [Portability limits](portability-limits.md).
 
@@ -55,6 +55,7 @@ All harnesses whose serializer **emits MCP config** still receive **MCP `${VAR}`
 | **deepseek-harness** | Yes (`~/.dsh/cordis.patch.yml` home patch) | No | Yes |
 | **muse-code** | Yes (`~/.config/muse/settings.json` `mcp_servers`, user-settings only) | No | Yes |
 | **minimax-code** | Yes (project `.mcp.json`; user `~/.minimax/mcp.json`) | No | Yes |
+| **hermes-agent** | Yes (`~/.hermes/config.yaml` `mcp_servers`, global only) | No | Yes |
 
 ## Plugin manifest layouts
 
@@ -100,7 +101,7 @@ Cursor home scan inventories every newest cache version directory under `~/.curs
 
 | Tier | Harnesses | Notes |
 | ---- | --------- | ----- |
-| **Native** | `claude-code`, `codex`, `cursor`, `goose`, `opencode`, `github-copilot`, `copilot-cli`, `gemini-cli`, `grok-build`, `deepseek-harness`, `muse-code`, `minimax-code` | Dedicated scan/serialize logic |
+| **Native** | `claude-code`, `codex`, `cursor`, `goose`, `opencode`, `github-copilot`, `copilot-cli`, `gemini-cli`, `grok-build`, `deepseek-harness`, `muse-code`, `minimax-code`, `hermes-agent` | Dedicated scan/serialize logic |
 | **Generic** | All other registered harnesses | Path-driven serializer driven by registry `projectPaths` / `globalPaths` |
 
 Filter native harnesses at the CLI:
@@ -172,6 +173,7 @@ Legend for the **Resources** column: `instr` instructions · `skill` skills · `
 | `deepseek-harness` | DeepSeek Harness | Native | instr, skill, mcp, perm, hook, agent, model | Native skills | Yes |
 | `muse-code` | Muse Code | Native | instr, skill, mcp, hook | Native skills |: |
 | `minimax-code` | MiniMax Code | Native | instr, skill, mcp | Native skills |: |
+| `hermes-agent` | Hermes Agent | Native | instr, skill, mcp | Native skills |: |
 | `amp` | Amp | Generic | instr, skill | Native skills |: |
 | `kilo` | Kilo Code | Generic | instr, skill | Native skills |: |
 | `augment` | Augment | Generic | instr, skill | Native skills |: |
@@ -214,6 +216,7 @@ These are the primary **project** paths HarnessTap scans and writes. Global path
 | **deepseek-harness** | `AGENTS.md` (+ `CLAUDE.md`) | `.dsh/skills/` |: | `~/.dsh/cordis.patch.yml` (global) | `~/.dsh/.agent-presets/` |: | `~/.dsh/settings.yaml` |
 | **muse-code** | `AGENTS.md` (also reads `CLAUDE.md`, `.agents/AGENTS.md`, `.claude/CLAUDE.md`) | `.agents/skills/` |: | `~/.config/muse/settings.json` (`mcp_servers`, global only) |: |: | `~/.config/muse/settings.json` |
 | **minimax-code** | `AGENTS.md` (also reads `CLAUDE.md`, `.agents/AGENTS.md`) | `.minimax/skills/` (also reads `.agents/skills/`, `.claude/skills/`) |: | project `.mcp.json`; user `~/.minimax/mcp.json` |: |: | `~/.minimax/config.yaml` (not rewritten) |
+| **hermes-agent** | `AGENTS.md` (also reads `.hermes.md`, `HERMES.md`, `AGENTS.override.md`, `CLAUDE.md`) | `.hermes/skills/` (also reads `.agents/skills/`) |: | `~/.hermes/config.yaml` (`mcp_servers`, global only) |: |: | `~/.hermes/config.yaml` |
 | **cody** | `AGENTS.md` |: |: | (global `~/.config/sourcegraph/cody.json`) |: |: | `cody.json` |
 
 Claude Code **user** MCP lives in `~/.claude.json` (`mcpServers` at the top level). Global apply merge-overlays that key and leaves OAuth session and `projects` (local-scope MCP, trust) untouched. **Project** MCP remains `.mcp.json`. **Local** MCP (`projects[<absPath>].mcpServers`) is scanned for inventory with source `~/.claude.json#local:<absPath>` and is never applied. See [Portability limits: Claude Code MCP scopes](portability-limits.md#claude-code-mcp-scopes).
@@ -335,6 +338,20 @@ Detection uses distinctive `.minimax/skills/`, `.minimax-plugin/`, and/or `~/.mi
 | **Plugins** (`mcode plugin` / `/plugins`; local dir `~/.minimax/plugins/`) | Detection via `.minimax-plugin/` and the home plugins path; no install provider yet |
 | **config.yaml** (model, providers, credentials) | Left alone |
 | **Install dir** (`~/.minimax-code`) | Ignored |
+
+### Hermes Agent notes
+
+Hermes Agent (Nous Research) keeps user data in `$HERMES_HOME` when set, otherwise `~/.hermes` on macOS and Linux and `%LOCALAPPDATA%\hermes` on native Windows. MCP servers live in `config.yaml` under `mcp_servers`. There is no documented project MCP file. HarnessTap merges `mcp_servers` key by key and leaves every other `config.yaml` key alone.
+
+Detection uses distinctive `.hermes/`, `.hermes.md`, `HERMES.md`, `~/.hermes/`, and the Windows data directory. Shared `AGENTS.md` / `.agents/skills/` alone do not count as Hermes.
+
+| Hermes surface | HarnessTap support |
+| -------------- | ------------------- |
+| **Project context** (`.hermes.md`, `HERMES.md`, `AGENTS.override.md`, `AGENTS.md`, `CLAUDE.md`) | `instruction` resources; apply emits `AGENTS.md` |
+| **Skills** (`~/.hermes/skills/`, project `.hermes/skills/` and `.agents/skills/`; nested category folders with `SKILL.md`) | Native `skill` resources; apply writes `.hermes/skills/` / `~/.hermes/skills/` |
+| **MCP** (`mcp_servers` in `config.yaml`; `command`/`args`/`env` or `url`/`headers`) | `mcp_server` resources on **global** apply only |
+| **SOUL.md**, memory, hooks, plugins, cron | Left alone |
+| **`.cursorrules` / `.cursor/rules`** | Compatibility reads in Hermes; not modeled as Hermes rules |
 
 ### MCP, rules, and hooks for Gemini CLI, Kiro, Zed, Droid, and GitHub Copilot
 

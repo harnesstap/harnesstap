@@ -23,7 +23,7 @@ use serializers_rs::harness_union_sync::{SyncRequest, sync_configured};
 use ui_rs::{Token, icons, render_panel};
 
 /// `DEDICATED_SERIALIZER_PLATFORM_IDS` (`src/services/platform-serializers.ts`).
-pub(super) const NATIVE_HARNESS_IDS: [&str; 12] = [
+pub(super) const NATIVE_HARNESS_IDS: [&str; 13] = [
     "claude-code",
     "cursor",
     "codex",
@@ -36,6 +36,7 @@ pub(super) const NATIVE_HARNESS_IDS: [&str; 12] = [
     "deepseek-harness",
     "muse-code",
     "minimax-code",
+    "hermes-agent",
 ];
 
 /// `ui.success("<what> → <accented harnesses>")`.

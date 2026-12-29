@@ -25,7 +25,7 @@ use crate::boot::{model, open_library};
 use crate::{Ctx, Request, Response, Target};
 
 /// `DEDICATED_SERIALIZER_PLATFORM_IDS` (`src/services/platform-serializers.ts`).
-const DEDICATED_SERIALIZER_PLATFORM_IDS: [&str; 12] = [
+const DEDICATED_SERIALIZER_PLATFORM_IDS: [&str; 13] = [
     "claude-code",
     "cursor",
     "codex",
@@ -38,6 +38,7 @@ const DEDICATED_SERIALIZER_PLATFORM_IDS: [&str; 12] = [
     "deepseek-harness",
     "muse-code",
     "minimax-code",
+    "hermes-agent",
 ];
 
 /// `PLATFORM_FEATURES` (`src/types.ts`).

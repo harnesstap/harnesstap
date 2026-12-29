@@ -325,6 +325,15 @@ const KEY_ORDER: &[KeyOrder] = &[
             &["skills"],
         ],
     ),
+    (
+        "hermes-agent",
+        [
+            &["settings", "mcp", "skills", "plugins"],
+            &["settings"],
+            &["instructions", "skills"],
+            &["instructions", "skills"],
+        ],
+    ),
     ("amp", [&["skills"], &[], &["instructions", "skills"], &[]]),
     (
         "kilo",

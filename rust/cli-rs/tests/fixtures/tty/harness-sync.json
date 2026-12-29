@@ -270,7 +270,7 @@
  {
   "run": 42,
   "tty": 0,
-  "output": "\u001b[38;5;43m✓ Synced claude-code, cursor, codex, goose, opencode, github-copilot, copilot-cli, gemini-cli, grok-build, deepseek-harness, muse-code, minimax-code → 41 files\u001b[39m\n\u001b[38;5;103m2 conflicts resolved with last-write (newest on-disk copy)\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface .claude/agents/helper.md is not rematerialized to : .claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\u001b[39m\n\u001b[38;5;222m⚠ cursor surface .cursor/rules/style.mdc is not rematerialized to : .cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface .claude/CLAUDE.md is not rematerialized to : .claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\u001b[39m\n",
+  "output": "\u001b[38;5;43m✓ Synced claude-code, cursor, codex, goose, opencode, github-copilot, copilot-cli, gemini-cli, grok-build, deepseek-harness, muse-code, minimax-code, hermes-agent → 46 files\u001b[39m\n\u001b[38;5;103m2 conflicts resolved with last-write (newest on-disk copy)\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface .claude/agents/helper.md is not rematerialized to : .claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\u001b[39m\n\u001b[38;5;222m⚠ cursor surface .cursor/rules/style.mdc is not rematerialized to : .cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\u001b[39m\n\u001b[38;5;222m⚠ claude-code surface .claude/CLAUDE.md is not rematerialized to : .claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\u001b[39m\n",
   "code": 0,
   "after": {
    "files": {
@@ -401,7 +401,18 @@
     ".minimax/": true,
     ".minimax/mcp.json": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"docs-mcp\"\n      ],\n      \"env\": {\n        \"MODE\": \"fast\"\n      }\n    },\n    \"web\": {\n      \"type\": \"streamable-http\",\n      \"enabled\": true,\n      \"url\": \"https://mcp.example.com/sse\"\n    },\n    \"search\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"search-mcp\",\n      \"args\": [\n        \"--fast\"\n      ]\n    }\n  }\n}\n",
     "notes.txt": "mine\n",
-    "proj/": true
+    "proj/": true,
+    ".hermes/": true,
+    ".hermes/config.yaml": "mcp_servers:\n  docs:\n    command: npx\n    args:\n      - -y\n      - docs-mcp\n    env:\n      MODE: fast\n  web:\n    url: https://mcp.example.com/sse\n  search:\n    command: search-mcp\n    args:\n      - --fast\n\n",
+    ".hermes/skills/": true,
+    ".hermes/skills/lint/": true,
+    ".hermes/skills/lint/SKILL.md": "---\nname: lint\ndescription: The lint skill\n---\n\nLint the code.\n",
+    ".hermes/skills/review/": true,
+    ".hermes/skills/review/SKILL.md": "---\nname: review\ndescription: The review skill\n---\n\nReview with care.\n",
+    ".hermes/skills/review/scripts/": true,
+    ".hermes/skills/review/scripts/run.sh": "#!/bin/sh\necho review\n",
+    ".hermes/skills/shared/": true,
+    ".hermes/skills/shared/SKILL.md": "---\nname: shared\ndescription: The shared skill\n---\n\nShared by every harness.\n"
    },
    "tables": {
     "apply_removal_backups": [
@@ -457,7 +468,7 @@
     "harness_preferences": [
      {
       "scope": "default",
-      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\"]",
+      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\",\"hermes-agent\"]",
       "updated_at": "<ts>"
      }
     ],
@@ -1667,6 +1678,102 @@
       "created_at": "<ts>",
       "updated_at": "<ts>",
       "managed_entries": "{\"mcp.docs.command\":[\"74b0ba1e93a29a13\"],\"mcp.search.command\":[\"6a3c8bb43e064e35\"]}"
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:docs",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:search",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:web",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/lint/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:lint",
+      "generated_hash": "sha256:896ab10341796880585ea60ef66efeb25b088c49d6dd78b094a926ccf7d59cf9",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/review/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:review",
+      "generated_hash": "sha256:cf8b82015bdaf7758a1e5c1008887392e2244a6a454e5c145fcd1b2c5e3a186b",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/shared/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:shared",
+      "generated_hash": "sha256:3408777292b9d8d407395d68945f19231bd6fe92c6b9ed33b4979668edf94e97",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
      }
     ],
     "resources": [
@@ -1986,7 +2093,7 @@
  {
   "run": 43,
   "tty": 0,
-  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"files_written\": 41,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\",\n    \".dsh/AGENTS.md\",\n    \".codex/AGENTS.md\",\n    \".claude/CLAUDE.md\"\n  ],\n  \"plugin_resource_mode\": \"symlink\",\n  \"surface_warnings\": [\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/agents/helper.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"cursor\",\n      \"path\": \".cursor/rules/style.mdc\",\n      \"category\": \"unowned-file\",\n      \"message\": \".cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/CLAUDE.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    }\n  ]\n}\n",
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"files_written\": 46,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"hermes-agent\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\",\n    \".hermes/skills/review/SKILL.md\",\n    \".hermes/skills/review/scripts/run.sh\",\n    \".hermes/skills/lint/SKILL.md\",\n    \".hermes/skills/shared/SKILL.md\",\n    \".hermes/config.yaml\",\n    \".dsh/AGENTS.md\",\n    \".codex/AGENTS.md\",\n    \".claude/CLAUDE.md\"\n  ],\n  \"plugin_resource_mode\": \"symlink\",\n  \"surface_warnings\": [\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/agents/helper.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"cursor\",\n      \"path\": \".cursor/rules/style.mdc\",\n      \"category\": \"unowned-file\",\n      \"message\": \".cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/CLAUDE.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    }\n  ]\n}\n",
   "code": 0,
   "after": {
    "files": {
@@ -2117,7 +2224,18 @@
     ".minimax/": true,
     ".minimax/mcp.json": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"docs-mcp\"\n      ],\n      \"env\": {\n        \"MODE\": \"fast\"\n      }\n    },\n    \"web\": {\n      \"type\": \"streamable-http\",\n      \"enabled\": true,\n      \"url\": \"https://mcp.example.com/sse\"\n    },\n    \"search\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"search-mcp\",\n      \"args\": [\n        \"--fast\"\n      ]\n    }\n  }\n}\n",
     "notes.txt": "mine\n",
-    "proj/": true
+    "proj/": true,
+    ".hermes/": true,
+    ".hermes/config.yaml": "mcp_servers:\n  docs:\n    command: npx\n    args:\n      - -y\n      - docs-mcp\n    env:\n      MODE: fast\n  web:\n    url: https://mcp.example.com/sse\n  search:\n    command: search-mcp\n    args:\n      - --fast\n\n",
+    ".hermes/skills/": true,
+    ".hermes/skills/lint/": true,
+    ".hermes/skills/lint/SKILL.md": "---\nname: lint\ndescription: The lint skill\n---\n\nLint the code.\n",
+    ".hermes/skills/review/": true,
+    ".hermes/skills/review/SKILL.md": "---\nname: review\ndescription: The review skill\n---\n\nReview with care.\n",
+    ".hermes/skills/review/scripts/": true,
+    ".hermes/skills/review/scripts/run.sh": "#!/bin/sh\necho review\n",
+    ".hermes/skills/shared/": true,
+    ".hermes/skills/shared/SKILL.md": "---\nname: shared\ndescription: The shared skill\n---\n\nShared by every harness.\n"
    },
    "tables": {
     "apply_removal_backups": [
@@ -2173,7 +2291,7 @@
     "harness_preferences": [
      {
       "scope": "default",
-      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\"]",
+      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\",\"hermes-agent\"]",
       "updated_at": "<ts>"
      }
     ],
@@ -3383,6 +3501,102 @@
       "created_at": "<ts>",
       "updated_at": "<ts>",
       "managed_entries": "{\"mcp.docs.command\":[\"74b0ba1e93a29a13\"],\"mcp.search.command\":[\"6a3c8bb43e064e35\"]}"
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:docs",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:search",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:web",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/lint/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:lint",
+      "generated_hash": "sha256:896ab10341796880585ea60ef66efeb25b088c49d6dd78b094a926ccf7d59cf9",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/review/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:review",
+      "generated_hash": "sha256:cf8b82015bdaf7758a1e5c1008887392e2244a6a454e5c145fcd1b2c5e3a186b",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/shared/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:shared",
+      "generated_hash": "sha256:3408777292b9d8d407395d68945f19231bd6fe92c6b9ed33b4979668edf94e97",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
      }
     ],
     "resources": [
@@ -3702,13 +3916,13 @@
  {
   "run": 44,
   "tty": 0,
-  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"files_written\": 41,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\",\n    \".dsh/AGENTS.md\",\n    \".codex/AGENTS.md\",\n    \".claude/CLAUDE.md\"\n  ],\n  \"plugin_resource_mode\": \"symlink\",\n  \"surface_warnings\": []\n}\n",
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"files_written\": 46,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"hermes-agent\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\",\n    \".hermes/skills/review/SKILL.md\",\n    \".hermes/skills/review/scripts/run.sh\",\n    \".hermes/skills/lint/SKILL.md\",\n    \".hermes/skills/shared/SKILL.md\",\n    \".hermes/config.yaml\",\n    \".dsh/AGENTS.md\",\n    \".codex/AGENTS.md\",\n    \".claude/CLAUDE.md\"\n  ],\n  \"plugin_resource_mode\": \"symlink\",\n  \"surface_warnings\": []\n}\n",
   "code": 0
  },
  {
   "run": 45,
   "tty": 0,
-  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"files_written\": 41,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/CLAUDE.md\",\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/AGENTS.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/AGENTS.md\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\"\n  ],\n  \"plugin_resource_mode\": \"copy\",\n  \"surface_warnings\": [\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/CLAUDE.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/agents/helper.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"cursor\",\n      \"path\": \".cursor/rules/style.mdc\",\n      \"category\": \"unowned-file\",\n      \"message\": \".cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    }\n  ]\n}\n",
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"files_written\": 46,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"hermes-agent\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/CLAUDE.md\",\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/AGENTS.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/AGENTS.md\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\",\n    \".hermes/skills/review/SKILL.md\",\n    \".hermes/skills/review/scripts/run.sh\",\n    \".hermes/skills/lint/SKILL.md\",\n    \".hermes/skills/shared/SKILL.md\",\n    \".hermes/config.yaml\"\n  ],\n  \"plugin_resource_mode\": \"copy\",\n  \"surface_warnings\": [\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/CLAUDE.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/agents/helper.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"cursor\",\n      \"path\": \".cursor/rules/style.mdc\",\n      \"category\": \"unowned-file\",\n      \"message\": \".cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    }\n  ]\n}\n",
   "code": 0,
   "after": {
    "files": {
@@ -3839,7 +4053,18 @@
     ".minimax/": true,
     ".minimax/mcp.json": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"docs-mcp\"\n      ],\n      \"env\": {\n        \"MODE\": \"fast\"\n      }\n    },\n    \"web\": {\n      \"type\": \"streamable-http\",\n      \"enabled\": true,\n      \"url\": \"https://mcp.example.com/sse\"\n    },\n    \"search\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"search-mcp\",\n      \"args\": [\n        \"--fast\"\n      ]\n    }\n  }\n}\n",
     "notes.txt": "mine\n",
-    "proj/": true
+    "proj/": true,
+    ".hermes/": true,
+    ".hermes/config.yaml": "mcp_servers:\n  docs:\n    command: npx\n    args:\n      - -y\n      - docs-mcp\n    env:\n      MODE: fast\n  web:\n    url: https://mcp.example.com/sse\n  search:\n    command: search-mcp\n    args:\n      - --fast\n\n",
+    ".hermes/skills/": true,
+    ".hermes/skills/lint/": true,
+    ".hermes/skills/lint/SKILL.md": "---\nname: lint\ndescription: The lint skill\n---\n\nLint the code.\n",
+    ".hermes/skills/review/": true,
+    ".hermes/skills/review/SKILL.md": "---\nname: review\ndescription: The review skill\n---\n\nReview with care.\n",
+    ".hermes/skills/review/scripts/": true,
+    ".hermes/skills/review/scripts/run.sh": "#!/bin/sh\necho review\n",
+    ".hermes/skills/shared/": true,
+    ".hermes/skills/shared/SKILL.md": "---\nname: shared\ndescription: The shared skill\n---\n\nShared by every harness.\n"
    },
    "tables": {
     "apply_removal_backups": [
@@ -3895,7 +4120,7 @@
     "harness_preferences": [
      {
       "scope": "default",
-      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\"]",
+      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\",\"hermes-agent\"]",
       "updated_at": "<ts>"
      }
     ],
@@ -5112,6 +5337,102 @@
       "created_at": "<ts>",
       "updated_at": "<ts>",
       "managed_entries": "{\"mcp.docs.command\":[\"74b0ba1e93a29a13\"],\"mcp.search.command\":[\"6a3c8bb43e064e35\"]}"
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:docs",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:search",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:web",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/lint/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:lint",
+      "generated_hash": "sha256:896ab10341796880585ea60ef66efeb25b088c49d6dd78b094a926ccf7d59cf9",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/review/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:review",
+      "generated_hash": "sha256:cf8b82015bdaf7758a1e5c1008887392e2244a6a454e5c145fcd1b2c5e3a186b",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/shared/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:shared",
+      "generated_hash": "sha256:3408777292b9d8d407395d68945f19231bd6fe92c6b9ed33b4979668edf94e97",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
      }
     ],
     "resources": [
@@ -22569,7 +22890,8 @@
     "proj/AGENTS.md": "# Project\n\nBe kind.\n",
     "proj/CLAUDE.md": "# Project\n\nBe kind.\n",
     "proj/src/": true,
-    "proj/src/index.ts": "export {};\n"
+    "proj/src/index.ts": "export {};\n",
+    ".harnesstap/backups/harnesstap-20261229T025014Z-<id>-before-project-origin.db": "<db>"
    },
    "tables": {
     "harness_preferences": [
@@ -22903,7 +23225,8 @@
     "proj/AGENTS.md": "# Project\n\nBe kind.\n",
     "proj/CLAUDE.md": "# Project\n\nBe kind.\n",
     "proj/src/": true,
-    "proj/src/index.ts": "export {};\n"
+    "proj/src/index.ts": "export {};\n",
+    ".harnesstap/backups/harnesstap-20261229T025014Z-<id>-before-project-origin.db": "<db>"
    },
    "tables": {
     "harness_preferences": [
@@ -23218,7 +23541,8 @@
     "proj/.git/refs/": true,
     "proj/AGENTS.md": "# Project\n\nBe kind.\n",
     "proj/src/": true,
-    "proj/src/index.ts": "export {};\n"
+    "proj/src/index.ts": "export {};\n",
+    ".harnesstap/backups/harnesstap-20261229T025014Z-<id>-before-project-origin.db": "<db>"
    },
    "tables": {
     "harness_preferences": [
@@ -23333,7 +23657,8 @@
     "proj/AGENTS.md": "# Project\n\nBe kind.\n",
     "proj/CLAUDE.md": "# Project\n\nBe kind.\n",
     "proj/src/": true,
-    "proj/src/index.ts": "export {};\n"
+    "proj/src/index.ts": "export {};\n",
+    ".harnesstap/backups/harnesstap-20261229T025014Z-<id>-before-project-origin.db": "<db>"
    },
    "tables": {
     "harness_preferences": [
@@ -28806,7 +29131,8 @@
     "proj/AGENTS.md": "# Project\n\nBe kind.\n",
     "proj/CLAUDE.md": "# Project\n\nBe kind.\n",
     "proj/src/": true,
-    "proj/src/index.ts": "export {};\n"
+    "proj/src/index.ts": "export {};\n",
+    ".harnesstap/backups/harnesstap-20261229T025015Z-<id>-before-project-origin.db": "<db>"
    },
    "tables": {
     "harness_preferences": [
@@ -29157,7 +29483,7 @@
  {
   "run": 42,
   "tty": 2,
-  "output": "✓ Synced claude-code, cursor, codex, goose, opencode, github-copilot, copilot-cli, gemini-cli, grok-build, deepseek-harness, muse-code, minimax-code → 41 files\n2 conflicts resolved with last-write (newest on-disk copy)\n⚠ claude-code surface .claude/agents/helper.md is not rematerialized to : .claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\n⚠ cursor surface .cursor/rules/style.mdc is not rematerialized to : .cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\n⚠ claude-code surface .claude/CLAUDE.md is not rematerialized to : .claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\n",
+  "output": "✓ Synced claude-code, cursor, codex, goose, opencode, github-copilot, copilot-cli, gemini-cli, grok-build, deepseek-harness, muse-code, minimax-code, hermes-agent → 46 files\n2 conflicts resolved with last-write (newest on-disk copy)\n⚠ claude-code surface .claude/agents/helper.md is not rematerialized to : .claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\n⚠ cursor surface .cursor/rules/style.mdc is not rematerialized to : .cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\n⚠ claude-code surface .claude/CLAUDE.md is not rematerialized to : .claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\n",
   "code": 0,
   "after": {
    "files": {
@@ -29288,7 +29614,18 @@
     ".minimax/": true,
     ".minimax/mcp.json": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"docs-mcp\"\n      ],\n      \"env\": {\n        \"MODE\": \"fast\"\n      }\n    },\n    \"web\": {\n      \"type\": \"streamable-http\",\n      \"enabled\": true,\n      \"url\": \"https://mcp.example.com/sse\"\n    },\n    \"search\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"search-mcp\",\n      \"args\": [\n        \"--fast\"\n      ]\n    }\n  }\n}\n",
     "notes.txt": "mine\n",
-    "proj/": true
+    "proj/": true,
+    ".hermes/": true,
+    ".hermes/config.yaml": "mcp_servers:\n  docs:\n    command: npx\n    args:\n      - -y\n      - docs-mcp\n    env:\n      MODE: fast\n  web:\n    url: https://mcp.example.com/sse\n  search:\n    command: search-mcp\n    args:\n      - --fast\n\n",
+    ".hermes/skills/": true,
+    ".hermes/skills/lint/": true,
+    ".hermes/skills/lint/SKILL.md": "---\nname: lint\ndescription: The lint skill\n---\n\nLint the code.\n",
+    ".hermes/skills/review/": true,
+    ".hermes/skills/review/SKILL.md": "---\nname: review\ndescription: The review skill\n---\n\nReview with care.\n",
+    ".hermes/skills/review/scripts/": true,
+    ".hermes/skills/review/scripts/run.sh": "#!/bin/sh\necho review\n",
+    ".hermes/skills/shared/": true,
+    ".hermes/skills/shared/SKILL.md": "---\nname: shared\ndescription: The shared skill\n---\n\nShared by every harness.\n"
    },
    "tables": {
     "apply_removal_backups": [
@@ -29344,7 +29681,7 @@
     "harness_preferences": [
      {
       "scope": "default",
-      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\"]",
+      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\",\"hermes-agent\"]",
       "updated_at": "<ts>"
      }
     ],
@@ -30554,6 +30891,102 @@
       "created_at": "<ts>",
       "updated_at": "<ts>",
       "managed_entries": "{\"mcp.docs.command\":[\"74b0ba1e93a29a13\"],\"mcp.search.command\":[\"6a3c8bb43e064e35\"]}"
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:docs",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:search",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:web",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/lint/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:lint",
+      "generated_hash": "sha256:896ab10341796880585ea60ef66efeb25b088c49d6dd78b094a926ccf7d59cf9",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/review/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:review",
+      "generated_hash": "sha256:cf8b82015bdaf7758a1e5c1008887392e2244a6a454e5c145fcd1b2c5e3a186b",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/shared/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:shared",
+      "generated_hash": "sha256:3408777292b9d8d407395d68945f19231bd6fe92c6b9ed33b4979668edf94e97",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
      }
     ],
     "resources": [
@@ -34800,7 +35233,7 @@
  {
   "run": 43,
   "tty": 3,
-  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\"\n  ],\n  \"files_written\": 41,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\",\n    \".dsh/AGENTS.md\",\n    \".codex/AGENTS.md\",\n    \".claude/CLAUDE.md\"\n  ],\n  \"plugin_resource_mode\": \"symlink\",\n  \"surface_warnings\": [\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/agents/helper.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"cursor\",\n      \"path\": \".cursor/rules/style.mdc\",\n      \"category\": \"unowned-file\",\n      \"message\": \".cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/CLAUDE.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    }\n  ]\n}\n",
+  "output": "{\n  \"registered_harnesses\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"conflict_policy\": \"last-write\",\n  \"platforms_synced\": [\n    \"claude-code\",\n    \"cursor\",\n    \"codex\",\n    \"goose\",\n    \"opencode\",\n    \"github-copilot\",\n    \"copilot-cli\",\n    \"gemini-cli\",\n    \"grok-build\",\n    \"deepseek-harness\",\n    \"muse-code\",\n    \"minimax-code\",\n    \"hermes-agent\"\n  ],\n  \"files_written\": 46,\n  \"harness_changes\": [\n    {\n      \"harness\": \"claude-code\",\n      \"added\": 5,\n      \"removed\": 0,\n      \"modified\": 2,\n      \"changes\": 7\n    },\n    {\n      \"harness\": \"cursor\",\n      \"added\": 11,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 11\n    },\n    {\n      \"harness\": \"codex\",\n      \"added\": 12,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 12\n    },\n    {\n      \"harness\": \"goose\",\n      \"added\": 14,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 14\n    },\n    {\n      \"harness\": \"opencode\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"github-copilot\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"copilot-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"gemini-cli\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"grok-build\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"deepseek-harness\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    },\n    {\n      \"harness\": \"muse-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"minimax-code\",\n      \"added\": 13,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 13\n    },\n    {\n      \"harness\": \"hermes-agent\",\n      \"added\": 15,\n      \"removed\": 0,\n      \"modified\": 0,\n      \"changes\": 15\n    }\n  ],\n  \"conflicts\": [\n    {\n      \"identity\": \"agent:helper:\",\n      \"winnerPlatformId\": \"cursor\",\n      \"loserPlatformId\": \"claude-code\"\n    },\n    {\n      \"identity\": \"model_config:default:\",\n      \"winnerPlatformId\": \"codex\",\n      \"loserPlatformId\": \"claude-code\"\n    }\n  ],\n  \"files\": [\n    \".claude/skills/lint/SKILL.md\",\n    \".claude/skills/shared/SKILL.md\",\n    \".claude.json\",\n    \".claude/settings.json\",\n    \".claude/agents/helper.md\",\n    \".claude/commands/ship.md\",\n    \".claude/skills/review/SKILL.md\",\n    \".claude/skills/review/scripts/run.sh\",\n    \".cursor/agents/helper.md\",\n    \".cursor/rules/style.mdc\",\n    \".cursor/hooks.json\",\n    \".cursor/mcp.json\",\n    \".cursor/skills/lint/SKILL.md\",\n    \".agents/skills/shared/SKILL.md\",\n    \".codex/agents/helper.toml\",\n    \".codex/config.toml\",\n    \".codex/prompts/ship.md\",\n    \".config/goose/config.yaml\",\n    \".config/opencode/agents/helper.md\",\n    \".config/opencode/commands/ship.md\",\n    \".config/opencode/opencode.json\",\n    \".copilot/mcp-config.json\",\n    \".gemini/settings.json\",\n    \".grok/agents/helper.md\",\n    \".agents/commands/ship.md\",\n    \".grok/config.toml\",\n    \".grok/hooks/harnesstap.json\",\n    \".dsh/skills/review/SKILL.md\",\n    \".dsh/skills/review/scripts/run.sh\",\n    \".dsh/skills/lint/SKILL.md\",\n    \".dsh/skills/shared/SKILL.md\",\n    \".dsh/cordis.patch.yml\",\n    \".dsh/hooks/harnesstap.json\",\n    \".dsh/settings.yaml\",\n    \".dsh/.agent-presets/helper/preset.yml\",\n    \".dsh/.agent-presets/helper/agent.cordis.yml\",\n    \".config/muse/settings.json\",\n    \".minimax/mcp.json\",\n    \".hermes/skills/review/SKILL.md\",\n    \".hermes/skills/review/scripts/run.sh\",\n    \".hermes/skills/lint/SKILL.md\",\n    \".hermes/skills/shared/SKILL.md\",\n    \".hermes/config.yaml\",\n    \".dsh/AGENTS.md\",\n    \".codex/AGENTS.md\",\n    \".claude/CLAUDE.md\"\n  ],\n  \"plugin_resource_mode\": \"symlink\",\n  \"surface_warnings\": [\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/agents/helper.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/agents/helper.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"cursor\",\n      \"path\": \".cursor/rules/style.mdc\",\n      \"category\": \"unowned-file\",\n      \"message\": \".cursor/rules/style.mdc is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    },\n    {\n      \"harness\": \"claude-code\",\n      \"path\": \".claude/CLAUDE.md\",\n      \"category\": \"unowned-file\",\n      \"message\": \".claude/CLAUDE.md is already there and HarnessTap did not write it. Left it as it is.\",\n      \"alias_harnesses\": []\n    }\n  ]\n}\n",
   "code": 0,
   "after": {
    "files": {
@@ -34931,7 +35364,18 @@
     ".minimax/": true,
     ".minimax/mcp.json": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"npx\",\n      \"args\": [\n        \"-y\",\n        \"docs-mcp\"\n      ],\n      \"env\": {\n        \"MODE\": \"fast\"\n      }\n    },\n    \"web\": {\n      \"type\": \"streamable-http\",\n      \"enabled\": true,\n      \"url\": \"https://mcp.example.com/sse\"\n    },\n    \"search\": {\n      \"type\": \"stdio\",\n      \"enabled\": true,\n      \"command\": \"search-mcp\",\n      \"args\": [\n        \"--fast\"\n      ]\n    }\n  }\n}\n",
     "notes.txt": "mine\n",
-    "proj/": true
+    "proj/": true,
+    ".hermes/": true,
+    ".hermes/config.yaml": "mcp_servers:\n  docs:\n    command: npx\n    args:\n      - -y\n      - docs-mcp\n    env:\n      MODE: fast\n  web:\n    url: https://mcp.example.com/sse\n  search:\n    command: search-mcp\n    args:\n      - --fast\n\n",
+    ".hermes/skills/": true,
+    ".hermes/skills/lint/": true,
+    ".hermes/skills/lint/SKILL.md": "---\nname: lint\ndescription: The lint skill\n---\n\nLint the code.\n",
+    ".hermes/skills/review/": true,
+    ".hermes/skills/review/SKILL.md": "---\nname: review\ndescription: The review skill\n---\n\nReview with care.\n",
+    ".hermes/skills/review/scripts/": true,
+    ".hermes/skills/review/scripts/run.sh": "#!/bin/sh\necho review\n",
+    ".hermes/skills/shared/": true,
+    ".hermes/skills/shared/SKILL.md": "---\nname: shared\ndescription: The shared skill\n---\n\nShared by every harness.\n"
    },
    "tables": {
     "apply_removal_backups": [
@@ -34987,7 +35431,7 @@
     "harness_preferences": [
      {
       "scope": "default",
-      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\"]",
+      "registered_harnesses": "[\"claude-code\",\"cursor\",\"codex\",\"goose\",\"opencode\",\"github-copilot\",\"copilot-cli\",\"gemini-cli\",\"grok-build\",\"deepseek-harness\",\"muse-code\",\"minimax-code\",\"hermes-agent\"]",
       "updated_at": "<ts>"
      }
     ],
@@ -36197,6 +36641,102 @@
       "created_at": "<ts>",
       "updated_at": "<ts>",
       "managed_entries": "{\"mcp.docs.command\":[\"74b0ba1e93a29a13\"],\"mcp.search.command\":[\"6a3c8bb43e064e35\"]}"
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:docs",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:search",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/config.yaml",
+      "action": "edit-file",
+      "ownership_key": "mcp_server:web",
+      "generated_hash": "sha256:ebadb2580be4c704a6e158615b7990d83ac7c5d6a140afb6bf0bada0112d3a02",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/lint/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:lint",
+      "generated_hash": "sha256:896ab10341796880585ea60ef66efeb25b088c49d6dd78b094a926ccf7d59cf9",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/review/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:review",
+      "generated_hash": "sha256:cf8b82015bdaf7758a1e5c1008887392e2244a6a454e5c145fcd1b2c5e3a186b",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
+     },
+     {
+      "id": "<id>",
+      "resource_id": "<id>",
+      "scope": "global",
+      "project_id": null,
+      "root_path": "$HOME",
+      "platform_id": "hermes-agent",
+      "path": ".hermes/skills/shared/SKILL.md",
+      "action": "delete-file",
+      "ownership_key": "skill:shared",
+      "generated_hash": "sha256:3408777292b9d8d407395d68945f19231bd6fe92c6b9ed33b4979668edf94e97",
+      "managed_container": 0,
+      "created_at": "<ts>",
+      "updated_at": "<ts>",
+      "managed_entries": null
      }
     ],
     "resources": [
@@ -42390,7 +42930,8 @@
     "proj/AGENTS.md": "# Project\n\nBe kind.\n",
     "proj/CLAUDE.md": "# Project\n\nBe kind.\n",
     "proj/src/": true,
-    "proj/src/index.ts": "export {};\n"
+    "proj/src/index.ts": "export {};\n",
+    ".harnesstap/backups/harnesstap-20261229T025018Z-<id>-before-project-origin.db": "<db>"
    },
    "tables": {
     "harness_preferences": [

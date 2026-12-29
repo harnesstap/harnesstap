@@ -290,6 +290,15 @@
     ]
   },
   {
+    "id": "hermes-agent",
+    "name": "Hermes Agent",
+    "supports": [
+      "instructions",
+      "mcp",
+      "skills"
+    ]
+  },
+  {
     "id": "amp",
     "name": "Amp",
     "supports": [

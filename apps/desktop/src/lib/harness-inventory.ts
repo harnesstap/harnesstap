@@ -270,6 +270,8 @@ const HARNESS_HOME_PREFIXES: readonly { prefix: string; id: string }[] = [
   { prefix: "~/.continue", id: "continue" },
   { prefix: "~/.windsurf", id: "windsurf" },
   { prefix: "~/.minimax", id: "minimax-code" },
+  { prefix: "~/.hermes", id: "hermes-agent" },
+  { prefix: "~/AppData/Local/hermes", id: "hermes-agent" },
   { prefix: "~/.claude", id: "claude-code" },
   { prefix: "~/.cursor", id: "cursor" },
   { prefix: "~/.codex", id: "codex" },
