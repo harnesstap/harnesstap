@@ -110,7 +110,7 @@ describe("agent messages shown in Desktop", () => {
     expect(read("components/LiveStatePanel.tsx")).toMatch(
       /previewWarning = rawPreviewWarning \? desktopAgentText\(rawPreviewWarning\)/,
     );
-    expect(read("lib/agent-client.ts")).toMatch(/error: desktopAgentText\(parsed\.error\)/);
+    expect(read("lib/agent-client.ts")).toMatch(/error: desktopAgentText\(reason\)/);
   });
 });
 

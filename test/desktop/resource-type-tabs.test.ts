@@ -77,10 +77,15 @@ describe("visibleResourceTypeTabs", () => {
     ]);
   });
 
-  it("hides zero-count types but keeps All when emptyMode is show", () => {
+  it("keeps every type but the plugin ref alias when emptyMode is show", () => {
     const counts = countResourceTypeTabs(["agent"]);
     const tabs = visibleResourceTypeTabs(counts, { emptyMode: "show" });
-    expect(tabs).toEqual([ALL_RESOURCE_TYPE_TAB, "agent"]);
+    expect(tabs).toEqual([
+      ALL_RESOURCE_TYPE_TAB,
+      ...RESOURCE_TYPE_TAB_ORDER.filter((type) => type !== "plugin_ref"),
+    ]);
+    expect(tabs).toContain("hook");
+    expect(tabs).toContain("model_config");
     expect(resourceTypeTabPillsText("skill", counts, { emptyMode: "show" })).toBe(
       "0 skills",
     );
@@ -208,10 +213,13 @@ describe("resource type tab aria-labels", () => {
 });
 
 describe("resourceTypeTabEmptyDisabled", () => {
-  it("shows only All when every type is at count 0", () => {
+  it("shows every type muted in Library when all are at count 0", () => {
     const counts = new Map<string, number>();
     const tabs = visibleResourceTypeTabs(counts, LIBRARY_RESOURCE_TYPE_TAB_OPTIONS);
-    expect(tabs).toEqual([ALL_RESOURCE_TYPE_TAB]);
+    expect(tabs).toEqual([
+      ALL_RESOURCE_TYPE_TAB,
+      ...RESOURCE_TYPE_TAB_ORDER.filter((type) => type !== "plugin_ref"),
+    ]);
     for (const type of RESOURCE_TYPE_TAB_ORDER) {
       expect(resourceTypeTabItemCount(type, counts)).toBe(0);
       expect(resourceTypeTabEmptyDisabled(type, counts)).toBe(true);
@@ -354,7 +362,8 @@ describe("resolveResourceTypeTab", () => {
     const peek = countResourceTypeTabs(Array.from({ length: 40 }, () => "agent"));
     expect(visibleResourceTypeTabs(peek)).toEqual(["agent"]);
     const library = visibleResourceTypeTabs(peek, LIBRARY_RESOURCE_TYPE_TAB_OPTIONS);
-    expect(library).toEqual([ALL_RESOURCE_TYPE_TAB, "agent"]);
+    expect(library).toContain("agent");
+    expect(library).toContain("skill");
     expect(resolveResourceTypeTab(null, peek, LIBRARY_RESOURCE_TYPE_TAB_OPTIONS)).toBeNull();
     expect(resolveResourceTypeTab("skill", peek, LIBRARY_RESOURCE_TYPE_TAB_OPTIONS)).toBeNull();
     expect(resourceTypeTabLocksEmpty("show")).toBe(true);

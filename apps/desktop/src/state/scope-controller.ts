@@ -78,7 +78,7 @@ import {
 } from "./status-store";
 import { addedAndAppliedTitle, addedToProfileToast } from "../lib/ui-copy";
 import { toast } from "./toast-store";
-import { runInTurn } from "../lib/missing-plugins";
+import { isMissingPluginFailure, runInTurn } from "../lib/missing-plugins";
 import { applySuccessToast, type ApplySnapshotView } from "../lib/apply-result";
 import { recoveryActionLabel } from "../lib/desktop-agent-message";
 import { addedProfileAttachments, type ProfileAttachmentRef } from "../lib/profile-attachment-diff";
@@ -173,6 +173,8 @@ export function useScopeController(input: ScopeControllerInput) {
   const stashEntries = useStatusStore((state) => state.stash);
 
   const [selectedProfile, setSelectedProfile] = useState<string | null>(null);
+  const selectedProfileRef = useRef(selectedProfile);
+  selectedProfileRef.current = selectedProfile;
   /** `unset` follows the active profile on open; `user` / `empty` keep a session pick. */
   const [profileSelectionIntent, setProfileSelectionIntent] =
     useState<ProfileSelectionIntent>("unset");
@@ -304,6 +306,8 @@ export function useScopeController(input: ScopeControllerInput) {
   );
   const refreshStash = useCallback(() => statusStore.refreshStash(), []);
 
+  const [missingReveal, setMissingReveal] = useState(0);
+  const clearMissingReveal = useCallback(() => setMissingReveal(0), []);
   const loadPreviewFor = useCallback(
     async (profile: string): Promise<ProfileApplyPreview | null> =>
       statusStore.loadPreview(keyFor(profile)),
@@ -435,6 +439,25 @@ export function useScopeController(input: ScopeControllerInput) {
       setSwitchProgressLabel(options?.progressLabel ?? null);
       setSwitchEvents([]);
       setSwitchError(null);
+      // Missing plugins have their own block with the buttons that fix them: show that
+      // rather than the resolver's text over a Retry that cannot work.
+      const failApply = async (message: string) => {
+        if (targetProfile === selectedProfile) {
+          // The preview effect reloads when the switch ends, which would supersede a plain load.
+          const fresh = await statusStore.loadLatestPreview(keyFor(targetProfile));
+          // Another profile was picked while this loaded.
+          if (targetProfile !== selectedProfileRef.current) {
+            setSwitchError(message);
+            return;
+          }
+          if (isMissingPluginFailure(fresh, message)) {
+            setMissingReveal((current) => current + 1);
+            toast({ tone: "error", title: "Not applied. See the missing plugins." });
+            return;
+          }
+        }
+        setSwitchError(message);
+      };
       try {
         const id = await startSwitch(
           client.baseUrl,
@@ -460,9 +483,11 @@ export function useScopeController(input: ScopeControllerInput) {
             if (!final.ok) {
               setSwitchSuccessHold(false);
               setSwitchProgressLabel(null);
-              setSwitchError(
-                final.cancelled ? "Switch cancelled" : final.error ?? "Switch failed",
-              );
+              if (final.cancelled) {
+                setSwitchError("Switch cancelled");
+              } else {
+                await failApply(final.error ?? "Switch failed");
+              }
               return;
             }
             setPendingTrust(trustFieldsFromUnknown(final.result));
@@ -502,10 +527,10 @@ export function useScopeController(input: ScopeControllerInput) {
           setOverwriteDialog(true);
           return;
         }
-        setSwitchError(messageOf(error, "Switch failed"));
+        await failApply(messageOf(error, "Switch failed"));
       }
     },
-    [client, loadPreviewFor, refreshStatus, selectedProfile, skipOverwritePrompt, withScope],
+    [client, keyFor, loadPreviewFor, refreshStatus, selectedProfile, skipOverwritePrompt, withScope],
   );
 
   const onKeepRiskyRemovals = useCallback(() => {
@@ -1817,6 +1842,8 @@ export function useScopeController(input: ScopeControllerInput) {
     handleDropFileChange,
     handleRecoveryAction,
     handleRecoveryBatch,
+    missingReveal,
+    clearMissingReveal,
     pendingRestoreChange,
     setPendingRestoreChange,
     onConfirmRestoreFile,

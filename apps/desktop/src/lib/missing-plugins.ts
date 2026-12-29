@@ -6,8 +6,8 @@ import type {
 } from "./types";
 
 /**
- * The plugins to show as one list, or `null` to keep the resolver's own message: with one
- * plugin, or when what stops the apply is something else.
+ * The missing plugins to show in place of the resolver's own message, or `null` when what
+ * stops the apply is something else.
  */
 export function missingPluginsToList(
   preview: ProfileApplyPreview | null | undefined,
@@ -17,7 +17,24 @@ export function missingPluginsToList(
     return null;
   }
   const missing = preview?.missing_plugins ?? [];
-  return missing.length > 1 ? missing : null;
+  return missing.length > 0 ? missing : null;
+}
+
+/** Whether an apply failed for the reason the preview lists as missing plugins. */
+export function isMissingPluginFailure(
+  preview: ProfileApplyPreview | null | undefined,
+  message: string,
+): boolean {
+  const warning = preview?.warning;
+  return Boolean(warning && missingPluginsToList(preview) && message.includes(warning));
+}
+
+/** What to say about the one missing plugin of a profile. */
+export function missingPluginSentence(profile: string, plugin: MissingPlugin): string {
+  const { requiredBy, sourceKind, detachable } = plugin;
+  const needs = requiredBy === profile ? "This profile needs it." : `${requiredBy} needs it.`;
+  const add = sourceKind === "local" ? "Create it" : "Install it";
+  return `${needs} ${detachable ? `${add} or detach it.` : `${add}.`}`;
 }
 
 /** A dependency of a local kind has nothing to install from: it is created instead. */

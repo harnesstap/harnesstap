@@ -298,15 +298,15 @@ export function LibraryResourceList({
                   type={filterType}
                   label={visibleLabel}
                   accessory={
-                    scopeChip ? (
-                      <ResourceRowScopeChip profile={scopeChip} />
-                    ) : null
+                    <>
+                      {updateBadge ? (
+                        <span className="pill warn">{updateBadge}</span>
+                      ) : null}
+                      {formatBadge ? <span className="pill">{formatBadge}</span> : null}
+                      {scopeChip ? <ResourceRowScopeChip profile={scopeChip} /> : null}
+                    </>
                   }
                 >
-                  {updateBadge ? (
-                    <span className="pill warn">{updateBadge}</span>
-                  ) : null}
-                  {formatBadge ? <span className="pill">{formatBadge}</span> : null}
                   {badge || entry.description ? (
                     <ResourceRowDescription>
                       {badge}

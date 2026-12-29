@@ -548,6 +548,18 @@ export function ScopeInventoryShell({
     }
   };
 
+  const emptyKind =
+    displayed.length === 0 && !discardProgress && !addProgress
+      ? catalogListEmptyKind({
+          unfilteredCount: catalogCount,
+          visibleCount: displayed.length,
+          filterActive: search.trim().length > 0 || typeTab !== null,
+        })
+      : null;
+  // An empty profile carries the labeled add button, so the FAB steps aside.
+  const offersEmptyAdd =
+    emptyKind !== null && emptyKind !== "filter-empty" && !editMode && !!selectedProfile;
+
   return (
     <div className="scope-inventory-pane">
       <div ref={scrollRef} className="scope-inventory-scroll">
@@ -640,12 +652,8 @@ export function ScopeInventoryShell({
               />
             );
           })}
-          {displayed.length === 0 && !discardProgress && !addProgress ? (
-            catalogListEmptyKind({
-              unfilteredCount: catalogCount,
-              visibleCount: displayed.length,
-              filterActive: search.trim().length > 0 || typeTab !== null,
-            }) === "filter-empty" ? (
+          {emptyKind !== null ? (
+            emptyKind === "filter-empty" ? (
               <EmptyState
                 variant="no-match"
                 title={noResultsTitle(search)}
@@ -664,13 +672,22 @@ export function ScopeInventoryShell({
               <EmptyState
                 title={EMPTY_PROFILE_COPY.title}
                 body={EMPTY_PROFILE_COPY.body}
+                action={
+                  offersEmptyAdd
+                    ? {
+                        label: EMPTY_PROFILE_COPY.action,
+                        onClick: onOpenAddModal,
+                        icon: <Plus size={16} aria-hidden />,
+                      }
+                    : undefined
+                }
                 testId="scope-inventory-empty"
               />
             )
           ) : null}
         </div>
       </div>
-      {!editMode || selectedItems.length > 0 ? (
+      {(!editMode && !offersEmptyAdd) || selectedItems.length > 0 ? (
       <ChromeTooltip
         content={editMode ? "Delete selected" : "Add to profile"}
       >

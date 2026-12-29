@@ -61,9 +61,11 @@ fn normalizers(dir: &Path) -> Vec<Regex> {
 }
 
 fn normalize(patterns: &[Regex], text: &str) -> String {
-    patterns.iter().fold(text.to_owned(), |out, p| {
-        p.replace_all(&out, "[..]").into_owned()
-    })
+    // The default profile's description is blank on purpose; older recordings still have one.
+    let text = text.replace("Bootstrap profile from init", "");
+    patterns
+        .iter()
+        .fold(text, |out, p| p.replace_all(&out, "[..]").into_owned())
 }
 
 fn strings(table: Option<&toml::Value>) -> BTreeMap<String, String> {

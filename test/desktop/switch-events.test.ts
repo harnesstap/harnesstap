@@ -63,6 +63,16 @@ describe("subscribeSwitchEvents", () => {
     expect(tokens).toEqual(["Bearer secret"]);
   });
 
+  test("reports why an apply failed when the previous profile was restored", async () => {
+    const { baseUrl } = streamServer([
+      ['data: {"type":"result","ok":false,"result":{"apply_error":"alpha@mk is missing"}}\n\n'],
+    ]);
+    expect(await follow(baseUrl).outcome).toMatchObject({
+      ok: false,
+      error: "alpha@mk is missing",
+    });
+  });
+
   test("reconnects when the stream ends before the result", async () => {
     const { baseUrl, tokens } = streamServer([
       [],

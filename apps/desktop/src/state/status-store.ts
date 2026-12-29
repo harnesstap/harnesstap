@@ -147,6 +147,11 @@ export interface StatusStore {
     key: PreviewKey,
     options?: LoadPreviewOptions,
   ) => Promise<ProfileApplyPreview | null>;
+  /**
+   * A fresh preview for a caller that decides something from it. `loadPreview` resolves
+   * to `null` when a newer load supersedes it: this waits for that one instead.
+   */
+  loadLatestPreview: (key: PreviewKey) => Promise<ProfileApplyPreview | null>;
   setPreview: (key: PreviewKey, preview: ProfileApplyPreview) => void;
   setPreviewError: (key: PreviewKey, error: string | null) => void;
   setStatusError: (error: string | null) => void;
@@ -329,6 +334,19 @@ export function createStatusStore(
     return request;
   };
 
+  const loadLatestPreview = async (
+    previewKey: PreviewKey,
+  ): Promise<ProfileApplyPreview | null> => {
+    const id = previewKeyId(previewKey);
+    let preview = await loadPreview(previewKey);
+    let newer = inFlightPreviews.get(id);
+    while (!preview && newer) {
+      preview = await newer;
+      newer = inFlightPreviews.get(id);
+    }
+    return preview ?? state.previews[id]?.data ?? null;
+  };
+
   const reloadLoadedPreviews = async (): Promise<void> => {
     const keys = Object.keys(state.previews)
       .map((id) => previewKeyFromId(id))
@@ -460,6 +478,7 @@ export function createStatusStore(
       }
     },
     loadPreview,
+    loadLatestPreview,
     setPreview(previewKey, preview) {
       const id = previewKeyId(previewKey);
       abortPreviewId(id, false);

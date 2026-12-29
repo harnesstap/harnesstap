@@ -1,8 +1,8 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, PackagePlus, Unlink } from "lucide-react";
 import { desktopAgentText } from "../../lib/desktop-agent-message";
-import { detachAction, installAction } from "../../lib/missing-plugins";
+import { detachAction, installAction, missingPluginSentence } from "../../lib/missing-plugins";
 import type { MissingPlugin, PluginRecoveryAction, RecoveryBatchStep } from "../../lib/types";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { IconActionButton } from "../IconActionButton";
@@ -19,12 +19,25 @@ export function MissingPluginsList({
   missing,
   busy,
   onRunBatch,
+  reveal = 0,
+  onRevealed,
 }: {
   profile: string;
   missing: MissingPlugin[];
   busy: boolean;
   onRunBatch: RunRecoveryBatch;
+  /** Goes up each time an apply fails on these plugins: scrolls them into view. */
+  reveal?: number;
+  /** Called once scrolled, so selecting another profile does not scroll again. */
+  onRevealed?: () => void;
 }): ReactNode {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reveal > 0) {
+      root.current?.scrollIntoView({ block: "nearest" });
+      onRevealed?.();
+    }
+  }, [reveal, onRevealed]);
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   const [steps, setSteps] = useState<Readonly<Record<string, RecoveryBatchStep>>>({});
   const [running, setRunning] = useState<PluginRecoveryAction[]>([]);
@@ -79,8 +92,60 @@ export function MissingPluginsList({
     />
   );
 
+  const portal =
+    typeof document === "undefined" ? null : createPortal(confirmDialog, document.body);
+
+  const only = missing.length === 1 ? missing[0] : undefined;
+  if (only) {
+    const step = steps[only.pluginName];
+    const creates = only.sourceKind === "local";
+    const working = step?.kind === "running";
+    return (
+      <div className="missing-plugins" ref={root}>
+        <div className="missing-plugins-head">
+          <div className="missing-plugins-text">
+            <strong className="missing-plugins-name" title={only.pluginName}>
+              {only.pluginName} is missing
+            </strong>
+            <span className="muted">{missingPluginSentence(profile, only)}</span>
+            {step?.kind === "failed" ? (
+              <span className="missing-plugins-error" role="alert">
+                {desktopAgentText(step.message)}
+              </span>
+            ) : null}
+          </div>
+          <div className="banner-actions">
+            {only.detachable ? (
+              <button
+                type="button"
+                className="btn"
+                disabled={busy}
+                onClick={() => setConfirming([only])}
+              >
+                <Unlink size={ICON_SIZE} strokeWidth={2} aria-hidden />
+                Detach
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="btn primary"
+              disabled={busy}
+              onClick={() => run([installAction(only)])}
+            >
+              <PackagePlus size={ICON_SIZE} strokeWidth={2} aria-hidden />
+              {creates
+                ? working ? "Creating..." : "Create"
+                : working ? "Installing..." : "Install"}
+            </button>
+          </div>
+        </div>
+        {portal}
+      </div>
+    );
+  }
+
   return (
-    <div className="missing-plugins">
+    <div className="missing-plugins" ref={root}>
       <div className="missing-plugins-head">
         <label className="missing-plugins-all">
           <input
@@ -178,7 +243,7 @@ export function MissingPluginsList({
           );
         })}
       </ul>
-      {typeof document === "undefined" ? null : createPortal(confirmDialog, document.body)}
+      {portal}
     </div>
   );
 }

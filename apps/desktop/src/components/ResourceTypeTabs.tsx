@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { LayoutGrid, Pencil } from "lucide-react";
+import { LayoutGrid } from "lucide-react";
 import { ToggleGroup } from "radix-ui";
 import {
   ALL_RESOURCE_TYPE_TAB,
@@ -271,9 +271,7 @@ export function ResourceTypeTabs({
           >
             {inner}
             {review ? (
-              <span className="resource-type-tab-attention" aria-hidden>
-                <Pencil size={8} strokeWidth={3} />
-              </span>
+              <span className="resource-type-tab-attention" aria-hidden />
             ) : null}
           </ToggleGroup.Item>
         );

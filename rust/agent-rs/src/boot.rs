@@ -109,7 +109,6 @@ fn seed_default_profile(model: &models_rs::Ctx, active: Option<&str>) -> Result<
             // `version: "1.0.0"` is `createPlugin`'s default.
             let input = plugin_model_rs::CreatePluginInput {
                 name: GLOBAL_DEFAULT_PROFILE_NAME.to_owned(),
-                description: Some("Bootstrap profile from init".to_owned()),
                 tags: Some(vec![PROFILE_PLUGIN_TAG.to_owned()]),
                 ..Default::default()
             };

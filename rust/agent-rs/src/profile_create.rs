@@ -363,14 +363,13 @@ fn home_conflicts(stored: &[Resource], scans: &[HomeScanResult]) -> Vec<Value> {
     conflicts
 }
 
-/// `previewPluginFromProject`: how many resources, and those a plugin of that name holds with
-/// other contents. `None` where the library cannot be read.
+/// `previewPluginFromProject`: the resources a plugin of that name holds with other contents. `None` where the library cannot be read.
 fn project_preview(
     mctx: &models_rs::Ctx,
     name: &str,
     harness: &[ScanResult],
     plugin: &[Value],
-) -> Option<(usize, Vec<Value>)> {
+) -> Option<Vec<Value>> {
     let sources = plugin
         .iter()
         .filter_map(|scan| scan["resources"].as_array());
@@ -395,7 +394,7 @@ fn project_preview(
             }
         }
     }
-    Some((scanned.len(), conflicts))
+    Some(conflicts)
 }
 
 fn missing_folder(path: &str) -> Option<String> {
@@ -409,12 +408,23 @@ pub(crate) fn handle_profile_create_preview(request: &Request, ctx: &Ctx) -> Res
     }
 }
 
+/// One thing the create would import, as the preview lists it.
+fn listed(resource: &Value, harness: Option<&str>) -> Value {
+    json!({"type": resource["type"], "name": resource["name"], "harness": harness})
+}
+
+fn listed_from<'a>(scans: impl Iterator<Item = (&'a str, &'a Vec<Value>)>) -> Vec<Value> {
+    scans
+        .flat_map(|(harness, resources)| resources.iter().map(move |r| listed(r, Some(harness))))
+        .collect()
+}
+
 /// `previewProfileCreate`. `None` where the library cannot be read.
 fn preview(input: &Input, ctx: &Ctx) -> Option<Response> {
     let failed = |message: String| Some(bad_request("preview_failed", Some(&plain(message))));
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
-    let (source, imports, conflicts, warnings) = match &input.source {
+    let (source, items, conflicts, warnings) = match &input.source {
         Source::Compose {
             plugin_ids,
             resource_ids,
@@ -423,12 +433,22 @@ fn preview(input: &Input, ctx: &Ctx) -> Option<Response> {
                 return failed(taken.message().to_owned());
             }
             match resolve_selections(&mctx, plugin_ids, resource_ids)? {
-                Ok(found) => (
-                    "compose",
-                    found.plugins.len() + found.resources.len(),
-                    Vec::new(),
-                    Vec::new(),
-                ),
+                Ok(found) => {
+                    let plugins = found
+                        .plugins
+                        .iter()
+                        .map(|p| json!({"type": "plugin", "name": p.name, "harness": null}));
+                    let resources = found
+                        .resources
+                        .iter()
+                        .map(|r| json!({"type": r.resource_type, "name": r.name, "harness": null}));
+                    (
+                        "compose",
+                        plugins.chain(resources).collect(),
+                        Vec::new(),
+                        Vec::new(),
+                    )
+                }
                 Err(message) => return failed(message),
             }
         }
@@ -438,13 +458,17 @@ fn preview(input: &Input, ctx: &Ctx) -> Option<Response> {
                 Ok((scans, _)) => scans,
                 Err(message) => return failed(message),
             };
-            let imports = scans.iter().map(|scan| scan.resources.len()).sum();
+            let items = listed_from(
+                scans
+                    .iter()
+                    .map(|scan| (scan.platform_id.as_str(), &scan.resources)),
+            );
             let stored = list_resources(&mctx, &ListFilters::default()).ok()?;
-            let warnings = match imports {
+            let warnings = match items.len() {
                 0 => vec!["No supported home resources found"],
                 _ => Vec::new(),
             };
-            ("home", imports, home_conflicts(&stored, &scans), warnings)
+            ("home", items, home_conflicts(&stored, &scans), warnings)
         }
         Source::Project { path, platform, .. } => {
             if let Some(message) = missing_folder(path) {
@@ -452,9 +476,17 @@ fn preview(input: &Input, ctx: &Ctx) -> Option<Response> {
             }
             match scan_project_with_plugin_source(&mctx, path, platform.as_deref()) {
                 Ok((harness, plugin)) => {
-                    let (imports, conflicts) =
-                        project_preview(&mctx, &input.name, &harness, &plugin)?;
-                    ("project", imports, conflicts, Vec::new())
+                    let conflicts = project_preview(&mctx, &input.name, &harness, &plugin)?;
+                    let mut items = listed_from(
+                        harness
+                            .iter()
+                            .map(|scan| (scan.platform_id.as_str(), &scan.resources)),
+                    );
+                    let sources = plugin
+                        .iter()
+                        .filter_map(|scan| scan["resources"].as_array());
+                    items.extend(sources.flatten().map(|r| listed(r, None)));
+                    ("project", items, conflicts, Vec::new())
                 }
                 Err(message) => return failed(message),
             }
@@ -465,7 +497,8 @@ fn preview(input: &Input, ctx: &Ctx) -> Option<Response> {
         &json!({
             "source": source,
             "name": input.name,
-            "totalImports": imports,
+            "totalImports": items.len(),
+            "items": items,
             "conflicts": conflicts,
             "warnings": warnings,
         }),
@@ -687,6 +720,14 @@ mod tests {
         assert_eq!(status, 200, "{preview}");
         let imports = preview["totalImports"].as_u64().unwrap();
         assert!(imports >= 2, "{preview}");
+        let items = preview["items"].as_array().unwrap();
+        assert_eq!(items.len() as u64, imports, "{preview}");
+        assert!(
+            items.iter().any(|i| i["type"] == "skill"
+                && i["name"] == "s1"
+                && i["harness"] == "claude-code"),
+            "{preview}"
+        );
         let (status, created) = home.json("POST", CREATE, &asked);
         assert_eq!(
             (status, &created["profile"]["name"]),

@@ -1166,3 +1166,24 @@ describe("duplicate plugin chips", () => {
     expect(parts.active).toHaveLength(1);
   });
 });
+
+describe("plugin ref labels", () => {
+  const labels = (refs: string[]) => {
+    const parts = partitionProfileInventory({
+      profileRows: flattenProfileResourceList(
+        contents({ plugin_pins: refs.map((ref) => ({ ref, version_constraint: "latest" })) }),
+      ),
+      liveRows: [],
+      notStaged: [],
+    });
+    return parts.inactive.map((item) => item.label);
+  };
+
+  it("drops the marketplace unless another one has a plugin of that name", () => {
+    expect(labels(["code-review-workflow@acme", "demo@acme", "demo@other"])).toEqual([
+      "code-review-workflow",
+      "demo@acme",
+      "demo@other",
+    ]);
+  });
+});

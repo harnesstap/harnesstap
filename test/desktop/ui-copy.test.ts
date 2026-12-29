@@ -35,8 +35,11 @@ describe("desktop ui-copy (DS-1 / DS-6)", () => {
   });
 
   it("uses empty-profile copy when no filter is active", () => {
-    expect(EMPTY_PROFILE_COPY.title).toBe("This profile is empty.");
-    expect(EMPTY_PROFILE_COPY.body).toBe("Add resources from Library.");
+    expect(EMPTY_PROFILE_COPY.title).toBe("No resources yet");
+    expect(EMPTY_PROFILE_COPY.body).toBe(
+      "Add skills, plugins and more from your Library.",
+    );
+    expect(EMPTY_PROFILE_COPY.action).toBe("Add to profile");
   });
 
   it("formats the apply result toast", () => {

@@ -165,10 +165,17 @@ export type ProfileCreateRequest =
   | ProfileCreateHomeRequest
   | ProfileCreateProjectRequest;
 
+export interface ProfileCreatePreviewItem {
+  type: string;
+  name: string;
+  harness: string | null;
+}
+
 export interface ProfileCreatePreview {
   source: ProfileCreateSource;
   name: string;
   totalImports: number;
+  items: ProfileCreatePreviewItem[];
   conflicts: unknown[];
   warnings: string[];
 }

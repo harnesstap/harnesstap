@@ -67,7 +67,7 @@ impl Host for Sandbox {
     fn telemetry_prologue(&mut self, _: &[String]) {}
 }
 
-/// A recording without what only Node prints: its warning that `NO_COLOR` is ignored, and the
+/// A recording without what only Node prints or what we changed on purpose: its warning that `NO_COLOR` is ignored, and the
 /// stack `--verbose` adds under an error.
 fn recorded(json: &str) -> String {
     static NODE: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
@@ -76,7 +76,12 @@ fn recorded(json: &str) -> String {
         )
         .unwrap()
     });
-    NODE.replace_all(json, "").into_owned()
+    without_init_description(&NODE.replace_all(json, ""))
+}
+
+/// `init` leaves the default profile's description blank on purpose.
+fn without_init_description(json: &str) -> String {
+    json.replace("Bootstrap profile from init", "")
 }
 
 /// Compares what a replay found (runs that differ from the original, runs handed back, counts)
@@ -7253,9 +7258,9 @@ fn tty_runs_match_the_original() {
         if only.as_deref().is_some_and(|only| only != name) {
             continue;
         }
-        let source: Value = serde_json::from_str(plain).unwrap();
+        let source: Value = serde_json::from_str(&without_init_description(plain)).unwrap();
         let plain = source.get("runs").unwrap_or(&source).as_array().unwrap();
-        let runs: Vec<TtyRun> = serde_json::from_str(tty).unwrap();
+        let runs: Vec<TtyRun> = serde_json::from_str(&without_init_description(tty)).unwrap();
         let next = std::sync::atomic::AtomicUsize::new(0);
         let answered = std::sync::atomic::AtomicUsize::new(0);
         let one = |i: usize| {
