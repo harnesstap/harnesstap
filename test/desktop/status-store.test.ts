@@ -292,6 +292,22 @@ describe("status store preview preload", () => {
     expect(calls).toBe(1);
   });
 
+  it("waits for the newer load when a decision's preview is superseded", async () => {
+    const calls: Deferred<ProfileApplyPreview>[] = [deferred(), deferred()];
+    let index = 0;
+    const store = storeWith({
+      fetchApplyPreview: () => calls[index++]!.promise,
+    });
+
+    const first = store.loadLatestPreview(globalKey);
+    const second = store.loadPreview(globalKey, { mode: "refresh" });
+    calls[0]!.resolve(preview("stale"));
+    calls[1]!.resolve(preview("fresh"));
+
+    expect(await first).toEqual(preview("fresh"));
+    expect(await second).toEqual(preview("fresh"));
+  });
+
   it("refresh does not reuse a preview fetch that started earlier", async () => {
     const calls: Deferred<ProfileApplyPreview>[] = [deferred(), deferred()];
     let index = 0;

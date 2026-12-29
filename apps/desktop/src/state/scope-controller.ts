@@ -440,7 +440,8 @@ export function useScopeController(input: ScopeControllerInput) {
       // rather than the resolver's text over a Retry that cannot work.
       const failApply = async (message: string) => {
         if (targetProfile === selectedProfile) {
-          const fresh = await loadPreviewFor(targetProfile);
+          // The preview effect reloads when the switch ends, which would supersede a plain load.
+          const fresh = await statusStore.loadLatestPreview(keyFor(targetProfile));
           if (isMissingPluginFailure(fresh, message)) {
             setMissingReveal((current) => current + 1);
             toast({ tone: "error", title: "Not applied. See the missing plugins." });
@@ -521,7 +522,7 @@ export function useScopeController(input: ScopeControllerInput) {
         await failApply(messageOf(error, "Switch failed"));
       }
     },
-    [client, loadPreviewFor, refreshStatus, selectedProfile, skipOverwritePrompt, withScope],
+    [client, keyFor, loadPreviewFor, refreshStatus, selectedProfile, skipOverwritePrompt, withScope],
   );
 
   const onKeepRiskyRemovals = useCallback(() => {
