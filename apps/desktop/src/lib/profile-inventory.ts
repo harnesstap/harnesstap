@@ -126,11 +126,42 @@ function pluginLabelResource(
   return resource;
 }
 
+/** `name@marketplace` in its two parts. A leading `@` is part of the name. */
+function splitPluginRef(ref: string): { name: string; marketplace: string } {
+  const at = ref.lastIndexOf("@");
+  return at > 0
+    ? { name: ref.slice(0, at), marketplace: ref.slice(at + 1) }
+    : { name: ref, marketplace: "" };
+}
+
+function isPluginRef(resource: ProfileContentsResource): boolean {
+  return resource.type === "plugin" || resource.type === "plugin_pin";
+}
+
+/** The `@marketplace` of a ref shows only when another marketplace has a plugin of that name. */
+function pluginRefLabel(
+  ref: string,
+  peers: readonly ProfileContentsResource[],
+): string {
+  const { name, marketplace } = splitPluginRef(ref);
+  const collides = peers.some((peer) => {
+    if (!isPluginRef(peer)) {
+      return false;
+    }
+    const other = splitPluginRef(peer.name);
+    return other.name === name && other.marketplace !== "" && other.marketplace !== marketplace;
+  });
+  return collides ? ref : name;
+}
+
 function inventoryLabel(
   resource: ProfileContentsResource,
   peers: readonly ProfileContentsResource[],
   duplicateNames: ReadonlySet<string>,
 ): string {
+  if (isPluginRef(resource) && splitPluginRef(resource.name).marketplace) {
+    return pluginRefLabel(resource.name, peers);
+  }
   return formatResourceDisplayName(pluginLabelResource(resource, peers), {
     disambiguatePlugin: resource.type === "plugin" && duplicateNames.has(resource.name),
   });

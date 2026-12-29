@@ -951,7 +951,7 @@
   font: inherit;
   font-size: var(--text-meta);
   min-width: 0;
-  max-width: 12rem;
+  max-width: 20rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
