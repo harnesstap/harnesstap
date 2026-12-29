@@ -396,6 +396,8 @@ pub fn install_for(
     if !any_plugin && !is_profile_plugin(&plugin) {
         return Ok(());
     }
+    // Copies a harness already installed, including profiles created before that was done.
+    let _ = adopt(ctx, mctx, &plugin.id);
     prepare(ctx, mctx, &plugin.id, Mode::Install)
         .map(drop)
         .map_err(|e| e.message().to_owned())

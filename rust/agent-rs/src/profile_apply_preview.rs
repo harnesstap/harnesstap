@@ -1,7 +1,8 @@
 //! `POST /v1/profiles/apply-preview` (`handleProfileApplyPreview` in
 //! `src/agent/profile-apply-preview-handlers.ts`, `previewProfileApply` in
 //! `src/services/profile-apply-preview.ts`): what applying a profile would change. The one write:
-//! a resource on disk the library does not know is recorded as a reference to its file.
+//! a resource on disk the library does not know is recorded as a reference to its file, and a
+//! plugin a harness already installed is added to the library when a profile lists it.
 
 use emit_rs::js::trim;
 use js_json_rs::JsonValue;
@@ -123,6 +124,12 @@ fn preview(parsed: &Parsed, ctx: &Ctx) -> Thrown<Value> {
     let home = resolve_home_root_in(ctx.env);
     let profile = parsed.profile.as_str();
     let unread = || "The library cannot be read".to_owned();
+
+    // Profiles created before installed plugins were adopted still list those pins. Adding the
+    // copies already on disk is safe to repeat and never removes a plugin the user has.
+    if let Ok(Some(found)) = plugin_model_rs::resolve_plugin_selector(mctx, profile) {
+        let _ = crate::host_pins::adopt(ctx, mctx, &found.id);
+    }
 
     let expected = collect(parsed, ctx, mctx)?;
     let contents = crate::profile_contents::build(mctx, ctx, profile)?.unwrap_or_default();
