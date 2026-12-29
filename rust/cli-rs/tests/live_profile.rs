@@ -489,6 +489,41 @@ fn a_profile_is_created_from_each_source_and_a_preview_writes_nothing() {
 }
 
 #[test]
+fn a_profile_created_from_the_cli_has_its_installed_plugins() {
+    let mut home = Home::new("create-installed");
+    home.ok(&["harness", "set", "--harnesses", "claude-code"]);
+    home.write(".claude/CLAUDE.md", "Be kind\n");
+    let dir = ".claude/plugins/cache/mk/alpha/1.0.0";
+    home.write(
+        &format!("{dir}/.claude-plugin/plugin.json"),
+        r#"{"name":"alpha"}"#,
+    );
+    home.write(
+        &format!("{dir}/skills/alpha-mk/SKILL.md"),
+        "---\nname: alpha-mk\ndescription: d\n---\nDo it\n",
+    );
+    let installed = format!(
+        r#"{{"version":2,"plugins":{{"alpha@mk":[{{"scope":"user","installPath":"{}/{}","version":"1.0.0"}}]}}}}"#,
+        home.0, dir
+    );
+    home.write(".claude/plugins/installed_plugins.json", &installed);
+
+    let created = home.ok(&["profile", "create", "snap", "--from-home"]);
+    assert!(created.contains("Created profile snap"), "{created}");
+    let preview = home.json(&["profile", "preview", "snap"]);
+    assert_eq!(preview["missing_plugins"], Value::Null, "{preview}");
+    assert_eq!(preview["warning"], Value::Null, "{preview}");
+    let plugins = home.json(&["plugin", "list", "--local-only"]);
+    let names: Vec<&str> = plugins
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|plugin| plugin["name"].as_str())
+        .collect();
+    assert!(names.contains(&"alpha"), "{plugins}");
+}
+
+#[test]
 fn a_created_profile_is_applied_then_deleted() {
     let mut home = with_profile("create-use");
     home.write(

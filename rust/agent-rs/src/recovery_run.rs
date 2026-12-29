@@ -391,9 +391,8 @@ mod tests {
         assert_eq!(rows(&library()), before);
     }
 
-    /// A profile that lists installed plugins the library does not have: the preview names them
-    /// all, one install puts one in the library, and a detach takes a name from every
-    /// marketplace.
+    /// A profile that lists installed plugins the library does not have: preview adds the ones
+    /// already on disk, and a detach takes a missing name from every marketplace.
     #[test]
     fn install_does_not_fall_back_to_a_pin_of_another_plugin() {
         let home = Home::new("recovery-run-nearest");
@@ -530,12 +529,10 @@ mod tests {
             let body = json!({"root": "p", "action": action});
             home.json("POST", "/v1/recovery/run", &body.to_string())
         };
-        assert_eq!(missing(), ["alpha", "gone"]);
+        // Preview adds alpha from the copy Claude already installed.
+        assert_eq!(missing(), ["gone"]);
         let (status, failed) = run("sync-install", "gone");
         assert_eq!(status, 400, "{failed}");
-        let (status, done) = run("sync-install", "alpha");
-        assert_eq!(status, 200, "{done}");
-        assert_eq!(missing(), ["gone"]);
         let (status, done) = run("detach-dependency", "gone");
         assert_eq!(status, 200, "{done}");
         assert_eq!(missing(), Vec::<String>::new());

@@ -854,6 +854,90 @@ mod tests {
         }
     }
 
+    /// A profile that lists installed plugins the library does not have is repaired on preview.
+    /// A second preview changes nothing, and a plugin the user attached stays.
+    #[test]
+    fn preview_repairs_a_profile_that_lacks_its_installed_plugins() {
+        let home = Home::new("preview-repairs-installed-plugins");
+        home.write(".claude/CLAUDE.md", "Be kind\n");
+        install_in_claude(&home, &[("alpha", "mk", "1.0.0")]);
+        let harness = json!({"global": {"registered_harnesses": ["claude-code"]}});
+        let state = Default::default();
+        assert_eq!(home.send(&state, "PUT", "/v1/harness", &harness).0, 200);
+        home.with(&state, |ctx| {
+            let db = crate::boot::open_library(ctx.env).unwrap();
+            let mctx = crate::boot::model(&db, ctx.env);
+            let profile = plugin_model_rs::create_plugin(
+                &mctx,
+                &plugin_model_rs::CreatePluginInput {
+                    name: "old".into(),
+                    tags: Some(vec!["profile".into()]),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let keep = plugin_model_rs::create_plugin(
+                &mctx,
+                &plugin_model_rs::CreatePluginInput {
+                    name: "keep".into(),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            let options = plugin_model_rs::dependency::AddDependencyOptions {
+                version_constraint: None,
+                embed_on_export: false,
+                mark_dirty: None,
+            };
+            plugin_model_rs::dependency::add_dependency(&mctx, &profile.id, "alpha@mk", &options)
+                .unwrap();
+            plugin_model_rs::dependency::add_dependency(&mctx, &profile.id, &keep.name, &options)
+                .unwrap();
+        });
+        let preview = r#"{"profile":"old","scope":"home"}"#;
+        let (status, first) = home.json("POST", "/v1/profiles/apply-preview", preview);
+        assert_eq!(status, 200, "{first}");
+        assert_eq!(first["missing_plugins"], Value::Null, "{first}");
+        assert_eq!(first["warning"], Value::Null, "{first}");
+        let plugins = || {
+            home.with(&state, |ctx| {
+                let db = crate::boot::open_library(ctx.env).unwrap();
+                let mctx = crate::boot::model(&db, ctx.env);
+                let mut names: Vec<String> = plugin_model_rs::list_plugins(&mctx)
+                    .unwrap()
+                    .into_iter()
+                    .map(|plugin| plugin.name)
+                    .collect();
+                names.sort();
+                names
+            })
+        };
+        assert!(plugins().contains(&"alpha".to_owned()), "{:?}", plugins());
+        let attached = || {
+            home.with(&state, |ctx| {
+                let db = crate::boot::open_library(ctx.env).unwrap();
+                let mctx = crate::boot::model(&db, ctx.env);
+                let profile = plugin_model_rs::get_plugin_by_name(&mctx, "old", None)
+                    .unwrap()
+                    .unwrap();
+                let mut names: Vec<String> =
+                    plugin_model_rs::dependency::list_dependencies(&mctx, &profile.id)
+                        .unwrap()
+                        .into_iter()
+                        .map(|d| d.name)
+                        .collect();
+                names.sort();
+                names
+            })
+        };
+        assert_eq!(attached(), ["alpha", "keep"]);
+        let rows = home.rows();
+        let (status, second) = home.json("POST", "/v1/profiles/apply-preview", preview);
+        assert_eq!(status, 200, "{second}");
+        assert_eq!(home.rows(), rows);
+        assert_eq!(attached(), ["alpha", "keep"]);
+    }
+
     /// An installed plugin whose folder cannot be read stays missing, and create says why.
     #[test]
     fn create_reports_why_an_installed_plugin_was_not_added() {

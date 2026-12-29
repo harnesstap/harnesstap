@@ -1,6 +1,7 @@
 //! `profile preview [name]` (`handleProfilePreviewCommand` in `commands/profile-preview.ts`): what
 //! applying a profile would change, in the home folder, a project or both. The sidecar's
-//! `/v1/profiles/apply-preview` works it out; nothing is written.
+//! `/v1/profiles/apply-preview` works it out. Harness files are not written. A plugin a harness
+//! already installed is added to the library when the profile lists it.
 
 use emit_rs::js::trim;
 use plugin_model_rs::profile::active_profile_name;
