@@ -48,6 +48,7 @@ interface CreateProfileDrawerProps {
   onCreated: (
     profileName: string,
     switchAfterCreate: boolean,
+    warnings?: string[],
   ) => void | Promise<void>;
 }
 
@@ -293,7 +294,7 @@ export function CreateProfileDrawer({
         token,
         buildRequest(false),
       );
-      await onCreated(result.profile.name, switchAfterCreate);
+      await onCreated(result.profile.name, switchAfterCreate, result.warnings);
       onClose();
     } catch (createError) {
       setError(errorMessage(createError, "Could not create profile."));

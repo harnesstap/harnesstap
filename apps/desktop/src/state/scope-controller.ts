@@ -1341,10 +1341,13 @@ export function useScopeController(input: ScopeControllerInput) {
   );
 
   const onProfileCreated = useCallback(
-    async (profileName: string, shouldSwitch: boolean) => {
+    async (profileName: string, shouldSwitch: boolean, warnings?: string[]) => {
       await refreshProfiles();
       selectProfile(profileName);
       toast({ tone: "success", title: `Created profile ${profileName}` });
+      for (const warning of warnings ?? []) {
+        toast({ tone: "error", title: warning });
+      }
       if (shouldSwitch) {
         await runSwitch(false, profileName);
       }

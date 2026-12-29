@@ -181,6 +181,7 @@ export interface ProfileCreateResult {
   };
   imported_count: number;
   used: boolean;
+  warnings?: string[];
 }
 
 export interface CloudProfile {

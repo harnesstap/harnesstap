@@ -219,15 +219,87 @@ fn set_resolved(mctx: &Model, pin: &Resource, version: &str) -> Result<(), Strin
 }
 
 /// The marketplace plugins of `root` that a harness already installed, put in the library from
-/// that copy: nothing is fetched. One that cannot be read stays missing, and an apply says why.
-pub(crate) fn adopt(ctx: &Ctx, mctx: &Model, root: &str) {
+/// that copy: nothing is fetched. One that cannot be read stays missing. The messages are why.
+pub(crate) fn adopt(ctx: &Ctx, mctx: &Model, root: &str) -> Vec<String> {
     let host = Host::of(ctx);
     let options = Options {
         policy: ConflictPolicy::Overwrite,
         dry_run: false,
         force: false,
     };
-    for dependency in list_dependencies(mctx, root).unwrap_or_default() {
+    let dependencies = match list_dependencies(mctx, root) {
+        Ok(dependencies) => dependencies,
+        Err(message) => return vec![message],
+    };
+    let mut errors = Vec::new();
+    for dependency in dependencies {
+        let parsed = parse_dependency_ref(&dependency.reference);
+        if parsed.source_kind != "marketplace" || parsed.namespace == "local" {
+            continue;
+        }
+        let reference = parsed.origin_ref.as_str();
+        let constraint = dependency.version_constraint.as_str().unwrap_or("");
+        match held(mctx, reference, constraint, false) {
+            Ok(Some(_)) => continue,
+            Err(message) => {
+                errors.push(could_not_add(reference, &message));
+                continue;
+            }
+            Ok(None) => {}
+        }
+        // The library keeps one plugin per name: a second marketplace copy is not an error.
+        if get_plugin_by_name(mctx, &parsed.name, None)
+            .ok()
+            .flatten()
+            .is_some()
+            && assert_no_marketplace_plugin_name_collision(mctx, reference).is_err()
+        {
+            continue;
+        }
+        let path = match resolve_install_root(mctx, reference, &host.home, &host.cwd) {
+            Ok(Some(path)) => path,
+            Ok(None) => continue,
+            Err(message) => {
+                errors.push(could_not_add(reference, &message));
+                continue;
+            }
+        };
+        let row = match ensure_plugin_resource(mctx, reference, wanted(constraint), None) {
+            Ok(row) => row,
+            Err(message) => {
+                errors.push(could_not_add(reference, &message));
+                continue;
+            }
+        };
+        match sync_plugin(mctx, &host, &row, Some(path), &options) {
+            Err(message) => errors.push(could_not_add(
+                reference,
+                &crate::profile_discard::plain(message),
+            )),
+            Ok(synced) => {
+                if matches!(held(mctx, reference, constraint, false), Ok(None)) {
+                    let reason = synced
+                        .stale
+                        .first()
+                        .map(|(_, reason)| reason.as_str())
+                        .unwrap_or("its folder holds no plugin");
+                    errors.push(could_not_add(reference, reason));
+                }
+            }
+        }
+    }
+    errors
+}
+
+/// Why a missing marketplace plugin of `root` could not be read from the copy a harness installed.
+/// Nothing is written.
+pub(crate) fn explain_missing(ctx: &Ctx, mctx: &Model, root: &str) -> Vec<String> {
+    let host = Host::of(ctx);
+    let Ok(dependencies) = list_dependencies(mctx, root) else {
+        return Vec::new();
+    };
+    let mut errors = Vec::new();
+    for dependency in dependencies {
         let parsed = parse_dependency_ref(&dependency.reference);
         if parsed.source_kind != "marketplace" || parsed.namespace == "local" {
             continue;
@@ -237,13 +309,28 @@ pub(crate) fn adopt(ctx: &Ctx, mctx: &Model, root: &str) {
         if !matches!(held(mctx, reference, constraint, false), Ok(None)) {
             continue;
         }
+        if get_plugin_by_name(mctx, &parsed.name, None)
+            .ok()
+            .flatten()
+            .is_some()
+        {
+            continue;
+        }
         let Ok(Some(path)) = resolve_install_root(mctx, reference, &host.home, &host.cwd) else {
             continue;
         };
-        if let Ok(row) = ensure_plugin_resource(mctx, reference, wanted(constraint), None) {
-            let _ = sync_plugin(mctx, &host, &row, Some(path), &options);
+        if let Err(message) = crate::resource_sync::scan(mctx, &path) {
+            errors.push(could_not_add(
+                reference,
+                &crate::profile_discard::plain(message),
+            ));
         }
     }
+    errors
+}
+
+fn could_not_add(reference: &str, reason: &str) -> String {
+    format!("Could not add {}: {reason}", git::shown(reference))
 }
 
 /// `syncPluginPinsForApply` for one pin: its version.

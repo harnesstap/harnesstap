@@ -493,23 +493,26 @@ pub(crate) fn handle_profile_create(request: &Request, ctx: &Ctx) -> Response {
         Err(response) => return response,
     };
     match create(&input, ctx) {
-        Ok((profile, imported)) => Response::json(
-            201,
-            &json!({
+        Ok((profile, imported, warnings)) => {
+            let mut body = json!({
                 "profile": {"name": profile.name, "id": profile.id, "version": profile.version},
                 "imported_count": imported,
                 "used": false,
-            }),
-        ),
+            });
+            if !warnings.is_empty() {
+                body["warnings"] = json!(warnings);
+            }
+            Response::json(201, &body)
+        }
         Err(Refusal::Answer(response)) => response,
         Err(Refusal::Failed(message)) => bad_request("create_failed", Some(&plain(message))),
         Err(Refusal::Library) => unsaved_change(),
     }
 }
 
-/// `commitProfileCreate`: the profile and how many resources it was given. An error drops the
-/// transaction, which rolls every write back.
-fn create(input: &Input, ctx: &Ctx) -> Result<(Plugin, usize), Refusal> {
+/// `commitProfileCreate`: the profile, how many resources it was given, and why an installed
+/// plugin stayed out of the library. An error drops the transaction, which rolls every write back.
+fn create(input: &Input, ctx: &Ctx) -> Result<(Plugin, usize, Vec<String>), Refusal> {
     let db = open_library(ctx.env).map_err(|_| Refusal::Library)?;
     let mctx = model(&db, ctx.env);
     if let Some(taken) = name_taken(&mctx, &input.name).ok_or(Refusal::Library)? {
@@ -580,10 +583,12 @@ fn create(input: &Input, ctx: &Ctx) -> Result<(Plugin, usize), Refusal> {
         }
     };
     tx.commit().map_err(|_| Refusal::Library)?;
-    if !matches!(input.source, Source::Compose { .. }) {
-        crate::host_pins::adopt(ctx, &mctx, &created.0.id);
-    }
-    Ok(created)
+    let warnings = if matches!(input.source, Source::Compose { .. }) {
+        Vec::new()
+    } else {
+        crate::host_pins::adopt(ctx, &mctx, &created.0.id)
+    };
+    Ok((created.0, created.1, warnings))
 }
 
 /// `createNewProfilePlugin`.
@@ -847,5 +852,38 @@ mod tests {
         for enabled in ["alpha@mk", "twin@m1", "twin@m2"] {
             assert!(settings.contains(enabled), "{settings}");
         }
+    }
+
+    /// An installed plugin whose folder cannot be read stays missing, and create says why.
+    #[test]
+    fn create_reports_why_an_installed_plugin_was_not_added() {
+        let home = Home::new("create-from-home-unreadable-plugin");
+        home.write(".claude/CLAUDE.md", "Be kind\n");
+        install_in_claude(&home, &[("alpha", "mk", "1.0.0")]);
+        home.write("outside/secret.txt", "no\n");
+        let link = home.at(".claude/plugins/cache/mk/alpha/1.0.0/skills/out");
+        std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+        os_rs::symlink(home.at("outside"), &link).unwrap();
+        let harness = json!({"global": {"registered_harnesses": ["claude-code"]}});
+        let state = Default::default();
+        assert_eq!(home.send(&state, "PUT", "/v1/harness", &harness).0, 200);
+        let (status, created) = home.json("POST", CREATE, &body("home", "h", ""));
+        assert_eq!(status, 201, "{created}");
+        let warnings = created["warnings"].as_array().cloned().unwrap_or_default();
+        assert!(
+            warnings.iter().any(|w| w
+                .as_str()
+                .is_some_and(|text| { text.contains("alpha@mk") && text.contains("skills/out") })),
+            "{created}"
+        );
+
+        let preview = r#"{"profile":"h","scope":"home"}"#;
+        let (status, preview) = home.json("POST", "/v1/profiles/apply-preview", preview);
+        assert_eq!(status, 200, "{preview}");
+        let warning = preview["warning"].as_str().unwrap_or_default();
+        assert!(
+            warning.contains("Could not add alpha@mk") && warning.contains("skills/out"),
+            "{preview}"
+        );
     }
 }
