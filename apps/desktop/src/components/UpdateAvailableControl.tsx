@@ -3,9 +3,12 @@ import { ArrowUpCircle, X } from "lucide-react";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import { AgentApiError } from "../lib/api/http";
 import {
-  applyDesktopUpdate,
+  checkInAppUpdate,
   fetchDesktopUpdateStatus,
+  installAppUpdate,
+  updateProgressLabel,
   type DesktopUpdateStatus,
+  type UpdateProgress,
 } from "../lib/api/self-update";
 import {
   shouldCloseDialogOnBackdrop,
@@ -67,6 +70,10 @@ function errorMessage(error: unknown): string {
   if (error instanceof AgentApiError || error instanceof Error) {
     return error.message;
   }
+  // Native commands reject with a plain string.
+  if (typeof error === "string") {
+    return error;
+  }
   return "Could not update HarnessTap Desktop";
 }
 
@@ -82,6 +89,9 @@ export function UpdateAvailableControl({
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<UpdateProgress | null>(null);
+  // undefined while checking; null when this install cannot update itself.
+  const [installable, setInstallable] = useState<string | null | undefined>(undefined);
   const dialogRef = useDialogDismiss(open, () => setOpen(false), busy);
 
   const refreshStatus = useCallback(async () => {
@@ -95,17 +105,30 @@ export function UpdateAvailableControl({
     void refreshStatus();
   }, [refreshStatus]);
 
-  async function onApply() {
-    if (!baseUrl) {
+  useEffect(() => {
+    if (!open) {
       return;
     }
+    let cancelled = false;
+    setInstallable(undefined);
+    void checkInAppUpdate().then((version) => {
+      if (!cancelled) {
+        setInstallable(version);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  async function onInstall() {
     setBusy(true);
     setError(null);
+    setProgress(null);
     try {
-      await applyDesktopUpdate(baseUrl, token);
+      await installAppUpdate(setProgress);
     } catch (caught) {
       setError(errorMessage(caught));
-    } finally {
       setBusy(false);
     }
   }
@@ -115,6 +138,13 @@ export function UpdateAvailableControl({
   }
 
   const latest = status.latestVersion ?? "newer";
+  const checking = installable === undefined;
+  let installLabel = "Update and restart";
+  if (checking) {
+    installLabel = "Checking...";
+  } else if (busy) {
+    installLabel = updateProgressLabel(progress);
+  }
   const openDialog = () => {
     setError(null);
     setOpen(true);
@@ -188,13 +218,18 @@ export function UpdateAvailableControl({
           >
             <h2 id={titleId}>Update available</h2>
             <p className="muted">
-              HarnessTap Desktop {status.currentVersion} → {latest}
+              HarnessTap Desktop {status.currentVersion} → {installable ?? latest}
             </p>
             {status.notes.trim().length > 0 ? (
               <pre className="update-available-notes">{status.notes.trim()}</pre>
             ) : (
               <p className="muted">Release notes were not included with this version.</p>
             )}
+            {installable === null ? (
+              <p className="muted">
+                This version can&apos;t be installed from the app. Get it from the release page.
+              </p>
+            ) : null}
             {error ? (
               <div className="banner error" role="alert">
                 {error}
@@ -210,26 +245,45 @@ export function UpdateAvailableControl({
                 <X size={16} aria-hidden />
                 Close
               </button>
-              <a
-                className="link-btn"
-                href={status.htmlUrl}
-                onClick={(event) => {
-                  event.preventDefault();
-                  void openUrl(status.htmlUrl);
-                }}
-              >
-                GitHub release
-              </a>
-              <button
-                className={["btn", "primary", busy ? "is-busy" : ""].filter(Boolean).join(" ")}
-                type="button"
-                onClick={() => void onApply()}
-                disabled={busy || !status.asset}
-                aria-busy={busy}
-              >
-                {busy ? <ButtonSpinner size={16} /> : <ArrowUpCircle size={16} aria-hidden />}
-                {busy ? "Downloading..." : "Update"}
-              </button>
+              {installable === null ? (
+                <button
+                  className="btn primary"
+                  type="button"
+                  onClick={() => void openUrl(status.htmlUrl)}
+                >
+                  <ArrowUpCircle size={16} aria-hidden />
+                  Open release
+                </button>
+              ) : (
+                <>
+                  <a
+                    className="link-btn"
+                    href={status.htmlUrl}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      void openUrl(status.htmlUrl);
+                    }}
+                  >
+                    GitHub release
+                  </a>
+                  <button
+                    className={["btn", "primary", busy || checking ? "is-busy" : ""]
+                      .filter(Boolean)
+                      .join(" ")}
+                    type="button"
+                    onClick={() => void onInstall()}
+                    disabled={busy || checking}
+                    aria-busy={busy || checking}
+                  >
+                    {busy || checking ? (
+                      <ButtonSpinner size={16} />
+                    ) : (
+                      <ArrowUpCircle size={16} aria-hidden />
+                    )}
+                    {installLabel}
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}

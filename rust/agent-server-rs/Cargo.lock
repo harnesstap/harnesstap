@@ -34,8 +34,6 @@ dependencies = [
  "serializer-services-rs",
  "serializers-rs",
  "settings-rs",
- "sha2",
- "ureq",
 ]
 
 [[package]]

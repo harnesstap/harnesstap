@@ -42,3 +42,5 @@ New text for the Install section of README.md.
 <!-- append -->
 Library lists skills found in Codync, labelled Codync. Add to profile copies the skill into the library and onto the profile you pick. HarnessTap reads Codync's skill folder and does not write it.
 
+On macOS, Windows and the Linux AppImage, Desktop updates itself: open **Update available** and choose **Update and restart**. It installs only updates signed with the HarnessTap updater key. `.deb` and `.rpm` installs take the new package from GitHub Releases. The `ht` CLI upgrades separately, with `brew upgrade harnesstap` or npm.
+
