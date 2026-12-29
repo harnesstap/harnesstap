@@ -42,10 +42,15 @@ describe("desktop visual check", () => {
     expect(shots).toContain("compareShot");
     expect(shots).toContain("getAnimations");
     expect(shots).toContain("FRAME_BUDGET_MS = 32");
+    expect(shots).toContain("FRAME_STALL_MS = 50");
+    expect(shots).toContain("FRAME_PERCENTILE = 95");
+    expect(shots).toContain("p95 frame");
     expect(shots).toContain("openMoreItem");
     expect(shots).toContain("library-list-fab");
     expect(shots).toContain("header-more");
     expect(shots).toContain('name: "harnesses"');
+    expect(shots).toContain('getByText("origin-apps"');
+    expect(shots).toContain('aria-busy')
   });
 
   test("desktop:check runs shots, compare, axe, reduced motion, and trace", () => {
@@ -64,6 +69,10 @@ describe("desktop visual check", () => {
     expect(workflow).toContain("workflow_dispatch:");
     expect(workflow).toContain("schedule:");
     expect(workflow).not.toContain("pull_request:");
+    expect(ci).toContain("desktop-sidecar-macos:");
+    expect(ci).toContain("desktop-sidecar-macos-retry:");
+    expect(ci).toContain("needs.desktop-sidecar-macos.result == 'abandoned'");
+    expect(ci).toContain("never acquired a hosted runner after two attempts");
     expect(visualAction).toContain("bun run desktop:check");
     expect(visualAction).toContain("apt-get install -y --no-install-recommends unzip");
     expect(visualAction).toContain("SHOTS_PINNED_IMAGE");

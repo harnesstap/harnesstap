@@ -58,7 +58,9 @@ pub(crate) fn handle_library_resource_delete_plan(
     if trimmed.is_empty() {
         return Some(invalid_selector());
     }
-    if parse_untracked_selector(trimmed).is_some() {
+    if parse_untracked_selector(trimmed).is_some()
+        || crate::codync_skills::parse_selector(trimmed).is_some()
+    {
         return Some(not_found(&format!("Resource not found: {trimmed}")));
     }
     let db = open_library(ctx.env).ok()?;
@@ -79,8 +81,37 @@ pub(crate) fn handle_library_resource_delete_plan(
         return None;
     }
     let home = resolve_home_root_in(ctx.env);
-    let plan = plan_resource_disk_deletion(&mctx, &resource, &home)?;
+    let mut plan = plan_resource_disk_deletion(&mctx, &resource, &home)?;
+    protect_codync_locations(&mut plan, ctx);
     Some(Response::json(200, &plan))
+}
+
+/// Codync owns its skills folder. A disk delete may remove harness copies, never those files.
+pub(crate) fn protect_codync_locations(plan: &mut Value, ctx: &Ctx) {
+    let Some(locations) = plan.get_mut("locations").and_then(Value::as_array_mut) else {
+        return;
+    };
+    let mut blocked = false;
+    for location in locations.iter_mut() {
+        let Some(path) = location.get("path").and_then(Value::as_str) else {
+            continue;
+        };
+        if crate::codync_skills::protects_disk_delete(path, ctx) {
+            location["action"] = json!("protected");
+            location["reason"] = json!("Codync skills are read and import only");
+            blocked = true;
+        }
+    }
+    if !blocked {
+        return;
+    }
+    if let Some(blockers) = plan.get_mut("blockers").and_then(Value::as_array_mut) {
+        let reason = json!("Codync skills are read and import only");
+        if !blockers.iter().any(|b| b == &reason) {
+            blockers.push(reason);
+        }
+    }
+    plan["can_delete_from_disk"] = json!(false);
 }
 
 /// `planResourceDiskDeletion` for a resource that is not a `plugin`.

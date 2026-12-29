@@ -37,3 +37,8 @@ New text for the Install section of README.md.
 | **Desktop** | Browse plugins, profiles, and apply from a local app that shares the CLI library |
 
 **45 harnesses** are registered today. Native serializers: Claude Code, Cursor, Codex, Goose, OpenCode, GitHub Copilot, Copilot CLI, Gemini CLI, Grok Build, DeepSeek Harness, Muse Code, MiniMax Code, Hermes Agent. The rest use a path-driven serializer. Full matrix: [Supported harnesses](docs/supported-harnesses.md).
+
+## Desktop
+<!-- append -->
+Library lists skills found in Codync, labelled Codync. Add to profile copies the skill into the library and onto the profile you pick. HarnessTap reads Codync's skill folder and does not write it.
+

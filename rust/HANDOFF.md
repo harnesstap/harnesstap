@@ -1,7 +1,9 @@
 # Handoff
 
-The CLI and the sidecar run on Rust only, on macOS, Linux and Windows (ADR-037); the TypeScript CLI and sidecar are gone from
-`main`. No version has been published from this state yet.
+The CLI and the sidecar run on Rust only, on macOS, Linux and Windows (ADR-036, ADR-037); the TypeScript CLI and sidecar are gone from
+`main`. v2.0.0 shipped on December 25, 2026. It is the first published version of this Rust-only CLI and sidecar.
+
+`main` after that release also contains Desktop profile work from #965 (a new profile includes installed plugins, and missing plugins can be added in a batch) and CI and contributor-doc follow-ups (#966, #967, #968). Those changes are not in v2.0.0.
 
 ## Before the next published version
 

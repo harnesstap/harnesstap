@@ -88,6 +88,9 @@ fn handle_library_resource_files(
             &json!({"files": [], "has_more": false}),
         ));
     }
+    if crate::codync_skills::parse_selector(trimmed).is_some() {
+        return crate::codync_skills::live_files(trimmed, ctx);
+    }
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
     let resource = match lookup(&mctx, trimmed)? {
