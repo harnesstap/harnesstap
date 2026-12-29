@@ -20,6 +20,7 @@ import {
   Link,
   MapPin,
   Pencil,
+  Plus,
   RefreshCw,
   Tag,
   TextQuote,
@@ -29,9 +30,14 @@ import {
   AgentApiError,
   fetchLibraryResourceDetail,
   fetchLibraryResourceFiles,
+  fetchProfiles,
   openResourcePath,
   removeProfileResource,
 } from "../lib/agent-client";
+import {
+  importCodyncSkill,
+  liveCodyncSkillId,
+} from "../lib/api/codync-skills";
 import { tildeHomePath } from "../lib/compact-path";
 import { fieldKeyAction } from "../lib/library-field-edit";
 import {
@@ -93,6 +99,7 @@ import type { LibraryResourceDetail, PluginContainedResource } from "../lib/type
 import { Combobox } from "@/components/ui/combobox";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { AddToProfileDialog } from "./AddToProfileDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ExternalTextLink } from "./ExternalTextLink";
 import { IconActionButton } from "./IconActionButton";
@@ -175,6 +182,10 @@ function isUntrackedDetail(resource: LibraryResourceDetail): boolean {
     resource.origin_kind === "untracked" ||
     resource.id.startsWith("untracked:")
   );
+}
+
+function isLiveCodyncDetail(resource: LibraryResourceDetail): boolean {
+  return liveCodyncSkillId(resource) !== null;
 }
 
 function isSyncableDetail(resource: LibraryResourceDetail): boolean {
@@ -282,11 +293,15 @@ export function ResourceDetailBody({
   const [containedVisible, setContainedVisible] = useState(
     CONTAINED_FILES_PAGE_SIZE,
   );
+  const [addProfileOpen, setAddProfileOpen] = useState(false);
+  const [profileNames, setProfileNames] = useState<string[]>([]);
+  const [profileName, setProfileName] = useState<string | null>(null);
 
   const busy = mutating;
   const chromeLocked = disabled || !baseUrl || loading;
   const untracked = detail ? isUntrackedDetail(detail) : true;
-  const fieldsReadOnly = untracked || disabled || !baseUrl;
+  const liveCodync = detail ? isLiveCodyncDetail(detail) : false;
+  const fieldsReadOnly = untracked || liveCodync || disabled || !baseUrl;
   const typeLabel = detail ? detail.type.replaceAll("_", " ") : "";
 
   async function loadContainedFiles(
@@ -384,6 +399,33 @@ export function ResourceDetailBody({
   }, [editingField, onFieldEditingChange]);
 
   useEffect(() => {
+    if (!baseUrl || !liveCodync) {
+      setProfileNames([]);
+      setProfileName(null);
+      return;
+    }
+    let cancelled = false;
+    void fetchProfiles(baseUrl, token)
+      .then((profiles) => {
+        if (cancelled) {
+          return;
+        }
+        const names = profiles.map((profile) => profile.name);
+        setProfileNames(names);
+        setProfileName((current) => current && names.includes(current) ? current : names[0] ?? null);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setProfileNames([]);
+          setProfileName(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseUrl, token, liveCodync]);
+
+  useEffect(() => {
     onRegisterCancelFieldEdit?.(() => {
       setEditingField(null);
       setDraft("");
@@ -467,7 +509,7 @@ export function ResourceDetailBody({
   }, [target.selector, target.pathHint, baseUrl, token]);
 
   useEffect(() => {
-    if (!baseUrl || !detail || isUntrackedDetail(detail)) {
+    if (!baseUrl || !detail || isUntrackedDetail(detail) || isLiveCodyncDetail(detail)) {
       setProtectionPlan(null);
       return;
     }
@@ -599,6 +641,31 @@ export function ResourceDetailBody({
         return;
       }
       setActionError(errorMessage(syncError, "Could not sync resource"));
+    } finally {
+      setMutating(false);
+    }
+  }
+
+  async function runAddCodyncToProfile() {
+    if (!baseUrl || !detail || !profileName) {
+      return;
+    }
+    const skillId = liveCodyncSkillId(detail);
+    if (!skillId) {
+      return;
+    }
+    setMutating(true);
+    setActionError(null);
+    try {
+      const imported = await importCodyncSkill(baseUrl, token, {
+        id: skillId,
+        profile: profileName,
+      });
+      setAddProfileOpen(false);
+      onSuccess?.(`Added ${imported.resource.name} to ${profileName}`);
+      onLibraryChanged?.();
+    } catch (importError: unknown) {
+      setActionError(errorMessage(importError, "Could not import the Codync skill"));
     } finally {
       setMutating(false);
     }
@@ -837,7 +904,8 @@ export function ResourceDetailBody({
     : null;
   const pullDisabled =
     chromeLocked || busy || libraryPullIsDisabled(pullUnavailableReason);
-  const showDelete = Boolean(detail && !isUntrackedDetail(detail));
+  const showDelete = Boolean(detail && !isUntrackedDetail(detail) && !isLiveCodyncDetail(detail));
+  const showAddCodync = Boolean(detail && isLiveCodyncDetail(detail));
   const showApply = Boolean(preview && preview.updated.length > 0);
   const deleteAttachers = detail ? attachersFromResourceDetail(detail) : null;
   const deleteAttacherCopy = deleteAttachers
@@ -857,6 +925,23 @@ export function ResourceDetailBody({
 
   const actionButtons = (
     <>
+      {showAddCodync ? (
+        <IconActionButton
+          primary
+          disabled={chromeLocked || busy || profileNames.length === 0}
+          title={
+            profileNames.length === 0
+              ? "No profile yet"
+              : "Add this Codync skill to a profile"
+          }
+          label="Add to profile"
+          showLabel
+          onClick={() => setAddProfileOpen(true)}
+          busy={busy}
+          spinnerSize={14}
+          icon={<Plus size={16} aria-hidden />}
+        />
+      ) : null}
       {showPull ? (
         <IconActionButton
           primary
@@ -1491,6 +1576,20 @@ export function ResourceDetailBody({
           }
         }}
       />
+      <AddToProfileDialog
+        open={addProfileOpen}
+        itemName={detail?.name ?? "skill"}
+        profileNames={profileNames}
+        profileName={profileName}
+        busy={busy}
+        onProfileChange={setProfileName}
+        onConfirm={() => void runAddCodyncToProfile()}
+        onCancel={() => {
+          if (!busy) {
+            setAddProfileOpen(false);
+          }
+        }}
+      />
     </>
   );
 
@@ -1503,7 +1602,7 @@ export function ResourceDetailBody({
           onBack={onBack}
           showBack={showBack}
           backDisabled={confirm !== null}
-          actions={showPull || showSync || showDelete ? actionButtons : null}
+          actions={showPull || showSync || showDelete || showAddCodync ? actionButtons : null}
         >
           <div className="library-detail-body">{fields}</div>
         </Chrome>
@@ -1532,7 +1631,7 @@ export function ResourceDetailBody({
         </div>
       </div>
       <div className="resource-detail-body">{fields}</div>
-      {showPull || showSync || showDelete ? (
+      {showPull || showSync || showDelete || showAddCodync ? (
         <div className="resource-detail-actions">{actionButtons}</div>
       ) : null}
       {confirms}

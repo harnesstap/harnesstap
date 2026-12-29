@@ -47,7 +47,9 @@ pub(crate) fn handle_library_resource_edit(
     if trimmed.is_empty() {
         return Some(invalid_selector());
     }
-    if parse_untracked_selector(trimmed).is_some() {
+    if parse_untracked_selector(trimmed).is_some()
+        || crate::codync_skills::parse_selector(trimmed).is_some()
+    {
         return Some(missing(trimmed));
     }
     let body = match object_or_empty(request) {
@@ -193,7 +195,8 @@ fn delete(trimmed: &str, body: &JsonValue, ctx: &Ctx) -> Option<Response> {
             return None;
         }
         let home = resolve_home_root_in(ctx.env);
-        let plan = plan_resource_disk_deletion(&mctx, &resource, &home)?;
+        let mut plan = plan_resource_disk_deletion(&mctx, &resource, &home)?;
+        crate::library_resource_delete_plan::protect_codync_locations(&mut plan, ctx);
         let is_empty = |key: &str| plan[key].as_array().is_some_and(Vec::is_empty);
         if !is_empty("blockers") {
             return Some(refused(

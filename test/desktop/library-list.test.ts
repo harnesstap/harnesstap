@@ -123,6 +123,15 @@ describe("libraryRowBadge", () => {
       "1.0.0",
     );
     expect(libraryRowBadge(entryOfKind(entries, "resource"))).toBe(null);
+    const fromCodync = mergeLibraryList(
+      [resource({ id: "codync:pdf", type: "skill", name: "pdf", origin_kind: "codync" })],
+      [],
+    );
+    const fromCodyncRow = fromCodync[0];
+    expect(fromCodyncRow).toBeDefined();
+    if (fromCodyncRow) {
+      expect(libraryRowBadge(fromCodyncRow)).toBe("Codync");
+    }
     expect(libraryRowFormatBadge(entryOfKind(entries, "plugin-package"))).toBe(null);
     const labeled = mergeLibraryList(
       [],

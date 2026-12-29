@@ -4,7 +4,10 @@ use std::path::{Path, PathBuf};
 
 use crate::{Ctx, Request};
 
-pub(crate) struct Home(PathBuf);
+pub(crate) struct Home {
+    path: PathBuf,
+    extra: std::cell::RefCell<Vec<(String, String)>>,
+}
 
 /// Every file and folder under `dir` with the files' bytes, the library's own files aside
 /// (opening it in WAL mode creates them; its rows are compared instead).
@@ -29,21 +32,39 @@ impl Home {
         let home = std::env::temp_dir().join(format!("agent-rs-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         std::fs::create_dir_all(home.join(".harnesstap")).unwrap();
-        Home(home)
+        Home {
+            path: home,
+            extra: std::cell::RefCell::new(Vec::new()),
+        }
+    }
+
+    /// Adds or replaces an environment variable the route context reads.
+    pub fn set_var(&self, name: &str, value: &str) {
+        let mut extra = self.extra.borrow_mut();
+        extra.retain(|(k, _)| k != name);
+        extra.push((name.to_owned(), value.to_owned()));
     }
 
     /// `~/.harnesstap`.
     pub fn dot(&self) -> PathBuf {
-        self.0.join(".harnesstap")
+        self.path.join(".harnesstap")
     }
 
     pub fn library(&self) -> PathBuf {
         self.dot().join("harnesstap.db")
     }
 
-    fn env(&self) -> impl Fn(&str) -> Option<String> {
-        let home = self.0.to_string_lossy().into_owned();
-        move |name: &str| (name == "HOME").then(|| home.clone())
+    fn env(&self) -> impl Fn(&str) -> Option<String> + '_ {
+        move |name: &str| {
+            if name == "HOME" {
+                return Some(self.path.to_string_lossy().into_owned());
+            }
+            self.extra
+                .borrow()
+                .iter()
+                .find(|(k, _)| k == name)
+                .map(|(_, v)| v.clone())
+        }
     }
 
     /// Creates the library's tables if needed, then runs `sql` on it.
@@ -54,7 +75,7 @@ impl Home {
 
     /// A path in the home.
     pub fn at(&self, relative: &str) -> PathBuf {
-        self.0.join(relative)
+        self.path.join(relative)
     }
 
     /// Writes a file of the home, with its folders.
@@ -108,7 +129,7 @@ impl Home {
 
     /// The home folder.
     pub fn path(&self) -> &Path {
-        &self.0
+        &self.path
     }
 
     /// Runs `f` with a context whose memory is `state`.
@@ -147,10 +168,10 @@ impl Home {
 
     /// [`Home::call`], checked to leave every file and every library row as it was.
     pub fn held(&self, method: &str, target: &str, body: &str) -> Option<u16> {
-        let before = (tree(&self.0), self.rows());
+        let before = (tree(&self.path), self.rows());
         let status = self.call(method, target, body);
         assert_eq!(
-            (tree(&self.0), self.rows()),
+            (tree(&self.path), self.rows()),
             before,
             "{method} {target} {body}"
         );
@@ -197,6 +218,6 @@ impl Home {
 
 impl Drop for Home {
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
+        let _ = std::fs::remove_dir_all(&self.path);
     }
 }
