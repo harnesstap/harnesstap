@@ -171,6 +171,13 @@ fn run(
         .id;
     match action.id {
         "detach-dependency" => plugin_model_rs::transaction(mctx, || {
+            // Detach is the recovery for a plugin the library does not hold. An installed plugin
+            // of the same name stays on the profile.
+            if plugin_model_rs::get_plugin_by_name(mctx, name, None)?.is_some() {
+                return Err(format!(
+                    "{name} is in the library, so it was not detached from {root}"
+                ));
+            }
             if !plugin_model_rs::dependency::remove_dependency(mctx, &id, name)? {
                 return Err(format!("Dependency {name} not found on {root}"));
             }
@@ -532,5 +539,71 @@ mod tests {
         let (status, done) = run("detach-dependency", "gone");
         assert_eq!(status, 200, "{done}");
         assert_eq!(missing(), Vec::<String>::new());
+    }
+
+    /// Detach removes a missing name and leaves an installed plugin that shares nothing with it.
+    /// An installed name is refused and stays on the profile.
+    #[test]
+    fn detach_leaves_an_installed_plugin_of_the_same_name() {
+        let home = Home::new("recovery-run-detach-installed");
+        home.with(&Default::default(), |ctx| {
+            let db = open_library(ctx.env).unwrap();
+            let mctx = model(&db, ctx.env);
+            let create = |name: &str, tags: Option<Vec<String>>| {
+                let input = plugin_model_rs::CreatePluginInput {
+                    name: name.into(),
+                    tags,
+                    ..Default::default()
+                };
+                plugin_model_rs::create_plugin(&mctx, &input).unwrap().id
+            };
+            let profile = create("p", Some(vec!["profile".into()]));
+            create("keep", None);
+            let options = plugin_model_rs::dependency::AddDependencyOptions {
+                version_constraint: None,
+                embed_on_export: false,
+                mark_dirty: None,
+            };
+            for reference in ["keep", "gone@m1", "gone@m2"] {
+                plugin_model_rs::dependency::add_dependency(&mctx, &profile, reference, &options)
+                    .unwrap();
+            }
+        });
+        let names = || {
+            home.with(&Default::default(), |ctx| {
+                let db = open_library(ctx.env).unwrap();
+                let mctx = model(&db, ctx.env);
+                let profile = plugin_model_rs::get_plugin_by_name(&mctx, "p", None)
+                    .unwrap()
+                    .unwrap();
+                let mut names: Vec<String> =
+                    plugin_model_rs::dependency::list_dependencies(&mctx, &profile.id)
+                        .unwrap()
+                        .into_iter()
+                        .map(|d| d.reference)
+                        .collect();
+                names.sort();
+                names
+            })
+        };
+        let run = |name: &str| {
+            let action = json!({"id": "detach-dependency", "label": "d", "pluginName": name,
+                "rootName": "p"});
+            let body = json!({"root": "p", "action": action});
+            home.json("POST", "/v1/recovery/run", &body.to_string())
+        };
+        assert_eq!(names(), ["gone@m1", "gone@m2", "keep"]);
+        let (status, refused) = run("keep");
+        assert_eq!(status, 400, "{refused}");
+        assert!(
+            refused["message"]
+                .as_str()
+                .is_some_and(|m| m.contains("keep") && m.contains("library")),
+            "{refused}"
+        );
+        assert_eq!(names(), ["gone@m1", "gone@m2", "keep"]);
+        let (status, done) = run("gone");
+        assert_eq!(status, 200, "{done}");
+        assert_eq!(names(), ["keep"]);
     }
 }

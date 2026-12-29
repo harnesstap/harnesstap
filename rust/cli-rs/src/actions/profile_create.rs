@@ -390,6 +390,13 @@ fn from_library(
         accent(&undriven(&plugin.name)),
         answer["imported_count"]
     ));
+    if let Some(warnings) = answer["warnings"].as_array() {
+        for warning in warnings {
+            if let Some(text) = warning.as_str() {
+                out.warn(&undriven(text));
+            }
+        }
+    }
     Ok(Made {
         plugin,
         out,

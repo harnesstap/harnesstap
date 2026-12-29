@@ -169,7 +169,15 @@ fn preview(parsed: &Parsed, ctx: &Ctx) -> Thrown<Value> {
     if !parsed.project {
         out.insert("host_managed".into(), host_managed(&home, &contents)?);
     }
-    if let Some(warning) = expected.warning {
+    if let Some(mut warning) = expected.warning {
+        if expected.missing_plugins.is_some()
+            && let Ok(Some(plugin)) = plugin_model_rs::resolve_plugin_selector(mctx, profile)
+        {
+            let reasons = crate::host_pins::explain_missing(ctx, mctx, &plugin.id);
+            if !reasons.is_empty() {
+                warning = format!("{warning}\n{}", reasons.join("\n"));
+            }
+        }
         out.insert("warning".into(), json!(warning));
     }
     if let Some(recovery) = expected.recovery_actions {
