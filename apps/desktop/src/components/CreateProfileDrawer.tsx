@@ -17,6 +17,7 @@ import {
   isCompositionPluginPackage,
   mergeCompositionMembership,
 } from "../lib/composition-membership";
+import { createPreviewRows } from "../lib/create-preview";
 import type {
   LibraryPlugin,
   LibraryResource,
@@ -458,6 +459,16 @@ export function CreateProfileDrawer({
                 <span>Ready to import</span>
                 <strong>{preview.totalImports}</strong>
               </div>
+              {preview.items.length > 0 ? (
+                <ul className="preview-items" aria-label="Items to import" tabIndex={0}>
+                  {createPreviewRows(preview.items).map((row) => (
+                    <li key={row.key}>
+                      <span className="preview-item-name" title={row.name}>{row.name}</span>
+                      <span className="preview-item-detail">{row.detail}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {preview.warnings.map((warning) => (
                 <div className="banner" key={warning}>{warning}</div>
               ))}
