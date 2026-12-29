@@ -17,6 +17,7 @@ import { ChromeTooltip } from "../ChromeTooltip";
 import { IconActionButton } from "../IconActionButton";
 import { ParityChrome } from "../parity/ParityChrome";
 import {
+  AppUpdateDialog,
   refreshDesktopUpdateStatus,
   UpdateAvailableControl,
   useDesktopUpdateStatus,
@@ -94,6 +95,7 @@ export function AppHeader({
   const baseUrl = client?.baseUrl ?? null;
   const token = client?.token ?? null;
   const headerRef = useRef<HTMLElement>(null);
+  const [updateOpen, setUpdateOpen] = useState(false);
   const headerWidth = useElementWidth(headerRef);
   const iconDestinations = headerWidth <= HEADER_DEST_ICONS_PX;
   const updateAvailable = useDesktopUpdateStatus()?.updateAvailable === true;
@@ -239,14 +241,14 @@ export function AppHeader({
             ]}
           >
             <UpdateAvailableControl
-              baseUrl={baseUrl}
-              token={token}
               connected={connected}
               disabled={switching || migrateBusy}
               variant="menuitem"
+              onOpen={() => setUpdateOpen(true)}
             />
           </HeaderMoreMenu>
         </span>
+        <AppUpdateDialog open={updateOpen} onClose={() => setUpdateOpen(false)} />
       </div>
     </header>
   );

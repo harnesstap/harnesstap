@@ -6,13 +6,18 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+use std::time::Duration;
 
 use serde::Serialize;
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 use crate::{start_sidecar, stop_managed_process, AppState};
+
+const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
+/// Bounds the whole download, so a stalled one cannot hold the dialog forever.
+const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(30 * 60);
 
 /// The update found by the last check, so "Update and restart" installs exactly
 /// what the dialog announced.
@@ -73,7 +78,7 @@ pub async fn in_app_update_check(
             eprintln!("in-app update unavailable: {reason}");
             None
         }
-        None => match app.updater() {
+        None => match app.updater_builder().timeout(CHECK_TIMEOUT).build() {
             Ok(updater) => updater.check().await.unwrap_or_else(|error| {
                 eprintln!("in-app update check failed: {error}");
                 None
@@ -97,12 +102,13 @@ pub async fn install_app_update(
     pending: State<'_, PendingUpdate>,
     on_progress: Channel<UpdateProgress>,
 ) -> Result<(), String> {
-    let found = pending
+    let mut found = pending
         .update
         .lock()
         .map_err(|_| "lock poisoned")?
         .clone()
         .ok_or("No update to install. Check for updates again.")?;
+    found.timeout = Some(DOWNLOAD_TIMEOUT);
     if pending.busy.swap(true, Ordering::SeqCst) {
         return Err("The update is already being installed.".to_string());
     }
@@ -135,12 +141,17 @@ async fn install(
             },
         )
         .await
-        .map_err(|error| format!("Download failed: {error}"))?;
+        .map_err(|error| format!("Download or verification failed: {error}"))?;
 
     // The sidecar runs from inside the app being replaced (and Windows locks
     // its executable), so it must be gone before the installer touches it.
     set_sidecar_suspended(app, true);
     if let Err(error) = found.install(bytes) {
+        // Windows hides every window before it launches the installer.
+        for window in app.webview_windows().values() {
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
         set_sidecar_suspended(app, false);
         restore_sidecar(app).await;
         return Err(format!("Install failed: {error}"));
@@ -149,7 +160,7 @@ async fn install(
 }
 
 fn set_sidecar_suspended(app: &AppHandle, suspended: bool) {
-    let state = tauri::Manager::state::<AppState>(app);
+    let state = app.state::<AppState>();
     state.sidecar.suspended.store(suspended, Ordering::SeqCst);
     if suspended {
         stop_managed_process(&state);
@@ -157,7 +168,7 @@ fn set_sidecar_suspended(app: &AppHandle, suspended: bool) {
 }
 
 async fn restore_sidecar(app: &AppHandle) {
-    let state = tauri::Manager::state::<AppState>(app);
+    let state = app.state::<AppState>();
     match start_sidecar(app.clone(), state).await {
         Ok(port) => {
             let _ = app.emit("sidecar-reloaded", port);

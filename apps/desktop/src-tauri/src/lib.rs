@@ -500,12 +500,18 @@ async fn start_sidecar(app: AppHandle, state: State<'_, AppState>) -> Result<u16
 
     let spawn_result = (|| {
         match spawn_sidecar_via_process(&state.sidecar.log) {
-            Ok(child) => {
+            Ok(mut child) => {
                 let mut process_guard = state
                     .sidecar
                     .process
                     .lock()
                     .map_err(|_| "lock poisoned".to_string())?;
+                // Checked under the lock: an update may have begun since entry.
+                if state.sidecar.suspended.load(Ordering::SeqCst) {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    return Err("HarnessTap is being updated".to_string());
+                }
                 *process_guard = Some(child);
                 Ok(())
             }
@@ -518,6 +524,10 @@ async fn start_sidecar(app: AppHandle, state: State<'_, AppState>) -> Result<u16
                             .child
                             .lock()
                             .map_err(|_| "lock poisoned".to_string())?;
+                        if state.sidecar.suspended.load(Ordering::SeqCst) {
+                            let _ = child.kill();
+                            return Err("HarnessTap is being updated".to_string());
+                        }
                         *child_guard = Some(child);
                         Ok(())
                     }

@@ -70,12 +70,16 @@ export function renderManifest(input: {
 /** The public key of tauri.conf.json: base64 of a minisign public key file. */
 export function updaterPublicKey(tauriConfig: string): string {
   const pubkey = JSON.parse(tauriConfig)?.plugins?.updater?.pubkey;
-  if (typeof pubkey !== "string" || pubkey.trim() === "") {
+  if (typeof pubkey !== "string" || pubkey === "") {
     throw new Error(
       "plugins.updater.pubkey is empty in apps/desktop/src-tauri/tauri.conf.json: commit the updater public key before releasing",
     );
   }
-  return pubkey.trim();
+  // The app decodes this strictly: a stray space would pass here and break every install.
+  if (Buffer.from(pubkey, "base64").toString("base64") !== pubkey) {
+    throw new Error("plugins.updater.pubkey is not exactly the base64 line of the .pub file");
+  }
+  return pubkey;
 }
 
 /** Line `index` of a base64-wrapped minisign file, as Tauri stores them. */

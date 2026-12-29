@@ -742,12 +742,12 @@ jobs:
       - name: Install the Tauri signer
         if: steps.sums.outputs.skip != 'true'
         working-directory: apps/desktop
-        run: bun install --frozen-lockfile
+        # No dependency script runs in the job that goes on to hold the key.
+        run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Sign the updates and upload latest.json
+      - name: Sign the updates
         if: steps.sums.outputs.skip != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release.outputs.tag }}
           ASSET_DIR: ${{ runner.temp }}/release-assets
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
@@ -757,6 +757,13 @@ jobs:
           bun scripts/updater-manifest.ts publish "${TAG#v}" "$ASSET_DIR" \
             "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG" \
             ".changes/${TAG}.md" "$RUNNER_TEMP/latest.json"
+
+      - name: Upload latest.json
+        if: steps.sums.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
           gh release upload "$TAG" "$RUNNER_TEMP/latest.json" --clobber --repo "$GITHUB_REPOSITORY"
 
       - name: Publish GitHub release

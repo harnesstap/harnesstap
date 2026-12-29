@@ -88,7 +88,8 @@ describe("updater manifest", () => {
 
   test("refuses to release without a public key", () => {
     const config = (pubkey: string) => JSON.stringify({ plugins: { updater: { pubkey } } });
-    expect(updaterPublicKey(config("abc"))).toBe("abc");
+    expect(updaterPublicKey(config("YWJj"))).toBe("YWJj");
+    expect(() => updaterPublicKey(config("YWJj\n"))).toThrow("not exactly the base64");
     expect(() => updaterPublicKey(config(""))).toThrow("pubkey is empty");
     expect(() => updaterPublicKey("{}")).toThrow("pubkey is empty");
   });

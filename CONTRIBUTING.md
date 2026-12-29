@@ -127,6 +127,8 @@ To check that a release builds without publishing anything, run `gh workflow run
 
 Desktop updates itself from `latest.json`, which `publish-release` writes and signs (`scripts/updater-manifest.ts`). The private key is the repository secret `TAURI_SIGNING_PRIVATE_KEY`, with `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` when the key has a password; its public half is `plugins.updater.pubkey` in `apps/desktop/src-tauri/tauri.conf.json`. A release fails before publishing anything when the two do not match. Create a pair with `cd apps/desktop && bun run tauri signer generate -w <path outside the repo>`, and keep a backup: installed apps accept only that key, so losing it means every user reinstalls by hand.
 
+Until the key is committed and the secret set, every release stops at its first job, CLI and npm included.
+
 npm publish runs only in CI. The npm package's trusted publisher must point at workflow filename `release.yml` in `harnesstap/harnesstap`.
 
 ### Security
