@@ -373,8 +373,19 @@ async function clickFirstLibraryRow(page) {
 
 async function clickFirstDiscoverRow(page) {
   const hit = main(page).locator("[data-testid^='sources-hit-']").first();
+  const tree = page.locator(".sources-plugin-tree");
   await hit.waitFor({ state: "visible", timeout: T });
-  await hit.click({ timeout: T });
+  try {
+    await hit.click({ timeout: T });
+  } catch (error) {
+    // Opening a plugin swaps the list for the tree, so the clicked row
+    // unmounts. Playwright then retries that click until the timeout even
+    // though the tree is already open. Reduced motion unmounts immediately.
+    if (!(await tree.isVisible().catch(() => false))) {
+      throw error;
+    }
+  }
+  await tree.waitFor({ state: "visible", timeout: T });
 }
 
 async function openMoreItem(page, name) {

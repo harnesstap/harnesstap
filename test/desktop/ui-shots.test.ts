@@ -53,6 +53,15 @@ describe("desktop visual check", () => {
     expect(shots).toContain('aria-busy')
   });
 
+  test("discover-tree click waits for the plugin tree after the list row unmounts", () => {
+    // A successful click opens the plugin tree and removes the list row.
+    // Playwright retries that click until timeout unless the walk treats an
+    // already-open tree as success.
+    expect(shots).toContain('page.locator(".sources-plugin-tree")');
+    expect(shots).toContain("unmounts");
+    expect(shots).toContain('await tree.waitFor({ state: "visible", timeout: T })');
+  });
+
   test("desktop:check runs shots, compare, axe, reduced motion, and trace", () => {
     // desktop-check.sh runs every walk through `ui-shots.mjs --suite`.
     expect(check).toContain("node scripts/ui-shots.mjs --suite");
