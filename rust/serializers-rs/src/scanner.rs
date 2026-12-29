@@ -471,6 +471,11 @@ const GLOBAL_KEY_ORDER: &[(&str, &[&str], &[&str])] = &[
         &["settings", "mcp", "skills", "plugins"],
         &["settings"],
     ),
+    (
+        "hermes-agent",
+        &["settings", "mcp", "skills", "plugins"],
+        &["settings"],
+    ),
     ("amp", &["skills"], &[]),
     ("kilo", &["skills"], &["skills"]),
     ("augment", &["skills"], &[]),

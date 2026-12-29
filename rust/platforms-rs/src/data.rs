@@ -341,6 +341,18 @@ pub(crate) static PLATFORMS: &[PlatformDefinition] = &[
         detection_paths: None,
     },
     PlatformDefinition {
+        id: "hermes-agent",
+        name: "Hermes Agent",
+        supports: &["instructions", "skills", "mcp"],
+        project_paths: PlatformPaths { instructions: Some("AGENTS.md"), legacy_instructions: None, skills: Some(".hermes/skills/"), rules: None, legacy_rules: None, mcp: None, permissions: None, hooks: None, agents: None, commands: None, settings: None, plugins: None, path_alternates: Some(PathAlternates { commands: None, agents: None, rules: None, instructions: Some(&[".hermes.md", "HERMES.md", "AGENTS.override.md"]), skills: Some(&[".agents/skills/"]), settings: None, }), },
+        global_paths: PlatformPaths { instructions: None, legacy_instructions: None, skills: Some("~/.hermes/skills/"), rules: None, legacy_rules: None, mcp: Some("~/.hermes/config.yaml"), permissions: None, hooks: None, agents: None, commands: None, settings: Some("~/.hermes/config.yaml"), plugins: Some("~/.hermes/plugins/"), path_alternates: Some(PathAlternates { commands: None, agents: None, rules: None, instructions: None, skills: None, settings: Some(&["~/.hermes/", "~/AppData/Local/hermes/"]), }), },
+        skill_emission: None,
+        host_managed_paths: None,
+        related_locations: None,
+        host_plugin_runtime_modules: false,
+        detection_paths: Some(DetectionPaths { project: Some(&[".hermes/", ".hermes.md", "HERMES.md"]), global: Some(&["~/.hermes", "~/.hermes/config.yaml", "~/.hermes/skills/", "~/AppData/Local/hermes"]) }),
+    },
+    PlatformDefinition {
         id: "amp",
         name: "Amp",
         supports: &["instructions", "skills"],

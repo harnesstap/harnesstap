@@ -210,7 +210,41 @@ describe("platform registry", () => {
     expect(minimax?.supports.has("hooks")).toBe(false);
     expect(minimax?.supports.has("agents")).toBe(false);
 
-    expect(registry.getAllPlatforms().length).toBe(44);
+    const hermes = registry.getPlatform("hermes-agent");
+    expect(hermes?.name).toBe("Hermes Agent");
+    expect(hermes?.projectPaths.instructions).toBe("AGENTS.md");
+    expect(hermes?.projectPaths.skills).toBe(".hermes/skills/");
+    expect(hermes?.projectPaths.mcp).toBeUndefined();
+    expect(hermes?.projectPaths.pathAlternates?.instructions).toEqual([
+      ".hermes.md",
+      "HERMES.md",
+      "AGENTS.override.md",
+    ]);
+    expect(hermes?.projectPaths.pathAlternates?.skills).toEqual([".agents/skills/"]);
+    expect(hermes?.globalPaths.settings).toBe("~/.hermes/config.yaml");
+    expect(hermes?.globalPaths.mcp).toBe("~/.hermes/config.yaml");
+    expect(hermes?.globalPaths.skills).toBe("~/.hermes/skills/");
+    expect(hermes?.globalPaths.plugins).toBe("~/.hermes/plugins/");
+    expect(hermes?.globalPaths.pathAlternates?.settings).toEqual([
+      "~/.hermes/",
+      "~/AppData/Local/hermes/",
+    ]);
+    expect(hermes?.detectionPaths?.project).toEqual([".hermes/", ".hermes.md", "HERMES.md"]);
+    expect(hermes?.detectionPaths?.global).toEqual([
+      "~/.hermes",
+      "~/.hermes/config.yaml",
+      "~/.hermes/skills/",
+      "~/AppData/Local/hermes",
+    ]);
+    expect(hermes?.supports.has("mcp")).toBe(true);
+    expect(hermes?.supports.has("skills")).toBe(true);
+    expect(hermes?.supports.has("instructions")).toBe(true);
+    expect(hermes?.supports.has("hooks")).toBe(false);
+    expect(hermes?.supports.has("rules")).toBe(false);
+    expect(hermes?.supports.has("agents")).toBe(false);
+    expect(hermes?.supports.has("commands")).toBe(false);
+
+    expect(registry.getAllPlatforms().length).toBe(45);
   });
 
   it("detectPlatforms returns empty array (stub)", async () => {

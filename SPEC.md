@@ -754,7 +754,7 @@ Composition of mod modules into library resources is out of scope; pin fidelity 
 
 ### Native serializers
 
-Dedicated serializers exist for `claude-code`, `codex`, `cursor`, `goose`, `opencode`, `github-copilot`, `copilot-cli`, `gemini-cli`, `grok-build`, `deepseek-harness`, `muse-code`, and `minimax-code`. Remaining registered harnesses use the generic serializer. Native OpenCode skill scan includes `.agents/skills/` and `.claude/skills/` (and the matching home trees) in addition to `.opencode/skills/`; apply still writes the native OpenCode skill directory only. `harness sync` writes Cursor/Claude **plugin** skills into `.agents/skills/` so OpenCode can load them without a native plugin root. Apply to Cursor and Claude Code does not also write those marketplace-plugin skills as standalone `skills/` directories when the host plugin is installed. Grok Build follows the same pattern for `.claude/skills/` alongside existing `.agents/skills/` discovery.
+Dedicated serializers exist for `claude-code`, `codex`, `cursor`, `goose`, `opencode`, `github-copilot`, `copilot-cli`, `gemini-cli`, `grok-build`, `deepseek-harness`, `muse-code`, `minimax-code`, and `hermes-agent`. Remaining registered harnesses use the generic serializer. Native OpenCode skill scan includes `.agents/skills/` and `.claude/skills/` (and the matching home trees) in addition to `.opencode/skills/`; apply still writes the native OpenCode skill directory only. `harness sync` writes Cursor/Claude **plugin** skills into `.agents/skills/` so OpenCode can load them without a native plugin root. Apply to Cursor and Claude Code does not also write those marketplace-plugin skills as standalone `skills/` directories when the host plugin is installed. Grok Build follows the same pattern for `.claude/skills/` alongside existing `.agents/skills/` discovery.
 
 ### Generic serializer
 
@@ -762,7 +762,7 @@ Other registered harnesses use the generic serializer with registry-declared pat
 
 ### Registered harnesses
 
-`harness list` is the executable source of truth (**44** harness IDs at time of writing). `harness list --supported` filters to the twelve native serializers. `harness status` and `harness project status` report the registered harness set. See [docs/supported-harnesses.md](docs/supported-harnesses.md) for the full capability matrix.
+`harness list` is the executable source of truth (**45** harness IDs at time of writing). `harness list --supported` filters to the thirteen native serializers. `harness status` and `harness project status` report the registered harness set. See [docs/supported-harnesses.md](docs/supported-harnesses.md) for the full capability matrix.
 
 ## Scan, apply, import, and sync behavior
 

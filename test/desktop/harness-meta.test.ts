@@ -41,6 +41,7 @@ describe("harnessDisplayName", () => {
     expect(harnessDisplayName("claude-code")).toBe("Claude Code");
     expect(harnessDisplayName("cursor")).toBe("Cursor");
     expect(harnessDisplayName("minimax-code")).toBe("MiniMax Code");
+    expect(harnessDisplayName("hermes-agent")).toBe("Hermes Agent");
   });
 
   it("returns the id for unknown harnesses", () => {

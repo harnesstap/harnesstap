@@ -24,6 +24,7 @@ const HARNESS_NAMES: Record<string, string> = {
   "grok-build": "Grok Build",
   "muse-code": "Muse Code",
   "minimax-code": "MiniMax Code",
+  "hermes-agent": "Hermes Agent",
 };
 
 /**

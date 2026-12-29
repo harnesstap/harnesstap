@@ -840,6 +840,54 @@
       ]
     },
     {
+      "id": "hermes-agent",
+      "name": "Hermes Agent",
+      "supports": [
+        "instructions",
+        "skills",
+        "mcp"
+      ],
+      "projectPaths": {
+        "instructions": "AGENTS.md",
+        "skills": ".hermes/skills/",
+        "pathAlternates": {
+          "instructions": [
+            ".hermes.md",
+            "HERMES.md",
+            "AGENTS.override.md"
+          ],
+          "skills": [
+            ".agents/skills/"
+          ]
+        }
+      },
+      "globalPaths": {
+        "settings": "~/.hermes/config.yaml",
+        "mcp": "~/.hermes/config.yaml",
+        "skills": "~/.hermes/skills/",
+        "plugins": "~/.hermes/plugins/",
+        "pathAlternates": {
+          "settings": [
+            "~/.hermes/",
+            "~/AppData/Local/hermes/"
+          ]
+        }
+      },
+      "detectionPaths": {
+        "project": [
+          ".hermes/",
+          ".hermes.md",
+          "HERMES.md"
+        ],
+        "global": [
+          "~/.hermes",
+          "~/.hermes/config.yaml",
+          "~/.hermes/skills/",
+          "~/AppData/Local/hermes"
+        ]
+      }
+    },
+    {
       "id": "amp",
       "name": "Amp",
       "supports": [
@@ -1122,6 +1170,7 @@
     "deepseek-harness",
     "muse-code",
     "minimax-code",
+    "hermes-agent",
     "amp",
     "kilo",
     "augment",
