@@ -1,0 +1,5 @@
+kind: Fixed
+body: Installing a marketplace plugin pinned with * or latest no longer stops with its folder holds no plugin. That includes a plugin whose marketplace folder has no version, such as context7 from claude-plugins-official.
+time: 2026-12-29T07:54:00.000000000Z
+custom:
+    Issue: ""

@@ -204,6 +204,18 @@ fn planned_version(host: &Host, reference: &str, constraint: &str, git: bool) ->
         .map(str::to_owned)
 }
 
+/// The library row of this pin. `*` and `latest` are stored as `marketplace#*` or
+/// `marketplace#latest`; an install with no wanted version would otherwise write
+/// the unconstrained row, and the apply would then find the stored pin unsynced.
+/// The stored pin is looked up first, as `syncPluginPinsForApply` did.
+fn pin_row(mctx: &Model, reference: &str, constraint: &str) -> Result<Resource, String> {
+    let lookup = Some(constraint).filter(|c| !c.is_empty());
+    if let Some(found) = find_plugin_resource_by_pin(mctx, reference, lookup)? {
+        return Ok(found);
+    }
+    ensure_plugin_resource(mctx, reference, wanted(constraint), None)
+}
+
 fn set_resolved(mctx: &Model, pin: &Resource, version: &str) -> Result<(), String> {
     let mut metadata = pin.metadata.as_object().cloned().unwrap_or_default();
     metadata.insert("resolved_version".into(), json!(version));
@@ -264,7 +276,7 @@ pub(crate) fn adopt(ctx: &Ctx, mctx: &Model, root: &str) -> Vec<String> {
                 continue;
             }
         };
-        let row = match ensure_plugin_resource(mctx, reference, wanted(constraint), None) {
+        let row = match pin_row(mctx, reference, constraint) {
             Ok(row) => row,
             Err(message) => {
                 errors.push(could_not_add(reference, &message));
@@ -342,7 +354,7 @@ pub(crate) fn install(
     constraint: &str,
     git: bool,
 ) -> Result<String, String> {
-    let row = ensure_plugin_resource(mctx, reference, wanted(constraint), None)?;
+    let row = pin_row(mctx, reference, constraint)?;
     if git {
         let name = parse_dependency_ref(reference).name;
         let wanted = wanted(constraint);
@@ -531,5 +543,32 @@ fn round(
         Ok(())
     } else {
         Err(PinError::NeedsYes(missing))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use plugin_model_rs::dependency::ensure_dependency_resource;
+
+    use super::*;
+    use crate::boot::{model, open_library};
+    use crate::test_support::Home;
+
+    #[test]
+    fn a_star_or_latest_pin_row_is_the_stored_constraint_row() {
+        let home = Home::new("pin-row");
+        home.sql("SELECT 1");
+        let path = home.at("").to_string_lossy().into_owned();
+        let env = |name: &str| (name == "HOME").then(|| path.clone());
+        let db = open_library(&env).unwrap();
+        let mctx = model(&db, &env);
+        for constraint in ["*", "latest"] {
+            ensure_dependency_resource(&mctx, "docs@market", Some(constraint), None).unwrap();
+            let row = pin_row(&mctx, "docs@market", constraint).unwrap();
+            assert_eq!(row.namespace, format!("market#{constraint}"));
+        }
+        ensure_dependency_resource(&mctx, "plain@market", None, None).unwrap();
+        let row = pin_row(&mctx, "plain@market", "").unwrap();
+        assert_eq!(row.namespace, "market");
     }
 }
