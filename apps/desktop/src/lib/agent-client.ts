@@ -1496,9 +1496,10 @@ export function subscribeSwitchEvents(
     }
     if (isFinalEvent(parsed)) {
       settled = true;
-      onComplete(
-        parsed.error ? { ...parsed, error: desktopAgentText(parsed.error) } : parsed,
-      );
+      // When the previous profile was restored, the reason is only inside `result`.
+      const reason = parsed.error
+        ?? (parsed.result as { apply_error?: string } | null | undefined)?.apply_error;
+      onComplete(reason ? { ...parsed, error: desktopAgentText(reason) } : parsed);
       controller.abort();
       return;
     }

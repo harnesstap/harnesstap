@@ -20,6 +20,7 @@ export function MissingPluginsList({
   busy,
   onRunBatch,
   reveal = 0,
+  onRevealed,
 }: {
   profile: string;
   missing: MissingPlugin[];
@@ -27,13 +28,16 @@ export function MissingPluginsList({
   onRunBatch: RunRecoveryBatch;
   /** Goes up each time an apply fails on these plugins: scrolls them into view. */
   reveal?: number;
+  /** Called once scrolled, so selecting another profile does not scroll again. */
+  onRevealed?: () => void;
 }): ReactNode {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (reveal > 0) {
       root.current?.scrollIntoView({ block: "nearest" });
+      onRevealed?.();
     }
-  }, [reveal]);
+  }, [reveal, onRevealed]);
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   const [steps, setSteps] = useState<Readonly<Record<string, RecoveryBatchStep>>>({});
   const [running, setRunning] = useState<PluginRecoveryAction[]>([]);

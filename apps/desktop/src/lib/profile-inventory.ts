@@ -149,7 +149,7 @@ function pluginRefLabel(
       return false;
     }
     const other = splitPluginRef(peer.name);
-    return other.name === name && other.marketplace !== "" && other.marketplace !== marketplace;
+    return other.name === name && other.marketplace !== marketplace;
   });
   return collides ? ref : name;
 }

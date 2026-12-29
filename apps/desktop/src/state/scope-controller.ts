@@ -173,6 +173,8 @@ export function useScopeController(input: ScopeControllerInput) {
   const stashEntries = useStatusStore((state) => state.stash);
 
   const [selectedProfile, setSelectedProfile] = useState<string | null>(null);
+  const selectedProfileRef = useRef(selectedProfile);
+  selectedProfileRef.current = selectedProfile;
   /** `unset` follows the active profile on open; `user` / `empty` keep a session pick. */
   const [profileSelectionIntent, setProfileSelectionIntent] =
     useState<ProfileSelectionIntent>("unset");
@@ -305,6 +307,7 @@ export function useScopeController(input: ScopeControllerInput) {
   const refreshStash = useCallback(() => statusStore.refreshStash(), []);
 
   const [missingReveal, setMissingReveal] = useState(0);
+  const clearMissingReveal = useCallback(() => setMissingReveal(0), []);
   const loadPreviewFor = useCallback(
     async (profile: string): Promise<ProfileApplyPreview | null> =>
       statusStore.loadPreview(keyFor(profile)),
@@ -442,6 +445,11 @@ export function useScopeController(input: ScopeControllerInput) {
         if (targetProfile === selectedProfile) {
           // The preview effect reloads when the switch ends, which would supersede a plain load.
           const fresh = await statusStore.loadLatestPreview(keyFor(targetProfile));
+          // Another profile was picked while this loaded.
+          if (targetProfile !== selectedProfileRef.current) {
+            setSwitchError(message);
+            return;
+          }
           if (isMissingPluginFailure(fresh, message)) {
             setMissingReveal((current) => current + 1);
             toast({ tone: "error", title: "Not applied. See the missing plugins." });
@@ -1835,6 +1843,7 @@ export function useScopeController(input: ScopeControllerInput) {
     handleRecoveryAction,
     handleRecoveryBatch,
     missingReveal,
+    clearMissingReveal,
     pendingRestoreChange,
     setPendingRestoreChange,
     onConfirmRestoreFile,

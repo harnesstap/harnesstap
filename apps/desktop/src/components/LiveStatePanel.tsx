@@ -1498,6 +1498,7 @@ export interface LiveStatePanelProps {
   recoveryBusy?: boolean;
   onRecoveryBatch?: RunRecoveryBatch;
   missingReveal?: number;
+  onMissingRevealed?: () => void;
   /** Opens Harness > Detect harnesses when apply has no harness to write to. */
   onSetUpHarness?: () => void;
   onSuccess?: (message: string) => void;
@@ -1556,6 +1557,7 @@ export function LiveStatePanel({
   recoveryBusy = false,
   onRecoveryBatch,
   missingReveal,
+  onMissingRevealed,
   onSetUpHarness,
   onSuccess,
   onLibraryChanged,
@@ -1934,6 +1936,7 @@ export function LiveStatePanel({
               busy={recoveryBusy}
               onRunBatch={onRecoveryBatch}
               reveal={missingReveal}
+              onRevealed={onMissingRevealed}
             />
           ) : showNotTrackedActions ? (
             <div className="banner-actions">
