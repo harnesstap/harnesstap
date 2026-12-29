@@ -25,6 +25,7 @@ const ORIGIN_KIND_LABELS: Record<string, string> = {
   local: "Local",
   marketplace_link: "Marketplace",
   untracked: "Untracked",
+  codync: "Codync",
 };
 
 const PACKAGE_ENTRY_FILE_NAMES = new Set(["skill.md", "plugin.json"]);

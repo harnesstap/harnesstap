@@ -22,6 +22,7 @@ struct Row {
     description: String,
     namespace: Option<String>,
     origin_ref: Option<String>,
+    origin_kind: Option<String>,
     tags: Option<Vec<String>>,
     /// The row as `formatResourceDisplayName` sees it.
     shown: Resource,
@@ -48,12 +49,13 @@ impl Row {
     /// `rowSearchHaystack`.
     fn haystack(&self, duplicates: &HashSet<String>) -> String {
         format!(
-            "{} {} {} {} {} {}",
+            "{} {} {} {} {} {} {}",
             self.name,
             self.display(duplicates),
             self.description,
             self.namespace.as_deref().unwrap_or(""),
             self.origin_ref.as_deref().unwrap_or(""),
+            self.origin_kind.as_deref().unwrap_or(""),
             self.tags.as_ref().map(|t| t.join(" ")).unwrap_or_default(),
         )
     }
@@ -82,7 +84,7 @@ pub(crate) fn handle_library_inventory(
 
     let db = open_library(ctx.env).ok()?;
     let mctx = model(&db, ctx.env);
-    let rows = build_rows(&mctx)?;
+    let rows = build_rows(&mctx, ctx)?;
     let searched = matches_search(rows, &q);
     // countByFilterType: keys in first-seen order.
     let mut type_counts = Map::new();
@@ -122,18 +124,75 @@ pub(crate) fn handle_library_inventory(
 }
 
 /// `buildInventoryRows`: resources (`listResources()`), then unfrozen plugins.
-fn build_rows(mctx: &models_rs::Ctx) -> Option<Vec<Row>> {
+fn build_rows(mctx: &models_rs::Ctx, ctx: &crate::Ctx) -> Option<Vec<Row>> {
     let registered = registered_harness_ids(mctx)?;
     let mut rows = Vec::new();
+    let home = crate::health::resolve_home_root_in(ctx.env);
     for resource in models_rs::resource::list_resources(mctx, &ListFilters::default()).ok()? {
-        rows.push(resource_row(&resource, &registered)?);
+        let origin_kind = crate::codync_skills::wire_origin_kind(
+            &resource.origin_kind,
+            &resource.origin_ref,
+            &resource.source,
+            ctx.env,
+            &home,
+        );
+        rows.push(resource_row_in(&resource, &registered, Some(&origin_kind))?);
     }
     for plugin in plugin_model_rs::list_plugins(mctx).ok()? {
         if !plugin_model_rs::is_frozen_plugin(&plugin) {
             rows.push(package_row(mctx, plugin)?);
         }
     }
+    rows.extend(codync_rows(mctx, ctx, &registered)?);
     Some(rows)
+}
+
+/// Detected Codync skills that are not in the library yet.
+fn codync_rows(mctx: &models_rs::Ctx, ctx: &crate::Ctx, registered: &[String]) -> Option<Vec<Row>> {
+    let home = crate::health::resolve_home_root_in(ctx.env);
+    let imported = crate::codync_skills::imported_origin_refs(mctx, ctx.env, &home)?;
+    let mut rows = Vec::new();
+    for skill in crate::codync_skills::detect(ctx.env, &home) {
+        if imported.iter().any(|origin| origin == &skill.skill_md) {
+            continue;
+        }
+        rows.push(codync_row(&skill, registered)?);
+    }
+    Some(rows)
+}
+
+fn codync_row(skill: &crate::codync_skills::CodyncSkill, registered: &[String]) -> Option<Row> {
+    let origin_ref = Some(skill.skill_md.clone());
+    let wire = crate::codync_skills::inventory_wire(skill, registered);
+    let shown = Resource {
+        id: crate::codync_skills::selector_for(&skill.id),
+        resource_type: "skill".into(),
+        name: skill.name.clone(),
+        description: skill.description.clone(),
+        content: String::new(),
+        metadata: json!({}),
+        source: skill.skill_md.clone(),
+        namespace: String::new(),
+        origin_kind: crate::codync_skills::ORIGIN_KIND.into(),
+        origin_ref: skill.skill_md.clone(),
+        content_hash: String::new(),
+        content_blob_ref: String::new(),
+        created_at: String::new(),
+        updated_at: String::new(),
+    };
+    Some(Row {
+        package: false,
+        name: skill.name.clone(),
+        row_type: "skill".into(),
+        description: skill.description.clone(),
+        namespace: None,
+        origin_ref,
+        origin_kind: Some(crate::codync_skills::ORIGIN_KIND.into()),
+        tags: None,
+        human: human_name(&shown)?,
+        shown,
+        wire,
+    })
 }
 
 /// `registeredHarnessIds`: the default preference, already normalized by the model.
@@ -148,10 +207,15 @@ fn registered_harness_ids(mctx: &models_rs::Ctx) -> Option<Vec<String>> {
 
 /// `resourceToInventoryRow`. A listed resource has no harness scope, so it applies wherever a
 /// harness is registered (`whereResourceAppliesNow` with `HARNESS_SCOPE_ALL`).
-fn resource_row(resource: &Resource, registered: &[String]) -> Option<Row> {
+fn resource_row_in(
+    resource: &Resource,
+    registered: &[String],
+    origin_kind: Option<&str>,
+) -> Option<Row> {
     let hook = hook_inventory_wire(resource);
     let namespace = Some(trim(&resource.namespace).to_owned()).filter(|n| !n.is_empty());
     let origin_ref = Some(resource.origin_ref.clone()).filter(|r| !r.is_empty());
+    let origin_kind = origin_kind.unwrap_or(&resource.origin_kind);
     let mut wire = json!({
         "listKind": "resource",
         "id": resource.id,
@@ -161,7 +225,7 @@ fn resource_row(resource: &Resource, registered: &[String]) -> Option<Row> {
         "description": resource.description,
         "source": resource.source,
         "updated_at": resource.updated_at,
-        "origin_kind": resource.origin_kind,
+        "origin_kind": origin_kind,
         "origin_ref": origin_ref,
     });
     if let Value::Object(map) = &mut wire {
@@ -181,6 +245,7 @@ fn resource_row(resource: &Resource, registered: &[String]) -> Option<Row> {
         description: resource.description.clone(),
         namespace,
         origin_ref,
+        origin_kind: Some(origin_kind.to_owned()).filter(|k| !k.is_empty()),
         tags: None,
         human: human_name(&shown)?,
         shown,
@@ -232,6 +297,11 @@ fn package_row(mctx: &models_rs::Ctx, plugin: plugin_model_rs::Plugin) -> Option
         description: plugin.description,
         namespace: None,
         origin_ref,
+        origin_kind: Some(if plugin.origin == "authored" {
+            "manual".into()
+        } else {
+            "marketplace_link".into()
+        }),
         tags: Some(plugin.tags),
         human: human_name(&shown)?,
         shown,

@@ -17,6 +17,7 @@ pub mod boot;
 mod bootstrap;
 pub mod clone;
 mod cloud_auth;
+mod codync_skills;
 pub mod cors;
 pub mod dependency_sync;
 mod device_login;
@@ -425,6 +426,7 @@ fn dispatch(request: &Request, ctx: &Ctx, routes: Routes) -> Option<Response> {
         ("GET", "/v1/library/inventory") => {
             library_inventory::handle_library_inventory(request, &target, ctx)?
         }
+        ("POST", "/v1/library/codync/import") => codync_skills::handle_import(request, ctx),
         ("GET", "/v1/library/plugins") => library::handle_library_plugins(request, ctx)?,
         ("GET", "/v1/library/resources") => {
             library_resources::handle_library_resources(request, ctx)?

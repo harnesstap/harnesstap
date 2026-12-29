@@ -110,6 +110,9 @@ export function libraryRowBadge(entry: LibraryListEntry): string | null {
     return `${entry.version ?? ""}${entry.dirty ? " edited" : ""}`;
   }
   // P2-13: plugin refs carry no "plugin ref" badge; the tab and row icon already say so.
+  if (entry.origin_kind === "codync") {
+    return "Codync";
+  }
   return null;
 }
 
