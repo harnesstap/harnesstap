@@ -486,11 +486,23 @@ const SCREENS = [
     name: "discover-list",
     run: async (page) => {
       await clickHeader(page, /^discover$/i);
-      await page.getByTestId("sources-workspace").waitFor({ timeout: T });
+      const workspace = page.getByTestId("sources-workspace");
+      await workspace.waitFor({ timeout: T });
       await page
         .locator("[data-testid^='sources-hit-']")
         .first()
         .waitFor({ state: "visible", timeout: 15_000 });
+      // Cloud hits can appear before marketplace refresh finishes. The
+      // baseline is the cursor-public list, so wait until refresh ends.
+      await page.waitForFunction(
+        () => {
+          const root = document.querySelector("[data-testid='sources-workspace']");
+          return Boolean(root) && root.getAttribute("aria-busy") !== "true";
+        },
+        null,
+        { timeout: 20_000 },
+      );
+      await page.getByText("origin-apps", { exact: true }).waitFor({ state: "visible", timeout: 15_000 });
       await page.waitForTimeout(SETTLE_MS);
     },
   },

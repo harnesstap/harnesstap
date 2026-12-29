@@ -49,6 +49,8 @@ describe("desktop visual check", () => {
     expect(shots).toContain("library-list-fab");
     expect(shots).toContain("header-more");
     expect(shots).toContain('name: "harnesses"');
+    expect(shots).toContain('getByText("origin-apps"');
+    expect(shots).toContain('aria-busy')
   });
 
   test("desktop:check runs shots, compare, axe, reduced motion, and trace", () => {
