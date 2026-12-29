@@ -879,6 +879,11 @@
   min-width: 0;
 }
 
+.resource-row-identity-main .pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .resource-row-identity-main svg,
 .resource-row-leading svg {
   display: block;

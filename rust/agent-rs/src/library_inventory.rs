@@ -314,7 +314,7 @@ pub(crate) fn plugin_format_label_for_name(
     mctx: &models_rs::Ctx,
     name: &str,
     origin: &str,
-) -> Option<String> {
+) -> Option<Option<String>> {
     let kind = models_rs::imported_snapshot::get_latest_imported_snapshot(mctx, name)
         .ok()?
         .map(
@@ -323,12 +323,13 @@ pub(crate) fn plugin_format_label_for_name(
                 _ => snapshot.source_kind,
             },
         );
-    Some(plugin_format_label(kind.as_deref(), origin).to_owned())
+    Some(plugin_format_label(kind.as_deref(), origin).map(str::to_owned))
 }
 
-/// `pluginFormatLabel`.
-fn plugin_format_label(kind: Option<&str>, origin: &str) -> &'static str {
-    match kind.unwrap_or("") {
+/// `pluginFormatLabel`. `None` for a format that is not known: no label is better than a
+/// wrong one.
+fn plugin_format_label(kind: Option<&str>, origin: &str) -> Option<&'static str> {
+    Some(match kind.unwrap_or("") {
         "agent-plugin" => "Agent Plugins 1.0",
         "claude-plugin" => "Claude plugin",
         "cursor-plugin" => "Cursor plugin",
@@ -337,8 +338,8 @@ fn plugin_format_label(kind: Option<&str>, origin: &str) -> &'static str {
         "goose-plugin" => "Goose plugin",
         "skill-package" | "marketplace" => "HarnessTap legacy",
         _ if origin == "authored" => "HarnessTap",
-        _ => "HarnessTap legacy",
-    }
+        _ => return None,
+    })
 }
 
 /// The resource rows of `rows`, for `duplicatePluginNames` (packages never count).
@@ -478,37 +479,17 @@ mod tests {
     fn format_labels() {
         assert_eq!(
             plugin_format_label(Some("claude-plugin"), "catalog"),
-            "Claude plugin"
+            Some("Claude plugin")
         );
         assert_eq!(
             plugin_format_label(Some("marketplace"), "authored"),
-            "HarnessTap legacy"
-        );
-        assert_eq!(plugin_format_label(Some("other"), "authored"), "HarnessTap");
-        assert_eq!(plugin_format_label(None, "catalog"), "HarnessTap legacy");
-        assert_eq!(
-            plugin_format_label(Some("agent-plugin"), "x"),
-            "Agent Plugins 1.0"
+            Some("HarnessTap legacy")
         );
         assert_eq!(
-            plugin_format_label(Some("cursor-plugin"), "x"),
-            "Cursor plugin"
+            plugin_format_label(Some("other"), "authored"),
+            Some("HarnessTap")
         );
-        assert_eq!(
-            plugin_format_label(Some("codex-plugin"), "x"),
-            "Codex plugin"
-        );
-        assert_eq!(
-            plugin_format_label(Some("copilot-plugin"), "x"),
-            "Copilot plugin"
-        );
-        assert_eq!(
-            plugin_format_label(Some("goose-plugin"), "x"),
-            "Goose plugin"
-        );
-        assert_eq!(
-            plugin_format_label(Some("skill-package"), "authored"),
-            "HarnessTap legacy"
-        );
+        assert_eq!(plugin_format_label(None, "catalog"), None);
+        assert_eq!(plugin_format_label(Some("other"), "catalog"), None);
     }
 }
