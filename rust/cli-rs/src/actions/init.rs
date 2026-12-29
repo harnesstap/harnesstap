@@ -105,7 +105,6 @@ fn seed_default_profile(model: &models_rs::Ctx, active_profile: bool) -> Option<
         None => {
             let input = plugin_model_rs::CreatePluginInput {
                 name: GLOBAL_DEFAULT_PROFILE_NAME.to_owned(),
-                description: Some("Bootstrap profile from init".to_owned()),
                 tags: Some(vec![PROFILE_PLUGIN_TAG.to_owned()]),
                 ..Default::default()
             };

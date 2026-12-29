@@ -249,7 +249,10 @@ describe("Global/Project scope inventory chrome", () => {
 
   it("keeps a FAB that opens pick-from-library and Create for the library flow", () => {
     expect(liveStateSource).toContain("EMPTY_PROFILE_COPY");
-    expect(liveStateSource).toContain("!editMode || selectedItems.length > 0");
+    // One path: an empty profile offers the labeled button instead of the FAB.
+    expect(liveStateSource).toContain(
+      "(!editMode && !offersEmptyAdd) || selectedItems.length > 0",
+    );
     expect(liveStateSource).toContain('data-testid="scope-inventory-fab"');
     expect(liveStateSource).toContain('editMode ? "Delete selected" : "Add to profile"');
     expect(liveStateSource).toContain('editMode ? "destructive" : "primary"');

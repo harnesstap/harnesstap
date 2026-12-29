@@ -6,8 +6,9 @@
 import { getDisplayHome } from "./display-home";
 
 export const EMPTY_PROFILE_COPY = {
-  title: "This profile is empty.",
-  body: "Add resources from Library.",
+  title: "No resources yet",
+  body: "Add skills, plugins and more from your Library.",
+  action: "Add to profile",
 } as const;
 
 export const MARKETPLACE_URL_INVALID =

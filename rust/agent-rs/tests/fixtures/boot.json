@@ -39,7 +39,7 @@
     "plugin_resources": [],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -100,7 +100,7 @@
     "plugin_resources": [],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -191,7 +191,7 @@
     ],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -264,7 +264,7 @@
     ],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -331,7 +331,7 @@
     "plugin_resources": [],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"work\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"work\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -402,7 +402,7 @@
     ],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -470,7 +470,7 @@
     "plugin_resources": [],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -535,7 +535,7 @@
     "plugin_resources": [],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
@@ -594,7 +594,7 @@
     "plugin_resources": [],
     "plugin_working_snapshots": [],
     "plugins": [
-     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"Bootstrap profile from init\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
+     "{\"id\":\"<id>\",\"name\":\"global default\",\"version\":\"1.0.0\",\"org_slug\":\"\",\"catalog_slug\":\"\",\"description\":\"\",\"tags\":\"[\\\"profile\\\"]\",\"claude_config\":\"{}\",\"needs_config\":\"[]\",\"default_environment_id\":null,\"created_at\":\"<ts>\",\"updated_at\":\"<ts>\",\"dirty\":0,\"frozen_at\":null,\"overrides\":\"{}\",\"origin\":\"authored\",\"ap_name\":\"\",\"origin_locator\":\"\",\"origin_fingerprint\":\"\",\"origin_fingerprint_kind\":\"\",\"author_json\":\"\",\"homepage\":\"\",\"repository\":\"\",\"license\":\"\",\"opaque_extensions\":\"\",\"upstream_kind\":\"\",\"upstream_ref\":\"\",\"upstream_version_at_link\":\"\",\"upstream_plugin_id\":\"\"}"
     ],
     "preexisting_paths": [],
     "project_harnesses": [],
