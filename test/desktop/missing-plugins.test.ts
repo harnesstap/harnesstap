@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   detachAction,
   installAction,
+  isMissingPluginFailure,
+  missingPluginSentence,
   missingPluginsToList,
   runInTurn,
 } from "../../apps/desktop/src/lib/missing-plugins.ts";
@@ -30,10 +32,10 @@ describe("missing plugins", () => {
     );
   });
 
-  test("one missing plugin, or another problem first, keeps the resolver's message", () => {
+  test("one missing plugin is listed too; another problem first keeps the resolver's message", () => {
     expect(
       missingPluginsToList(preview({ recovery_actions: [sync], missing_plugins: [plugin("a")] })),
-    ).toBeNull();
+    ).toEqual([plugin("a")]);
     const conflict = {
       id: "clear-override",
       label: "Clear override for a",
@@ -45,6 +47,26 @@ describe("missing plugins", () => {
         preview({ recovery_actions: [conflict], missing_plugins: [plugin("a"), plugin("b")] }),
       ),
     ).toBeNull();
+  });
+
+  test("an apply failure is the missing plugins only when the preview says the same", () => {
+    const blocked = preview({
+      warning: "No local version of a is installed.",
+      recovery_actions: [sync],
+      missing_plugins: [plugin("a")],
+    });
+    expect(isMissingPluginFailure(blocked, "No local version of a is installed.")).toBe(true);
+    expect(isMissingPluginFailure(blocked, "Another apply is running")).toBe(false);
+    expect(isMissingPluginFailure(preview({}), "No local version of a is installed.")).toBe(false);
+  });
+
+  test("says who needs the one missing plugin and what can be done", () => {
+    expect(missingPluginSentence("current", plugin("a", "local"))).toBe(
+      "This profile needs it. Create it or detach it.",
+    );
+    expect(
+      missingPluginSentence("current", { ...plugin("a"), requiredBy: "kit", detachable: false }),
+    ).toBe("kit needs it. Install it.");
   });
 
   test("installs by source kind and detaches from the profile", () => {

@@ -583,6 +583,7 @@ export function ScopeWorkspace({
                   : undefined
               }
               recoveryBusy={ctrl.recoveryBusy}
+              missingReveal={ctrl.missingReveal}
               onRecoveryBatch={actionsEnabled ? ctrl.handleRecoveryBatch : undefined}
               onSuccess={(message) => toast({ tone: "success", title: message })}
               onLibraryChanged={ctrl.onLibraryChanged}

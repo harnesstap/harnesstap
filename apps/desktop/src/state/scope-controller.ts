@@ -78,7 +78,7 @@ import {
 } from "./status-store";
 import { addedAndAppliedTitle, addedToProfileToast } from "../lib/ui-copy";
 import { toast } from "./toast-store";
-import { runInTurn } from "../lib/missing-plugins";
+import { isMissingPluginFailure, runInTurn } from "../lib/missing-plugins";
 import { applySuccessToast, type ApplySnapshotView } from "../lib/apply-result";
 import { recoveryActionLabel } from "../lib/desktop-agent-message";
 import { addedProfileAttachments, type ProfileAttachmentRef } from "../lib/profile-attachment-diff";
@@ -304,6 +304,7 @@ export function useScopeController(input: ScopeControllerInput) {
   );
   const refreshStash = useCallback(() => statusStore.refreshStash(), []);
 
+  const [missingReveal, setMissingReveal] = useState(0);
   const loadPreviewFor = useCallback(
     async (profile: string): Promise<ProfileApplyPreview | null> =>
       statusStore.loadPreview(keyFor(profile)),
@@ -435,6 +436,19 @@ export function useScopeController(input: ScopeControllerInput) {
       setSwitchProgressLabel(options?.progressLabel ?? null);
       setSwitchEvents([]);
       setSwitchError(null);
+      // Missing plugins have their own block with the buttons that fix them: show that
+      // rather than the resolver's text over a Retry that cannot work.
+      const failApply = async (message: string) => {
+        if (targetProfile === selectedProfile) {
+          const fresh = await loadPreviewFor(targetProfile);
+          if (isMissingPluginFailure(fresh, message)) {
+            setMissingReveal((current) => current + 1);
+            toast({ tone: "error", title: "Not applied. See the missing plugins." });
+            return;
+          }
+        }
+        setSwitchError(message);
+      };
       try {
         const id = await startSwitch(
           client.baseUrl,
@@ -460,9 +474,11 @@ export function useScopeController(input: ScopeControllerInput) {
             if (!final.ok) {
               setSwitchSuccessHold(false);
               setSwitchProgressLabel(null);
-              setSwitchError(
-                final.cancelled ? "Switch cancelled" : final.error ?? "Switch failed",
-              );
+              if (final.cancelled) {
+                setSwitchError("Switch cancelled");
+              } else {
+                await failApply(final.error ?? "Switch failed");
+              }
               return;
             }
             setPendingTrust(trustFieldsFromUnknown(final.result));
@@ -502,7 +518,7 @@ export function useScopeController(input: ScopeControllerInput) {
           setOverwriteDialog(true);
           return;
         }
-        setSwitchError(messageOf(error, "Switch failed"));
+        await failApply(messageOf(error, "Switch failed"));
       }
     },
     [client, loadPreviewFor, refreshStatus, selectedProfile, skipOverwritePrompt, withScope],
@@ -1817,6 +1833,7 @@ export function useScopeController(input: ScopeControllerInput) {
     handleDropFileChange,
     handleRecoveryAction,
     handleRecoveryBatch,
+    missingReveal,
     pendingRestoreChange,
     setPendingRestoreChange,
     onConfirmRestoreFile,

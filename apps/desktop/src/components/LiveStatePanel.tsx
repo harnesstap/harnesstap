@@ -1497,6 +1497,7 @@ export interface LiveStatePanelProps {
   onRecoveryAction?: (action: RecoveryAction) => void;
   recoveryBusy?: boolean;
   onRecoveryBatch?: RunRecoveryBatch;
+  missingReveal?: number;
   /** Opens Harness > Detect harnesses when apply has no harness to write to. */
   onSetUpHarness?: () => void;
   onSuccess?: (message: string) => void;
@@ -1554,6 +1555,7 @@ export function LiveStatePanel({
   onRecoveryAction,
   recoveryBusy = false,
   onRecoveryBatch,
+  missingReveal,
   onSetUpHarness,
   onSuccess,
   onLibraryChanged,
@@ -1821,8 +1823,8 @@ export function LiveStatePanel({
     !showNotTrackedActions && applyPreview?.recovery_actions?.length
       ? expandRecoveryActions(applyPreview.recovery_actions)
       : null;
-  // Several plugins to install or detach are one list, not the resolver's first one.
-  const missingPlugins = recoveryActions ? missingPluginsToList(applyPreview) : null;
+  // Missing plugins show as their own block, under the harness banner when there is one.
+  const missingPlugins = missingPluginsToList(applyPreview);
   const missingList = missingPlugins && selectedProfile && onRecoveryBatch;
 
   return (
@@ -1865,7 +1867,7 @@ export function LiveStatePanel({
           ) : null}
         </div>
       ) : null}
-      {showBootstrapBanner && !previewWarning ? (
+      {showBootstrapBanner && (!previewWarning || missingList) ? (
         <div className="banner" role="status">
           <div>This project has no apm.yml yet. Bootstrap to track harness files.</div>
           <div className="banner-actions">
@@ -1908,7 +1910,7 @@ export function LiveStatePanel({
           ) : null}
         </div>
       ) : null}
-      {previewWarning ? (
+      {previewWarning || missingList ? (
         <div
           className={[
             "banner",
@@ -1931,6 +1933,7 @@ export function LiveStatePanel({
               missing={missingPlugins}
               busy={recoveryBusy}
               onRunBatch={onRecoveryBatch}
+              reveal={missingReveal}
             />
           ) : showNotTrackedActions ? (
             <div className="banner-actions">
