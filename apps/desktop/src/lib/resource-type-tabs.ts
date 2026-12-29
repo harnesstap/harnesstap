@@ -40,11 +40,8 @@ const RESOURCE_TYPE_TAB_FOLD: Record<string, string> = {
   plugin_pin: "plugin",
 };
 
-/**
- * Alias / junk tabs. Hide entirely when empty, even if emptyMode keeps
- * canonical types. Real resource types stay visible when emptyMode is
- * disable or show.
- */
+/** Alias tabs: hidden when empty, even where every type shows. */
+const ALIAS_TAB_TYPES = new Set<string>(["plugin_ref"]);
 
 /** Fold pin (and other aliases) into the tab they belong to. */
 export function foldResourceTypeTab(type: string): string {
@@ -126,14 +123,15 @@ export type ResourceTypeTabOptions = {
   includeAll?: boolean;
   /**
    * hide (default): presence-filter empty types.
-   * disable / show: always keep All; zero-count types are still hidden.
+   * disable: always keep All; zero-count types are still hidden.
+   * show (Library): always keep All and every type, zero-count ones included.
    */
   emptyMode?: ResourceTypeTabEmptyMode;
   /** Muted zero-count tooltip. Default profile. */
   emptySurface?: TypeTabZeroSurface;
 };
 
-/** Library type strip: All plus every type with matches. */
+/** Library type strip: All plus every type, empty ones muted. */
 export const LIBRARY_RESOURCE_TYPE_TAB_OPTIONS: ResourceTypeTabOptions = {
   includeAll: true,
   emptyMode: "show",
@@ -218,6 +216,15 @@ function extraPresentTabs(counts: ReadonlyMap<string, number>): string[] {
     .sort((left, right) => left.localeCompare(right));
 }
 
+function everyResourceTypeTab(counts: ReadonlyMap<string, number>): string[] {
+  return [
+    ...RESOURCE_TYPE_TAB_ORDER.filter(
+      (type) => !ALIAS_TAB_TYPES.has(type) || tabHasItems(type, counts),
+    ),
+    ...extraPresentTabs(counts),
+  ];
+}
+
 function presentResourceTypeTabs(counts: ReadonlyMap<string, number>): string[] {
   const present: string[] = [];
   for (const type of RESOURCE_TYPE_TAB_ORDER) {
@@ -233,14 +240,18 @@ function presentResourceTypeTabs(counts: ReadonlyMap<string, number>): string[] 
  * Presence-filtered tabs: hide empty types. Show All only when at least two
  * types are present, unless `includeAll` is false.
  * `emptyMode: "disable"` or `"show"` always keeps All, even with one type or none.
+ * `"show"` also keeps every type, so an empty one reads as empty, not missing.
  */
 export function visibleResourceTypeTabs(
   counts: ReadonlyMap<string, number>,
   options?: ResourceTypeTabOptions,
 ): string[] {
   if (showsEmptyCanonicalTabs(emptyMode(options))) {
-    // Zero-count types are hidden (review P1-12); All always stays.
-    const tabs = presentResourceTypeTabs(counts);
+    // Profile surfaces hide zero-count types (review P1-12); Library never does.
+    const tabs =
+      emptyMode(options) === "show"
+        ? everyResourceTypeTab(counts)
+        : presentResourceTypeTabs(counts);
     if (includeAllTab(options)) {
       return [ALL_RESOURCE_TYPE_TAB, ...tabs];
     }
