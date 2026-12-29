@@ -545,6 +545,37 @@ const PLATFORMS: PlatformDefinition[] = [
     ],
   }),
 
+  // Hermes Agent (Nous Research). Home is ~/.hermes on macOS and Linux, and
+  // %LOCALAPPDATA%\hermes on native Windows. MCP lives in config.yaml under
+  // mcp_servers (global only). Project skills: .hermes/skills/ and .agents/skills/.
+  // https://github.com/NousResearch/hermes-agent
+  // https://hermesagent.com/docs/user-guide/configuration
+  // https://hermesagent.com/docs/user-guide/features/skills
+  // https://hermesagent.com/docs/user-guide/features/mcp
+  // https://hermesagent.com/docs/user-guide/features/context-files
+  // https://hermesagent.com/docs/reference/environment-variables
+  def("hermes-agent", "Hermes Agent", ["instructions", "skills", "mcp"], {
+    instructions: "AGENTS.md",
+    skills: ".hermes/skills/",
+    pathAlternates: {
+      instructions: [".hermes.md", "HERMES.md", "AGENTS.override.md"],
+      skills: [".agents/skills/"],
+    },
+  }, {
+    settings: "~/.hermes/config.yaml",
+    mcp: "~/.hermes/config.yaml",
+    skills: "~/.hermes/skills/",
+    plugins: "~/.hermes/plugins/",
+    pathAlternates: {
+      settings: ["~/.hermes/", "~/AppData/Local/hermes/"],
+    },
+  }, {
+    detectionPaths: {
+      project: [".hermes/", ".hermes.md", "HERMES.md"],
+      global: ["~/.hermes", "~/.hermes/config.yaml", "~/.hermes/skills/", "~/AppData/Local/hermes"],
+    },
+  }),
+
   // ── .agents/ convention platforms (skills + instructions) ───────────
   ...([
     ["amp", "Amp", ".agents/skills/", "~/.config/agents/skills/"],

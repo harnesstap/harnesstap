@@ -11,6 +11,7 @@ use crate::gemini_cli::GeminiCliSerializer;
 use crate::generic_agents::GenericAgentsSerializer;
 use crate::goose::GooseSerializer;
 use crate::grok_build::GrokBuildSerializer;
+use crate::hermes_agent::HermesAgentSerializer;
 use crate::js::JsResult;
 use crate::minimax_code::MiniMaxCodeSerializer;
 use crate::muse_code::MuseCodeSerializer;
@@ -32,6 +33,7 @@ pub enum PlatformSerializer {
     DeepSeekHarness(DeepSeekHarnessSerializer),
     MuseCode(MuseCodeSerializer),
     MiniMaxCode(MiniMaxCodeSerializer),
+    HermesAgent(HermesAgentSerializer),
     Generic(GenericAgentsSerializer),
 }
 
@@ -51,6 +53,7 @@ pub fn get_platform_serializer(platform_id: &str) -> JsResult<PlatformSerializer
         "deepseek-harness" => PlatformSerializer::DeepSeekHarness(DeepSeekHarnessSerializer::new()),
         "muse-code" => PlatformSerializer::MuseCode(MuseCodeSerializer::new()),
         "minimax-code" => PlatformSerializer::MiniMaxCode(MiniMaxCodeSerializer::new()),
+        "hermes-agent" => PlatformSerializer::HermesAgent(HermesAgentSerializer::new()),
         other => PlatformSerializer::Generic(GenericAgentsSerializer::new(other)?),
     })
 }
@@ -70,6 +73,7 @@ macro_rules! each {
             PlatformSerializer::DeepSeekHarness($x) => $e,
             PlatformSerializer::MuseCode($x) => $e,
             PlatformSerializer::MiniMaxCode($x) => $e,
+            PlatformSerializer::HermesAgent($x) => $e,
             PlatformSerializer::Generic($x) => $e,
         }
     };
@@ -105,6 +109,7 @@ impl PlatformSerializer {
             Self::DeepSeekHarness(s) => s.serialize(resources, project_root, options),
             Self::MuseCode(s) => s.serialize(resources, project_root, options),
             Self::MiniMaxCode(s) => s.serialize(resources, project_root, options),
+            Self::HermesAgent(s) => s.serialize(resources, project_root, options),
             Self::Generic(s) => s.serialize(resources, project_root, options),
         }
     }

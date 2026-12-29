@@ -177,6 +177,10 @@
     "neovate": {
       "lastReviewed": "2026-11-14",
       "lastSeenVersion": "0.28.5"
+    },
+    "hermes-agent": {
+      "lastReviewed": "2026-12-29",
+      "lastSeenVersion": null
     }
   }
 }
