@@ -277,6 +277,7 @@ describe("facet options", () => {
     expect(formatOriginKindLabel("manual")).toBe("Local");
     expect(formatOriginKindLabel("marketplace_link")).toBe("Marketplace");
     expect(formatOriginKindLabel("untracked")).toBe("Untracked");
+    expect(formatOriginKindLabel("codync")).toBe("Codync");
     expect(formatOriginKindLabel("other_kind")).toBe("other kind");
   });
 });

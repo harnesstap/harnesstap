@@ -42,6 +42,10 @@ pub(crate) fn handle_library_resource_detail(
     let home = resolve_home_root_in(ctx.env);
     let hint = path_hint.map(trim).filter(|h| !h.is_empty());
 
+    if crate::codync_skills::parse_selector(trimmed).is_some() {
+        return crate::codync_skills::live_detail(trimmed, ctx);
+    }
+
     if let Some((resource_type, name)) = parse_untracked_selector(trimmed) {
         let Some(hint) = hint else {
             return Some(not_found(&format!("Resource not found: {trimmed}")));
@@ -145,7 +149,13 @@ pub(crate) fn handle_library_resource_detail(
         "namespace": null_if_empty(&resource.namespace),
         "description": null_if_empty(&resource.description),
         "source": resource.source,
-        "origin_kind": resource.origin_kind,
+        "origin_kind": crate::codync_skills::wire_origin_kind(
+            &resource.origin_kind,
+            &resource.origin_ref,
+            &resource.source,
+            ctx.env,
+            &home,
+        ),
         "origin_ref": null_if_empty(&resource.origin_ref),
         "filesystem_path": filesystem_path,
         "updated_at": updated_at,

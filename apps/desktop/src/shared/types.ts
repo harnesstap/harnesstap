@@ -35,6 +35,7 @@ export const ORIGIN_KINDS = [
   "local_snapshot",
   "marketplace_link",
   "manual",
+  "codync",
 ] as const;
 
 export type OriginKind = (typeof ORIGIN_KINDS)[number];
