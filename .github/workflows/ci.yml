@@ -721,11 +721,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Node only starts the binary, so releases older than `engines` run it too.
-          - image: node:20-slim
-            bunx_smoke: "true"
+          # Node only starts the binary, so a 22.x older than `engines` still runs it.
           - image: node:22.11-slim
           - image: node:22-slim
+            bunx_smoke: "true"
           - image: node:24-slim
     steps:
       - uses: actions/checkout@v4
