@@ -34,7 +34,13 @@ const DEFAULT_OUT = path.resolve(SCRIPT_DIR, "..", "e2e", "artifacts", "shots");
 const DEFAULT_BASELINES = path.resolve(SCRIPT_DIR, "..", "e2e", "visual");
 const T = 4000;
 const SETTLE_MS = 600;
+// 60 Hz frame is 16.7ms. Nightly CI list-scroll p95/max is 16.7-16.8ms.
+// The Dec 25 visual job failed at max 33.4ms, one dropped vsync, while later
+// nightlies stayed at one frame. Gate on p95 so a single hitch does not fail,
+// and still fail a stall longer than three frames.
 const FRAME_BUDGET_MS = 32;
+const FRAME_STALL_MS = 50;
+const FRAME_PERCENTILE = 95;
 
 function parseArgs(argv) {
   const options = {
@@ -761,7 +767,7 @@ async function runAxe(page, tag, screenName, report) {
   }
 }
 
-async function longestFrameMs(page, action) {
+async function frameStatsMs(page, action) {
   await page.evaluate(() => {
     window.__htFrames = [];
     window.__htLast = 0;
@@ -776,34 +782,53 @@ async function longestFrameMs(page, action) {
   });
   await action();
   await page.waitForTimeout(400);
-  return page.evaluate(() => {
-    cancelAnimationFrame(window.__htRafId);
-    const frames = window.__htFrames ?? [];
-    return frames.reduce((max, ms) => (ms > max ? ms : max), 0);
-  });
+  return page.evaluate(
+    ({ percentile }) => {
+      cancelAnimationFrame(window.__htRafId);
+      const frames = window.__htFrames ?? [];
+      const sorted = [...frames].sort((a, b) => a - b);
+      const max = sorted.length === 0 ? 0 : sorted[sorted.length - 1];
+      let p = 0;
+      if (sorted.length > 0) {
+        const index = Math.min(
+          sorted.length - 1,
+          Math.max(0, Math.ceil((percentile / 100) * sorted.length) - 1),
+        );
+        p = sorted[index];
+      }
+      return { max, p95: p, count: frames.length };
+    },
+    { percentile: FRAME_PERCENTILE },
+  );
 }
 
 async function runMotionTrace(page, tag, report) {
-  const overlayMs = await longestFrameMs(page, async () => {
+  const overlay = await frameStatsMs(page, async () => {
     await page.keyboard.press("Control+k").catch(() => {});
     await page.waitForTimeout(250);
     await page.keyboard.press("Escape").catch(() => {});
   });
-  const scrollMs = await longestFrameMs(page, async () => {
+  const scroll = await frameStatsMs(page, async () => {
     await page.locator("main").first().evaluate((node) => {
       node.scrollTop = Math.min(node.scrollHeight, 2400);
     }).catch(() => {});
   });
-  for (const [label, ms] of [
-    ["overlay", overlayMs],
-    ["list-scroll", scrollMs],
+  for (const [label, stats] of [
+    ["overlay", overlay],
+    ["list-scroll", scroll],
   ]) {
-    if (ms > FRAME_BUDGET_MS) {
+    if (stats.p95 > FRAME_BUDGET_MS) {
       report.traceFailures.push(
-        `[${tag}] ${label}: longest frame ${ms.toFixed(1)}ms > ${FRAME_BUDGET_MS}ms`,
+        `[${tag}] ${label}: p95 frame ${stats.p95.toFixed(1)}ms > ${FRAME_BUDGET_MS}ms (max ${stats.max.toFixed(1)}ms, n=${stats.count})`,
+      );
+    } else if (stats.max > FRAME_STALL_MS) {
+      report.traceFailures.push(
+        `[${tag}] ${label}: longest frame ${stats.max.toFixed(1)}ms > ${FRAME_STALL_MS}ms (p95 ${stats.p95.toFixed(1)}ms, n=${stats.count})`,
       );
     } else {
-      console.log(`ok   trace ${label} (${tag}) ${ms.toFixed(1)}ms`);
+      console.log(
+        `ok   trace ${label} (${tag}) p95 ${stats.p95.toFixed(1)}ms max ${stats.max.toFixed(1)}ms`,
+      );
     }
   }
 }

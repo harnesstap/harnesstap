@@ -427,9 +427,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # PR and merge queue runs do not wait for a macOS runner: that check runs
-        # on a Mac before a PR is queued. Every other event runs it too.
-        os: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'merge_group') && '["ubuntu-26.04", "windows-latest"]' || '["ubuntu-26.04", "windows-latest", "macos-latest"]') }}
+        os: ["ubuntu-26.04", "windows-latest"]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -460,6 +458,55 @@ jobs:
           # The rest of test/cli checks release scripts, which run on Linux only.
           HT_BIN="$PWD/rust/target/debug/ht.exe" bun test --dots --timeout 30000 \
             test/cli/scenario-smoke.test.ts test/cli/apply-roundtrip.test.ts
+
+  # macOS is a separate job so a hosted runner that never picks it up cannot
+  # mark the Linux and Windows sidecar matrix abandoned. PR and merge queue
+  # runs skip it: that check runs on a Mac before a PR is queued.
+  desktop-sidecar-macos:
+    name: desktop-sidecar (macos-latest)
+    if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install Rust 1.90 (MSRV, ADR-013)
+        uses: dtolnay/rust-toolchain@1.90
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/agent-server-rs -> ../target
+          shared-key: sidecar
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build and run compiled sidecar
+        shell: bash
+        run: bun run check:compiled-sidecar
+
+  # GitHub cancels a hosted macOS job after about 15 minutes when no runner
+  # acquires it. The needs result is then abandoned, with no steps run.
+  # Retry once. A job that started and failed is not retried.
+  desktop-sidecar-macos-retry:
+    name: desktop-sidecar (macos-latest retry)
+    needs: desktop-sidecar-macos
+    if: always() && !cancelled() && needs.desktop-sidecar-macos.result == 'abandoned'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install Rust 1.90 (MSRV, ADR-013)
+        uses: dtolnay/rust-toolchain@1.90
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/agent-server-rs -> ../target
+          shared-key: sidecar
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build and run compiled sidecar
+        shell: bash
+        run: bun run check:compiled-sidecar
 
   # Cargo.lock must match Cargo.toml. A dependency added without its lock
   # entries passes every other job (none of them build the Tauri crate) and
@@ -492,6 +539,8 @@ jobs:
       - desktop-visual
       - desktop-e2e
       - desktop-sidecar
+      - desktop-sidecar-macos
+      - desktop-sidecar-macos-retry
       - desktop-cargo-lock
     if: always()
     steps:
@@ -519,6 +568,9 @@ jobs:
           DESKTOP_VISUAL: ${{ needs.desktop-visual.result }}
           DESKTOP_E2E: ${{ needs.desktop-e2e.result }}
           DESKTOP_SIDECAR: ${{ needs.desktop-sidecar.result }}
+          DESKTOP_SIDECAR_MACOS: ${{ needs.desktop-sidecar-macos.result }}
+          DESKTOP_SIDECAR_MACOS_RETRY: ${{ needs.desktop-sidecar-macos-retry.result }}
+          EVENT_NAME: ${{ github.event_name }}
           DESKTOP_CARGO_LOCK: ${{ needs.desktop-cargo-lock.result }}
         run: |
           set -euo pipefail
@@ -567,6 +619,34 @@ jobs:
           check_required desktop-visual "$DESKTOP_VISUAL" "$DETECT_DESKTOP_VISUAL"
           check_required desktop-e2e "$DESKTOP_E2E" "$DETECT_DESKTOP_E2E"
           check_required desktop-sidecar "$DESKTOP_SIDECAR" "true"
+          check_macos_sidecar() {
+            if [ "$EVENT_NAME" = "pull_request" ] || [ "$EVENT_NAME" = "merge_group" ]; then
+              if [ "$DESKTOP_SIDECAR_MACOS" = "failure" ] || [ "$DESKTOP_SIDECAR_MACOS_RETRY" = "failure" ]; then
+                echo "::error::desktop-sidecar-macos failed on a pull request or merge group"
+                failed=1
+              fi
+              return
+            fi
+            if [ "$DESKTOP_SIDECAR_MACOS" = "success" ]; then
+              return
+            fi
+            if [ "$DESKTOP_SIDECAR_MACOS" = "abandoned" ]; then
+              if [ "$DESKTOP_SIDECAR_MACOS_RETRY" = "success" ]; then
+                echo "desktop-sidecar (macos-latest) was abandoned because no runner started; retry succeeded"
+                return
+              fi
+              if [ "$DESKTOP_SIDECAR_MACOS_RETRY" = "abandoned" ]; then
+                echo "::warning::desktop-sidecar (macos-latest) never acquired a hosted runner after two attempts"
+                return
+              fi
+              echo "::error::desktop-sidecar (macos-latest) retry is required after abandoned but result is $DESKTOP_SIDECAR_MACOS_RETRY"
+              failed=1
+              return
+            fi
+            echo "::error::desktop-sidecar (macos-latest) is required but result is $DESKTOP_SIDECAR_MACOS"
+            failed=1
+          }
+          check_macos_sidecar
           check_required desktop-cargo-lock "$DESKTOP_CARGO_LOCK" "true"
           if [ "$failed" -ne 0 ]; then
             exit 1
