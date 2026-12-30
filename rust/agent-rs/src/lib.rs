@@ -47,6 +47,7 @@ mod library_resource_files;
 mod library_resource_sync;
 mod library_resources;
 mod marketplace_catalog;
+mod marketplace_plugin_history;
 mod marketplace_reachability;
 pub mod marketplace_refresh;
 mod marketplace_remove;

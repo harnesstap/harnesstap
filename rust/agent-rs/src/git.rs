@@ -189,6 +189,19 @@ pub(crate) fn in_dir(env: &dyn Env, dir: &str, args: &[&str]) -> Output {
     git(env, None, &all, LOCAL_LIMIT)
 }
 
+/// git that talks to `url`, optionally in `dir`.
+pub(crate) fn remote(env: &dyn Env, url: &str, dir: Option<&str>, args: &[&str]) -> Output {
+    if let Err(message) = check_url(url) {
+        return Output::failed(&message);
+    }
+    let mut all = Vec::new();
+    if let Some(dir) = dir {
+        all.extend(["-C", dir]);
+    }
+    all.extend(args);
+    git(env, Some(url), &all, network_limit(env))
+}
+
 /// `isCommitSha` of `src/plugins/refresh.ts`.
 fn is_commit(reference: &str) -> bool {
     (7..=40).contains(&reference.len()) && reference.bytes().all(|b| b.is_ascii_hexdigit())

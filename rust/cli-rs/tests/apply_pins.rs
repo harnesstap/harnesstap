@@ -787,3 +787,204 @@ fn a_sync_replaces_a_definition_only_when_told() {
     home.ok(&["resource", "sync", "--overwrite"]);
     assert!(content().contains("Say one."), "{}", content());
 }
+
+/// A marketplace plugin whose source is `./`: the plugin lives at the marketplace root.
+/// Catalog plugins such as `andrej-karpathy-skills@karpathy-skills` use that shape.
+#[test]
+fn a_root_marketplace_plugin_installs_at_the_pinned_version() {
+    let mut home = Home::new("root-pin");
+    let list = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+        {"name": "guidelines", "source": "./", "version": "1.0.0"}
+    ]});
+    let plugin = json!({"name": "guidelines", "version": "1.0.0"}).to_string();
+    home.repository(
+        "market-repo",
+        &[
+            (".claude-plugin/marketplace.json", &list.to_string()),
+            (".claude-plugin/plugin.json", &plugin),
+            ("skills/one/SKILL.md", &skill("one")),
+        ],
+    );
+    home.ok(&["profile", "create", "work"]);
+    home.ok(&[
+        "plugin",
+        "edit",
+        "work",
+        "--add",
+        "plugin:guidelines@market",
+        "--version",
+        "1.0.0",
+    ]);
+    let url = format!("file://{}", home.dir.join("market-repo").display());
+    home.ok(&["marketplace", "add", &url, "--name", "market"]);
+    let text = home.ok(&["apply", "work", "--yes"]);
+    assert!(
+        text.contains("Installed plugin guidelines@market 1.0.0"),
+        "{text}"
+    );
+}
+
+/// The marketplace head moved past the pin: 1.6.3 walked git history for the old version.
+#[test]
+fn a_pinned_version_is_taken_from_marketplace_history() {
+    let mut home = Home::new("history-pin");
+    let list = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+        {"name": "tool", "source": "./plugins/tool", "version": "1.0.0"}
+    ]});
+    let plugin = |version: &str| json!({"name": "tool", "version": version}).to_string();
+    home.repository(
+        "market-repo",
+        &[
+            (".claude-plugin/marketplace.json", &list.to_string()),
+            ("plugins/tool/.claude-plugin/plugin.json", &plugin("1.0.0")),
+            ("plugins/tool/skills/one/SKILL.md", &skill("one")),
+        ],
+    );
+    let repo = home.dir.join("market-repo");
+    let newer = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+        {"name": "tool", "source": "./plugins/tool", "version": "2.0.0"}
+    ]});
+    home.write(
+        "market-repo/.claude-plugin/marketplace.json",
+        &newer.to_string(),
+    );
+    home.write(
+        "market-repo/plugins/tool/.claude-plugin/plugin.json",
+        &plugin("2.0.0"),
+    );
+    git(&repo, &["add", "-A"]);
+    git(&repo, &["commit", "--quiet", "-m", "2"]);
+
+    home.ok(&["profile", "create", "work"]);
+    home.ok(&[
+        "plugin",
+        "edit",
+        "work",
+        "--add",
+        "plugin:tool@market",
+        "--version",
+        "1.0.0",
+    ]);
+    let url = format!("file://{}", repo.display());
+    home.ok(&["marketplace", "add", &url, "--name", "market"]);
+    let text = home.ok(&["apply", "work", "--yes"]);
+    assert!(
+        text.contains("Installed plugin tool@market 1.0.0"),
+        "{text}"
+    );
+    let cached = home.dir.join(
+        ".harnesstap/cache/packages/host-plugin/market/tool/1.0.0/.claude-plugin/plugin.json",
+    );
+    let manifest = std::fs::read_to_string(&cached).unwrap_or_default();
+    assert!(manifest.contains("\"1.0.0\""), "{manifest}");
+}
+
+/// An MCP server of an installed plugin needs `~/.harnesstap/plugin-data/<name>`. Apply makes it
+/// before generateFiles, which itself stays read-only.
+#[test]
+fn apply_makes_the_plugin_data_folder_an_mcp_server_needs() {
+    let mut home = Home::new("plugin-data");
+    let list = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+        {"name": "docs", "source": "./plugins/docs", "version": "1.0.0"}
+    ]});
+    let plugin = json!({"name": "docs", "version": "1.0.0"}).to_string();
+    let mcp = json!({"mcpServers": {"docs": {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/server.js"],
+        "env": {"DATA": "${PLUGIN_DATA}"}
+    }}})
+    .to_string();
+    home.repository(
+        "market-repo",
+        &[
+            (".claude-plugin/marketplace.json", &list.to_string()),
+            ("plugins/docs/.claude-plugin/plugin.json", &plugin),
+            ("plugins/docs/.mcp.json", &mcp),
+            ("plugins/docs/server.js", "console.log('docs')\n"),
+        ],
+    );
+    home.ok(&["profile", "create", "work"]);
+    home.ok(&[
+        "plugin",
+        "edit",
+        "work",
+        "--add",
+        "plugin:docs@market",
+        "--version",
+        "1.0.0",
+    ]);
+    let url = format!("file://{}", home.dir.join("market-repo").display());
+    home.ok(&["marketplace", "add", &url, "--name", "market"]);
+    let text = home.ok(&["apply", "work", "--yes"]);
+    assert!(!text.contains("data folder of the plugin"), "{text}");
+    assert!(
+        home.dir.join(".harnesstap/plugin-data/docs").is_dir(),
+        "{text}"
+    );
+}
+
+/// The plugin lived at the marketplace root when the pin was published, then moved
+/// into a subdirectory. The tag still holds the old tree.
+#[test]
+fn a_pin_resolves_when_the_plugin_moved_from_the_marketplace_root() {
+    let mut home = Home::new("moved-pin");
+    let old_list = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+        {"name": "tool", "source": "./", "version": "1.0.0"}
+    ]});
+    home.repository(
+        "market-repo",
+        &[
+            (".claude-plugin/marketplace.json", &old_list.to_string()),
+            (
+                ".claude-plugin/plugin.json",
+                &json!({"name": "tool", "version": "1.0.0"}).to_string(),
+            ),
+            ("skills/one/SKILL.md", &skill("one")),
+        ],
+    );
+    let repo = home.dir.join("market-repo");
+    git(&repo, &["tag", "v1.0.0"]);
+    std::fs::create_dir_all(repo.join("plugins/tool/.claude-plugin")).unwrap();
+    std::fs::rename(
+        repo.join(".claude-plugin/plugin.json"),
+        repo.join("plugins/tool/.claude-plugin/plugin.json"),
+    )
+    .unwrap();
+    std::fs::create_dir_all(repo.join("plugins/tool/skills")).unwrap();
+    std::fs::rename(
+        repo.join("skills/one"),
+        repo.join("plugins/tool/skills/one"),
+    )
+    .unwrap();
+    home.write(
+        "market-repo/.claude-plugin/marketplace.json",
+        &json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+            {"name": "tool", "source": "./plugins/tool", "version": "2.0.0"}
+        ]})
+        .to_string(),
+    );
+    home.write(
+        "market-repo/plugins/tool/.claude-plugin/plugin.json",
+        &json!({"name": "tool", "version": "2.0.0"}).to_string(),
+    );
+    git(&repo, &["add", "-A"]);
+    git(&repo, &["commit", "--quiet", "-m", "moved"]);
+
+    home.ok(&["profile", "create", "work"]);
+    home.ok(&[
+        "plugin",
+        "edit",
+        "work",
+        "--add",
+        "plugin:tool@market",
+        "--version",
+        "1.0.0",
+    ]);
+    let url = format!("file://{}", repo.display());
+    home.ok(&["marketplace", "add", &url, "--name", "market"]);
+    let text = home.ok(&["apply", "work", "--yes"]);
+    assert!(
+        text.contains("Installed plugin tool@market 1.0.0"),
+        "{text}"
+    );
+}

@@ -486,6 +486,14 @@ fn prepare(
     let resources: Vec<Value> = resources.into_iter().map(Value::Object).collect();
 
     let previous = resolve_previous_tracked_files(ctx, &profile.name, options, warnings)?;
+    if !dry_run {
+        crate::installed_packages::ensure_plugin_data_dirs_for_resources(
+            ctx,
+            &resources,
+            Some(options.cwd),
+        )
+        .map_err(named)?;
+    }
     let generated = generate_files(
         ctx,
         &resources,

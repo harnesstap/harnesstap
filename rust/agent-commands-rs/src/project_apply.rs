@@ -296,6 +296,14 @@ fn apply(
     let placements = existing
         .and_then(|lock| lock.deployed_file_hashes.as_ref())
         .map(|hashes| skill_placements_from_paths(hashes.iter().map(|(p, _)| p.as_str())));
+    if !asked.dry_run {
+        serializers_rs::installed_packages::ensure_plugin_data_dirs_for_resources(
+            mctx,
+            &resources,
+            Some(cwd),
+        )
+        .map_err(failed)?;
+    }
     let generated = generate_files(
         mctx,
         &resources,
