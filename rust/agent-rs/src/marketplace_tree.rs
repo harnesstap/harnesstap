@@ -80,12 +80,8 @@ fn contained_relative_dir(root: &str, source_path: &str) -> Option<String> {
         return None;
     }
     let relative = trimmed.strip_prefix("./").unwrap_or(&trimmed);
-    if relative.split('/').any(|part| part == "..") {
+    if relative.is_empty() || relative.split('/').any(|part| part == "..") {
         return None;
-    }
-    // `.` and `./` name the marketplace root, where a plugin whose source is `./` lives.
-    if relative.is_empty() || relative == "." {
-        return Some(root.to_owned()).filter(|dir| is_dir(dir));
     }
     Some(join(&[root, relative])).filter(|dir| is_dir(dir))
 }
@@ -400,25 +396,5 @@ mod tests {
         ] {
             assert_eq!(get(&home, path), Some(status), "{path}");
         }
-    }
-
-    #[test]
-    fn a_plugin_whose_source_is_the_marketplace_root_is_found() {
-        let root = std::env::temp_dir().join(format!("ht-root-plugin-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        write(
-            &root.join(".claude-plugin/marketplace.json"),
-            r#"{"name":"m","plugins":[{"name":"guidelines","source":"./"}]}"#,
-        );
-        write(
-            &root.join(".claude-plugin/plugin.json"),
-            r#"{"name":"guidelines","version":"1.0.0"}"#,
-        );
-        let root = root.to_string_lossy().into_owned();
-        match preview_target(&root, "guidelines") {
-            Preview::Dir(dir) => assert_eq!(dir, root),
-            Preview::Remote | Preview::Missing => panic!("root plugin was not found"),
-        }
-        let _ = std::fs::remove_dir_all(&root);
     }
 }

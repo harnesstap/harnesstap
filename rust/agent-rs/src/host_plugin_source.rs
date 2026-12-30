@@ -86,13 +86,23 @@ fn declared_name(root: &str) -> Option<String> {
 }
 
 /// The plugin's folder in a marketplace on this disk.
+///
+/// The tree preview treats source `.` / `./` as missing, matching the recorded sidecar.
+/// Install still reads that plugin from the marketplace root.
 fn plugin_dir(root: &str, name: &str) -> Option<String> {
-    match preview_target(root, name) {
-        Preview::Dir(dir) => {
-            (inside(root, &dir) && is_plugin_install_root(&dir) == Ok(true)).then_some(dir)
+    let dir = match preview_target(root, name) {
+        Preview::Dir(dir) => dir,
+        Preview::Remote | Preview::Missing => {
+            let path = plugin_source_at(root, name)?.path?;
+            let relative = trim(&path).trim_start_matches("./").trim_end_matches('/');
+            if relative.is_empty() || relative == "." {
+                root.to_owned()
+            } else {
+                return None;
+            }
         }
-        Preview::Remote | Preview::Missing => None,
-    }
+    };
+    (inside(root, &dir) && is_plugin_install_root(&dir) == Ok(true)).then_some(dir)
 }
 
 impl<'a> Host<'a> {
