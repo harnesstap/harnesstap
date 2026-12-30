@@ -418,6 +418,7 @@ pub fn generate_files(
         let records = managed_entry_records_at(ctx, project_root, pid)
             .map_err(|e| held(format!("reading the managed entry records failed ({e})")))?;
         let surface = RefCell::new(warnings);
+        let data_dirs = host_plugins_rs::plugin_data_dir::CtxPluginDataDirs::new(ctx);
         let files = serializer.serialize(
             &emit,
             project_root,
@@ -429,6 +430,7 @@ pub fn generate_files(
                 surface_warnings: Some(&surface),
                 managed_entry_records: Some(&records),
                 skill_cursor_mode: options.skill_cursor_mode,
+                plugin_data_dirs: Some(&data_dirs),
             },
         )?;
         let files = match options.claude_config {
@@ -453,6 +455,7 @@ pub fn generate_files(
                 skill_source_root,
                 merge_live_skill_markdown: options.merge_live_skill_markdown,
                 skill_cursor_mode: options.skill_cursor_mode,
+                plugin_data_dirs: Some(&data_dirs),
                 ..Default::default()
             };
             attach_ownership(

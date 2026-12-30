@@ -114,6 +114,7 @@ fn gemini_settings_jsonc_the_original_reads_differently_holds() {
             surface_warnings: None,
             managed_entry_records: None,
             skill_cursor_mode: None,
+            plugin_data_dirs: None,
         };
         let written = serializer
             .serialize(std::slice::from_ref(&server), root_str, &options)

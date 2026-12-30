@@ -812,6 +812,7 @@ impl ClaudeCodeSerializer {
             files,
             &mut warnings,
             then_throw.as_deref(),
+            options.plugin_data_dirs,
         );
         // The original pushes each warning as it goes, so those before a throw stay.
         if let Some(surface) = options.surface_warnings {

@@ -1,0 +1,5 @@
+kind: Fixed
+body: Applying a profile on a fresh install no longer fails with database is locked when a host plugin needs a data folder.
+time: 2026-12-30T21:25:00.655521633Z
+custom:
+    Issue: ""
