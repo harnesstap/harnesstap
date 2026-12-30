@@ -37,6 +37,7 @@ fn copies_a_json_pin_and_holds_odd_ones() {
             Vec::new(),
             &mut warnings,
             None,
+            None,
         )
     };
     let copied = vec![

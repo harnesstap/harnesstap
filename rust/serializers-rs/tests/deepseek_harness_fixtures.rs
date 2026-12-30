@@ -40,6 +40,7 @@ fn call(serializer: &DeepSeekHarnessSerializer, f: &str, a: &[Value]) -> Result<
                 surface_warnings: None,
                 managed_entry_records: None,
                 skill_cursor_mode: None,
+                plugin_data_dirs: None,
             };
             serializer.serialize(a[0].as_array().unwrap(), a[1].as_str().unwrap(), &options)?
         }

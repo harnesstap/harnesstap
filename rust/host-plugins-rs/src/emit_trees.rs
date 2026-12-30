@@ -427,8 +427,9 @@ fn pin_resource(value: &Value) -> Result<Resource, String> {
 /// `emitHostPluginTrees` as the Claude Code and Cursor serializers call it: `pins` are the
 /// resources `isHostPluginPinResource` accepts, in order (the others add nothing). Reads the
 /// process environment and clock, and the current directory for a relative install path.
-/// Only a `${PLUGIN_DATA}` folder touches HarnessTap's database (opened then, as `getDb()`
-/// does); the context's is an empty in-memory one, which nothing reads.
+/// The context's database is an empty in-memory one, which nothing reads.
+/// `data_dirs`: where `${PLUGIN_DATA}` is recorded. Apply passes the connection it already
+/// holds; serializer tests leave it unset and a second open of HarnessTap's database is used.
 /// `then_throw`: see [`EmitHostPluginTreesOptions::then_throw`].
 pub fn emit_host_plugin_trees_for_serializer(
     pins: &[Value],
@@ -437,6 +438,7 @@ pub fn emit_host_plugin_trees_for_serializer(
     files: Vec<Value>,
     surface_warnings: &mut Vec<Value>,
     then_throw: Option<&str>,
+    data_dirs: Option<&dyn PluginDataDirs>,
 ) -> Result<Vec<Value>, String> {
     let resources = pins
         .iter()
@@ -452,10 +454,11 @@ pub fn emit_host_plugin_trees_for_serializer(
     };
     // `${PLUGIN_DATA}`: the folder is made and recorded in HarnessTap's database, as the
     // original does while it serializes.
-    let data_dirs = crate::plugin_data_dir::DbPluginDataDirs::new(
+    let fallback = crate::plugin_data_dir::DbPluginDataDirs::new(
         &db_rs::paths::ProcessEnv,
         &models_rs::SystemClock,
     );
+    let data_dirs = data_dirs.unwrap_or(&fallback);
     let cwd = os_rs::current_dir()
         .map(|d| d.to_string_lossy().into_owned())
         .unwrap_or_default();
@@ -463,7 +466,7 @@ pub fn emit_host_plugin_trees_for_serializer(
         layout,
         home_root,
         cwd: &cwd,
-        data_dirs: &data_dirs,
+        data_dirs,
         then_throw,
     };
     emit_host_plugin_trees(&ctx, &resources, &options, files, surface_warnings)

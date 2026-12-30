@@ -13,12 +13,17 @@ struct Home {
     dir: PathBuf,
     /// The answers to come; `None` for a run nobody watches.
     answers: Option<RefCell<VecDeque<(String, String)>>>,
+    /// When set, `HARNESSTAP_HOME` is this folder, as the Cloud profile-contract test does.
+    harnesstap_home: bool,
 }
 
 impl Host for Home {
     fn var(&self, name: &str) -> Option<String> {
         let value = match name {
             "HOME" => return Some(self.dir.to_string_lossy().into_owned()),
+            "HARNESSTAP_HOME" if self.harnesstap_home => {
+                return Some(self.dir.join(".harnesstap").to_string_lossy().into_owned());
+            }
             "PATH" => return std::env::var("PATH").ok(),
             "NO_COLOR" | "HARNESSTAP_SKIP_UPDATE_CHECK" => "1",
             "HARNESSTAP_TELEMETRY" => "0",
@@ -107,6 +112,7 @@ impl Home {
         let mut home = Home {
             dir: dir.canonicalize().unwrap(),
             answers: None,
+            harnesstap_home: false,
         };
         git(&home.dir.join("project"), &["init", "--quiet"]);
         home.ok(&["harness", "set", "--harnesses", "claude-code"]);
@@ -920,6 +926,98 @@ fn apply_makes_the_plugin_data_folder_an_mcp_server_needs() {
     assert!(
         home.dir.join(".harnesstap/plugin-data/docs").is_dir(),
         "{text}"
+    );
+}
+
+/// A host plugin whose files use `${PLUGIN_DATA}` is copied on apply. Recording
+/// `plugin-data/<name>` must use the apply connection: a second connection waits on
+/// the project-apply write lock and fails with "database is locked" on a fresh HOME.
+#[test]
+fn first_apply_records_a_host_plugin_data_folder_without_locking() {
+    let mut home = Home::new("plugin-data-lock");
+    home.harnesstap_home = true;
+    let ht = home.dir.join(".harnesstap");
+    // Serializers still open the process environment's database today; point it at this HOME
+    // so the first apply hits the same file the apply connection holds.
+    let previous_home = std::env::var("HOME").ok();
+    let previous_ht = std::env::var("HARNESSTAP_HOME").ok();
+    unsafe {
+        std::env::set_var("HOME", &home.dir);
+        std::env::set_var("HARNESSTAP_HOME", &ht);
+    }
+    // Marketplace name and plugin.json name differ, as with chrome-devtools-mcp /
+    // chrome-devtools: apply records the package folder first, then host-plugin emit
+    // records the manifest name on a second connection.
+    let list = json!({"name": "market", "owner": {"name": "o"}, "plugins": [
+        {"name": "docs-mcp", "source": "./plugins/docs-mcp", "version": "1.0.0"}
+    ]});
+    let plugin = json!({
+        "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+        "name": "docs",
+        "version": "1.0.0"
+    })
+    .to_string();
+    let mcp = json!({"mcpServers": {"docs": {
+        "command": "node",
+        "args": ["${PLUGIN_ROOT}/server.js"],
+        "env": {"DATA": "${PLUGIN_DATA}"}
+    }}})
+    .to_string();
+    home.repository(
+        "market-repo",
+        &[
+            (".claude-plugin/marketplace.json", &list.to_string()),
+            ("plugins/docs-mcp/plugin.json", &plugin),
+            ("plugins/docs-mcp/.claude-plugin/plugin.json", &plugin),
+            ("plugins/docs-mcp/.mcp.json", &mcp),
+            ("plugins/docs-mcp/server.js", "console.log('docs')\n"),
+        ],
+    );
+    home.ok(&["profile", "create", "work"]);
+    home.ok(&[
+        "plugin",
+        "edit",
+        "work",
+        "--add",
+        "plugin:docs-mcp@market",
+        "--version",
+        "1.0.0",
+    ]);
+    let url = format!("file://{}", home.dir.join("market-repo").display());
+    home.ok(&["marketplace", "add", &url, "--name", "market"]);
+    let (text, code) = home.run(&["apply", "work", "--yes"]);
+    unsafe {
+        match previous_home {
+            Some(value) => std::env::set_var("HOME", value),
+            None => std::env::remove_var("HOME"),
+        }
+        match previous_ht {
+            Some(value) => std::env::set_var("HARNESSTAP_HOME", value),
+            None => std::env::remove_var("HARNESSTAP_HOME"),
+        }
+    }
+    assert_eq!(code, 0, "{text}");
+    assert!(
+        !text.contains("database is locked"),
+        "first apply locked the library:\n{text}"
+    );
+    assert!(
+        home.dir.join(".harnesstap/plugin-data/docs").is_dir(),
+        "{text}"
+    );
+    let db = rusqlite::Connection::open(home.dir.join(".harnesstap/harnesstap.db")).unwrap();
+    let recorded: String = db
+        .query_row(
+            "SELECT path FROM plugin_data_dirs WHERE plugin_name = 'docs'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(
+        recorded,
+        home.dir
+            .join(".harnesstap/plugin-data/docs")
+            .to_string_lossy()
     );
 }
 

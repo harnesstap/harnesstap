@@ -490,6 +490,7 @@ impl CursorSerializer {
                 files,
                 &mut warnings,
                 None,
+                options.plugin_data_dirs,
             );
             // The original pushes each warning as it goes, so those before a throw stay.
             if let Some(surface) = options.surface_warnings {

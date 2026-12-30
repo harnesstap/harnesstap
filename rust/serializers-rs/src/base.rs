@@ -26,7 +26,7 @@ pub enum SerializerTarget {
 }
 
 /// The `SerializeOptions` fields the shared helpers read; `None` is `undefined`.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Default)]
 pub struct SerializeOptions<'a> {
     pub target: Option<SerializerTarget>,
     pub skill_source_root: Option<&'a str>,
@@ -38,6 +38,9 @@ pub struct SerializeOptions<'a> {
     pub managed_entry_records: Option<&'a Map<String, Value>>,
     /// `skillCursorMode`: how Cursor emits skills (`"agents-skills"` when unset).
     pub skill_cursor_mode: Option<&'a str>,
+    /// Where `${PLUGIN_DATA}` is recorded. Apply passes its own connection; a serializer
+    /// called on its own leaves this unset.
+    pub plugin_data_dirs: Option<&'a dyn host_plugins_rs::spec_emit::PluginDataDirs>,
 }
 
 impl SerializeOptions<'_> {
