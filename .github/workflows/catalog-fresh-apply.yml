@@ -1,0 +1,37 @@
+name: Catalog fresh apply
+
+# Optional, manual only. Not a required check. Builds ht and applies every
+# public catalog plugin in a fresh HOME. Needs the network and the live catalog.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-fresh-apply:
+    name: catalog-fresh-apply
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.90 (MSRV, ADR-013)
+        uses: dtolnay/rust-toolchain@1.90
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/app -> ../target
+          shared-key: ht-debug
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Build ht
+        run: cargo build --locked --manifest-path rust/app/Cargo.toml --target-dir rust/target
+
+      - name: Apply catalog plugins in a fresh HOME
+        run: |
+          set -euo pipefail
+          HOME="$(mktemp -d "${RUNNER_TEMP}/ht-catalog-home-XXXX")"
+          export HOME
+          bash scripts/check-catalog-fresh-apply.sh "$PWD/rust/target/debug/ht"

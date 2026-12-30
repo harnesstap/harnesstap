@@ -20,5 +20,7 @@ The CLI and the sidecar run on Rust only, on macOS, Linux and Windows (ADR-036, 
   CSS animations, so dialogs stay invisible and their tests fail.
 - `rust-check` and `rust-replay` are required checks; the work runs in `rust-lint`, the
   `rust-test` and `rust-test-cli` shards and `rust-replay-run`.
+- Catalog fresh apply is optional and manual: `gh workflow run catalog-fresh-apply.yml --ref <branch>`.
+  Locally, build `ht` and run `bash scripts/check-catalog-fresh-apply.sh` with a temporary HOME.
 
 See [MAP.md](MAP.md) for the crates and tests, [DECISIONS.md](DECISIONS.md) for the decisions.

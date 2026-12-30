@@ -72,6 +72,29 @@ Re-run `bun run link` after changes when you want the global `ht` /
 in `~/.bun/bin`, so make sure that directory is on your `PATH` if the command
 is still not found. Use `bun run unlink` to remove the global link.
 
+### Catalog fresh apply
+
+`scripts/check-catalog-fresh-apply.sh` applies every public catalog plugin in
+its own temporary HOME. It needs the network and the live catalog. It is not a
+required check.
+
+Locally, from the repo root, after building `ht`:
+
+```bash
+cargo build --locked --manifest-path rust/app/Cargo.toml --target-dir rust/target
+HOME="$(mktemp -d)" bash scripts/check-catalog-fresh-apply.sh "$PWD/rust/target/debug/ht"
+```
+
+To run the same check in GitHub Actions, dispatch the optional workflow
+**Catalog fresh apply** (`.github/workflows/catalog-fresh-apply.yml`):
+
+```bash
+gh workflow run catalog-fresh-apply.yml --ref <branch>
+```
+
+GitHub only dispatches a workflow that already exists on the default branch.
+After this workflow is on `main`, run it from Actions or with that command.
+
 ## Workflow
 
 ### Changelog entries
