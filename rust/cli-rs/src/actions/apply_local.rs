@@ -678,6 +678,14 @@ fn run(
     let environment_value = environment.to_value();
     let progress = out.progress(ctx, "Generating harness files...");
     out.stop(progress);
+    if !opts.dry_run {
+        serializers_rs::installed_packages::ensure_plugin_data_dirs_for_resources(
+            mctx,
+            &resources,
+            Some(cwd),
+        )
+        .map_err(text)?;
+    }
     let generated = generate_files(
         mctx,
         &resources,

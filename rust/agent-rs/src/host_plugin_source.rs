@@ -74,6 +74,17 @@ pub(crate) fn declared_version(root: &str) -> Option<String> {
     }
 }
 
+/// The plugin name its own manifest declares.
+fn declared_name(root: &str) -> Option<String> {
+    let manifest = host_plugins_rs::manifest::read_first_host_plugin_manifest(root).ok()??;
+    let name = manifest
+        .get("name")?
+        .as_str()
+        .map(trim)
+        .filter(|n| !n.is_empty())?;
+    Some(name.to_owned())
+}
+
 /// The plugin's folder in a marketplace on this disk.
 fn plugin_dir(root: &str, name: &str) -> Option<String> {
     match preview_target(root, name) {
@@ -305,24 +316,43 @@ impl<'a> Host<'a> {
                 Err(message) => return Err(message),
             };
             let checkout = staged.root();
-            let root = subfolder.map_or_else(
+            let plugin_name = parse_plugin_ref(origin_ref).0;
+            let mut roots = vec![subfolder.map_or_else(
                 || checkout.clone(),
                 |folder| posix_join(&[&checkout, folder]),
-            );
-            if !inside(&checkout, &root) || !is_plugin_install_root(&root)? {
-                continue;
+            )];
+            // The plugin may have moved: an older tag can keep it at the repository root.
+            if subfolder.is_some() {
+                roots.push(checkout.clone());
             }
-            let declared = declared_version(&root);
-            let found = match version {
-                Some(version) => {
-                    // A marketplace's own tags say nothing about each plugin in it.
-                    let says = (*verified || subfolder.is_some()) || declared.is_some();
-                    if says && declared.as_deref() != Some(version) {
-                        continue;
-                    }
-                    version.to_owned()
+            let mut picked = None;
+            for root in roots {
+                if !inside(&checkout, &root) || !is_plugin_install_root(&root)? {
+                    continue;
                 }
-                None => declared.unwrap_or_else(|| staged.sha.chars().take(12).collect()),
+                if subfolder.is_some()
+                    && root == checkout
+                    && declared_name(&root).as_deref() != Some(plugin_name)
+                {
+                    continue;
+                }
+                let declared = declared_version(&root);
+                let found = match version {
+                    Some(version) => {
+                        // A marketplace's own tags say nothing about each plugin in it.
+                        let says = (*verified || subfolder.is_some()) || declared.is_some();
+                        if says && declared.as_deref() != Some(version) {
+                            continue;
+                        }
+                        version.to_owned()
+                    }
+                    None => declared.unwrap_or_else(|| staged.sha.chars().take(12).collect()),
+                };
+                picked = Some((found, root));
+                break;
+            }
+            let Some((found, root)) = picked else {
+                continue;
             };
             let path = ingest(mctx, &self.dot, origin_ref, &root, &found, None)?;
             return Ok(Some((found, path)));
@@ -385,10 +415,37 @@ impl<'a> Host<'a> {
             (None, None) => return Err(missing()),
         };
         let subfolder = subfolder.filter(|_| live.url.is_none());
-        self.download(mctx, origin_ref, url, subfolder, &refs, Some(version))
-            .map_err(failed)?
-            .map(|(_, path)| path)
-            .ok_or_else(missing)
+        match self.download(mctx, origin_ref, url, subfolder, &refs, Some(version)) {
+            Ok(Some((_, path))) => return Ok(path),
+            Ok(None) | Err(_) if live.url.is_none() => {}
+            Ok(None) => return Err(missing()),
+            Err(message) => return Err(failed(message)),
+        }
+        // The marketplace head moved on: 1.6.3 then walked git history for the pinned version.
+        let source_path = dir
+            .as_deref()
+            .and_then(|dir| dir.strip_prefix(&market.root))
+            .map(|below| below.trim_matches('/'))
+            .filter(|below| !below.is_empty())
+            .unwrap_or(".");
+        let staged = posix_join(&[
+            &self.dot,
+            "cache/downloads",
+            &uuid::Uuid::new_v4().to_string(),
+        ]);
+        crate::marketplace_plugin_history::checkout(
+            self.env,
+            &market.root,
+            source_path,
+            name,
+            version,
+            &self.dot,
+            &staged,
+        )
+        .map_err(|_| missing())?;
+        let ingested = ingest(mctx, &self.dot, origin_ref, &staged, version, None);
+        let _ = std::fs::remove_dir_all(&staged);
+        ingested.map_err(failed)
     }
 
     /// `installMarketplacePinIntoCache`: the version `constraint` asks for, and HarnessTap's copy

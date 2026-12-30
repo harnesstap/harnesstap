@@ -27,7 +27,7 @@ use plugin_model_rs::origin_locator::{OriginLocator, recover_origin_locator};
 use rusqlite::OptionalExtension;
 use serde_json::{Map, Value};
 use std::cell::{OnceCell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 fn held(message: impl AsRef<str>) -> String {
     format!("{HELD_PREFIX}generateFiles {}", message.as_ref())
@@ -443,6 +443,67 @@ fn walk_named_install_root(dir: &str, plugin: &str, depth: usize) -> JsResult<Op
         }
     }
     Ok(None)
+}
+
+/// Makes the plugin data folders `generateFiles` needs for MCP servers of installed plugins.
+/// `generateFiles` itself stays read-only and holds when a folder is still missing.
+pub fn ensure_plugin_data_dirs_for_resources(
+    ctx: &Ctx,
+    resources: &[Value],
+    cwd: Option<&str>,
+) -> JsResult<()> {
+    let mut seen = HashSet::new();
+    for resource in resources {
+        if resource.get("type").and_then(Value::as_str) != Some("mcp_server") {
+            continue;
+        }
+        let id = resource
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let Some(package) = installed_package_for_resource(ctx, id, cwd)? else {
+            continue;
+        };
+        if seen.insert(package.name.clone()) {
+            ensure_plugin_data_dir(ctx, &package.name)?;
+        }
+    }
+    Ok(())
+}
+
+/// `ensurePluginDataDir` on the apply connection: make the folder and record it.
+fn ensure_plugin_data_dir(ctx: &Ctx, plugin: &str) -> JsResult<()> {
+    let path = host_plugins_rs::plugin_data_dir::plugin_data_dir_path(ctx.env, plugin)
+        .map_err(|e| format!("Error: {e}"))?;
+    let name = js_trim(plugin);
+    let row: Option<String> = ctx
+        .db
+        .conn
+        .query_row(
+            "SELECT path FROM plugin_data_dirs WHERE plugin_name = ?",
+            [name],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(|e| lookup_failed("plugin data folder lookup", e))?;
+    if let Ok(meta) = std::fs::metadata(&path) {
+        if !meta.is_dir() || row.is_some() {
+            return Ok(());
+        }
+        // Exists and is not ours: leave it, as `ensurePluginDataDir` does.
+        return Ok(());
+    }
+    std::fs::create_dir_all(&path).map_err(|e| format!("Error: Could not make {path}: {e}"))?;
+    if row.is_none() {
+        ctx.db
+            .conn
+            .execute(
+                "INSERT INTO plugin_data_dirs (plugin_name, path, created_at) VALUES (?, ?, ?)",
+                [name, path.as_str(), ctx.clock.now_iso().as_str()],
+            )
+            .map_err(|e| lookup_failed("plugin data folder record", e))?;
+    }
+    Ok(())
 }
 
 /// `ensurePluginDataDir(pluginName)` where the folder exists: its path and the warning for one
