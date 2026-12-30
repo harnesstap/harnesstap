@@ -1,5 +1,0 @@
-kind: Fixed
-body: Desktop shows a profile's missing plugins even when no harness is set up, and a failed Apply lists them with Install and Detach instead of the resolver text.
-time: 2026-12-29T06:00:00.000000Z
-custom:
-    Issue: ""

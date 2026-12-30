@@ -1,5 +1,0 @@
-kind: Fixed
-body: Applying a catalog plugin on a fresh install now resolves marketplace dependencies the way 1.6.3 did. A plugin whose source is the marketplace root installs at the pinned version, a pin the marketplace head has moved past is taken from git history, and apply makes the plugin data folder an MCP server needs.
-time: 2026-12-30T01:20:00.000000000Z
-custom:
-    Issue: ""

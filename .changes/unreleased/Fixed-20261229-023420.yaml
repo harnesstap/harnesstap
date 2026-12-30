@@ -1,5 +1,0 @@
-kind: Fixed
-body: Profiles that list plugins a harness already installed now add those copies to the library on preview and use, without removing anything the profile already has.
-time: 2026-12-29T02:34:20.174419105Z
-custom:
-    Issue: ""
