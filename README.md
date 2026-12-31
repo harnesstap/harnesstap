@@ -61,7 +61,7 @@ Use the **CLI** (`ht`) or **Desktop**. Both talk to the same local library at `~
 | **Machine transfer** | Export the local library and harness preferences for another machine |
 | **Desktop** | Browse plugins, profiles, and apply from a local app that shares the CLI library |
 
-**44 harnesses** are registered today. Native serializers: Claude Code, Cursor, Codex, Goose, OpenCode, GitHub Copilot, Copilot CLI, Gemini CLI, Grok Build, DeepSeek Harness, Muse Code, MiniMax Code. The rest use a path-driven serializer. Full matrix: [Supported harnesses](docs/supported-harnesses.md).
+**45 harnesses** are registered today. Native serializers: Claude Code, Cursor, Codex, Goose, OpenCode, GitHub Copilot, Copilot CLI, Gemini CLI, Grok Build, DeepSeek Harness, Muse Code, MiniMax Code, Hermes Agent. The rest use a path-driven serializer. Full matrix: [Supported harnesses](docs/supported-harnesses.md).
 
 ---
 
@@ -209,6 +209,10 @@ Each GitHub Release includes a `SHA256SUMS` file for the Desktop installers. Eac
 sha256sum -c SHA256SUMS --ignore-missing
 gh attestation verify <file> -R harnesstap/harnesstap
 ```
+
+Library lists skills found in Codync, labelled Codync. Add to profile copies the skill into the library and onto the profile you pick. HarnessTap reads Codync's skill folder and does not write it.
+
+On macOS, Windows and the Linux AppImage, Desktop updates itself: open **Update available** and choose **Update and restart**. It installs only updates signed with the HarnessTap updater key. `.deb` and `.rpm` installs take the new package from GitHub Releases. The `ht` CLI upgrades separately, with `brew upgrade harnesstap` or npm.
 
 ---
 

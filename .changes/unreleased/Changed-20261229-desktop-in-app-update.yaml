@@ -1,5 +1,0 @@
-kind: Changed
-body: Desktop updates itself on macOS, Windows and the Linux AppImage. Update and restart downloads the signed update, installs it and reopens the app. Debian, RPM and development builds open the release page instead.
-time: 2026-12-29T12:00:00.000000Z
-custom:
-    Issue: ""
